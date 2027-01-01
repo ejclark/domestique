@@ -1,0 +1,1202 @@
+{"t":-1.98,"k":"start","id":1}
+{"t":-1.98,"k":"state","state":"listening"}
+{"t":-0.098,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":6.206,"k":"soundstart","id":1}
+{"t":6.206,"k":"speechstart","id":1}
+{"t":6.897,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"30"]]}
+{"t":6.898,"k":"words","text":"30"}
+{"t":7.149,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"30 l"]]}
+{"t":7.149,"k":"words","text":"30 l"}
+{"t":7.322,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"30 lb"]]}
+{"t":7.322,"k":"words","text":"30 lb"}
+{"t":7.479,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"30"],[0,0.01," lb"]]}
+{"t":7.479,"k":"words","text":"30 lb"}
+{"t":8.523,"k":"heard","text":"30 lb","conf":0,"open":1.625,"early":true}
+{"t":12.314,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"no"]]}
+{"t":12.314,"k":"words","text":"no"}
+{"t":12.874,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"no"]]}
+{"t":12.874,"k":"words","text":"no"}
+{"t":13.045,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.91,"no"]]}
+{"t":13.045,"k":"words","text":"no"}
+{"t":13.245,"k":"heard","text":"no","conf":0.9112581610679626,"open":0.931,"early":false}
+{"t":17.782,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.01,"x"]]}
+{"t":17.782,"k":"words","text":"x"}
+{"t":17.999,"k":"result","id":1,"i":1,"n":2,"got":[[1,0,""]]}
+{"t":17.999,"k":"same"}
+{"t":20.727,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.01," go"]]}
+{"t":20.727,"k":"words","text":"go"}
+{"t":21.168,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.73," go"]]}
+{"t":21.168,"k":"words","text":"go"}
+{"t":21.368,"k":"heard","text":"go","conf":0.7314770221710205,"open":3.586,"early":false}
+{"t":26.004,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.01," go"]]}
+{"t":26.004,"k":"words","text":"go"}
+{"t":26.675,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.72," go"]]}
+{"t":26.675,"k":"words","text":"go"}
+{"t":26.875,"k":"heard","text":"go","conf":0.7155807018280029,"open":0.871,"early":false}
+{"t":30.99,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," I"]]}
+{"t":30.99,"k":"words","text":"I"}
+{"t":31.273,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," I got"]]}
+{"t":31.273,"k":"words","text":"I got"}
+{"t":31.623,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," I got eight"]]}
+{"t":31.623,"k":"words","text":"I got eight"}
+{"t":31.946,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," I"],[0,0.01," got eight"]]}
+{"t":31.946,"k":"words","text":"I got eight"}
+{"t":31.963,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," I got"],[0,0.01," eight"]]}
+{"t":31.963,"k":"words","text":"I got eight"}
+{"t":32.823,"k":"heard","text":"I got eight","conf":0,"open":1.833,"early":true}
+{"t":35.685,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," eight"]]}
+{"t":35.685,"k":"same"}
+{"t":35.88,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.71," eight"]]}
+{"t":35.88,"k":"same"}
+{"t":39.326,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," done"]]}
+{"t":39.326,"k":"words","text":"done"}
+{"t":39.762,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.82," done"]]}
+{"t":39.763,"k":"words","text":"done"}
+{"t":39.963,"k":"heard","text":"done","conf":0.8211552500724792,"open":0.637,"early":false}
+{"t":44.784,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," eight"]]}
+{"t":44.784,"k":"words","text":"eight"}
+{"t":45.157,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," eight r"]]}
+{"t":45.157,"k":"words","text":"eight r"}
+{"t":45.48,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," eight rack"]]}
+{"t":45.48,"k":"words","text":"eight rack"}
+{"t":45.66,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," eight racks"]]}
+{"t":45.66,"k":"words","text":"eight racks"}
+{"t":45.742,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," eight"],[0,0.01," racks"]]}
+{"t":45.742,"k":"words","text":"eight racks"}
+{"t":46.861,"k":"heard","text":"eight racks","conf":0,"open":2.076,"early":true}
+{"t":49.544,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," three"]]}
+{"t":49.544,"k":"words","text":"three"}
+{"t":50.067,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.87," three"]]}
+{"t":50.067,"k":"words","text":"three"}
+{"t":50.267,"k":"heard","text":"three","conf":0.8738409876823425,"open":0.723,"early":false}
+{"t":54.844,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.01," pause"]]}
+{"t":54.844,"k":"words","text":"pause"}
+{"t":56.044,"k":"heard","text":"pause","conf":0,"open":1.2,"early":true}
+{"t":62.845,"k":"speechend","id":1}
+{"t":62.845,"k":"soundend","id":1}
+{"t":62.845,"k":"audioend","id":1}
+{"t":62.846,"k":"start","id":2}
+{"t":62.846,"k":"state","state":"listening"}
+{"t":62.907,"k":"end","id":1}
+{"t":62.988,"k":"audiostart","id":2}
+{"t":63.68,"k":"soundstart","id":2}
+{"t":63.68,"k":"speechstart","id":2}
+{"t":64.15,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"25"]]}
+{"t":64.15,"k":"words","text":"25"}
+{"t":64.467,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"25 L"]]}
+{"t":64.467,"k":"words","text":"25 L"}
+{"t":64.581,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"25 lb"]]}
+{"t":64.581,"k":"words","text":"25 lb"}
+{"t":64.852,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"25"],[0,0.01," lb"]]}
+{"t":64.852,"k":"words","text":"25 lb"}
+{"t":65.048,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.86,"25 lb"]]}
+{"t":65.048,"k":"words","text":"25 lb"}
+{"t":65.248,"k":"heard","text":"25 lb","conf":0.8594473600387573,"open":1.098,"early":false}
+{"t":68.844,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.01," ready"]]}
+{"t":68.844,"k":"words","text":"ready"}
+{"t":69.335,"k":"result","id":2,"i":1,"n":2,"got":[[1,0.93," ready"]]}
+{"t":69.335,"k":"words","text":"ready"}
+{"t":69.535,"k":"heard","text":"ready","conf":0.9324238896369934,"open":0.691,"early":false}
+{"t":73.233,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," I"]]}
+{"t":73.233,"k":"words","text":"I"}
+{"t":73.5,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," I got"]]}
+{"t":73.5,"k":"words","text":"I got"}
+{"t":74.701,"k":"heard","text":"I got","conf":0,"open":1.468,"early":true}
+{"t":78.678,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," done"]]}
+{"t":78.678,"k":"words","text":"done"}
+{"t":79.346,"k":"result","id":2,"i":2,"n":3,"got":[[1,0.8," done"]]}
+{"t":79.346,"k":"words","text":"done"}
+{"t":79.546,"k":"heard","text":"done","conf":0.7974088788032532,"open":0.868,"early":false}
+{"t":83.289,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.01," two"]]}
+{"t":83.289,"k":"words","text":"two"}
+{"t":83.832,"k":"result","id":2,"i":3,"n":4,"got":[[1,0.85," two"]]}
+{"t":83.832,"k":"words","text":"two"}
+{"t":84.032,"k":"heard","text":"two","conf":0.8535962104797363,"open":0.743,"early":false}
+{"t":87.687,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," 15"]]}
+{"t":87.687,"k":"words","text":"15"}
+{"t":88.019,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," 15 l"]]}
+{"t":88.019,"k":"words","text":"15 l"}
+{"t":88.219,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," 15 lb"]]}
+{"t":88.22,"k":"words","text":"15 lb"}
+{"t":88.28,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," 15"],[0,0.01," lb"]]}
+{"t":88.28,"k":"words","text":"15 lb"}
+{"t":88.646,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.9," 15 lb"]]}
+{"t":88.646,"k":"words","text":"15 lb"}
+{"t":88.651,"k":"result","id":2,"i":4,"n":5,"got":[[1,0.8," 15 lb"]]}
+{"t":88.651,"k":"words","text":"15 lb"}
+{"t":88.851,"k":"heard","text":"15 lb","conf":0.8000712990760803,"open":1.164,"early":false}
+{"t":91.754,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," stick"]]}
+{"t":91.754,"k":"words","text":"stick"}
+{"t":92.242,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," stick this"]]}
+{"t":92.242,"k":"words","text":"stick this"}
+{"t":92.522,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," stick this one"]]}
+{"t":92.522,"k":"words","text":"stick this one"}
+{"t":92.552,"k":"result","id":2,"i":5,"n":7,"got":[[0,0.9," stick"],[0,0.01," this one"]]}
+{"t":92.552,"k":"words","text":"stick this one"}
+{"t":92.574,"k":"result","id":2,"i":5,"n":7,"got":[[0,0.9," stick this"],[0,0.01," one"]]}
+{"t":92.574,"k":"words","text":"stick this one"}
+{"t":92.848,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.9," stick this one"]]}
+{"t":92.848,"k":"words","text":"stick this one"}
+{"t":92.852,"k":"result","id":2,"i":5,"n":6,"got":[[1,0.92," stick this one"]]}
+{"t":92.852,"k":"words","text":"stick this one"}
+{"t":93.052,"k":"heard","text":"stick this one","conf":0.9232456684112549,"open":1.298,"early":false}
+{"t":95.935,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.01," five"]]}
+{"t":95.935,"k":"words","text":"five"}
+{"t":96.429,"k":"result","id":2,"i":6,"n":7,"got":[[1,0.89," five"]]}
+{"t":96.429,"k":"words","text":"five"}
+{"t":96.629,"k":"heard","text":"five","conf":0.8932369351387024,"open":0.694,"early":false}
+{"t":99.757,"k":"result","id":2,"i":7,"n":8,"got":[[0,0.01," yes"]]}
+{"t":99.757,"k":"words","text":"yes"}
+{"t":100.346,"k":"result","id":2,"i":7,"n":8,"got":[[0,0.9," yes"]]}
+{"t":100.346,"k":"words","text":"yes"}
+{"t":100.554,"k":"result","id":2,"i":7,"n":8,"got":[[1,0.97," yes"]]}
+{"t":100.554,"k":"words","text":"yes"}
+{"t":100.754,"k":"heard","text":"yes","conf":0.9721954464912415,"open":0.997,"early":false}
+{"t":105.379,"k":"result","id":2,"i":8,"n":9,"got":[[0,0.01," go"]]}
+{"t":105.379,"k":"words","text":"go"}
+{"t":105.803,"k":"result","id":2,"i":8,"n":9,"got":[[0,0.01," go up"]]}
+{"t":105.803,"k":"words","text":"go up"}
+{"t":106.257,"k":"result","id":2,"i":8,"n":9,"got":[[0,0.01," go up five"]]}
+{"t":106.257,"k":"words","text":"go up five"}
+{"t":106.335,"k":"result","id":2,"i":8,"n":10,"got":[[0,0.9," go"],[0,0.01," up five"]]}
+{"t":106.335,"k":"words","text":"go up five"}
+{"t":106.366,"k":"result","id":2,"i":8,"n":10,"got":[[0,0.9," go up"],[0,0.01," five"]]}
+{"t":106.366,"k":"words","text":"go up five"}
+{"t":106.37,"k":"result","id":2,"i":8,"n":9,"got":[[1,0.79," go outside"]]}
+{"t":106.37,"k":"words","text":"go outside"}
+{"t":106.57,"k":"heard","text":"go outside","conf":0.7913577556610107,"open":1.191,"early":false}
+{"t":109.357,"k":"result","id":2,"i":9,"n":10,"got":[[0,0.01," nine"]]}
+{"t":109.358,"k":"words","text":"nine"}
+{"t":109.84,"k":"result","id":2,"i":9,"n":10,"got":[[1,0.71," nine"]]}
+{"t":109.84,"k":"words","text":"nine"}
+{"t":110.04,"k":"heard","text":"nine","conf":0.7095343470573425,"open":0.683,"early":false}
+{"t":114.584,"k":"result","id":2,"i":10,"n":11,"got":[[0,0.01," n"]]}
+{"t":114.584,"k":"words","text":"n"}
+{"t":114.726,"k":"result","id":2,"i":10,"n":11,"got":[[0,0.01," nine"]]}
+{"t":114.726,"k":"words","text":"nine"}
+{"t":115.227,"k":"result","id":2,"i":10,"n":11,"got":[[1,0.93," nine"]]}
+{"t":115.227,"k":"words","text":"nine"}
+{"t":115.427,"k":"heard","text":"nine","conf":0.9258489608764648,"open":0.843,"early":false}
+{"t":121.13,"k":"result","id":2,"i":11,"n":12,"got":[[0,0.01," eight"]]}
+{"t":121.13,"k":"words","text":"eight"}
+{"t":121.23,"k":"result","id":2,"i":11,"n":12,"got":[[1,0.83," eight"]]}
+{"t":121.23,"k":"words","text":"eight"}
+{"t":121.43,"k":"heard","text":"eight","conf":0.8275863528251648,"open":0.3,"early":false}
+{"t":124.34,"k":"result","id":2,"i":12,"n":13,"got":[[0,0.01," yes"]]}
+{"t":124.34,"k":"words","text":"yes"}
+{"t":124.834,"k":"result","id":2,"i":12,"n":13,"got":[[1,0.95," yes"]]}
+{"t":124.834,"k":"words","text":"yes"}
+{"t":125.034,"k":"heard","text":"yes","conf":0.9519521594047546,"open":0.694,"early":false}
+{"t":130.614,"k":"result","id":2,"i":13,"n":14,"got":[[0,0.01," six"]]}
+{"t":130.614,"k":"words","text":"six"}
+{"t":130.864,"k":"result","id":2,"i":13,"n":14,"got":[[0,0.9," six"]]}
+{"t":130.864,"k":"words","text":"six"}
+{"t":130.925,"k":"result","id":2,"i":13,"n":14,"got":[[1,0.95," six"]]}
+{"t":130.925,"k":"words","text":"six"}
+{"t":131.125,"k":"heard","text":"six","conf":0.9500914216041565,"open":0.511,"early":false}
+{"t":134.856,"k":"result","id":2,"i":14,"n":15,"got":[[0,0.01," no"]]}
+{"t":134.856,"k":"words","text":"no"}
+{"t":135.357,"k":"result","id":2,"i":14,"n":15,"got":[[0,0.9," no"]]}
+{"t":135.357,"k":"words","text":"no"}
+{"t":135.524,"k":"result","id":2,"i":14,"n":15,"got":[[1,0.95," no"]]}
+{"t":135.524,"k":"words","text":"no"}
+{"t":135.724,"k":"heard","text":"no","conf":0.9501454830169678,"open":0.868,"early":false}
+{"t":143.524,"k":"speechend","id":2}
+{"t":143.524,"k":"soundend","id":2}
+{"t":143.524,"k":"audioend","id":2}
+{"t":143.525,"k":"start","id":3}
+{"t":143.525,"k":"state","state":"listening"}
+{"t":143.588,"k":"end","id":2}
+{"t":143.655,"k":"audiostart","id":3}
+{"t":151.535,"k":"audioend","id":3}
+{"t":151.535,"k":"error","id":3,"error":"no-speech","message":""}
+{"t":151.535,"k":"end","id":3}
+{"t":151.537,"k":"start","id":4}
+{"t":151.537,"k":"state","state":"listening"}
+{"t":151.685,"k":"audiostart","id":4}
+{"t":159.566,"k":"audioend","id":4}
+{"t":159.566,"k":"error","id":4,"error":"no-speech","message":""}
+{"t":159.566,"k":"end","id":4}
+{"t":159.567,"k":"start","id":5}
+{"t":159.567,"k":"state","state":"listening"}
+{"t":159.716,"k":"audiostart","id":5}
+{"t":167.596,"k":"audioend","id":5}
+{"t":167.596,"k":"error","id":5,"error":"no-speech","message":""}
+{"t":167.596,"k":"end","id":5}
+{"t":167.597,"k":"start","id":6}
+{"t":167.597,"k":"state","state":"listening"}
+{"t":167.746,"k":"audiostart","id":6}
+{"t":175.627,"k":"audioend","id":6}
+{"t":175.627,"k":"error","id":6,"error":"no-speech","message":""}
+{"t":175.627,"k":"end","id":6}
+{"t":175.628,"k":"start","id":7}
+{"t":175.628,"k":"state","state":"listening"}
+{"t":175.777,"k":"audiostart","id":7}
+{"t":183.657,"k":"audioend","id":7}
+{"t":183.657,"k":"error","id":7,"error":"no-speech","message":""}
+{"t":183.657,"k":"end","id":7}
+{"t":183.658,"k":"start","id":8}
+{"t":183.658,"k":"state","state":"listening"}
+{"t":183.807,"k":"audiostart","id":8}
+{"t":191.687,"k":"audioend","id":8}
+{"t":191.687,"k":"error","id":8,"error":"no-speech","message":""}
+{"t":191.688,"k":"end","id":8}
+{"t":191.689,"k":"start","id":9}
+{"t":191.689,"k":"state","state":"listening"}
+{"t":191.837,"k":"audiostart","id":9}
+{"t":199.327,"k":"soundstart","id":9}
+{"t":199.327,"k":"speechstart","id":9}
+{"t":202.401,"k":"result","id":9,"i":0,"n":1,"got":[[0,0.01,"go"]]}
+{"t":202.401,"k":"words","text":"go"}
+{"t":202.762,"k":"result","id":9,"i":0,"n":1,"got":[[1,0.8,"go"]]}
+{"t":202.762,"k":"words","text":"go"}
+{"t":202.962,"k":"heard","text":"go","conf":0.7952061295509338,"open":0.561,"early":false}
+{"t":207.35,"k":"result","id":9,"i":1,"n":2,"got":[[0,0.01," go"]]}
+{"t":207.35,"k":"words","text":"go"}
+{"t":207.969,"k":"result","id":9,"i":1,"n":2,"got":[[1,0.97," go"]]}
+{"t":207.969,"k":"words","text":"go"}
+{"t":208.169,"k":"heard","text":"go","conf":0.971745491027832,"open":0.819,"early":false}
+{"t":214.583,"k":"result","id":9,"i":2,"n":3,"got":[[1,0,""]]}
+{"t":214.583,"k":"same"}
+{"t":218.725,"k":"result","id":9,"i":3,"n":4,"got":[[0,0.01," PIR"]]}
+{"t":218.725,"k":"words","text":"PIR"}
+{"t":219.925,"k":"heard","text":"PIR","conf":0,"open":1.2,"early":true}
+{"t":222.74,"k":"result","id":9,"i":3,"n":4,"got":[[0,0.01," yes"]]}
+{"t":222.74,"k":"words","text":"yes"}
+{"t":223.288,"k":"result","id":9,"i":3,"n":4,"got":[[0,0.9," yes"]]}
+{"t":223.288,"k":"words","text":"yes"}
+{"t":223.94,"k":"heard","text":"yes","conf":0,"open":1.2,"early":true}
+{"t":225.785,"k":"result","id":9,"i":3,"n":4,"got":[[1,0.97," yes"]]}
+{"t":225.785,"k":"same"}
+{"t":228.804,"k":"result","id":9,"i":4,"n":5,"got":[[0,0.01," n"]]}
+{"t":228.804,"k":"words","text":"n"}
+{"t":228.917,"k":"result","id":9,"i":4,"n":5,"got":[[0,0.01," night"]]}
+{"t":228.917,"k":"words","text":"night"}
+{"t":230.117,"k":"heard","text":"night","conf":0,"open":1.313,"early":true}
+{"t":232.941,"k":"result","id":9,"i":4,"n":5,"got":[[0,0.01," ready"]]}
+{"t":232.941,"k":"words","text":"ready"}
+{"t":233.395,"k":"result","id":9,"i":4,"n":5,"got":[[1,0.67," ready"]]}
+{"t":233.395,"k":"words","text":"ready"}
+{"t":233.595,"k":"heard","text":"ready","conf":0.6703858971595764,"open":0.654,"early":false}
+{"t":236.805,"k":"result","id":9,"i":5,"n":6,"got":[[0,0.01," go"]]}
+{"t":236.805,"k":"words","text":"go"}
+{"t":237.336,"k":"result","id":9,"i":5,"n":6,"got":[[0,0.01," go up"]]}
+{"t":237.336,"k":"words","text":"go up"}
+{"t":237.612,"k":"result","id":9,"i":5,"n":6,"got":[[0,0.01," go outside"]]}
+{"t":237.612,"k":"words","text":"go outside"}
+{"t":237.747,"k":"result","id":9,"i":5,"n":7,"got":[[0,0.9," go"],[0,0.01," outside"]]}
+{"t":237.747,"k":"words","text":"go outside"}
+{"t":237.844,"k":"result","id":9,"i":5,"n":6,"got":[[0,0.9," go outside"]]}
+{"t":237.844,"k":"words","text":"go outside"}
+{"t":238.812,"k":"heard","text":"go outside","conf":0,"open":2.006,"early":true}
+{"t":239.178,"k":"result","id":9,"i":5,"n":6,"got":[[1,0.82," go outside"]]}
+{"t":239.178,"k":"same"}
+{"t":240.825,"k":"result","id":9,"i":6,"n":7,"got":[[0,0.01," I"]]}
+{"t":240.825,"k":"words","text":"I"}
+{"t":241.14,"k":"result","id":9,"i":6,"n":7,"got":[[0,0.01," I got"]]}
+{"t":241.14,"k":"words","text":"I got"}
+{"t":241.337,"k":"result","id":9,"i":6,"n":7,"got":[[0,0.01," I got 12"]]}
+{"t":241.337,"k":"words","text":"I got 12"}
+{"t":241.425,"k":"result","id":9,"i":6,"n":8,"got":[[0,0.9," I"],[0,0.01," got 12"]]}
+{"t":241.425,"k":"words","text":"I got 12"}
+{"t":241.706,"k":"result","id":9,"i":6,"n":8,"got":[[0,0.9," I got"],[0,0.01," 12"]]}
+{"t":241.706,"k":"words","text":"I got 12"}
+{"t":241.869,"k":"result","id":9,"i":6,"n":7,"got":[[1,0.92," I got 12"]]}
+{"t":241.869,"k":"words","text":"I got 12"}
+{"t":242.069,"k":"heard","text":"I got 12","conf":0.9193130135536194,"open":1.244,"early":false}
+{"t":246.347,"k":"result","id":9,"i":7,"n":8,"got":[[0,0.01," ready"]]}
+{"t":246.347,"k":"words","text":"ready"}
+{"t":246.993,"k":"result","id":9,"i":7,"n":8,"got":[[0,0.9," ready"]]}
+{"t":246.993,"k":"words","text":"ready"}
+{"t":247.547,"k":"heard","text":"ready","conf":0,"open":1.2,"early":true}
+{"t":248.07,"k":"result","id":9,"i":7,"n":8,"got":[[1,0.96," ready"]]}
+{"t":248.07,"k":"same"}
+{"t":254.086,"k":"result","id":9,"i":8,"n":9,"got":[[1,0,""]]}
+{"t":254.086,"k":"same"}
+{"t":256.513,"k":"result","id":9,"i":9,"n":10,"got":[[0,0.01," 30 lb"]]}
+{"t":256.513,"k":"words","text":"30 lb"}
+{"t":256.721,"k":"result","id":9,"i":9,"n":10,"got":[[0,0.01," 30 pounds"]]}
+{"t":256.721,"k":"words","text":"30 pounds"}
+{"t":256.861,"k":"result","id":9,"i":9,"n":11,"got":[[0,0.9," 30"],[0,0.01," pounds"]]}
+{"t":256.861,"k":"words","text":"30 pounds"}
+{"t":257.19,"k":"result","id":9,"i":9,"n":10,"got":[[0,0.9," 30 pounds"]]}
+{"t":257.19,"k":"words","text":"30 pounds"}
+{"t":257.401,"k":"result","id":9,"i":9,"n":10,"got":[[1,0.69," 30 pounds"]]}
+{"t":257.401,"k":"words","text":"30 pounds"}
+{"t":257.601,"k":"heard","text":"30 pounds","conf":0.6931122541427612,"open":1.088,"early":false}
+{"t":265.402,"k":"speechend","id":9}
+{"t":265.402,"k":"soundend","id":9}
+{"t":265.402,"k":"audioend","id":9}
+{"t":265.403,"k":"start","id":10}
+{"t":265.403,"k":"state","state":"listening"}
+{"t":265.457,"k":"end","id":9}
+{"t":265.526,"k":"audiostart","id":10}
+{"t":268.834,"k":"soundstart","id":10}
+{"t":268.834,"k":"speechstart","id":10}
+{"t":269.317,"k":"result","id":10,"i":0,"n":1,"got":[[0,0.01,"eight"]]}
+{"t":269.317,"k":"words","text":"eight"}
+{"t":269.881,"k":"result","id":10,"i":0,"n":1,"got":[[0,0.9,"eight"]]}
+{"t":269.882,"k":"words","text":"eight"}
+{"t":270.068,"k":"result","id":10,"i":0,"n":1,"got":[[1,0.69,"eight"]]}
+{"t":270.068,"k":"words","text":"eight"}
+{"t":270.268,"k":"heard","text":"eight","conf":0.6907170414924622,"open":0.951,"early":false}
+{"t":272.824,"k":"result","id":10,"i":1,"n":2,"got":[[0,0.01," no"]]}
+{"t":272.824,"k":"words","text":"no"}
+{"t":273.097,"k":"result","id":10,"i":1,"n":2,"got":[[0,0.01," note"]]}
+{"t":273.097,"k":"words","text":"note"}
+{"t":273.357,"k":"result","id":10,"i":1,"n":2,"got":[[1,0.69," no"]]}
+{"t":273.357,"k":"words","text":"no"}
+{"t":273.557,"k":"heard","text":"no","conf":0.6863012909889221,"open":0.733,"early":false}
+{"t":277.46,"k":"result","id":10,"i":2,"n":3,"got":[[0,0.01," three"]]}
+{"t":277.46,"k":"words","text":"three"}
+{"t":278.057,"k":"result","id":10,"i":2,"n":3,"got":[[1,0.7," three"]]}
+{"t":278.057,"k":"words","text":"three"}
+{"t":278.257,"k":"heard","text":"three","conf":0.7005400061607361,"open":0.797,"early":false}
+{"t":283.489,"k":"result","id":10,"i":3,"n":4,"got":[[0,0.01," games"]]}
+{"t":283.489,"k":"words","text":"games"}
+{"t":284.077,"k":"result","id":10,"i":3,"n":4,"got":[[1,0.71," games"]]}
+{"t":284.077,"k":"words","text":"games"}
+{"t":284.278,"k":"heard","text":"games","conf":0.7129358053207397,"open":0.789,"early":false}
+{"t":292.078,"k":"speechend","id":10}
+{"t":292.078,"k":"soundend","id":10}
+{"t":292.078,"k":"audioend","id":10}
+{"t":292.079,"k":"start","id":11}
+{"t":292.079,"k":"state","state":"listening"}
+{"t":292.127,"k":"end","id":10}
+{"t":292.204,"k":"audiostart","id":11}
+{"t":294.7,"k":"soundstart","id":11}
+{"t":294.7,"k":"speechstart","id":11}
+{"t":298.115,"k":"result","id":11,"i":0,"n":1,"got":[[0,0.01,"done"]]}
+{"t":298.115,"k":"words","text":"done"}
+{"t":298.688,"k":"result","id":11,"i":0,"n":1,"got":[[0,0.9,"done"]]}
+{"t":298.688,"k":"words","text":"done"}
+{"t":298.866,"k":"result","id":11,"i":0,"n":1,"got":[[1,0.81,"done"]]}
+{"t":298.866,"k":"words","text":"done"}
+{"t":299.066,"k":"heard","text":"done","conf":0.8086826801300049,"open":0.951,"early":false}
+{"t":302.277,"k":"result","id":11,"i":1,"n":2,"got":[[0,0.01," no"]]}
+{"t":302.277,"k":"words","text":"no"}
+{"t":302.84,"k":"result","id":11,"i":1,"n":2,"got":[[0,0.9," no"]]}
+{"t":302.84,"k":"words","text":"no"}
+{"t":303.477,"k":"heard","text":"no","conf":0,"open":1.2,"early":true}
+{"t":303.556,"k":"result","id":11,"i":1,"n":2,"got":[[1,0.97," no"]]}
+{"t":303.556,"k":"same"}
+{"t":306.736,"k":"result","id":11,"i":2,"n":3,"got":[[0,0.01," 15"]]}
+{"t":306.736,"k":"words","text":"15"}
+{"t":306.973,"k":"result","id":11,"i":2,"n":3,"got":[[0,0.01," 15 l"]]}
+{"t":306.973,"k":"words","text":"15 l"}
+{"t":307.041,"k":"result","id":11,"i":2,"n":3,"got":[[0,0.01," 15 lb"]]}
+{"t":307.041,"k":"words","text":"15 lb"}
+{"t":307.267,"k":"result","id":11,"i":2,"n":4,"got":[[0,0.9," 15"],[0,0.01," lb"]]}
+{"t":307.267,"k":"words","text":"15 lb"}
+{"t":307.473,"k":"result","id":11,"i":2,"n":3,"got":[[0,0.9," 15 lb"]]}
+{"t":307.473,"k":"words","text":"15 lb"}
+{"t":307.674,"k":"result","id":11,"i":2,"n":3,"got":[[1,0.9," 15 lb"]]}
+{"t":307.674,"k":"words","text":"15 lb"}
+{"t":307.874,"k":"heard","text":"15 lb","conf":0.9032742977142334,"open":1.138,"early":false}
+{"t":311.75,"k":"result","id":11,"i":3,"n":4,"got":[[0,0.01," 6"]]}
+{"t":311.75,"k":"words","text":"6"}
+{"t":311.932,"k":"result","id":11,"i":3,"n":4,"got":[[0,0.01," six"]]}
+{"t":311.932,"k":"words","text":"six"}
+{"t":312.248,"k":"result","id":11,"i":3,"n":4,"got":[[1,0.7," 6"]]}
+{"t":312.248,"k":"words","text":"6"}
+{"t":312.448,"k":"heard","text":"6","conf":0.6994423866271973,"open":0.698,"early":false}
+{"t":316.648,"k":"result","id":11,"i":4,"n":5,"got":[[0,0.01," nine"]]}
+{"t":316.648,"k":"words","text":"nine"}
+{"t":317.049,"k":"result","id":11,"i":4,"n":5,"got":[[1,0.87," nine"]]}
+{"t":317.049,"k":"words","text":"nine"}
+{"t":317.249,"k":"heard","text":"nine","conf":0.8713345527648926,"open":0.601,"early":false}
+{"t":321.077,"k":"result","id":11,"i":5,"n":6,"got":[[0,0.01," two"]]}
+{"t":321.078,"k":"words","text":"two"}
+{"t":321.554,"k":"result","id":11,"i":5,"n":6,"got":[[0,0.9," two"]]}
+{"t":321.554,"k":"words","text":"two"}
+{"t":322.278,"k":"heard","text":"two","conf":0,"open":1.2,"early":true}
+{"t":323.35,"k":"result","id":11,"i":5,"n":6,"got":[[1,0.81," two"]]}
+{"t":323.35,"k":"same"}
+{"t":325.183,"k":"result","id":11,"i":6,"n":7,"got":[[0,0.01," I"]]}
+{"t":325.183,"k":"words","text":"I"}
+{"t":325.626,"k":"result","id":11,"i":6,"n":7,"got":[[0,0.01," I got"]]}
+{"t":325.626,"k":"words","text":"I got"}
+{"t":326.826,"k":"heard","text":"I got","conf":0,"open":1.643,"early":true}
+{"t":329.054,"k":"result","id":11,"i":6,"n":7,"got":[[0,0.01," done"]]}
+{"t":329.054,"k":"words","text":"done"}
+{"t":330.255,"k":"heard","text":"done","conf":0,"open":1.2,"early":true}
+{"t":330.255,"k":"speechend","id":11}
+{"t":330.255,"k":"soundend","id":11}
+{"t":330.255,"k":"audioend","id":11}
+{"t":330.256,"k":"start","id":12}
+{"t":330.256,"k":"state","state":"listening"}
+{"t":330.312,"k":"end","id":11}
+{"t":330.402,"k":"audiostart","id":12}
+{"t":331.003,"k":"soundstart","id":12}
+{"t":331.003,"k":"speechstart","id":12}
+{"t":335.02,"k":"result","id":12,"i":0,"n":1,"got":[[0,0.01,"eight"]]}
+{"t":335.02,"k":"words","text":"eight"}
+{"t":336.22,"k":"heard","text":"eight","conf":0,"open":1.2,"early":true}
+{"t":343.02,"k":"speechend","id":12}
+{"t":343.02,"k":"soundend","id":12}
+{"t":343.02,"k":"audioend","id":12}
+{"t":343.021,"k":"start","id":13}
+{"t":343.021,"k":"state","state":"listening"}
+{"t":343.081,"k":"end","id":12}
+{"t":343.154,"k":"audiostart","id":13}
+{"t":344.237,"k":"soundstart","id":13}
+{"t":344.237,"k":"speechstart","id":13}
+{"t":349.238,"k":"speechend","id":13}
+{"t":349.238,"k":"soundend","id":13}
+{"t":349.238,"k":"audioend","id":13}
+{"t":349.239,"k":"start","id":14}
+{"t":349.239,"k":"state","state":"listening"}
+{"t":349.302,"k":"end","id":13}
+{"t":349.38,"k":"audiostart","id":14}
+{"t":351.064,"k":"soundstart","id":14}
+{"t":351.064,"k":"speechstart","id":14}
+{"t":361.065,"k":"speechend","id":14}
+{"t":361.065,"k":"soundend","id":14}
+{"t":361.065,"k":"audioend","id":14}
+{"t":361.066,"k":"start","id":15}
+{"t":361.066,"k":"state","state":"listening"}
+{"t":361.144,"k":"end","id":14}
+{"t":361.2,"k":"audiostart","id":15}
+{"t":363.396,"k":"soundstart","id":15}
+{"t":363.396,"k":"speechstart","id":15}
+{"t":383.397,"k":"speechend","id":15}
+{"t":383.397,"k":"soundend","id":15}
+{"t":383.397,"k":"audioend","id":15}
+{"t":383.398,"k":"start","id":16}
+{"t":383.398,"k":"state","state":"listening"}
+{"t":383.446,"k":"end","id":15}
+{"t":383.548,"k":"audiostart","id":16}
+{"t":387.337,"k":"soundstart","id":16}
+{"t":387.337,"k":"speechstart","id":16}
+{"t":401.715,"k":"result","id":16,"i":0,"n":1,"got":[[0,0.01,"30"]]}
+{"t":401.715,"k":"words","text":"30"}
+{"t":401.933,"k":"result","id":16,"i":0,"n":1,"got":[[0,0.01,"30 l"]]}
+{"t":401.934,"k":"words","text":"30 l"}
+{"t":402.127,"k":"result","id":16,"i":0,"n":1,"got":[[0,0.01,"30 lb"]]}
+{"t":402.127,"k":"words","text":"30 lb"}
+{"t":402.305,"k":"result","id":16,"i":0,"n":2,"got":[[0,0.9,"30"],[0,0.01," lb"]]}
+{"t":402.305,"k":"words","text":"30 lb"}
+{"t":402.61,"k":"result","id":16,"i":0,"n":1,"got":[[0,0.9,"30 lb"]]}
+{"t":402.61,"k":"words","text":"30 lb"}
+{"t":402.853,"k":"result","id":16,"i":0,"n":1,"got":[[1,0.84,"30 lb"]]}
+{"t":402.853,"k":"words","text":"30 lb"}
+{"t":403.053,"k":"heard","text":"30 lb","conf":0.8441226482391357,"open":1.338,"early":false}
+{"t":406.359,"k":"result","id":16,"i":1,"n":2,"got":[[0,0.01," go"]]}
+{"t":406.359,"k":"words","text":"go"}
+{"t":406.779,"k":"result","id":16,"i":1,"n":2,"got":[[1,0.61," go"]]}
+{"t":406.779,"k":"words","text":"go"}
+{"t":406.979,"k":"heard","text":"go","conf":0.6104096174240112,"open":0.62,"early":false}
+{"t":411.267,"k":"result","id":16,"i":2,"n":3,"got":[[0,0.01," sweet"]]}
+{"t":411.267,"k":"words","text":"sweet"}
+{"t":411.483,"k":"result","id":16,"i":2,"n":3,"got":[[0,0.01," to"]]}
+{"t":411.483,"k":"words","text":"to"}
+{"t":411.674,"k":"result","id":16,"i":2,"n":3,"got":[[1,0.5," to"]]}
+{"t":411.674,"k":"words","text":"to"}
+{"t":411.874,"k":"heard","text":"to","conf":0.4963569939136505,"open":0.607,"early":false}
+{"t":417.035,"k":"result","id":16,"i":3,"n":4,"got":[[0,0.01," done"]]}
+{"t":417.035,"k":"words","text":"done"}
+{"t":417.217,"k":"result","id":16,"i":3,"n":4,"got":[[1,0.71," done"]]}
+{"t":417.217,"k":"words","text":"done"}
+{"t":417.418,"k":"heard","text":"done","conf":0.7080950736999512,"open":0.383,"early":false}
+{"t":420.68,"k":"result","id":16,"i":4,"n":5,"got":[[0,0.01," eat"]]}
+{"t":420.68,"k":"words","text":"eat"}
+{"t":421.297,"k":"result","id":16,"i":4,"n":5,"got":[[0,0.01," eight r"]]}
+{"t":421.297,"k":"words","text":"eight r"}
+{"t":421.476,"k":"result","id":16,"i":4,"n":5,"got":[[0,0.01," eat rats"]]}
+{"t":421.476,"k":"words","text":"eat rats"}
+{"t":421.608,"k":"result","id":16,"i":4,"n":5,"got":[[1,0.71," eat rats"]]}
+{"t":421.608,"k":"words","text":"eat rats"}
+{"t":421.808,"k":"heard","text":"eat rats","conf":0.7069296836853027,"open":1.128,"early":false}
+{"t":426.091,"k":"result","id":16,"i":5,"n":6,"got":[[1,0,""]]}
+{"t":426.091,"k":"same"}
+{"t":428.975,"k":"result","id":16,"i":6,"n":7,"got":[[0,0.01," ready"]]}
+{"t":428.975,"k":"words","text":"ready"}
+{"t":429.579,"k":"result","id":16,"i":6,"n":7,"got":[[1,0.88," ready"]]}
+{"t":429.579,"k":"words","text":"ready"}
+{"t":429.779,"k":"heard","text":"ready","conf":0.8804270029067993,"open":0.804,"early":false}
+{"t":433.08,"k":"result","id":16,"i":7,"n":8,"got":[[0,0.01," I"]]}
+{"t":433.08,"k":"words","text":"I"}
+{"t":433.352,"k":"result","id":16,"i":7,"n":8,"got":[[0,0.01," I got"]]}
+{"t":433.352,"k":"words","text":"I got"}
+{"t":434.552,"k":"heard","text":"I got","conf":0,"open":1.472,"early":true}
+{"t":437.698,"k":"result","id":16,"i":7,"n":8,"got":[[0,0.01," eight"]]}
+{"t":437.698,"k":"words","text":"eight"}
+{"t":438.089,"k":"result","id":16,"i":7,"n":8,"got":[[1,0.51," eight"]]}
+{"t":438.089,"k":"words","text":"eight"}
+{"t":438.29,"k":"heard","text":"eight","conf":0.514774739742279,"open":0.591,"early":false}
+{"t":441.608,"k":"result","id":16,"i":8,"n":9,"got":[[0,0.01," six"]]}
+{"t":441.608,"k":"words","text":"six"}
+{"t":442.19,"k":"result","id":16,"i":8,"n":9,"got":[[0,0.9," six"]]}
+{"t":442.19,"k":"words","text":"six"}
+{"t":442.39,"k":"result","id":16,"i":8,"n":9,"got":[[1,0.96," six"]]}
+{"t":442.39,"k":"words","text":"six"}
+{"t":442.591,"k":"heard","text":"six","conf":0.9572657942771912,"open":0.982,"early":false}
+{"t":447.771,"k":"result","id":16,"i":9,"n":10,"got":[[0,0.01," skip"]]}
+{"t":447.771,"k":"words","text":"skip"}
+{"t":447.944,"k":"result","id":16,"i":9,"n":10,"got":[[0,0.01," skip this"]]}
+{"t":447.944,"k":"words","text":"skip this"}
+{"t":448.093,"k":"result","id":16,"i":9,"n":10,"got":[[0,0.01," skip this one"]]}
+{"t":448.093,"k":"words","text":"skip this one"}
+{"t":448.399,"k":"result","id":16,"i":9,"n":11,"got":[[0,0.9," skip this"],[0,0.01," one"]]}
+{"t":448.399,"k":"words","text":"skip this one"}
+{"t":448.595,"k":"result","id":16,"i":9,"n":10,"got":[[0,0.9," skip this one"]]}
+{"t":448.595,"k":"words","text":"skip this one"}
+{"t":448.994,"k":"result","id":16,"i":9,"n":10,"got":[[1,0.84," skip this one"]]}
+{"t":448.995,"k":"words","text":"skip this one"}
+{"t":449.195,"k":"heard","text":"skip this one","conf":0.8405922055244446,"open":1.424,"early":false}
+{"t":452.807,"k":"result","id":16,"i":10,"n":11,"got":[[0,0.01," yes"]]}
+{"t":452.807,"k":"words","text":"yes"}
+{"t":453.278,"k":"result","id":16,"i":10,"n":11,"got":[[1,0.94," yes"]]}
+{"t":453.278,"k":"words","text":"yes"}
+{"t":453.478,"k":"heard","text":"yes","conf":0.9417746067047119,"open":0.671,"early":false}
+{"t":457.998,"k":"result","id":16,"i":11,"n":12,"got":[[0,0.01," yes"]]}
+{"t":457.998,"k":"words","text":"yes"}
+{"t":458.575,"k":"result","id":16,"i":11,"n":12,"got":[[0,0.9," yes"]]}
+{"t":458.575,"k":"words","text":"yes"}
+{"t":458.871,"k":"result","id":16,"i":11,"n":12,"got":[[1,0.97," yes"]]}
+{"t":458.871,"k":"words","text":"yes"}
+{"t":459.071,"k":"heard","text":"yes","conf":0.9706742763519287,"open":1.073,"early":false}
+{"t":464.633,"k":"result","id":16,"i":12,"n":13,"got":[[0,0.01," five"]]}
+{"t":464.633,"k":"words","text":"five"}
+{"t":464.984,"k":"result","id":16,"i":12,"n":13,"got":[[1,0.71," five"]]}
+{"t":464.984,"k":"words","text":"five"}
+{"t":465.184,"k":"heard","text":"five","conf":0.7138832807540894,"open":0.551,"early":false}
+{"t":468.333,"k":"result","id":16,"i":13,"n":14,"got":[[0,0.01," no"]]}
+{"t":468.333,"k":"words","text":"no"}
+{"t":468.881,"k":"result","id":16,"i":13,"n":14,"got":[[1,0.97," no"]]}
+{"t":468.881,"k":"words","text":"no"}
+{"t":469.081,"k":"heard","text":"no","conf":0.9670641422271729,"open":0.748,"early":false}
+{"t":473.469,"k":"result","id":16,"i":14,"n":15,"got":[[0,0.01," too"]]}
+{"t":473.469,"k":"words","text":"too"}
+{"t":473.902,"k":"result","id":16,"i":14,"n":15,"got":[[0,0.9," too"]]}
+{"t":473.902,"k":"words","text":"too"}
+{"t":474.183,"k":"result","id":16,"i":14,"n":15,"got":[[1,0.65," too"]]}
+{"t":474.183,"k":"words","text":"too"}
+{"t":474.384,"k":"heard","text":"too","conf":0.6544519066810608,"open":0.915,"early":false}
+{"t":479.432,"k":"result","id":16,"i":15,"n":16,"got":[[0,0.01," n"]]}
+{"t":479.432,"k":"words","text":"n"}
+{"t":479.558,"k":"result","id":16,"i":15,"n":16,"got":[[0,0.01," nine"]]}
+{"t":479.558,"k":"words","text":"nine"}
+{"t":479.988,"k":"result","id":16,"i":15,"n":16,"got":[[1,0.87," nine"]]}
+{"t":479.988,"k":"words","text":"nine"}
+{"t":480.188,"k":"heard","text":"nine","conf":0.8705678582191467,"open":0.756,"early":false}
+{"t":484.101,"k":"result","id":16,"i":16,"n":17,"got":[[0,0.01," ready"]]}
+{"t":484.101,"k":"words","text":"ready"}
+{"t":484.897,"k":"result","id":16,"i":16,"n":17,"got":[[0,0.9," ready"]]}
+{"t":484.897,"k":"words","text":"ready"}
+{"t":484.897,"k":"result","id":16,"i":16,"n":17,"got":[[1,0.97," ready"]]}
+{"t":484.897,"k":"words","text":"ready"}
+{"t":485.097,"k":"heard","text":"ready","conf":0.9721954464912415,"open":0.996,"early":false}
+{"t":488.773,"k":"result","id":16,"i":17,"n":18,"got":[[1,0,""]]}
+{"t":488.773,"k":"same"}
+{"t":496.773,"k":"speechend","id":16}
+{"t":496.773,"k":"soundend","id":16}
+{"t":496.773,"k":"audioend","id":16}
+{"t":496.774,"k":"start","id":17}
+{"t":496.774,"k":"state","state":"listening"}
+{"t":496.854,"k":"end","id":16}
+{"t":496.91,"k":"audiostart","id":17}
+{"t":498.551,"k":"soundstart","id":17}
+{"t":498.551,"k":"speechstart","id":17}
+{"t":498.551,"k":"result","id":17,"i":0,"n":1,"got":[[0,0.01,"go"]]}
+{"t":498.551,"k":"words","text":"go"}
+{"t":499.055,"k":"result","id":17,"i":0,"n":1,"got":[[1,0.82,"go"]]}
+{"t":499.055,"k":"words","text":"go"}
+{"t":499.255,"k":"heard","text":"go","conf":0.8238968253135681,"open":0.704,"early":false}
+{"t":501.768,"k":"result","id":17,"i":1,"n":2,"got":[[0,0.01,"ate"]]}
+{"t":501.769,"k":"words","text":"ate"}
+{"t":501.943,"k":"result","id":17,"i":1,"n":2,"got":[[0,0.01," eight"]]}
+{"t":501.943,"k":"words","text":"eight"}
+{"t":502.333,"k":"result","id":17,"i":1,"n":2,"got":[[1,0.56," eight"]]}
+{"t":502.333,"k":"words","text":"eight"}
+{"t":502.533,"k":"heard","text":"eight","conf":0.5639788508415222,"open":0.765,"early":false}
+{"t":505.578,"k":"result","id":17,"i":2,"n":3,"got":[[0,0.01," I"]]}
+{"t":505.578,"k":"words","text":"I"}
+{"t":506.778,"k":"heard","text":"I","conf":0,"open":1.2,"early":true}
+{"t":510.608,"k":"result","id":17,"i":2,"n":3,"got":[[0,0.01," done"]]}
+{"t":510.609,"k":"words","text":"done"}
+{"t":511.074,"k":"result","id":17,"i":2,"n":3,"got":[[0,0.9," done"]]}
+{"t":511.074,"k":"words","text":"done"}
+{"t":511.809,"k":"heard","text":"done","conf":0,"open":1.2,"early":true}
+{"t":515.319,"k":"result","id":17,"i":2,"n":4,"got":[[0,0.9," done"],[0,0.01," pause"]]}
+{"t":515.319,"k":"words","text":"pause"}
+{"t":515.54,"k":"result","id":17,"i":2,"n":3,"got":[[1,0.97," done"]]}
+{"t":515.541,"k":"same"}
+{"t":519.802,"k":"result","id":17,"i":3,"n":4,"got":[[0,0.01," 25"]]}
+{"t":519.802,"k":"words","text":"25"}
+{"t":520.058,"k":"result","id":17,"i":3,"n":4,"got":[[0,0.01," 25 L"]]}
+{"t":520.058,"k":"words","text":"25 L"}
+{"t":520.221,"k":"result","id":17,"i":3,"n":4,"got":[[0,0.01," 25 lb"]]}
+{"t":520.221,"k":"words","text":"25 lb"}
+{"t":520.36,"k":"result","id":17,"i":3,"n":5,"got":[[0,0.9," 25"],[0,0.01," lb"]]}
+{"t":520.36,"k":"words","text":"25 lb"}
+{"t":520.776,"k":"result","id":17,"i":3,"n":4,"got":[[0,0.9," 25 lb"]]}
+{"t":520.776,"k":"words","text":"25 lb"}
+{"t":520.966,"k":"result","id":17,"i":3,"n":5,"got":[[0,0.9," 25"],[0,0.01," lbs"]]}
+{"t":520.966,"k":"words","text":"25 lbs"}
+{"t":521.572,"k":"result","id":17,"i":3,"n":4,"got":[[0,0.9," 25 lbs"]]}
+{"t":521.572,"k":"words","text":"25 lbs"}
+{"t":522.166,"k":"heard","text":"25 lbs","conf":0,"open":6.847,"early":true}
+{"t":525.817,"k":"result","id":17,"i":3,"n":4,"got":[[1,0.78," 25 lbs"]]}
+{"t":525.817,"k":"same"}
+{"t":533.818,"k":"speechend","id":17}
+{"t":533.818,"k":"soundend","id":17}
+{"t":533.818,"k":"audioend","id":17}
+{"t":533.819,"k":"start","id":18}
+{"t":533.819,"k":"state","state":"listening"}
+{"t":533.871,"k":"end","id":17}
+{"t":533.965,"k":"audiostart","id":18}
+{"t":541.845,"k":"audioend","id":18}
+{"t":541.845,"k":"error","id":18,"error":"no-speech","message":""}
+{"t":541.845,"k":"end","id":18}
+{"t":541.847,"k":"start","id":19}
+{"t":541.847,"k":"state","state":"listening"}
+{"t":541.995,"k":"audiostart","id":19}
+{"t":549.876,"k":"audioend","id":19}
+{"t":549.876,"k":"error","id":19,"error":"no-speech","message":""}
+{"t":549.876,"k":"end","id":19}
+{"t":549.877,"k":"start","id":20}
+{"t":549.877,"k":"state","state":"listening"}
+{"t":550.026,"k":"audiostart","id":20}
+{"t":557.907,"k":"audioend","id":20}
+{"t":557.907,"k":"error","id":20,"error":"no-speech","message":""}
+{"t":557.907,"k":"end","id":20}
+{"t":557.908,"k":"start","id":21}
+{"t":557.908,"k":"state","state":"listening"}
+{"t":558.057,"k":"audiostart","id":21}
+{"t":565.937,"k":"audioend","id":21}
+{"t":565.937,"k":"error","id":21,"error":"no-speech","message":""}
+{"t":565.937,"k":"end","id":21}
+{"t":565.939,"k":"start","id":22}
+{"t":565.939,"k":"state","state":"listening"}
+{"t":566.087,"k":"audiostart","id":22}
+{"t":573.968,"k":"audioend","id":22}
+{"t":573.968,"k":"error","id":22,"error":"no-speech","message":""}
+{"t":573.968,"k":"end","id":22}
+{"t":573.969,"k":"start","id":23}
+{"t":573.969,"k":"state","state":"listening"}
+{"t":574.118,"k":"audiostart","id":23}
+{"t":581.999,"k":"audioend","id":23}
+{"t":581.999,"k":"error","id":23,"error":"no-speech","message":""}
+{"t":581.999,"k":"end","id":23}
+{"t":582,"k":"start","id":24}
+{"t":582,"k":"state","state":"listening"}
+{"t":582.149,"k":"audiostart","id":24}
+{"t":590.029,"k":"audioend","id":24}
+{"t":590.029,"k":"error","id":24,"error":"no-speech","message":""}
+{"t":590.029,"k":"end","id":24}
+{"t":590.03,"k":"start","id":25}
+{"t":590.03,"k":"state","state":"listening"}
+{"t":590.179,"k":"audiostart","id":25}
+{"t":597.526,"k":"soundstart","id":25}
+{"t":597.526,"k":"speechstart","id":25}
+{"t":597.526,"k":"result","id":25,"i":0,"n":1,"got":[[0,0.01,"we are"]]}
+{"t":597.526,"k":"words","text":"we are"}
+{"t":598.044,"k":"result","id":25,"i":0,"n":1,"got":[[0,0.9,"we are"]]}
+{"t":598.044,"k":"words","text":"we are"}
+{"t":598.303,"k":"result","id":25,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," ready"]]}
+{"t":598.303,"k":"words","text":"we are ready"}
+{"t":598.837,"k":"result","id":25,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," really"]]}
+{"t":598.837,"k":"words","text":"we are really"}
+{"t":599.128,"k":"result","id":25,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," really ready"]]}
+{"t":599.128,"k":"words","text":"we are really ready"}
+{"t":599.794,"k":"result","id":25,"i":0,"n":2,"got":[[0,0.9,"we are really"],[0,0.01," ready"]]}
+{"t":599.794,"k":"words","text":"we are really ready"}
+{"t":600.284,"k":"result","id":25,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," ready ready"]]}
+{"t":600.284,"k":"words","text":"we are ready ready"}
+{"t":600.827,"k":"result","id":25,"i":0,"n":1,"got":[[1,0.88,"we are ready ready"]]}
+{"t":600.827,"k":"words","text":"we are ready ready"}
+{"t":601.027,"k":"heard","text":"we are ready ready","conf":0.8797979354858398,"open":3.501,"early":false}
+{"t":601.848,"k":"result","id":25,"i":1,"n":2,"got":[[0,0.01," for"]]}
+{"t":601.848,"k":"words","text":"for"}
+{"t":603.048,"k":"heard","text":"for","conf":0,"open":1.2,"early":true}
+{"t":609.848,"k":"speechend","id":25}
+{"t":609.848,"k":"soundend","id":25}
+{"t":609.848,"k":"audioend","id":25}
+{"t":609.849,"k":"start","id":26}
+{"t":609.85,"k":"state","state":"listening"}
+{"t":610,"k":"audiostart","id":26}
+{"t":610.462,"k":"result","id":25,"i":1,"n":2,"got":[[0,0.01," lb"]]}
+{"t":610.992,"k":"soundstart","id":26}
+{"t":610.992,"k":"speechstart","id":26}
+{"t":611.588,"k":"end","id":25}
+{"t":611.588,"k":"heard","text":"lb","conf":0,"open":0,"early":false,"late":true}
+{"t":612.911,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"go"]]}
+{"t":612.911,"k":"words","text":"go"}
+{"t":613.354,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"full"]]}
+{"t":613.354,"k":"words","text":"full"}
+{"t":613.844,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"hold on"]]}
+{"t":613.844,"k":"words","text":"hold on"}
+{"t":614.499,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"go on time"]]}
+{"t":614.499,"k":"words","text":"go on time"}
+{"t":615.533,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"go on time or"]]}
+{"t":615.533,"k":"words","text":"go on time or"}
+{"t":615.681,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.01,"go on time"]]}
+{"t":615.681,"k":"words","text":"go on time"}
+{"t":616.023,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.9,"go on time"]]}
+{"t":616.023,"k":"words","text":"go on time"}
+{"t":616.718,"k":"result","id":26,"i":0,"n":2,"got":[[0,0.9,"go on time"],[0,0.01," no"]]}
+{"t":616.718,"k":"words","text":"go on time no"}
+{"t":617.289,"k":"result","id":26,"i":0,"n":1,"got":[[0,0.9,"go on time"]]}
+{"t":617.29,"k":"words","text":"go on time"}
+{"t":617.831,"k":"result","id":26,"i":0,"n":1,"got":[[1,0.94,"go on time"]]}
+{"t":617.831,"k":"words","text":"go on time"}
+{"t":618.031,"k":"heard","text":"go on time","conf":0.9355049133300781,"open":5.12,"early":false}
+{"t":619.822,"k":"result","id":26,"i":1,"n":2,"got":[[0,0.01," yes"]]}
+{"t":619.822,"k":"words","text":"yes"}
+{"t":620.31,"k":"result","id":26,"i":1,"n":2,"got":[[0,0.9," yes"]]}
+{"t":620.31,"k":"words","text":"yes"}
+{"t":621.022,"k":"heard","text":"yes","conf":0,"open":1.2,"early":true}
+{"t":622.068,"k":"result","id":26,"i":1,"n":2,"got":[[1,0.97," yes"]]}
+{"t":622.068,"k":"same"}
+{"t":623.549,"k":"result","id":26,"i":2,"n":3,"got":[[0,0.01," more"]]}
+{"t":623.549,"k":"words","text":"more"}
+{"t":624.749,"k":"heard","text":"more","conf":0,"open":1.201,"early":true}
+{"t":624.992,"k":"result","id":26,"i":2,"n":3,"got":[[0,0.01," more miles"]]}
+{"t":624.993,"k":"words","text":"miles"}
+{"t":626.193,"k":"heard","text":"miles","conf":0,"open":1.2,"early":true}
+{"t":626.193,"k":"speechend","id":26}
+{"t":626.193,"k":"soundend","id":26}
+{"t":626.193,"k":"audioend","id":26}
+{"t":626.194,"k":"start","id":27}
+{"t":626.194,"k":"state","state":"listening"}
+{"t":626.332,"k":"audiostart","id":27}
+{"t":627.869,"k":"end","id":26}
+{"t":628.316,"k":"soundstart","id":27}
+{"t":628.316,"k":"speechstart","id":27}
+{"t":629.221,"k":"result","id":27,"i":0,"n":1,"got":[[0,0.01,"nine"]]}
+{"t":629.221,"k":"words","text":"nine"}
+{"t":629.707,"k":"result","id":27,"i":0,"n":1,"got":[[0,0.9,"nine"]]}
+{"t":629.707,"k":"words","text":"nine"}
+{"t":630.421,"k":"heard","text":"nine","conf":0,"open":1.2,"early":true}
+{"t":632.267,"k":"result","id":27,"i":0,"n":1,"got":[[1,0.55,"nine"]]}
+{"t":632.267,"k":"same"}
+{"t":633.932,"k":"result","id":27,"i":1,"n":2,"got":[[0,0.01," eight"]]}
+{"t":633.932,"k":"words","text":"eight"}
+{"t":634.359,"k":"result","id":27,"i":1,"n":2,"got":[[0,0.01," eight r"]]}
+{"t":634.359,"k":"words","text":"eight r"}
+{"t":634.589,"k":"result","id":27,"i":1,"n":2,"got":[[0,0.01," eight rag"]]}
+{"t":634.589,"k":"words","text":"eight rag"}
+{"t":634.77,"k":"result","id":27,"i":1,"n":2,"got":[[0,0.01," eight rags"]]}
+{"t":634.77,"k":"words","text":"eight rags"}
+{"t":634.865,"k":"result","id":27,"i":1,"n":3,"got":[[0,0.9," eight"],[0,0.01," rags"]]}
+{"t":634.865,"k":"words","text":"eight rags"}
+{"t":635.092,"k":"result","id":27,"i":1,"n":2,"got":[[0,0.9," eight rags"]]}
+{"t":635.092,"k":"words","text":"eight rags"}
+{"t":635.97,"k":"heard","text":"eight rags","conf":0,"open":2.038,"early":true}
+{"t":637.081,"k":"result","id":27,"i":1,"n":2,"got":[[1,0.92," eight rags"]]}
+{"t":637.081,"k":"same"}
+{"t":640.21,"k":"result","id":27,"i":2,"n":3,"got":[[0,0.01," we"]]}
+{"t":640.21,"k":"words","text":"we"}
+{"t":640.571,"k":"result","id":27,"i":2,"n":3,"got":[[0,0.01," we are"]]}
+{"t":640.571,"k":"words","text":"we are"}
+{"t":641.325,"k":"result","id":27,"i":2,"n":3,"got":[[0,0.01," we are rude"]]}
+{"t":641.325,"k":"words","text":"we are rude"}
+{"t":642.525,"k":"heard","text":"we are rude","conf":0,"open":2.315,"early":true}
+{"t":643.675,"k":"result","id":27,"i":2,"n":3,"got":[[0,0.01," we are rude"]]}
+{"t":643.676,"k":"same"}
+{"t":644.275,"k":"result","id":27,"i":2,"n":3,"got":[[0,0.9," we are rude"]]}
+{"t":644.275,"k":"same"}
+{"t":648.478,"k":"result","id":27,"i":2,"n":3,"got":[[1,0.77," we are rude"]]}
+{"t":648.478,"k":"same"}
+{"t":653.673,"k":"result","id":27,"i":3,"n":4,"got":[[0,0.01," go"]]}
+{"t":653.673,"k":"words","text":"go"}
+{"t":653.962,"k":"result","id":27,"i":3,"n":4,"got":[[0,0.9," go"]]}
+{"t":653.963,"k":"words","text":"go"}
+{"t":654.873,"k":"heard","text":"go","conf":0,"open":1.2,"early":true}
+{"t":661.676,"k":"result","id":27,"i":3,"n":4,"got":[[0,0.01," we"]]}
+{"t":661.676,"k":"words","text":"we"}
+{"t":661.909,"k":"result","id":27,"i":3,"n":4,"got":[[0,0.01," we are"]]}
+{"t":661.909,"k":"words","text":"we are"}
+{"t":662.349,"k":"result","id":27,"i":3,"n":4,"got":[[0,0.01," we are ready"]]}
+{"t":662.349,"k":"words","text":"we are ready"}
+{"t":662.51,"k":"result","id":27,"i":3,"n":5,"got":[[0,0.9," we"],[0,0.01," are ready"]]}
+{"t":662.51,"k":"words","text":"we are ready"}
+{"t":662.771,"k":"result","id":27,"i":3,"n":5,"got":[[0,0.9," we are"],[0,0.01," ready"]]}
+{"t":662.771,"k":"words","text":"we are ready"}
+{"t":663.05,"k":"heard","text":"we are ready","conf":0,"open":1.374,"early":true}
+{"t":663.051,"k":"speechend","id":27}
+{"t":663.051,"k":"soundend","id":27}
+{"t":663.051,"k":"audioend","id":27}
+{"t":663.053,"k":"start","id":28}
+{"t":663.053,"k":"state","state":"listening"}
+{"t":663.177,"k":"result","id":27,"i":3,"n":5,"got":[[0,0.9," we are"],[0,0.01," really"]]}
+{"t":663.206,"k":"audiostart","id":28}
+{"t":663.275,"k":"result","id":27,"i":3,"n":5,"got":[[0,0.9," we are"],[0,0.01," ready"]]}
+{"t":663.874,"k":"result","id":27,"i":3,"n":4,"got":[[1,0.88," we are ready"]]}
+{"t":663.874,"k":"heard","text":"we are ready","conf":0.8789919018745422,"open":0,"early":false,"late":true}
+{"t":663.874,"k":"end","id":27}
+{"t":664.891,"k":"soundstart","id":28}
+{"t":664.891,"k":"speechstart","id":28}
+{"t":666.08,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"4"]]}
+{"t":666.08,"k":"words","text":"4"}
+{"t":666.335,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"more"]]}
+{"t":666.335,"k":"words","text":"more"}
+{"t":666.734,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"more miles"]]}
+{"t":666.734,"k":"words","text":"more miles"}
+{"t":666.941,"k":"result","id":28,"i":0,"n":2,"got":[[0,0.9,"more"],[0,0.01," miles"]]}
+{"t":666.941,"k":"words","text":"more miles"}
+{"t":667.134,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"4 Mile"]]}
+{"t":667.134,"k":"words","text":"4 Mile"}
+{"t":667.27,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"more miles on"]]}
+{"t":667.27,"k":"words","text":"more miles on"}
+{"t":667.929,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"more miles on a"]]}
+{"t":667.929,"k":"words","text":"more miles on a"}
+{"t":668.101,"k":"result","id":28,"i":0,"n":2,"got":[[0,0.9,"more miles on"],[0,0.01," a"]]}
+{"t":668.101,"k":"words","text":"more miles on a"}
+{"t":668.264,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.9,"more miles"]]}
+{"t":668.264,"k":"words","text":"more miles"}
+{"t":668.417,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"4 Mile"]]}
+{"t":668.417,"k":"words","text":"4 Mile"}
+{"t":668.561,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"4 Mile Road"]]}
+{"t":668.561,"k":"words","text":"4 Mile Road"}
+{"t":669.016,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.01,"more miles"]]}
+{"t":669.016,"k":"words","text":"more miles"}
+{"t":669.794,"k":"result","id":28,"i":0,"n":1,"got":[[0,0.9,"more miles"]]}
+{"t":669.794,"k":"words","text":"more miles"}
+{"t":670.216,"k":"heard","text":"more miles","conf":0,"open":4.136,"early":true}
+{"t":671.576,"k":"result","id":28,"i":0,"n":1,"got":[[1,0.71,"more miles"]]}
+{"t":671.576,"k":"same"}
+{"t":674.619,"k":"result","id":28,"i":1,"n":2,"got":[[0,0.01," six"]]}
+{"t":674.619,"k":"words","text":"six"}
+{"t":674.74,"k":"result","id":28,"i":1,"n":2,"got":[[1,0.69," six"]]}
+{"t":674.74,"k":"words","text":"six"}
+{"t":674.94,"k":"heard","text":"six","conf":0.6859490275382996,"open":0.321,"early":false}
+{"t":677.944,"k":"result","id":28,"i":2,"n":3,"got":[[0,0.01," on"]]}
+{"t":677.944,"k":"words","text":"on"}
+{"t":679.144,"k":"heard","text":"on","conf":0,"open":1.2,"early":true}
+{"t":679.331,"k":"result","id":28,"i":2,"n":3,"got":[[0,0.01," on time"]]}
+{"t":679.331,"k":"words","text":"time"}
+{"t":679.751,"k":"result","id":28,"i":2,"n":3,"got":[[0,0.01," feet"]]}
+{"t":679.751,"k":"words","text":"feet"}
+{"t":680.951,"k":"heard","text":"feet","conf":0,"open":1.62,"early":true}
+{"t":680.951,"k":"speechend","id":28}
+{"t":680.951,"k":"soundend","id":28}
+{"t":680.951,"k":"audioend","id":28}
+{"t":680.952,"k":"start","id":29}
+{"t":680.952,"k":"state","state":"listening"}
+{"t":681.102,"k":"audiostart","id":29}
+{"t":681.123,"k":"result","id":28,"i":2,"n":3,"got":[[0,0.9," feet"]]}
+{"t":682.463,"k":"result","id":28,"i":2,"n":3,"got":[[1,0.94," feet"]]}
+{"t":682.463,"k":"end","id":28}
+{"t":683.169,"k":"soundstart","id":29}
+{"t":683.169,"k":"speechstart","id":29}
+{"t":683.169,"k":"result","id":29,"i":0,"n":1,"got":[[0,0.01,"we"]]}
+{"t":683.169,"k":"words","text":"we"}
+{"t":683.459,"k":"result","id":29,"i":0,"n":1,"got":[[0,0.01,"we are"]]}
+{"t":683.459,"k":"words","text":"we are"}
+{"t":683.899,"k":"result","id":29,"i":0,"n":2,"got":[[0,0.9,"we"],[0,0.01," are"]]}
+{"t":683.899,"k":"words","text":"we are"}
+{"t":683.982,"k":"result","id":29,"i":0,"n":2,"got":[[0,0.9,"we"],[0,0.01," are ready"]]}
+{"t":683.982,"k":"words","text":"we are ready"}
+{"t":684.155,"k":"result","id":29,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," ready"]]}
+{"t":684.155,"k":"words","text":"we are ready"}
+{"t":684.655,"k":"result","id":29,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," really"]]}
+{"t":684.655,"k":"words","text":"we are really"}
+{"t":685.215,"k":"result","id":29,"i":0,"n":2,"got":[[0,0.9,"we are"],[0,0.01," ready"]]}
+{"t":685.215,"k":"words","text":"we are ready"}
+{"t":685.837,"k":"result","id":29,"i":0,"n":1,"got":[[0,0.9,"we are ready"]]}
+{"t":685.837,"k":"words","text":"we are ready"}
+{"t":686.122,"k":"result","id":29,"i":0,"n":1,"got":[[1,0.94,"we are ready"]]}
+{"t":686.122,"k":"words","text":"we are ready"}
+{"t":686.322,"k":"heard","text":"we are ready","conf":0.9404099583625793,"open":3.153,"early":false}
+{"t":687.509,"k":"result","id":29,"i":1,"n":2,"got":[[0,0.01," for"]]}
+{"t":687.509,"k":"words","text":"for"}
+{"t":688.329,"k":"result","id":29,"i":1,"n":2,"got":[[0,0.01," more"]]}
+{"t":688.329,"k":"words","text":"more"}
+{"t":689.529,"k":"heard","text":"more","conf":0,"open":2.02,"early":true}
+{"t":694.281,"k":"result","id":29,"i":1,"n":2,"got":[[0,0.01," no no"]]}
+{"t":694.281,"k":"words","text":"no no"}
+{"t":694.863,"k":"result","id":29,"i":1,"n":2,"got":[[0,0.9," no no"]]}
+{"t":694.863,"k":"words","text":"no no"}
+{"t":695.481,"k":"heard","text":"no no","conf":0,"open":1.2,"early":true}
+{"t":702.075,"k":"result","id":29,"i":1,"n":3,"got":[[0,0.9," no no"],[0,0.01," Daddy"]]}
+{"t":702.076,"k":"words","text":"Daddy"}
+{"t":702.776,"k":"heard","text":"Daddy","conf":0,"open":0.701,"early":true}
+{"t":702.776,"k":"speechend","id":29}
+{"t":702.776,"k":"soundend","id":29}
+{"t":702.776,"k":"audioend","id":29}
+{"t":702.777,"k":"start","id":30}
+{"t":702.777,"k":"state","state":"listening"}
+{"t":702.779,"k":"result","id":29,"i":1,"n":2,"got":[[0,0.9," no no Daddy"]]}
+{"t":702.907,"k":"audiostart","id":30}
+{"t":703.74,"k":"soundstart","id":30}
+{"t":703.74,"k":"speechstart","id":30}
+{"t":703.74,"k":"result","id":30,"i":0,"n":1,"got":[[0,0.01,"yes"]]}
+{"t":703.74,"k":"words","text":"yes"}
+{"t":703.802,"k":"result","id":29,"i":1,"n":2,"got":[[1,0.94," no no Daddy"]]}
+{"t":703.802,"k":"end","id":29}
+{"t":704.459,"k":"result","id":30,"i":0,"n":1,"got":[[0,0.9,"yes"]]}
+{"t":704.459,"k":"words","text":"yes"}
+{"t":704.941,"k":"heard","text":"yes","conf":0,"open":1.2,"early":true}
+{"t":707.337,"k":"result","id":30,"i":0,"n":1,"got":[[1,0.94,"yes"]]}
+{"t":707.337,"k":"same"}
+{"t":709.2,"k":"result","id":30,"i":1,"n":2,"got":[[0,0.01," nice"]]}
+{"t":709.2,"k":"words","text":"nice"}
+{"t":709.814,"k":"result","id":30,"i":1,"n":2,"got":[[0,0.01," tonight"]]}
+{"t":709.814,"k":"words","text":"tonight"}
+{"t":710.359,"k":"result","id":30,"i":1,"n":2,"got":[[0,0.9," tonight"]]}
+{"t":710.359,"k":"words","text":"tonight"}
+{"t":711.014,"k":"heard","text":"tonight","conf":0,"open":1.814,"early":true}
+{"t":712.652,"k":"result","id":30,"i":1,"n":2,"got":[[1,0.89," tonight"]]}
+{"t":712.653,"k":"same"}
+{"t":719.08,"k":"result","id":30,"i":2,"n":3,"got":[[0,0.01," I"]]}
+{"t":719.08,"k":"words","text":"I"}
+{"t":719.32,"k":"result","id":30,"i":2,"n":3,"got":[[0,0.01," I got"]]}
+{"t":719.32,"k":"words","text":"I got"}
+{"t":720.52,"k":"heard","text":"I got","conf":0,"open":1.44,"early":true}
+{"t":724.819,"k":"result","id":30,"i":2,"n":3,"got":[[0,0.01," too"]]}
+{"t":724.819,"k":"words","text":"too"}
+{"t":725.364,"k":"result","id":30,"i":2,"n":3,"got":[[0,0.9," too"]]}
+{"t":725.364,"k":"words","text":"too"}
+{"t":726.019,"k":"heard","text":"too","conf":0,"open":1.2,"early":true}
+{"t":728.84,"k":"result","id":30,"i":2,"n":3,"got":[[1,0.7," too"]]}
+{"t":728.84,"k":"same"}
+{"t":730.092,"k":"result","id":30,"i":3,"n":4,"got":[[0,0.01," boys"]]}
+{"t":730.093,"k":"words","text":"boys"}
+{"t":730.192,"k":"result","id":30,"i":3,"n":4,"got":[[0,0.01," boys"]]}
+{"t":730.192,"k":"words","text":"boys"}
+{"t":730.747,"k":"result","id":30,"i":3,"n":4,"got":[[0,0.9," boys"]]}
+{"t":730.747,"k":"words","text":"boys"}
+{"t":731.293,"k":"heard","text":"boys","conf":0,"open":1.201,"early":true}
+{"t":734.229,"k":"result","id":30,"i":3,"n":4,"got":[[1,0.71," boys"]]}
+{"t":734.229,"k":"same"}
+{"t":735.457,"k":"result","id":30,"i":4,"n":5,"got":[[0,0.01," done"]]}
+{"t":735.458,"k":"words","text":"done"}
+{"t":736.054,"k":"result","id":30,"i":4,"n":5,"got":[[0,0.9," done"]]}
+{"t":736.054,"k":"words","text":"done"}
+{"t":736.658,"k":"heard","text":"done","conf":0,"open":1.201,"early":true}
+{"t":739.256,"k":"result","id":30,"i":4,"n":5,"got":[[1,0.97," done"]]}
+{"t":739.256,"k":"same"}
+{"t":740.983,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.01," don't you"]]}
+{"t":740.983,"k":"words","text":"don't you"}
+{"t":741.165,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.01," gone"]]}
+{"t":741.165,"k":"words","text":"gone"}
+{"t":741.741,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.9," gone"]]}
+{"t":741.741,"k":"words","text":"gone"}
+{"t":741.892,"k":"result","id":30,"i":5,"n":7,"got":[[0,0.9," gone"],[0,0.01," on"]]}
+{"t":741.892,"k":"words","text":"gone on"}
+{"t":743.092,"k":"heard","text":"gone on","conf":0,"open":2.109,"early":true}
+{"t":743.469,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.01," gone on time or another"]]}
+{"t":743.47,"k":"words","text":"time or another"}
+{"t":743.776,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.01," gone on time or another one"]]}
+{"t":743.776,"k":"words","text":"time or another one"}
+{"t":743.869,"k":"result","id":30,"i":5,"n":7,"got":[[0,0.9," gone on time or another"],[0,0.01," one"]]}
+{"t":743.869,"k":"words","text":"time or another one"}
+{"t":744.252,"k":"result","id":30,"i":5,"n":6,"got":[[0,0.9," gone on time or another one"]]}
+{"t":744.252,"k":"words","text":"time or another one"}
+{"t":744.257,"k":"result","id":30,"i":5,"n":6,"got":[[1,0.81," another one"]]}
+{"t":744.257,"k":"words","text":"another one"}
+{"t":744.457,"k":"heard","text":"another one","conf":0.8149520754814148,"open":0.987,"early":false}
+{"t":746.858,"k":"result","id":30,"i":6,"n":7,"got":[[0,0.01," oh"]]}
+{"t":746.858,"k":"words","text":"oh"}
+{"t":747.526,"k":"result","id":30,"i":6,"n":7,"got":[[0,0.01," we"]]}
+{"t":747.526,"k":"words","text":"we"}
+{"t":748.253,"k":"result","id":30,"i":6,"n":7,"got":[[0,0.01," we are"]]}
+{"t":748.254,"k":"words","text":"we are"}
+{"t":748.517,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we"],[0,0.01," are"]]}
+{"t":748.517,"k":"words","text":"we are"}
+{"t":749.421,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we"],[0,0.01," are ready"]]}
+{"t":749.421,"k":"words","text":"we are ready"}
+{"t":749.659,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are"],[0,0.01," ready"]]}
+{"t":749.659,"k":"words","text":"we are ready"}
+{"t":750.621,"k":"heard","text":"we are ready","conf":0,"open":3.763,"early":true}
+{"t":750.664,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are"],[0,0.01," ready ready"]]}
+{"t":750.664,"k":"words","text":"ready"}
+{"t":751.135,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are ready"],[0,0.01," ready"]]}
+{"t":751.135,"k":"words","text":"ready"}
+{"t":751.864,"k":"heard","text":"ready","conf":0,"open":1.2,"early":true}
+{"t":752.082,"k":"result","id":30,"i":6,"n":7,"got":[[0,0.9," we are ready ready"]]}
+{"t":752.082,"k":"same"}
+{"t":752.101,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are ready ready"],[0,0.01," to"]]}
+{"t":752.101,"k":"words","text":"to"}
+{"t":752.868,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are ready ready"],[0,0.01," to go"]]}
+{"t":752.868,"k":"words","text":"to go"}
+{"t":753.11,"k":"result","id":30,"i":6,"n":8,"got":[[0,0.9," we are ready ready to"],[0,0.01," go"]]}
+{"t":753.11,"k":"words","text":"to go"}
+{"t":753.696,"k":"result","id":30,"i":6,"n":7,"got":[[0,0.9," we are ready ready to go"]]}
+{"t":753.696,"k":"words","text":"to go"}
+{"t":754.014,"k":"result","id":30,"i":6,"n":7,"got":[[1,0.9," we are ready ready to go"]]}
+{"t":754.014,"k":"words","text":"to go"}
+{"t":754.214,"k":"heard","text":"to go","conf":0.9021305441856384,"open":2.113,"early":false}
+{"t":755.218,"k":"result","id":30,"i":7,"n":8,"got":[[0,0.01," more"]]}
+{"t":755.218,"k":"words","text":"more"}
+{"t":756.418,"k":"heard","text":"more","conf":0,"open":1.2,"early":true}
+{"t":756.431,"k":"result","id":30,"i":7,"n":8,"got":[[0,0.01," more miles"]]}
+{"t":756.431,"k":"words","text":"miles"}
+{"t":756.639,"k":"result","id":30,"i":7,"n":9,"got":[[0,0.9," more"],[0,0.01," miles"]]}
+{"t":756.639,"k":"words","text":"miles"}
+{"t":757.333,"k":"result","id":30,"i":7,"n":9,"got":[[0,0.9," more"],[0,0.01," miles on"]]}
+{"t":757.334,"k":"words","text":"miles on"}
+{"t":758.208,"k":"result","id":30,"i":7,"n":9,"got":[[0,0.9," more miles"],[0,0.01," on"]]}
+{"t":758.208,"k":"words","text":"miles on"}
+{"t":758.534,"k":"heard","text":"miles on","conf":0,"open":2.103,"early":true}
+{"t":758.534,"k":"speechend","id":30}
+{"t":758.534,"k":"soundend","id":30}
+{"t":758.534,"k":"audioend","id":30}
+{"t":758.535,"k":"start","id":31}
+{"t":758.535,"k":"state","state":"listening"}
+{"t":758.672,"k":"audiostart","id":31}
+{"t":758.957,"k":"result","id":30,"i":7,"n":8,"got":[[0,0.9," more miles"]]}
+{"t":759.575,"k":"soundstart","id":31}
+{"t":759.575,"k":"speechstart","id":31}
+{"t":760.58,"k":"result","id":30,"i":7,"n":8,"got":[[0,0.01," 4 miles"]]}
+{"t":761.343,"k":"result","id":30,"i":7,"n":8,"got":[[0,0.9," 4 miles"]]}
+{"t":761.861,"k":"result","id":30,"i":7,"n":8,"got":[[1,0.84," 4 miles"]]}
+{"t":761.862,"k":"end","id":30}
+{"t":761.947,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.01,"no"]]}
+{"t":761.947,"k":"words","text":"no"}
+{"t":762.54,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.01,"Stone Cold"]]}
+{"t":762.54,"k":"words","text":"Stone Cold"}
+{"t":763.16,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.01,"no no"]]}
+{"t":763.16,"k":"words","text":"no no"}
+{"t":763.425,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.01,"stone cold on"]]}
+{"t":763.425,"k":"words","text":"stone cold on"}
+{"t":764.019,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.01,"stone cold on time"]]}
+{"t":764.019,"k":"words","text":"stone cold on time"}
+{"t":764.524,"k":"result","id":31,"i":0,"n":2,"got":[[0,0.9,"stone cold on"],[0,0.01," time"]]}
+{"t":764.524,"k":"words","text":"stone cold on time"}
+{"t":764.856,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.9,"stone cold on time"]]}
+{"t":764.856,"k":"words","text":"stone cold on time"}
+{"t":764.955,"k":"result","id":31,"i":0,"n":2,"got":[[0,0.9,"stone cold on time"],[0,0.01," for"]]}
+{"t":764.955,"k":"words","text":"stone cold on time for"}
+{"t":765.273,"k":"result","id":31,"i":0,"n":2,"got":[[0,0.9,"stone cold on time"],[0,0.01," for another"]]}
+{"t":765.273,"k":"words","text":"stone cold on time for another"}
+{"t":765.385,"k":"result","id":31,"i":0,"n":2,"got":[[0,0.9,"stone cold on time for"],[0,0.01," another"]]}
+{"t":765.385,"k":"words","text":"stone cold on time for another"}
+{"t":765.454,"k":"result","id":31,"i":0,"n":1,"got":[[0,0.9,"stone cold on time for another"]]}
+{"t":765.454,"k":"words","text":"stone cold on time for another"}
+{"t":765.65,"k":"result","id":31,"i":0,"n":2,"got":[[0,0.9,"stone cold on time for another"],[0,0.01," one"]]}
+{"t":765.65,"k":"words","text":"stone cold on time for another one"}
+{"t":765.818,"k":"result","id":31,"i":0,"n":1,"got":[[1,0.86,"stone cold on time for another one"]]}
+{"t":765.818,"k":"words","text":"stone cold on time for another one"}
+{"t":766.018,"k":"heard","text":"stone cold on time for another one","conf":0.8557068705558777,"open":4.071,"early":false}
+{"t":768.227,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," oh"]]}
+{"t":768.227,"k":"words","text":"oh"}
+{"t":768.766,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," oh"]]}
+{"t":768.766,"k":"words","text":"oh"}
+{"t":768.826,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," we"]]}
+{"t":768.826,"k":"words","text":"we"}
+{"t":769.658,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," oh we are"]]}
+{"t":769.658,"k":"words","text":"oh we are"}
+{"t":769.841,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," we are"]]}
+{"t":769.841,"k":"words","text":"we are"}
+{"t":770.19,"k":"result","id":31,"i":1,"n":2,"got":[[0,0.01," we are ready"]]}
+{"t":770.19,"k":"words","text":"we are ready"}
+{"t":771.002,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," ready"]]}
+{"t":771.002,"k":"words","text":"we are ready"}
+{"t":771.39,"k":"heard","text":"we are ready","conf":0,"open":3.163,"early":true}
+{"t":771.506,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we"],[0,0.01," already"]]}
+{"t":771.506,"k":"same"}
+{"t":771.751,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we"],[0,0.01," are ready ready"]]}
+{"t":771.751,"k":"words","text":"ready"}
+{"t":772.743,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we"],[0,0.01," are ready ready to"]]}
+{"t":772.743,"k":"words","text":"ready to"}
+{"t":772.92,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we are ready ready"],[0,0.01," to"]]}
+{"t":772.92,"k":"words","text":"ready to"}
+{"t":773.187,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we are ready ready"],[0,0.01," to go"]]}
+{"t":773.188,"k":"words","text":"ready to go"}
+{"t":773.676,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we are ready ready to"],[0,0.01," go"]]}
+{"t":773.676,"k":"words","text":"ready to go"}
+{"t":774.243,"k":"result","id":31,"i":1,"n":3,"got":[[0,0.9," we are ready ready to"],[0,0.01," play"]]}
+{"t":774.243,"k":"words","text":"ready to play"}
+{"t":774.386,"k":"result","id":31,"i":1,"n":2,"got":[[1,0.9," we are ready ready to play"]]}
+{"t":774.386,"k":"words","text":"ready to play"}
+{"t":774.587,"k":"heard","text":"ready to play","conf":0.8980072140693665,"open":2.835,"early":false}
+{"t":775.507,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.01," for"]]}
+{"t":775.507,"k":"words","text":"for"}
+{"t":776.495,"k":"result","id":31,"i":2,"n":4,"got":[[0,0.9," for"],[0,0.01," miles"]]}
+{"t":776.495,"k":"words","text":"for miles"}
+{"t":777.695,"k":"heard","text":"for miles","conf":0,"open":2.188,"early":true}
+{"t":777.748,"k":"result","id":31,"i":2,"n":4,"got":[[0,0.9," for"],[0,0.01," miles on"]]}
+{"t":777.748,"k":"words","text":"on"}
+{"t":778.637,"k":"result","id":31,"i":2,"n":4,"got":[[0,0.9," for miles"],[0,0.01," on"]]}
+{"t":778.637,"k":"words","text":"on"}
+{"t":778.948,"k":"heard","text":"on","conf":0,"open":1.2,"early":true}
+{"t":778.948,"k":"speechend","id":31}
+{"t":778.948,"k":"soundend","id":31}
+{"t":778.948,"k":"audioend","id":31}
+{"t":778.949,"k":"start","id":32}
+{"t":778.949,"k":"state","state":"listening"}
+{"t":778.972,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.9," for"]]}
+{"t":779.095,"k":"audiostart","id":32}
+{"t":779.521,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.01," more days"]]}
+{"t":780.542,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.01," for"]]}
+{"t":780.873,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.01," for Road"]]}
+{"t":780.99,"k":"soundstart","id":32}
+{"t":780.99,"k":"speechstart","id":32}
+{"t":781.455,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.01," more days"]]}
+{"t":781.986,"k":"result","id":31,"i":2,"n":3,"got":[[0,0.9," more days"]]}
+{"t":782.207,"k":"result","id":31,"i":2,"n":3,"got":[[1,0.87," more days"]]}
+{"t":782.207,"k":"heard","text":"more days","conf":0.8668805360794067,"open":0,"early":false,"late":true}
+{"t":782.207,"k":"end","id":31}
+{"t":784.358,"k":"result","id":32,"i":0,"n":1,"got":[[0,0.01,"no"]]}
+{"t":784.358,"k":"words","text":"no"}
+{"t":785.055,"k":"result","id":32,"i":0,"n":1,"got":[[0,0.01,"no no"]]}
+{"t":785.055,"k":"words","text":"no no"}
+{"t":785.504,"k":"result","id":32,"i":0,"n":1,"got":[[0,0.01,"hold on"]]}
+{"t":785.504,"k":"words","text":"hold on"}
+{"t":786.704,"k":"heard","text":"hold on","conf":0,"open":2.346,"early":true}
+{"t":787.099,"k":"result","id":32,"i":0,"n":1,"got":[[0,0.01,"hold on Tire"]]}
+{"t":787.099,"k":"words","text":"Tire"}
+{"t":787.408,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on"],[0,0.01," time"]]}
+{"t":787.408,"k":"words","text":"time"}
+{"t":787.743,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on"],[0,0.01," tired"]]}
+{"t":787.743,"k":"words","text":"tired"}
+{"t":788.29,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on"],[0,0.01," tired or"]]}
+{"t":788.29,"k":"words","text":"tired or"}
+{"t":788.712,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on tired"],[0,0.01," or another"]]}
+{"t":788.712,"k":"words","text":"tired or another"}
+{"t":788.845,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on tired or"],[0,0.01," another"]]}
+{"t":788.845,"k":"words","text":"tired or another"}
+{"t":789.071,"k":"result","id":32,"i":0,"n":1,"got":[[0,0.9,"hold on tired or another"]]}
+{"t":789.071,"k":"words","text":"tired or another"}
+{"t":789.09,"k":"result","id":32,"i":0,"n":2,"got":[[0,0.9,"hold on tired or another"],[0,0.01," one"]]}
+{"t":789.09,"k":"words","text":"tired or another one"}
+{"t":789.297,"k":"result","id":32,"i":0,"n":1,"got":[[1,0.9,"hold on tired or another one"]]}
+{"t":789.297,"k":"words","text":"tired or another one"}
+{"t":789.497,"k":"heard","text":"tired or another one","conf":0.8958023190498352,"open":2.398,"early":false}
+{"t":790.459,"k":"result","id":32,"i":1,"n":2,"got":[[0,0.01," we"]]}
+{"t":790.459,"k":"words","text":"we"}
+{"t":790.68,"k":"result","id":32,"i":1,"n":2,"got":[[0,0.01," we are"]]}
+{"t":790.68,"k":"words","text":"we are"}
+{"t":791.324,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we"],[0,0.01," are"]]}
+{"t":791.324,"k":"words","text":"we are"}
+{"t":791.58,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we"],[0,0.01," are ready"]]}
+{"t":791.58,"k":"words","text":"we are ready"}
+{"t":791.943,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," ready"]]}
+{"t":791.943,"k":"words","text":"we are ready"}
+{"t":792.78,"k":"heard","text":"we are ready","conf":0,"open":2.321,"early":true}
+{"t":793.539,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," ready we're"]]}
+{"t":793.539,"k":"words","text":"we're"}
+{"t":793.983,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are ready"],[0,0.01," we're ready"]]}
+{"t":793.983,"k":"words","text":"we're ready"}
+{"t":795.183,"k":"heard","text":"we're ready","conf":0,"open":1.644,"early":true}
+{"t":795.979,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," already ready"]]}
+{"t":795.979,"k":"same"}
+{"t":796.264,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," ready we're ready to"]]}
+{"t":796.265,"k":"words","text":"to"}
+{"t":796.979,"k":"result","id":32,"i":1,"n":3,"got":[[0,0.9," we are"],[0,0.01," already ready"]]}
+{"t":796.979,"k":"same"}
+{"t":797.328,"k":"result","id":32,"i":1,"n":2,"got":[[0,0.9," we are already ready"]]}
+{"t":797.329,"k":"same"}
+{"t":797.357,"k":"result","id":32,"i":1,"n":2,"got":[[1,0.9," we are already ready"]]}
+{"t":797.357,"k":"same"}
+{"t":798.773,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.01," for"]]}
+{"t":798.773,"k":"words","text":"for"}
+{"t":799.973,"k":"heard","text":"for","conf":0,"open":3.709,"early":true}
+{"t":800.728,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.9," for"]]}
+{"t":800.728,"k":"same"}
+{"t":807.675,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.01," is"]]}
+{"t":807.675,"k":"words","text":"is"}
+{"t":808.375,"k":"heard","text":"is","conf":0,"open":0.7,"early":true}
+{"t":808.376,"k":"speechend","id":32}
+{"t":808.376,"k":"soundend","id":32}
+{"t":808.376,"k":"audioend","id":32}
+{"t":808.377,"k":"start","id":33}
+{"t":808.377,"k":"state","state":"listening"}
+{"t":808.609,"k":"audiostart","id":33}
+{"t":809.842,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.01," is long"]]}
+{"t":810.399,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.01," is long"]]}
+{"t":813.344,"k":"result","id":32,"i":2,"n":3,"got":[[0,0.01," to"]]}
