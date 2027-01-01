@@ -35,6 +35,7 @@ export function handsOver(text) {
   const last = sentences(text.trim()).at(-1) ?? '', w = words(last).join(' ');
   if (END.test(w)) return 'end';
   if (HAND.test(w) || /\bover to you(?: claude)?$/.test(w)) return 'said';
+  if (/\bwhat do you think(?: claude)?$/.test(w)) return 'asked'; // the one he ends on most, and the listener's question mark comes and goes
   return last.endsWith('?') && last.split(/[,;:]\s+/).some((part) => TO_YOU.test(words(part).join(' ').replace(new RegExp(`^${LEAD}`), ''))) ? 'asked' : null;
 }
 

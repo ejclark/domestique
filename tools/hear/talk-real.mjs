@@ -47,11 +47,13 @@ if (!url) {
   home = await serve(site);
   url = home.url;
 }
+let last = null;
 const browser = await launch(findChrome()), bad = [], check = (ok, what) => { console.log(ok ? 'yes ' : 'NO  ', what); if (!ok) bad.push(what); };
 try {
   const p = await (await Cdp.open(browser.ws)).page(MAC_LAPTOP);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${CLAUDE}\n${ROOM}\nif (location.protocol.startsWith('http')) localStorage.setItem('ride-coach:claude', 'sk-ant-api03-made-up');` });
   await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  last = () => p.evaluate('LOG');
   const shot = async (n) => writeFileSync(join(out, `${n}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
   const state = (...s) => `${JSON.stringify(['stopped', ...s])}.includes(document.documentElement.dataset.state)`, whose = (s) => `document.documentElement.dataset.whose === '${s}'`, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   await p.go(`${url}how-said-talk.html`);
@@ -103,5 +105,5 @@ try {
   check(!p.errors.length, `no errors ${p.errors.join('; ')}`);
   writeFileSync(join(out, 'talks.json'), JSON.stringify(talks, null, 1));
   for (const t of talks) console.log(JSON.stringify({ coin: t.coin, ms: t.ms, sent: t.sent }, null, 1));
-} catch (err) { bad.push(err.message); console.log('STOPPED', err.message); } finally { await browser.stop(); home?.close(); }
+} catch (err) { bad.push(err.message); console.log('STOPPED', err.message); writeFileSync(join(out, 'stopped.json'), JSON.stringify(await last?.().catch(() => null), null, 1)); } finally { await browser.stop(); home?.close(); }
 if (bad.length) { console.log(`\n${bad.length} not right`); process.exit(1); }
