@@ -49,9 +49,9 @@ export function backTo(s: import('./session.ts').Session) {
 }
 
 /** The weight each lift's sets to come stand at. */
-const weights = (steps: Loose[]): Record<string, number> => Object.fromEntries(steps.filter((x) => x.kind === 'work').map((x) => [x.ex, x.weight]));
+const weights = (steps: {kind: string, ex: string, weight: number}[]): Record<string, number> => Object.fromEntries(steps.filter((x) => x.kind === 'work').map((x) => [x.ex, x.weight]));
 /** The one set whose weight this step back put right, for the words: none when no weight moved. */
-function changed(s: import('./session.ts').Session, stood: Record<string, number>): {weighs?: Loose} {
+function changed(s: import('./session.ts').Session, stood: Record<string, number>): {weighs?: (typeof s.steps)[number]} {
   const weighs = s.steps.findLast((x) => x.kind === 'work' && stood[x.ex] !== undefined && x.weight !== stood[x.ex]);
   return weighs ? { weighs } : {};
 }
