@@ -1,0 +1,21 @@
+ok  seen: one view says push, the others hold
+ok  seen: a dash turned into nought
+NO  seen: one view's clock behind   it said: 12 where the views don't agree:
+on target: a time left on overview, dial, lap, workout, data alone
+a hair under the target: a time left on overview, dial, lap, workout, data alone
+far over: a time left on overview, dial, lap, workout, data alone
+between two seconds, 1: a time left on overview, dial, lap, workout, data alone
+between two seconds, 2: a time left on overview, dial, lap, workout, data alone
+between two seconds, 3: a time left on overview, dial, lap, workout, data alone
+a strap off the skin: a time left on overview, dial, lap, workout, data alone
+the strap quiet: a time left on overview, dial, lap, workout, data alone
+the strap back: a time left on overview, dial, lap, workout, data alone
+the phone slept a minute: a time left on overview, dial, lap, workout, data alone
+the phone's clock went back: a time left on overview, dial, lap, workout, data alone
+the pedals quiet: a time left on overview, dial, lap, workout, data alone
+ok  quiet: other words over the clock
+ok  quiet: another color
+ok  seen: a number of its own
+4 faults and 2 harmless changes, 1 wrong
+(node:2789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
