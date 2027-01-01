@@ -155,7 +155,7 @@ test('Q: What can be read from my laptop? The app, and nothing hidden or outside
   const s = await serve({ root });
   for (const p of ['/.git/config', '/../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/src/..%2f..%2fetc/passwd', '/src/out.txt', '/tools/local/serve.mjs', '/sw.js', '/package', '//evil/x.js']) assert.equal((await s.send('GET', p)).status, 404, p);
   assert.equal((await s.send('GET', '/', { headers: { host: `127.0.0.1:${s.port}` } })).headers.location, `http://localhost:${s.port}/`, 'one address, so lifts are always saved in one place');
-  const page = (await s.send('GET', '/strength.html?day=easy')).text;
+  const page = (await s.send('GET', '/strength.html?look=easy')).text;
   assert.ok(page.includes(`<meta name="coach-laptop" content="${s.local.mark}">`));
   s.stop();
   assert.equal(appPath('/src/strength/main.js?v=2'), 'src/strength/main.js');

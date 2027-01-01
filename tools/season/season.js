@@ -136,7 +136,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   const rows = shelf();
   const body = new Body(who, R);
   if (store.setUsual) store.setUsual(who.told ? Object.fromEntries(Object.entries(body.usual(R.ASKED)).map(([ex, w]) => [ex, R.atOrBelow(R.EXERCISES[ex], store.kit, w)])) : {}, at(-1)); // asked once, before the first workout; "I don't know" is an answer
-  const view = (now) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now });
+  const view = (now, pick = null) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now, pick });
   const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;
   for (let day = -2; day < days; day++) {
@@ -149,7 +149,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
     if (!gone) {
       let vm = view(now);
       const today = R.keepsDays(store.data.days) ? (vm.strip.find((x) => x.today) ?? null) : null;
-      const easyFirst = today?.state === 'plan' && vm.today.id === R.EASY && !store.data.pick; // a free day before the first lift opens on the easy one: an offer, not the plan
+      const easyFirst = today?.state === 'plan' && vm.today.id === R.EASY; // a free day before the first lift opens on the easy one: an offer, not the plan
       const planned = today?.state === 'plan' && !easyFirst;
       if (vm.note?.kind === 'plan') store.keepPlan();
       if (vm.note?.kind === 'miss' && c.of('says why', day) < 0.8) store.addMiss(vm.note.day, c.one([['tired', 0.3], ['time', 0.4], ['sore', 0.1], ['start', 0.2]], 'why', day), now);
@@ -158,9 +158,9 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
       const skips = day % 7 === missDay || (who.misses !== 'none' && c.of('skip', day) < 0.04) || (weekend && !who.weekend);
       const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, strip: vm.strip.map((x) => x.state), block: vm.weekLine, now };
       const early = who.early && !planned && weekend && (easyFirst || (today?.state === 'open' && vm.today.id === 'u4a')) && c.of('early', day) < 0.4;
-      if (early && easyFirst && !who.easy) { store.setPrefs({ pick: 'u4a' }, now); vm = view(now); }
+      if (early && easyFirst && !who.easy) vm = view(now, 'u4a');
       if (early || (planned && !skips)) {
-        if (vm.easy.offer && who.easy) { store.setPrefs({ pick: R.EASY }, now); vm = view(now); }
+        if (vm.easy.offer && who.easy) vm = view(now, R.EASY);
         const w = await workOut(R, store, rows, vm, who, now, { body, c, day, set: set ? (step, t, id) => set(body, step, t, id) : (step, t, id) => doSet(body, step, t, id) });
         body.rest();
         last = day;

@@ -39,7 +39,7 @@ page works by itself too: it waits in line under its own file name.
 ### By a push
 ```sh
 node tools/local/pick.mjs "Resting: more or less?" a.png b.png [--now]  # A or B; three to nine pictures are numbered
-node tools/local/pick.mjs "Start an easy day" --open "/strength.html?day=easy"   # a real screen and a job to do there
+node tools/local/pick.mjs "Start an easy day" --open "/strength.html?look=easy"   # a real screen and a job to do there
 node tools/local/pick.mjs --round cards.json                           # several at once: a list of cards
 ```
 It adds one folder, `docs/picks/<next number>/`, and pushes that and nothing else to the branch the laptop follows. `--dry`

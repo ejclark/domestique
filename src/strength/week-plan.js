@@ -5,8 +5,11 @@
  * The order never changes. Each workout falls on the later of its own day and the day after the one before it, so a missed
  * Monday moves to Tuesday, Tuesday's to the open Wednesday, and Thursday's stays put. One workout a day. What no longer fits
  * by its last day (`by`) is let go, and Monday starts the week over, less what was done early on the weekend. Two upper days or two lower days never run together.
+ *
+ * A plan begins the day it is picked and joins the week where it is (beginOf): what was done of it this week counts, and nothing before it was missed.
+ * A day of lifting ends at 3 at night (liftDay): a workout begun just before midnight, or just after, is the evening's.
  */
-import { BONUS, DAYS, EASY, SPLITS, didDay } from './program.js';
+import { BONUS, DAYS, EASY, SPLITS, didDay, longAway } from './program.js';
 
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -16,6 +19,12 @@ export function dayAt(t, n = 0) {
   const d = new Date(t);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
 }
+/** A day of lifting ends at this hour, by this phone's clock, not at midnight (our own number). */
+export const NIGHT = 3;
+/** The day a moment belongs to, as its midnight: 1 at night is still the evening before. Every "today" and "done that day" of Lifting goes by it. */
+export const liftDay = (t) => dayAt(t, new Date(t).getHours() < NIGHT ? -1 : 0);
+/** A moment in the middle of a day, to look at the plan as it stands on that day: midnight itself still belongs to the evening before. */
+export const noonOf = (day) => new Date(day).setHours(12);
 /** 0 = Monday. */
 export const dowOf = (t) => (new Date(t).getDay() + 6) % 7;
 /** The day as the phone keeps it, "2026-12-28": the same day after a flight. */
@@ -23,32 +32,49 @@ export const isoOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-
 export const mondayOf = (t) => dayAt(t, -dowOf(t));
 export const longDay = (t) => LONG[dowOf(t)];
 
-/** When a plan picked now begins: today on a Monday or Tuesday, else the Monday after, so nobody opens it on a Thursday to a weekend of catching up. */
-export const startOf = (now) => dayAt(now, dowOf(now) > 1 ? 7 - dowOf(now) : 0);
-
 /** Does this split keep to a calendar? */
 export const keepsDays = (days) => Boolean(SPLITS[days]?.on);
 
+/** The workouts of one day, by the days of the plan: the bonus is extra, and one stopped early leaves its day to do. */
+const doneOn = (sessions, day) => sessions.filter((s) => DAYS[s.dayId] && s.dayId !== BONUS && didDay(s) && liftDay(s.at) === day);
+
+/**
+ * The day the plan counts from: the day it was picked, or the first workout of it done that week, whichever came first. Never later than today: a page from
+ * before Dec 31 saved "next Monday" for a plan picked in the middle of a week, and that week went empty.
+ */
+function beginOf({ days, sessions, planAt }, today) {
+  const start = Math.min(dayAt(planAt), today), monday = mondayOf(today);
+  if (start <= monday) return start;
+  return Math.min(start, ...WEEKDAYS.map((_, n) => dayAt(monday, n)).filter((day) => day < start && doneOn(sessions, day).some((s) => SPLITS[days].days.includes(s.dayId))));
+}
+
 /**
  * One week, Monday to Sunday.
- * @param {{days: number, sessions: object[], planAt: number, now: number}} s planAt: the first day of the plan; nothing before it was missed
+ * @param {{days: number, sessions: object[], planAt: number, now: number}} s planAt: the day the plan was picked; nothing before it was missed
  * @returns {{cells: {at: number, id: string|null, state: 'done'|'missed'|'plan'|'open', from: number|null}[], today: number,
  *   dropped: string[]}} id: the workout done or planned that day, or on a missed day the one that was; from: the weekday it
- *   moved from; today: its cell, -1 when the week is still to come
+ *   moved from; today: its cell
  */
-export function planWeek({ days, sessions, planAt, now }) {
-  const { days: order, on, by } = SPLITS[days];
-  const start = dayAt(planAt);
-  const monday = mondayOf(Math.max(now, start));
-  const today = monday > now ? -1 : dowOf(now);
+export const planWeek = (s) => weekOf(s, liftDay(s.now));
+
+/** The week that holds `day`, as it stands on that day. */
+function weekOf(s, day) {
+  const { days, sessions } = s, { days: order, on, by } = SPLITS[days];
+  const start = beginOf(s, day), monday = mondayOf(day), today = dowOf(day);
   const at = WEEKDAYS.map((_, n) => dayAt(monday, n));
   /** The workouts of one day, in the order they were done. The easy day, or a day of another split, is that day's workout too. */
-  const did = (n) => sessions.filter((s) => DAYS[s.dayId] && s.dayId !== BONUS && didDay(s) && dayAt(s.at) === dayAt(monday, n)).sort((a, b) => a.at - b.at).map((s) => s.dayId);
+  const did = (n) => doneOn(sessions, dayAt(monday, n)).sort((a, b) => a.at - b.at).map((x) => x.dayId);
   const slot = (id) => (id === EASY ? 0 : order.includes(id) ? order.indexOf(id) : null);
   /** Done on the weekend before, though that week no longer asked for it: done early, for this one, as the page offers it: the first, then the second. */
   const early = (k) => [-2, -1].some((n) => did(n).includes(order[k]) && (dayAt(monday, n) < start || n + 7 > by[k] || WEEKDAYS.some((_, m) => m - 7 < n && did(m - 7).includes(order[k]))));
-  const from = order.findIndex((_, k) => !early(k));
-  let left = [...order.keys()].slice(Math.max(0, from));
+  const from = Math.max(0, order.findIndex((_, k) => !early(k)));
+  // begun on a Wednesday or later: the workouts of the days that are left, in their order, and no catching up on a weekend; on from the one it was begun with
+  const late = start > dayAt(monday, 1) ? dowOf(start) : 0;
+  const first = [on.findIndex((n) => n >= late), ...did(late).map((id) => order.indexOf(id))].filter((k) => k >= 0);
+  // somebody who hasn't lifted for two weeks begins on the Monday; until then a free day opens on the easy one (render.js)
+  const fresh = !did(late).some((id) => order.includes(id)) && longAway(sessions.filter((x) => x.at < start), start);
+  const join = !late ? 0 : fresh ? order.length : Math.min(order.length, ...first);
+  let left = [...order.keys()].slice(Math.max(from, join));
   const dropped = [];
   let yesterday = slot(did(-1).at(-1)); // which workout sat on the day before
   const cells = at.map((t, n) => {
@@ -74,13 +100,8 @@ export function planWeek({ days, sessions, planAt, now }) {
 
 /** Today and the six days after it, however the week falls: this week's cells, then next week's own plan. @returns {ReturnType<typeof planWeek>['cells']} */
 export function nextSeven(s) {
-  const { cells } = planWeek(s);
-  const all = [...cells, ...planWeek({ ...s, now: dayAt(cells[0].at, 7) }).cells];
-  return WEEKDAYS.map((_, n) => {
-    const at = dayAt(s.now, n);
-    const done = n === 0 && s.sessions.find((x) => DAYS[x.dayId] && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === at); // also on a day before the plan begins
-    return all.find((c) => c.at === at) ?? { at, id: done ? done.dayId : null, state: done ? 'done' : 'open', from: null };
-  });
+  const { cells, today } = planWeek(s);
+  return [...cells, ...weekOf(s, dayAt(cells[0].at, 7)).cells].slice(today, today + 7);
 }
 
 /** The next workout and its day: this week's, else the first of the week after. */
@@ -88,22 +109,28 @@ export function nextUp(s) {
   const { cells } = planWeek(s);
   const c = cells.find((x) => x.state === 'plan');
   if (c) return { id: c.id, at: c.at };
-  const next = planWeek({ ...s, now: dayAt(cells[0].at, 7) }).cells.find((x) => x.state === 'plan'); // next week's own plan: what was done early on the weekend is not offered again
+  const next = weekOf(s, dayAt(cells[0].at, 7)).cells.find((x) => x.state === 'plan'); // next week's own plan: what was done early on the weekend is not offered again
   return { id: next.id, at: next.at };
 }
 
 /** Is a workout planned that day? (the Today page) */
 export function plannedOnDay(s, t) {
-  if (dayAt(t) < dayAt(s.planAt)) return false;
   const cell = planWeek(s).cells.find((c) => c.at === dayAt(t));
   return cell ? cell.state === 'plan' : SPLITS[s.days].on.includes(dowOf(t));
 }
 
 /** "Today", "Tomorrow" or the weekday. */
-export const whenWord = (t, now) => (dayAt(t) === dayAt(now) ? 'Today' : dayAt(t) === dayAt(now, 1) ? 'Tomorrow' : longDay(t));
+export const whenWord = (t, now) => (dayAt(t) === liftDay(now) ? 'Today' : dayAt(t) === dayAt(liftDay(now), 1) ? 'Tomorrow' : longDay(t));
 
-/** The day over a workout: "Today, Saturday", or whose workout it is, "Next: Monday". */
-export const dayLabelOf = (t, now) => (dayAt(t) === dayAt(now) ? `Today, ${longDay(t)}` : `Next: ${longDay(t)}`);
+/** Past midnight the day before goes on: "Tonight", for the calendar on the wall says another day. */
+export const todayWord = (now) => (liftDay(now) === dayAt(now) ? `Today, ${longDay(now)}` : 'Tonight');
+
+/** Whose workout it is, when it isn't today's: "Saturday's workout", "Done last night". @param {number} t its day @param {number|null} at when it was done, or null */
+export function whoseDay(t, at, now) {
+  if (at === null) return `${whenWord(t, now)}'s workout`;
+  const h = new Date(at).getHours();
+  return dayAt(t) === liftDay(now) ? 'Done today' : dayAt(t) === dayAt(liftDay(now), -1) ? `Done ${h >= 18 || h < NIGHT ? 'last night' : 'yesterday'}` : `Done ${longDay(t)}`;
+}
 
 /**
  * The missed day to ask about: the latest one, this week's or last week's, unless it was answered or a workout has been done
@@ -113,12 +140,12 @@ export const dayLabelOf = (t, now) => (dayAt(t) === dayAt(now) ? `Today, ${longD
 export function missedDay(s) {
   const week = planWeek(s);
   const before = dayAt(week.cells[0].at, -1);
-  const past = week.today >= 0 && before >= s.planAt ? planWeek({ ...s, now: dayAt(before, 1) - 1 }).cells : [];
+  const past = before >= s.planAt ? weekOf(s, before).cells : [];
   const cell = [...past.map((c) => (dayAt(c.at) === before && c.state === 'plan' ? { ...c, state: 'missed' } : c)), ...week.cells].findLast((c) => c.state === 'missed');
   if (!cell) return null;
   if ((s.misses ?? []).some((m) => m.day === isoOf(cell.at))) return null;
-  if (s.sessions.some((x) => x.dayId === cell.id && x.setsDone > 0 && dayAt(x.at) === cell.at)) return null; // begun, and put down again: nothing got in the way of nothing
-  if (s.sessions.some((x) => [...SPLITS[s.days].days, EASY].includes(x.dayId) && didDay(x) && x.at > cell.at)) return null;
+  if (s.sessions.some((x) => x.dayId === cell.id && x.setsDone > 0 && liftDay(x.at) === cell.at)) return null; // begun, and put down again: nothing got in the way of nothing
+  if (s.sessions.some((x) => [...SPLITS[s.days].days, EASY].includes(x.dayId) && didDay(x) && liftDay(x.at) > cell.at)) return null;
   const moved = week.cells.find((c) => c.state === 'plan' && c.id === cell.id && c.at > cell.at && past.every((p) => p.at !== cell.at));
   return { day: cell.at, id: cell.id, to: moved?.at ?? null };
 }
@@ -143,7 +170,7 @@ const ANSWERS = {
 /** The words for the last answer, while it is still that day; '' otherwise. @param {{day: string, why: string, at: number}[]} misses */
 export function missAnswer(misses, now) {
   const last = misses.at(-1);
-  if (!last || dayAt(last.at) !== dayAt(now)) return '';
+  if (!last || liftDay(last.at) !== liftDay(now)) return '';
   if (!ANSWERS[last.why]) return '';
   const again = misses.some((m) => m !== last && m.why === last.why && Date.parse(last.day) - Date.parse(m.day) < TWICE_WITHIN);
   return ANSWERS[last.why][again ? 1 : 0];
@@ -153,6 +180,6 @@ export function missAnswer(misses, now) {
 export function missWords(miss, now) {
   const name = DAYS[miss.id].name;
   const to = miss.to === null ? 'No open day left this week, so on to the next workout.'
-    : `It moves to ${dayAt(miss.to) === dayAt(now) ? 'today' : longDay(miss.to)}, and the week follows.`;
+    : `It moves to ${dayAt(miss.to) === liftDay(now) ? 'today' : longDay(miss.to)}, and the week follows.`;
   return { title: `${longDay(miss.day)}'s ${name} didn't happen.`, sub: `${to} What got in the way?` };
 }

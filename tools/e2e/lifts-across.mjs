@@ -187,7 +187,7 @@ export const liftsAcrossScenario = {
       await phone.waitFor(`${WEIGHT}.then((w) => w === 30)`, 'its weight to go back');
 
       // one comes while the phone shows the workout it just finished: back on the start screen it counts, without opening the page again
-      await phone.go(`${site.base}strength.html?day=easy`);
+      await phone.go(`${site.base}strength.html?look=easy`);
       await phone.waitFor(READY, 'the phone');
       if (await phone.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await phone.tap('#buddy-row'); // by taps
       await phone.tap('#start');

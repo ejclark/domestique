@@ -33,7 +33,7 @@ export const liftPlacesScenario = {
     // by way of another page of ours, as a person comes back: from about:blank this Chrome never came back once a clip had been fetched (Dec 29), and no way a person has of leaving did that
     const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go(`${base}apps.html`); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-    await load('?day=easy');
+    await load('?look=easy');
 
     for (const [door, hash, screen, close] of [['week-row', '#week', 'week-panel', 'week-close'], ['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-later', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
       await press(door); await is(hash, screen, `opening ${hash}`);

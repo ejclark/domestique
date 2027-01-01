@@ -32,7 +32,7 @@ test('the first screen is today: what it is and Start, every lift, then the rows
 
 test('the program screen: Day A today, Start, all eight lifts, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
-  assert.match(text('today-title'), /^Today, \w+day · Day A · about 49 min$/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Day A · about 49 min$/);
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
   assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
@@ -67,13 +67,17 @@ test('This week and Plan settings open alone on the page; Close comes back, and 
   $('week-row').click();
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
   assert.match(text('week-line'), /^0 of 3 done\. Next: Day A\.$/);
-  assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*Do it today ›/);
+  assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*See it ›/);
   assert.ok(cards().every((c) => c.all().some((e) => /<img class="st-still"/.test(e.innerHTML ?? ''))), 'each with a picture');
   cards()[1].click();
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [true, false], 'back where Start is');
-  assert.equal(text('start'), 'Start Day B');
-  cards()[0].click();
-  assert.equal(text('start'), 'Start Day A');
+  assert.match(text('today-title'), /^Not today's workout · Day B/);
+  assert.deepEqual([$('look-back').hidden, text('look-back'), text('start')], [false, "Back to today's Day A", 'Do it today instead'], 'it can be done, and the big way on is today\'s');
+  assert.match(text('settings-next'), /^Day A, today, about \d+ min, 22 sets$/);
+  $('look-back').click();
+  assert.deepEqual([$('look-back').hidden, text('start')], [true, 'Start Day A']);
+  cards()[1].click(); $('day-more').click(); $('day-more').click();
+  assert.equal(text('start'), 'Start Day A', '"Back to today" is today');
 });
 
 test('"What does this change?" The next workout on top of Plan settings follows every choice', () => {
@@ -164,7 +168,7 @@ test('4 days a week: the week becomes Bench and rows, Thighs and calves, Incline
   assert.equal(cards().length, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
   assert.match(text('week'), /Bench and rows.*Thighs and calves.*Incline and curls.*Hips and core.*Any day.*Easy day.*Spare day.*Bonus/);
-  assert.match(text('today-title'), /^Today, \w+ · Easy day/, 'nothing lifted yet and the plan starts Monday');
+  assert.match(text('today-title'), /^(Today, \w+|Tonight) · Easy day/, 'nothing lifted yet and the plan starts Monday');
   find($('week'), 'Bench and rows').click();
   assert.match(text('today-title') + text('today-next'), /Bench and rows/);
   find($('days'), '3 days').click();
@@ -267,7 +271,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   assert.deepEqual(saved.lifts['split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this device/);
   $('again').click();
-  assert.match(text('today-title'), /^Today, \w+day · Day A/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Day A/);
   assert.match(text('today-did'), /^Done today: \d+ sets? of Day A, ended early\.$/, 'what was lifted is said, though the day is still due');
   assert.doesNotMatch(text('week'), /\bdone/);
   assert.equal($('easy-row').hidden, false, 'and the easy day is still offered');
@@ -281,7 +285,7 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.equal(saved.sessions[0].dayId, 'f3a');
   assert.equal(saved.sessions[0].coached, false);
   assert.equal(JSON.stringify(saved.lifts), before);
-  assert.match(text('today-title'), /^Today, \w+day · Done$/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Done$/);
   assert.equal(text('today-did'), 'Day A, marked done.');
   assert.match(text('today-next'), /^Next: Day B after a day off, about \d+ min\.$/);
   assert.equal(text('done-by'), '');

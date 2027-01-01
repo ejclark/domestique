@@ -6,7 +6,7 @@ import { EXERCISES, DEFAULT_KIT, KIT_PIECES } from './library.js';
 import { moveFor } from './technique.js';
 import { BONUS, DAYS, EASY, SPLITS } from './program.js';
 import { EASE_WEEKS } from './build-up.js';
-import { WEEKDAYS, dayAt, dowOf, whenWord } from './week-plan.js';
+import { WEEKDAYS, dowOf, liftDay, whenWord } from './week-plan.js';
 import { workSets } from './planner.js';
 
 const upper = (t) => t[0].toUpperCase() + t.slice(1);
@@ -19,8 +19,8 @@ export const shortName = (id) => upper(moveFor(id)?.short ?? EXERCISES[id].name.
 /** A workout at a glance: the lift it opens with (its picture), all of them by name, how long. */
 const faceOf = (workout, minutes) => ({ ex: workout.items[0].ex, lifts: workout.items.map((it) => shortName(it.ex)), minutes: `${minutes} min` });
 
-/** What a tap on a card does, in words on the card: it never starts anything, it puts that workout behind Start. */
-const actOf = ({ on, done }) => (on ? 'Go to Start ›' : done ? 'Do it again ›' : 'Do it today ›');
+/** What a tap on a card does, in words on the card: it never starts anything. Today's goes back to Start; any other is a look, and says so there. */
+const actOf = ({ today, now }) => (today && now ? 'Go to Start ›' : 'See it ›');
 
 /** How long a workout already done took; '' for one marked done by hand. */
 const tookOf = (session) => (session?.coached === false || !session?.minutes ? '' : `${session.minutes} min`);
@@ -36,19 +36,19 @@ function columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }) 
   const over = planned && planned.at > cells.at(-1).at; // all there was is done: the next one is next week's, on a card of its own
   const coming = over && week.find((d) => d.id === planned.id);
   if (coming) week = week.map((d) => (d === coming ? { ...d, on: false } : d));
-  const since = cells[0]?.at ?? 0;
-  const did = (id) => sessions.find((s) => s.dayId === id && s.at >= since);
+  const since = cells[0]?.at ?? -Infinity;
+  const did = (id) => sessions.find((s) => s.dayId === id && liftDay(s.at) >= since);
   const card = (d, more) => {
     const workout = workoutOf(d.id);
     const face = faceOf(workout, minutesOf(workout));
-    return { kind: 'day', ...d, ...face, ...(d.done && { minutes: tookOf(did(d.id)) }), act: actOf(d), now: false, ...more };
+    return { kind: 'day', ...d, ...face, ...(d.done && { minutes: tookOf(did(d.id)) }), now: false, ...more, act: actOf({ ...d, ...more }) };
   };
-  if (!cells.length) return week.map((d, k) => card(d, { when: d.done ? WEEKDAYS[dowOf(did(d.id).at)] : `Workout ${k + 1}`, state: d.done ? 'done' : d.today ? 'next up' : '' }));
+  if (!cells.length) return week.map((d, k) => card(d, { when: d.done ? WEEKDAYS[dowOf(liftDay(did(d.id).at))] : `Workout ${k + 1}`, state: d.done ? 'done' : d.today ? 'next up' : '' }));
   const left = new Set(week.map((d) => d.id));
   const take = (id, more) => { left.delete(id); return card(week.find((d) => d.id === id), more); };
   const out = cells.flatMap((c, n) => {
     const when = WEEKDAYS[n];
-    const today = c.at === dayAt(now);
+    const today = c.at === liftDay(now);
     const name = c.id && DAYS[c.id].name;
     if (c.state === 'open') return [{ kind: 'rest', when, now: today, name: 'Rest' }];
     if (c.state === 'missed') {
@@ -56,7 +56,7 @@ function columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }) 
       return [{ kind: 'missed', when, now: today, name, state: to < 0 ? 'missed' : `missed, now ${WEEKDAYS[to]}` }];
     }
     if (c.state === 'plan') return [take(c.id, { when, now: today, state: today ? 'today' : c.from === null ? '' : `moved from ${WEEKDAYS[c.from]}` })];
-    const both = week.filter((d) => d.done && d.id !== c.id && left.has(d.id) && !cells.some((x) => x.id === d.id && x.state === 'done') && dayAt(did(d.id).at) === c.at); // two in one day: both were done
+    const both = week.filter((d) => d.done && d.id !== c.id && left.has(d.id) && !cells.some((x) => x.id === d.id && x.state === 'done') && liftDay(did(d.id).at) === c.at); // two in one day: both were done
     const own = left.has(c.id) ? take(c.id, { when, now: today, state: 'done' }) : { kind: 'did', when, now: today, name, state: 'done' };
     return [...both.map((d) => take(d.id, { when, now: today, state: 'done' })), own];
   });
@@ -71,7 +71,7 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
   const when = planned && inLine(whenWord(planned.at, now));
   const about = { [EASY]: ['Any day', 'Light. For a first lift, or after a break.'], [BONUS]: ['Spare day', 'Core, shoulders, calves. No bench needed.'] };
   return {
-    title: cal && cells[0].at > now ? 'Your first week, from Monday' : 'This week',
+    title: 'This week',
     sub: `${done === week.length ? `All ${done} done` : `${done} of ${week.length} done`}. Next: ${next.name}${when ? `, ${when}` : ''}.`,
     columns: columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }),
     calendar: cal,

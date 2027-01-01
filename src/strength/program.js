@@ -113,7 +113,7 @@ DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and 
   S('row', 2, 8, 12, 15, { light: true }), S('incline-press', 3, 8, 12, 15),
   S('curl', 2, 10, 15, 8, { light: true }),
 ] };
-/** Its place in the address: strength.html?day=easy. */
+/** Its place in the address: strength.html?look=easy. */
 export const EASY = 'easy';
 
 /**
@@ -280,12 +280,13 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
 }
 
 /**
- * A day named in the page's address (?day=a, ?day=B, ?day=f3a) as a day id of
- * the current split, or null. Lets a link open straight to a day (Dec 20: the
- * owner opened the page to try Day A and saw Day B).
+ * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of
+ * the current split, or null: a link that opens on a look at it (Dec 20: the
+ * owner opened the page to try Day A and saw Day B). The old ?day= is no longer heard: the Today page wrote it
+ * into every way in, and an old one, kept in the browser, opened on a workout already done (Dec 31).
  */
 export function dayFromQuery(search, days) {
-  const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
+  const v = new URLSearchParams(search ?? '').get('look')?.trim().toLowerCase();
   if (!v) return null;
   if (OUTSIDE.includes(v)) return v;
   const order = SPLITS[days]?.days ?? [];

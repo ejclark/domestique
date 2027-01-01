@@ -47,7 +47,7 @@ test('Q: "It has been weeks. What do I do?" The easy day is offered on top, one 
   assert.equal(longAway(lifted(AWAY_DAYS - 0.01), T), true, 'by the calendar: a few minutes earlier in the morning is still two weeks');
   assert.equal(longAway(lifted(AWAY_DAYS), T), true);
   assert.equal(programView(at({ sessions: lifted(1) })).easy.offer, false);
-  assert.equal(dayFromQuery('?day=easy', 3), EASY, 'a link opens it');
+  assert.equal(dayFromQuery('?look=easy', 3), EASY, 'a link opens it');
 });
 
 test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time, and the first needs no gear', () => {
@@ -55,7 +55,7 @@ test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time
   assert.equal(easy.items.length, 5);
   const e = estimates(easy, kit);
   assert.ok(e.superset === e.straight && e.straight >= 30 && e.straight <= 60, `${e.straight} min`);
-  assert.match(vm.today.header, /^Today, \w+day · Easy day · about \d+ min$/);
+  assert.match(vm.today.header, /^Extra, not in the plan · Easy day · about \d+ min$/);
   assert.match(vm.today.meta, /13 sets$/);
   assert.match(vm.today.how, /^5 lifts, one at a time\. Rest 45 to 90 s between sets\.$/);
   assert.equal(easy.items[0].ex, 'bodyweight-squat');

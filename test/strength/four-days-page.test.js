@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 
-const FRI = new Date(2026, 11, 25, 9).getTime();
-storage.set(KEY, JSON.stringify({ days: 3, buddy: false, watch: false, gearSeen: true, startAt: FRI - 6 * 864e5, lifts: { 'db-bench': { weight: 25, reps: 9 } }, sessions: [{ dayId: 'easy', name: 'Easy day', at: FRI - 14 * 36e5, coached: true, setsDone: 13, minutes: 33, lifts: [] }] }));
-mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: FRI });
+const SAT = new Date(2026, 11, 26, 9).getTime();
+storage.set(KEY, JSON.stringify({ days: 3, buddy: false, watch: false, gearSeen: true, startAt: SAT - 6 * 864e5, lifts: { 'db-bench': { weight: 25, reps: 9 } }, sessions: [{ dayId: 'easy', name: 'Easy day', at: SAT - 14 * 36e5, coached: true, setsDone: 13, minutes: 33, lifts: [] }] }));
+mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: SAT });
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const kept = () => JSON.parse(storage.get(KEY));
@@ -14,8 +14,8 @@ const buttons = () => $('note-options').children;
 /** Move the clock to a day and have the page look again. */
 const on = (n, h = 7) => { mock.timers.setTime(new Date(2026, 11, n, h).getTime()); $('superset').checked = true; $('superset').change(); };
 
-test('the phone opens on four days from Monday, his weights and last lift intact, with the way back in reach', () => {
-  assert.equal($('today-title').textContent, 'Today, Friday · Rest day');
+test('the phone opens on four days on a Saturday, his weights and last lift intact, with the way back in reach', () => {
+  assert.equal($('today-title').textContent, 'Today, Saturday · Rest day');
   assert.equal($('today-next').textContent, 'Next: Bench and rows on Monday, about 27 min.', 'the first week, with fewer sets');
   assert.match($('plan').textContent, /Dumbbell bench press: 3 × 8-12 \(aim 9\) · 25 lb each hand/);
   assert.match($('note-title').textContent, /four short days/);
@@ -32,7 +32,7 @@ test('the phone opens on four days from Monday, his weights and last lift intact
   assert.match($('today-title').textContent, /Day A/);
   assert.equal($('week-note').hidden, true);
   $('days').children[2].click();
-  assert.equal(kept().planAt, new Date(2026, 11, 28).getTime());
+  assert.equal(kept().planAt, new Date(2026, 11, 26).getTime(), 'it begins the day it is picked, and nothing of it is left this week');
   assert.equal($('week-note').hidden, true, 'picked by hand: nothing to explain');
 });
 

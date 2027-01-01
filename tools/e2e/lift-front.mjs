@@ -61,7 +61,7 @@ export const liftFrontScenario = {
       await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, was: ${day === 'u4a' ? 3 : null}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: { 'db-bench': { weight: 52.5 }, 'close-press': { weight: 12.5 } }, sessions: [] })); })()`);
       for (const [size, width, height] of SIZES) {
         await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
-        await p.go(`${base}strength.html?day=${day}&front=${size.replace(' ', '')}`); await p.waitFor(READY, `${day} on a ${size}`);
+        await p.go(`${base}strength.html?look=${day}&front=${size.replace(' ', '')}`); await p.waitFor(READY, `${day} on a ${size}`);
         const all = await look(`${size}, ${day}`); tops.push(all.top);
         await p.evaluate(`document.querySelector('#plan .st-tile-go').click()`); await p.waitFor(`document.getElementById('pick').dataset.one`, 'the large one');
         const one = await look(`${size}, ${day}, one large`);
@@ -74,7 +74,7 @@ export const liftFrontScenario = {
     // the page under it, and the change as he sees it: he grows out of his tile, and + leaves the picture shut
     await p.send('Emulation.setEmulatedMedia', { features: [] }); await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height: 846, deviceScaleFactor: 2, mobile: true });
     await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), lifts: {}, sessions: [] })); })()`);
-    await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the page once more');
+    await p.go(`${base}strength.html?look=u4a`); await p.waitFor(READY, 'the page once more');
     await p.tap('#plan [data-aim="db-bench+"]'); must(!(await p.evaluate(`document.getElementById('pick').dataset.one || location.hash`)), 'a tap on + opened the lift');
     must((await p.evaluate(`document.querySelector('#plan .st-lbs-n b').textContent`)) === '22.5', 'and + did nothing'); await look('phone, a weight changed');
     await p.evaluate(`[...document.querySelectorAll('#plan .st-tile-go')].at(3).click()`); await p.evaluate(`new Promise((ok) => setTimeout(ok, 150))`); await shot('phone, on the way');

@@ -22,7 +22,7 @@ export async function LIFT(w) {
     await p.tap(`#${id}`);
     return true;
   };
-  await p.go(`${url}strength.html?day=${day}${solid ? '&lifter=3d-any' : ''}`);
+  await p.go(`${url}strength.html?look=${day}${solid ? '&lifter=3d-any' : ''}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
