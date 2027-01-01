@@ -37,13 +37,14 @@ export const BUZZ = {
   ui: [8],
   alert: [200],
 };
+export type Buzz = keyof typeof BUZZ;
 
 let on = true;
 
 /**
  * The buzz for the start of a step.
  * */
-export function stepBuzz(kind: 'work'|'rest'|'warmup'|'cooldown'|string|undefined): keyof BUZZ {
+export function stepBuzz(kind: 'work'|'rest'|'warmup'|'cooldown'|string|undefined): Buzz {
   if (kind === 'work') return 'work';
   if (kind === 'rest') return 'rest';
   return 'steady';
@@ -53,7 +54,7 @@ export function stepBuzz(kind: 'work'|'rest'|'warmup'|'cooldown'|string|undefine
  * The buzz that goes with a spoken nudge.
  * @param dir up = push harder, down = ease off
  * */
-export function nudgeBuzz(dir: 'up'|'down'|null|undefined): keyof BUZZ|null {
+export function nudgeBuzz(dir: 'up'|'down'|null|undefined): Buzz|null {
   if (dir === 'up') return 'push';
   if (dir === 'down') return 'ease';
   return null;
@@ -63,7 +64,7 @@ export function nudgeBuzz(dir: 'up'|'down'|null|undefined): keyof BUZZ|null {
  * Buzz a named pattern, if buzzing is on and the phone can.
  * @returns whether a buzz was asked for
  */
-export function buzz(name: keyof BUZZ|null): boolean {
+export function buzz(name: Buzz|null): boolean {
   const pattern = name && BUZZ[name];
   const vibrate = globalThis.navigator?.vibrate;
   if (!on || !pattern || typeof vibrate !== 'function') return false;

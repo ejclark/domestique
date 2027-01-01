@@ -7,6 +7,9 @@
 import { PAIR_MOVE } from './planner.ts';
 import { moveLine } from './between.ts';
 import { clockLabel } from '../format.ts';
+import type { Kind } from '../director.ts';
+import type { Chime } from '../voice.ts';
+import type { Buzz } from '../haptics.ts';
 import { ON_PACE_MIN } from './pace.ts';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.ts';
 import { gone } from '../kit/time/clock.ts';
@@ -193,11 +196,10 @@ const restWords = (sec) => (sec >= 120 && sec % 60 === 0 ? `${sec / 60} minutes`
 
 /**
  * One session event as voice, chime and buzz.
- * @returns {{say?: string, p: 'step'|'choice'|'info', chime?: string, buzz?: string}|null}
  */
 /** How close to stop, said once a lift, and again when a set goes to the limit; not where they always stop. */
 const closeText = (step) => (step.open ? `As many as you can, leave ${step.rir[0]} or ${step.rir[1]}.` : step.kind === 'work' && !step.assume && (step.set === 1 || step.rir[0] === 0) ? `Leave ${step.rir[0]} ${step.rir[1] - step.rir[0] > 1 ? 'to' : 'or'} ${step.rir[1]} in the tank.` : '');
-export function speechFor(ev) {
+export function speechFor(ev): {say?: string, p: Kind, chime?: Chime, buzz?: Buzz}|null {
   switch (ev.type) {
     case 'set-start':
       return { say: `${ev.step.name}. ${setLine(ev.step)}. ${closeText(ev.step)}`.trim(), p: 'step', chime: 'go', buzz: 'work' };

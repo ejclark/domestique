@@ -2,7 +2,7 @@
  * How you say it (how-said.html, ADR 0144): he talks for a minute or two, then sees the same words twice, plain and with what was heard beside them. A press on a
  * mark says that it isn't true. The sound stays in this page's memory and goes with it; words leave only by his own copy.
  */
-import { actionNode } from './kit/press/button.ts';
+import { actionNode, type Does } from './kit/press/button.ts';
 import { asText, asPlain, marks, measure } from './how-said.ts';
 import { begins, kept, listen } from './how-said-ear.ts';
 import { store } from './page-store.ts';
@@ -12,7 +12,7 @@ import { gone } from './kit/time/clock.ts';
 const main = document.getElementById('said');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const h1 = (textContent) => el('h1', { textContent }), p = (textContent, className = '') => el('p', { textContent, className });
-const button = (words, id, onPress, look, does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
+const button = (words, id, onPress, look, does: Does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
 const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { document.documentElement.dataset.ready = 'how-said'; document.documentElement.dataset.state = state; };
 /** Longer than this and it ends by itself: the sound is held in memory, 4 MB a minute. Half an hour takes a few seconds to measure. */

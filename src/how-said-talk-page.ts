@@ -3,7 +3,7 @@
  * After each talk one question, and only then which it was. His sound stays in this page's memory for one turn; his words go to Claude and nowhere else, and are
  * gone with the page unless he copies them. What is kept is one line a talk: marks or not, got him or not, how long, what it cost.
  */
-import { actionNode } from './kit/press/button.ts';
+import { actionNode, type Does } from './kit/press/button.ts';
 import { asPlain, asText, marks, measure } from './how-said.ts';
 import { begins, kept, listen } from './how-said-ear.ts';
 import { gone } from './kit/time/clock.ts';
@@ -21,7 +21,7 @@ import { timer } from './word-times.ts';
 const main = document.getElementById('said'), root = document.documentElement, TITLE = 'Think out loud';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const h1 = (textContent) => el('h1', { textContent }), p = (textContent, className = '') => el('p', { textContent, className });
-const button = (words, id, onPress, look?, does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
+const button = (words, id, onPress, look?, does: Does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
 const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { root.dataset.ready = 'how-said-talk'; root.dataset.state = state; };
 const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });

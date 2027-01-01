@@ -25,7 +25,7 @@ test('buzz plays the pattern, and the switch turns it off', () => {
     setupHaptics(storage);
     assert.equal(buzz('work'), true);
     assert.deepEqual(played, [BUZZ.work]);
-    assert.equal(buzz('nonsense'), false);
+    assert.equal(buzz('nonsense' as never), false);
     store.set('ride-coach:buzz', 'off');
     setupHaptics(storage);
     assert.equal(buzz('work'), false);

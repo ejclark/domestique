@@ -10,7 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, minuteCue } from './cue.ts';
 import { createSpeaker, chime, unlockAudio } from './voice.ts';
 import { platformHealth } from './platform-note.ts';
-import { Director } from './director.ts';
+import { Director, type Kind } from './director.ts';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.ts';
 import { RideLog } from './ride-log.ts';
 import { mayForget } from './home/sync.ts';
@@ -1071,7 +1071,7 @@ async function main() {
   $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
   workout = new Workout({
-    say: (text, kind = 'step') => voice.say(text, kind),
+    say: (text, kind: Kind = 'step') => voice.say(text, kind),
     tone: (kind) => voice.tone(kind),
     lost: (step) => (sensors.watch.lostKinds().includes(coach.mode) ? rideBy(coach.mode, step) : null), // the line for a step asks for what the screen asks for
     onBand: () => chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr),

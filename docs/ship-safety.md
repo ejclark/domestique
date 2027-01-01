@@ -43,6 +43,9 @@ starts; only the newest waiting push runs next, carrying every commit before it.
    never fails, so it mails nobody; what failed is red by name on the pull
    request, for the job that pushed to read. Its last check is called "held,
    still a draft", never `test`, so nothing can merge it (ADR 0110).
+   Agreed already, and no page owes a reading? Open it ready (`-F draft=false`):
+   opened as a draft and marked ready seconds later, all 14 jobs run twice on
+   the same commit and wait for the same machines.
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
 3. **Ready**: does it take other drafts in? `node tools/ci/inside.mts <n>` names

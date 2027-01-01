@@ -33,7 +33,7 @@ const ANCHORS = ['power', 'hr', 'lthr'];
 const PLAN_START = { days: DEFAULT_DAYS, phase: 'build', short: false, superset: true };
 
 /** The lifting page's one value, changed in place. @returns whether it is on the phone */
-const editLifting = (storage, change): boolean => new StrengthStore(storage).edit(change, { again: false });
+const editLifting = (storage: Storage, change: Parameters<StrengthStore['edit']>[0]): boolean => new StrengthStore(storage).edit(change, { again: false });
 /** Has lifting begun here? A value a fresh page just made knows of nothing but its own dates. */
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 

@@ -8,9 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 /** The app as it ships: the pages, their sheets and every script under src/. The lesson has no say in this list. */
-const app = [...readdirSync('.').filter((f) => /\.(html|css)$/.test(f)), ...readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `src/${f}`)].sort();
+const app = [...readdirSync('.').filter((f) => /\.(html|css)$/.test(f)), ...readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.m?ts$/.test(f)).map((f) => `src/${f}`)].sort();
 
-for (const file of readdirSync('test/lessons').filter((f) => f.endsWith('.js'))) {
+const lessons = readdirSync('test/lessons').filter((f) => f.endsWith('.ts'));
+test('every lesson is asked, and every script', () => { // both looked for .js once the files were .ts: no lesson ran, and it was green
+  assert.ok(lessons.length > 5 && app.filter((f) => f.startsWith('src/')).length > 300, `${lessons.length} lessons, ${app.length} files`);
+});
+
+for (const file of lessons) {
   const { look, caught, fine } = await import(`./lessons/${file}`);
   const name = file.replace(/\.[jt]s$/, '').replaceAll('-', ' ');
 

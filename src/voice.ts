@@ -28,6 +28,7 @@ export const TONES = {
   warn: [[523, 0, 0.12], [392, 0.15, 0.2]], // falling: ease off
   heads: [[740, 0, 0.08], [740, 0.14, 0.08]], // something's coming
 };
+export type Chime = keyof typeof TONES;
 
 /**
  * How loud a chime peaks, 0 to 1. Loudness decides whether it is heard over a fan and a class (Dec 22 research: at 0.3 it was
@@ -37,7 +38,7 @@ export const LOUD = 0.6;
 const ATTACK_S = 0.02;
 
 /** Play a chime. A page loaded again mid-ride has sound asleep until it is asked for once more after a tap. */
-export function chime(kind: keyof TONES) {
+export function chime(kind: Chime) {
   if (!audio || !TONES[kind]) return;
   if (audio.state !== 'running') audio.resume?.();
   const t0 = audio.currentTime + 0.01;
