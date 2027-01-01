@@ -8,13 +8,14 @@
  * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
-import { bandOf, stepName } from './plan.js';
+import { bandOf, stepName, easierOk } from './plan.js';
 import { nextLine } from './instructions.js';
 import { loopSvg } from './glance-draw.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
+import { beats, shown, sits, whole } from './kit/read/reading.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -63,12 +64,15 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const [lo, hi] = asked ?? bandOf(step, mode, anchor);
   const rideScale = glanceScale(plan, mode, anchor);
   const raw = mode === 'hr' ? live.hr : live.watts;
-  const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
+  const value = whole(mode === 'hr' ? beats(raw) : raw);
   const rest = step.kind === 'rest';
-  // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
-  const band = rest ? [rideScale[0], hi] : [lo, hi];
-  const scale = stepScale(band, rest);
-  const state = held ? 'held' : value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
+  // a rest and a cool-down have a ceiling, not a band (easier is fine), as the coach says
+  const ceiling = easierOk(step.kind);
+  const band = ceiling ? [rideScale[0], hi] : [lo, hi];
+  const scale = stepScale(band, ceiling);
+  const at = sits(value, band).at;
+  const still = mode === 'power' && value === 0; // legs still: a reading, and no view sends him anywhere for it
+  const state = held ? 'held' : still ? 'missing' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -81,10 +85,10 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
     zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
-    say: instruction(state, step.kind, mode, band, unit),
+    say: still && !held ? 'Legs still' : instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
-    rpm: Number.isFinite(live.rpm) ? `${Math.round(live.rpm)} rpm` : '-- rpm',
+    rpm: `${shown(live.rpm)} rpm`,
   };
 }
 

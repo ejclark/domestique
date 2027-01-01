@@ -15,6 +15,8 @@ import { renderStroke } from './stroke.js';
 import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
 import { pickHero, resetFocus } from './focus.js';
+import { ran } from './kit/time/clock.js';
+import { NONE } from './kit/read/reading.js';
 
 export const HEROES = ['hr', 'power'];
 export const TILE = { hr: 'tile-hr', power: 'tile-watts' };
@@ -104,14 +106,14 @@ const set = (id, text) => {
   const el = $(id);
   if (el && el.textContent !== text) el.textContent = text;
 };
-const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(d));
+const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? NONE : v.toFixed(d));
 
 /**
  * Fill every tile's explaining numbers (once a second).
  * @param {{live: object, snap: object, coach: object, breaths: number|null, now: number}} s
  */
 export function renderHero({ live, snap, coach, breaths, now, held = false }) {
-  if (lastAt !== null && live.mph && !held) miles += (live.mph * Math.min(now - lastAt, 5000)) / 3600000;
+  if (live.mph && !held) miles += (live.mph * ran(now, lastAt)) / 3600000;
   lastAt = now;
   const maxHr = coach.anchors.hr;
 
@@ -119,7 +121,7 @@ export function renderHero({ live, snap, coach, breaths, now, held = false }) {
 
   // heart rate
   set('m-breath', fmt(breaths));
-  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '--' : `${snap.driftPct.toFixed(1)}%`);
+  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? NONE : `${snap.driftPct.toFixed(1)}%`);
 
   // power
   const torque = torqueNm(live.watts, live.rpm);
@@ -143,5 +145,5 @@ export function renderHero({ live, snap, coach, breaths, now, held = false }) {
   set('m-dist-k', `miles${est}`);
   set('m-avgmph-k', `avg mph${est}`);
   const hours = snap.movingMs / 3600000;
-  set('m-avgmph', hours > 0.005 ? (miles / hours).toFixed(1) : '--');
+  set('m-avgmph', hours > 0.005 ? (miles / hours).toFixed(1) : NONE);
 }

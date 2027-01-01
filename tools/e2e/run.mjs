@@ -72,8 +72,10 @@ import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { holdsScenario } from './holds.mjs';
 import { liftPressesScenario, pressesScenario } from './presses.mjs';
+import { easierDayScenario } from './easier-day.mjs';
 import { opensScenario } from './opens.mjs';
 import { saysScenario } from './says.mjs';
+import { readingsScenario } from './readings.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
@@ -98,7 +100,7 @@ import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
 import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
-import { oneSkinScenario } from './one-skin.mjs';
+import { oneSkinScenarios } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftTipsScenario } from './lift-tips.mjs';
 import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './lift-pair.mjs';
@@ -944,8 +946,10 @@ export const SCENARIOS = [
   holdsScenario,
   pressesScenario,
   liftPressesScenario,
+  easierDayScenario,
   opensScenario,
   saysScenario,
+  readingsScenario,
   nightRideScenario,
   pausedScenario,
   labScenario,
@@ -1022,7 +1026,7 @@ export const SCENARIOS = [
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,
-  oneSkinScenario,
+  ...oneSkinScenarios,
   lifterPhoneScenario,
   lifterSwapScenario,
   liftHandsScenario,

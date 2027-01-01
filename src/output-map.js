@@ -18,6 +18,7 @@
 
 import { fixHint } from './fix.js';
 import { torqueNm } from './hero.js';
+import { shown, sits } from './kit/read/reading.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -268,7 +269,7 @@ export function renderOutputMap(coach, plan, live, bandOf) {
     placeDot(built, live.rpm, nm, band ? fixArrows(live.watts, live.rpm, band[0], band[1]) : { rpm: '', nm: '' });
   }
 
-  const fmt = (v) => (v === null || v === undefined || Number.isNaN(v) ? '--' : String(Math.round(v)));
+  const fmt = (v) => shown(v);
   const set = (id, text) => {
     const n = $(id);
     if (n && n.textContent !== text) n.textContent = text;
@@ -276,7 +277,7 @@ export function renderOutputMap(coach, plan, live, bandOf) {
   set('om-rpm', fmt(live.rpm));
   set('om-nm', fmt(nm));
   set('om-w', fmt(live.watts));
-  const where = !band || !live.watts ? '' : live.watts < band[0] ? 'below' : live.watts > band[1] ? 'above' : 'in';
+  const where = !live.watts ? '' : { under: 'below', over: 'above', on: 'in' }[sits(live.watts, band).at] ?? '';
   const tile = $('tile-out');
   if (tile) tile.dataset.zone = where;
   set('om-hint', band ? fixHint(live.watts, live.rpm, band[0], band[1]) : '');

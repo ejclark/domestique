@@ -23,8 +23,8 @@ export const sleep = {
     const slept = night ? `Slept ${hoursMinutes(night.secs)}` : null;
     const why = [];
     if (night?.usual) why.push({ icon: 'moon', text: `Your usual is ${hoursMinutes(night.usual)}` });
-    if (h.state !== 'thin') why.push({ icon: 'heart', text: `HRV this week ${h.week} ms, your normal is ${h.low} to ${h.high}` });
-    return [{ id: 'sleep', icon: 'moon', past: 'last night', short: 'Sleep', name: slept ?? call.words, sub: slept ? call?.words ?? '' : 'From this week’s HRV', why, pic: { wide: nightsSvg(wellness, nowMs), cap: 'Hours slept, the last 14 nights' },
+    if (h.state !== 'thin') why.push({ icon: 'heart', text: `HRV, last 7 days: ${h.week} ms, your normal is ${h.low} to ${h.high}` });
+    return [{ id: 'sleep', icon: 'moon', past: 'last night', short: 'Sleep', name: slept ?? call.words, sub: slept ? call?.words ?? '' : 'From your HRV over the last 7 days', why, pic: { wide: nightsSvg(wellness, nowMs), cap: 'Hours slept, the last 14 nights' },
       lend: { icon: 'moon', text: slept && call ? `${slept}, ${call.words.toLowerCase()}` : slept ?? call.words } }];
   },
 };

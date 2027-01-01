@@ -56,7 +56,7 @@ test('the names and the body itself both pick; turning shows the other side; the
 test('one lift runs with the coach, is saved with its sets, fills the map, and Day C is still next', () => {
   const next = $('start').textContent;
   $('body-row').click();
-  assert.match($('body-go').children[0].textContent, /^One-arm dumbbell rowStart, 10 min$/);
+  assert.match($('body-go').children[0].textContent, /^One-arm dumbbell rowStart, 12 min$/);
   assert.match($('body-go').children[1].textContent, /^Chest-supported rowStart, \d+ min$/);
   assert.match($('body-go').children[2].textContent, /^Start both, \d+ min$/);
   $('body-go').children[0].click();

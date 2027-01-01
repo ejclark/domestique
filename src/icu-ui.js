@@ -146,7 +146,7 @@ export function setupIcu({ coach, storage, onChange }) {
     el.connect.disabled = true;
     const read = await readIcu(kept);
     el.connect.disabled = false;
-    last = { read, good: read.ok ? read : last.good };
+    last = read.ok ? { read, good: read } : { ...last, read }; // nights that Today read since (ride-pick.js keepNights) go with a good read only
     storage.setItem(ICU_LAST, JSON.stringify(last));
     undo = null;
     render();

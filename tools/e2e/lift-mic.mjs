@@ -56,6 +56,7 @@ const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoun
 const onOffGone = (where, sizes) => ({
   name: `the microphone on, off or gone: nothing on the lifting page moves, ${where}`,
   long: true,
+  apart: 'long', // the five longest of all: each on a machine of its own
   async run(p, base) {
     const only = (process.env.MIC_SIZES ?? '').split(',').filter(Boolean);
     const bad = [], turns = []; let flips = 0;

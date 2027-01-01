@@ -21,6 +21,7 @@
 
 import { ringAngle } from './ring.js';
 import { VERSION } from './duo.js';
+import { ran } from './kit/time/clock.js';
 
 /** The pretend partner. */
 export const PARTNER = { name: 'Alex', ftp: 260, maxHr: 182, restHr: 58 };
@@ -99,7 +100,7 @@ export function partnerPacket(live, coach, now = Date.now()) {
     // so the panel never shows 115% FTP at 38% of max for its first minute (UI audit, P-316)
     if (live.watts && live.hr && coach.anchors.hr) state.hr = Math.max(PARTNER.restHr, Math.min(PARTNER.maxHr, PARTNER.maxHr * (live.hr / coach.anchors.hr)));
   }
-  const dt = last ? Math.min(5, Math.max(0, (now - last) / 1000)) : 1;
+  const dt = last ? ran(now, last) / 1000 : 1;
   last = now;
   const yourPct = live.watts && coach.anchors.power ? live.watts / coach.anchors.power : null;
   stepPartner(state, yourPct, dt, live.rpm);

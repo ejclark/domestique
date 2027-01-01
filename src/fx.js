@@ -5,6 +5,8 @@
  * - flash: a one-shot pulse on an element when something just happened
  */
 
+import { NONE } from './kit/read/reading.js';
+
 const shown = new WeakMap(); // element -> value currently on screen
 
 /**
@@ -32,7 +34,7 @@ export function approach(current, target, ease = 0.18) {
 export function roll(el, target, digits = 0) {
   const next = approach(shown.get(el) ?? null, target);
   shown.set(el, next);
-  const text = next === null ? '--' : next.toFixed(digits);
+  const text = next === null ? NONE : next.toFixed(digits);
   if (el.textContent !== text) el.textContent = text;
   if (next !== null && target !== null) {
     const trend = target - next > 0.5 ? 'up' : next - target > 0.5 ? 'down' : '';
