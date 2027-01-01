@@ -1,0 +1,6 @@
+FAIL  the ride views agree on one moment  3332 ms  2 where the views don't agree:
+a strap off the skin: heart says a heart beats 0 times a minute
+the pedals quiet: pwr has no power and says easy
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":10794,"results":[{"name":"the ride views agree on one moment","device":"pixel6","ok":false,"ms":3332,"why":"2 where the views don't agree:\na strap off the skin: heart says a heart beats 0 times a minute\nthe pedals quiet: pwr has no power and says easy","errors":[]}]}
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
