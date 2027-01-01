@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "plain buttons do what they say",
+  "--pieces"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 107
+}

@@ -1,0 +1,7 @@
+6 kinds of piece in 1 looks: 1 from the library, 0 new on purpose, 5 not accounted for. Nothing new. 4.0 s
+pass  the plain buttons do what they say  32579 ms
+FAIL  lifting's plain buttons do what they say  92757 ms  timed out waiting for in a workout, further in, at the gear: "Back to the program", /strength.html complete: What do you usually lift? Not now, go back The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. ; waiting for nothing; ? :1138; 1 did not load, first 404 http://127.0.0.1:37591/favicon.ico
+pass  every piece on every screen is accounted for  4043 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":106813,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":true,"ms":32579,"detail":{"screens":9,"pressed":20,"gone":[]}},{"name":"lifting's plain buttons do what they say","device":"pixel6","ok":false,"ms":92757,"why":"timed out waiting for in a workout, further in, at the gear: \"Back to the program\", /strength.html complete: What do you usually lift? Not now, go back The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. ; waiting for nothing; ? :1138; 1 did not load, first 404 http://127.0.0.1:37591/favicon.ico","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":4043,"why":""}]}
+(node:2740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
