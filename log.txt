@@ -1,0 +1,4 @@
+8 kinds of piece in 1 looks: 1 from the library, 0 new on purpose, 7 not accounted for. Nothing new. 4.4 s
+pass  a day to go easy on  5757 ms
+pass  every piece on every screen is accounted for  4378 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":20285,"results":[{"name":"a day to go easy on","device":"pixel6","ok":true,"ms":5757},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":4378,"why":""}]}

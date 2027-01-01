@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--only",
+  "a day to go easy on",
+  "--pieces"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 21
+}
