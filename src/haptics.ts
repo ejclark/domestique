@@ -81,7 +81,7 @@ export const buzzOn = () => on;
 /**
  * Read the saved switch and wire the Settings checkbox (id buzz-on).
  * */
-export function setupHaptics(storage: Storage) {
+export function setupHaptics(storage: KeepsShelf) {
   on = storage.getItem(KEY) !== 'off';
   const box = globalThis.document?.getElementById('buzz-on');
   if (!box) return;

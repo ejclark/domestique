@@ -21,7 +21,7 @@ export function sampleCurveRides(now: number) {
  * Draw the curve, or the empty note.
  * @param rides newest first or any order
  */
-export function renderCurve(rides: {at: number, bests: Loose[]}[], saved: Record<number, number>, { now = Date.now(), sample = false, doc = document }: {now?: number, sample?: boolean, doc?: Document} = {}) {
+export function renderCurve(rides: {at: number, bests: {sec: number, w: number}[]}[], saved: Record<number, number>, { now = Date.now(), sample = false, doc = document }: {now?: number, sample?: boolean, doc?: Document} = {}) {
   const body = doc.getElementById('curve-body');
   const empty = doc.getElementById('curve-empty');
   if (!body || !empty) return;

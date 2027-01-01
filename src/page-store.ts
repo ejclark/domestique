@@ -14,7 +14,7 @@ export const store = (k: 'have'|'drop'): Promise<boolean> => new Promise((ok) =>
 const AGAIN = '?again';
 async function helper(scope) {
   const reg = await navigator.serviceWorker.register('two-mics-sw.js', { scope }), w = reg.installing ?? reg.waiting;
-  if (!reg.active) await new Promise((ok, no) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('its helper was refused')); }); });
+  if (!reg.active) await new Promise<void>((ok, no) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('its helper was refused')); }); });
 }
 /** Threads come from the second load on. A worker is served by the helper of its own address, so "two-mics" is always among them. @param page the page's own name, when it is another @returns false: it is about to load again */
 export async function ready(page: string = 'two-mics'): Promise<boolean> {

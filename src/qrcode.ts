@@ -1756,7 +1756,7 @@ const qrKanji = function(data) {
   const _data = data;
 
   const stringToBytes = qrcode.stringToBytes;
-  !function(c, code) {
+  void function(c, code) {
     // self test for sjis support.
     const test = stringToBytes(c);
     if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {

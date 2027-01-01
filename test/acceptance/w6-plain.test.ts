@@ -118,7 +118,7 @@ test('F-39: the key under "How hard was it?" says what the effort words rest on'
 // ---- F-42, F-27: after a missed interval, does it still count, and what next?
 
 test('F-42 edges: an interval under its band still counts as the work its average reached (Coggan zone), both sides of each edge', () => {
-  const B = [190, 210]; // 95-105% of a 200 W FTP: Z4 threshold
+  const B = [190, 210] satisfies [number, number]; // 95-105% of a 200 W FTP: Z4 threshold
   assert.equal(missJudge(190, B, 200), null); // in the band: no miss
   assert.equal(missJudge(189.9, B, 200).words, 'still counts as threshold work (Z4)');
   assert.equal(missJudge(182, B, 200).words, 'still counts as threshold work (Z4)'); // 91% of FTP: Z4 starts here

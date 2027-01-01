@@ -66,7 +66,7 @@ test('"Am I where I should be?" Every state comes with words, and the words matc
 });
 
 test('state edges: 179.9 under, 180 on, 200 on, 200.1 over a 180-200 band; no reading is missing; no band is none', () => {
-  const b = [180, 200];
+  const b = [180, 200] satisfies [number, number];
   assert.deepEqual([179.9, 180, 200, 200.1, null, NaN].map((v) => stateOf(v, b)), ['under', 'on', 'on', 'over', 'missing', 'missing']);
   assert.equal(stateOf(190, null), 'none');
 });

@@ -17,6 +17,7 @@
  * dial's render, puts the masks on <html> the first time, and sets the
  * beat and spin on <body>.
  */
+import type { Live } from './kit/read/reading.ts';
 
 /** Each icon as SVG paths on a 24 by 24 grid. */
 export const ICONS = {
@@ -92,7 +93,7 @@ let last = null;
  * Once a second: the heart beats at your heart rate, the crank turns at
  * your cadence, or each stops when its sensor has no reading.
  * */
-export function renderIcons(live: {hr: number|null, rpm?: number|null}) {
+export function renderIcons(live: Live) {
   const body = globalThis.document?.body;
   if (!body?.style?.setProperty) return;
   if (last === null) setupIcons();

@@ -387,7 +387,7 @@ test('Q: The update that comes in as I start it is an update of this very progra
   const run = spawn(process.execPath, ['tools/local/serve.mts', '--follow', '--no-claude', '--practice', '--port', String(port)], { cwd: two, env: { ...process.env, HOME: at }, detached: true });
   let out = '';
   try {
-    await new Promise((ok, no) => {
+    await new Promise<void>((ok, no) => {
       for (const s of [run.stdout, run.stderr]) s.on('data', (d) => { out += d; if (/Leave this window open/.test(out)) ok(); });
       run.on('exit', () => no(new Error(`it stopped: ${out}`)));
     });

@@ -12,8 +12,9 @@ import { bandOf } from './plan.ts';
 import { renderOutputMap } from './output-map.ts';
 import { renderLab } from './lab.ts';
 import { renderIcons } from './icons.ts';
+import type { Live } from './kit/read/reading.ts';
 
-export function renderDialTarget(coach: {mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}, plan: import('./plan.ts').Plan|null, live: {hr: number|null, watts: number|null, rpm?: number|null}) {
+export function renderDialTarget(coach: {mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}, plan: import('./plan.ts').Plan|null, live: Live) {
   renderOutputMap(coach, plan, live, bandOf);
   renderLab(live, coach);
   renderIcons(live);

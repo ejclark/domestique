@@ -33,7 +33,7 @@ export function rideFromLog(data: Loose, { ftp, maxHr, lthr = null, kg = null }:
 }
 
 /** The rider keeps a ride: only now do its bests and its steady effort count for later ones. @param sum rideSummary @param date YYYY-MM-DD */
-export function countRide(storage: Storage, sum: Loose, date: string) {
+export function countRide(storage: KeepsShelf, sum: Loose, date: string) {
   saveBests(storage, sum.bests ?? []);
   if (sum.steady) saveSteady(storage, { zone: sum.steady.zone, drift: sum.steady.drift, minutes: sum.steady.minutes }, date);
 }
@@ -45,7 +45,7 @@ export function countRide(storage: Storage, sum: Loose, date: string) {
  * @param sum the discarded ride's @param kept the other rides' sums
  * @param gone sums of rides discarded before it, so what it beat isn't one of those
  */
-export function uncountRide(storage: Storage, sum: Loose, kept: Loose[], gone: Loose[] = []) {
+export function uncountRide(storage: KeepsShelf, sum: Loose, kept: Loose[], gone: Loose[] = []) {
   const saved = loadBests(storage);
   const at = (s, sec) => s.bests?.find((b) => b.sec === sec);
   for (const { sec, w, was } of sum.bests ?? []) {
@@ -61,19 +61,22 @@ export function uncountRide(storage: Storage, sum: Loose, kept: Loose[], gone: L
   if (steady) dropSteady(storage, steady);
 }
 
+/** A ride on its way into the history. */
+type Kept = Parameters<import('./history.ts').History['save']>[0];
+
 /** When a ride's part of the coach's report began: between its first second and its last. @param from its start */
-export const spanOf = (ride: {samples?: Loose[]}, from: number) => [from, ride?.samples?.at(-1)?.t ?? from];
+export const spanOf = (ride: {samples?: Loose[]}, from: number): [number, number] => [from, ride?.samples?.at(-1)?.t ?? from];
 
 /**
  * The ride with its part of the coach's report, as Past rides keeps it: the report itself holds only the last few rides,
  * and a rider who says "that didn't work" may be asked for an older one. Up to 75 KB beside some 700 KB of readings.
  */
-export const withTalk = (ride: {startedAt: number, samples: Loose[], extra: Loose}, report?: {of: (from: number, to: number) => Loose[]}) => ({ ...ride, extra: { ...ride.extra, talk: report?.of(...spanOf(ride, ride.startedAt)) ?? [] } });
+export const withTalk = <R extends {startedAt: number, samples: Loose[], extra?: Loose}>(ride: R, report?: {of: (from: number, to: number) => Loose[]}) => ({ ...ride, extra: { ...ride.extra, talk: report?.of(...spanOf(ride, ride.startedAt)) ?? [] } });
 
 /**
  * Discard a ride in Past rides, with what it set and its part of the coach's report (Eric, Dec 22: one delete, not two).
  * */
-export async function discardPast({ history, storage, id, now, report }: {history: import('./history.ts').History, storage: Storage, id: number, now: number, report?: {take: (from: number, to: number) => Loose[]}}) {
+export async function discardPast({ history, storage, id, now, report }: {history: import('./history.ts').History, storage: KeepsShelf, id: number, now: number, report?: {take: (from: number, to: number) => Loose[]}}) {
   const { kept, gone } = await history.both();
   const ride = kept.find((r) => r.id === id);
   if (!ride) return;
@@ -82,7 +85,7 @@ export async function discardPast({ history, storage, id, now, report }: {histor
 }
 
 /** Put a discarded ride back: it counts again, on the day it was ridden. */
-export async function putBack({ history, storage, id, report }: {history: import('./history.ts').History, storage: Storage, id: number, report?: {give: (sessions: Loose[]) => void}}) {
+export async function putBack({ history, storage, id, report }: {history: import('./history.ts').History, storage: KeepsShelf, id: number, report?: {give: (sessions: Loose[]) => void}}) {
   const ride = (await history.both()).gone.find((r) => r.id === id);
   if (!ride) return;
   await history.discard(id, null);
@@ -97,7 +100,7 @@ export async function putBack({ history, storage, id, report }: {history: import
  * @param o ride: with its samples as the page holds them
  * @returns failed: its log has all of it and is filed the next time the app opens; unkept: part of it is only in this page
  */
-export async function keepRide({ storage, history, ride, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, ride: Loose, note?: Function, report?: Loose}): Promise<'saved'|'failed'|'unkept'> {
+export async function keepRide({ storage, history, ride, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, ride: Kept, note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<'saved'|'failed'|'unkept'> {
   RideLog.mark(storage, { open: false }, ride.startedAt); // first, so a page closed right here still files it
   try {
     countRide(storage, ride.sum, localDay(ride.startedAt));
@@ -124,7 +127,7 @@ export function ahead(storage: Storage, data: Loose) {
 /**
  * Discard, tapped: out of the way, but kept a week in Past rides' own drawer, so a stray tap survives a closed page.
  * */
-export async function throwAway({ storage, history, ride, talk, note = () => {} }: {storage: Storage, history: import('./history.ts').History|null, ride: Loose, talk: Loose[], note?: Function}) {
+export async function throwAway({ storage, history, ride, talk, note = () => {} }: {storage: Storage, history: import('./history.ts').History|null, ride: Kept, talk: Loose[], note?: Function}) {
   const marked = RideLog.mark(storage, { dropped: true }, ride.startedAt);
   if (!history || !shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return;
   try {
@@ -150,7 +153,7 @@ export async function takeBack({ storage, history, ride, note = () => {} }: {sto
  * @param o report: talk-log.ts, for withTalk
  * @returns the ones filed now
  */
-export async function fileLeftovers({ storage, history, rider, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, rider: Loose, note?: Function, report?: Loose}): Promise<{id: number, sum: Loose}[]> {
+export async function fileLeftovers({ storage, history, rider, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, rider: Parameters<typeof rideFromLog>[1], note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<{id: number, sum: Loose}[]> {
   const out = [];
   for (const { key, data } of RideLog.leftovers(storage)) {
     try {

@@ -34,7 +34,7 @@ export function slices(values: (number|null)[], anchor: number, zones: typeof PO
 /**
  * Everything the card shows.
  * */
-export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }: {sum: ReturnType<typeof import('./summary.ts').rideSummary>, samples: {watts?: number|null, hr?: number|null, held?: boolean}[], ftp: number, maxHr: number, date: Date, sample?: boolean}) {
+export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }: {sum: Partial<import('./summary.ts').Summary>, samples: {watts?: number|null, hr?: number|null, held?: boolean}[], ftp: number, maxHr: number, date: Date, sample?: boolean}) {
   const ridden = samples.filter((s) => !s.held);
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);

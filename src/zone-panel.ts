@@ -13,6 +13,7 @@ import { MOVING_WATTS } from './metrics.ts';
 import { ZONE_COLORS, HR_COLORS } from './ring.ts';
 import { gone, ran } from './kit/time/clock.ts';
 import { NONE } from './kit/read/reading.ts';
+import type { Zone } from './zones.ts';
 
 const $ = (id) => document.getElementById(id);
 const HR_SCALE = [0.5, 1.0];
@@ -79,7 +80,7 @@ export function catchUpZones(samples: {watts?: number|null, hr?: number|null, he
  * Fill one tile's zone dial, badge and time-in-zone bar.
  * @param kind 'hr' or 'power'
  * */
-function paint(kind: string, { tile, value, anchor, zones, colors, clock: zc, band, extra }: {tile: string, value: number|null, anchor: number, zones: Loose[], colors: string[],   clock: ZoneClock, band: [number, number]|null, extra: string}) {
+function paint(kind: string, { tile, value, anchor, zones, colors, clock: zc, band, extra }: {tile: string, value: number|null, anchor: number, zones: Zone[], colors: string[],   clock: ZoneClock, band: [number, number]|null, extra: string}) {
   const z = zoneIndex(value, anchor, zones);
   const el = $(tile);
   if (el) {
@@ -109,7 +110,7 @@ export function renderZones({ live, snap, coach, now }: {live: Loose, snap: Loos
   hrClock.add(zoneIndex(live.hr, maxHr, HR_ZONES), movedMs);
   powerClock.add(zoneIndex(live.watts, ftp, POWER_ZONES), movedMs);
 
-  const band = [coach.low, coach.high];
+  const band: [number, number] = [coach.low, coach.high];
   paint('hr', {
     tile: 'tile-hr', value: live.hr, anchor: maxHr, zones: HR_ZONES, colors: HR_COLORS,
     clock: hrClock, band: coach.mode === 'hr' ? band : null,

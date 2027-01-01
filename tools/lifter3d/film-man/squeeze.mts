@@ -72,8 +72,11 @@ const rows = (a, wide, order) => { const out = new a.constructor(order.length * 
 function packSolid(part, f) {
   const has = Object.keys(WIDE).filter((k) => part[k]), once = has.filter((k) => k !== 'U'), count = part.P.length / 3, V = new Int32Array(count), first = [], ids = new Map();
   for (let i = 0; i < count; i++) { const k = once.map((c) => part[c].slice(i * WIDE[c], (i + 1) * WIDE[c]).join()).join(';'); if (!ids.has(k)) ids.set(k, first.push(i) - 1); V[i] = ids.get(k); } // points on a seam are there twice
-  const { I, J, K, points, corners } = trail(part.I, V, first.length), meta = { lo: part.lo, step: part.step, n: first.length, t: part.I.length / 3, w: count };
-  meta.I = f.add(Uint8Array.from(I), 1, 1); meta.J = f.add(Uint16Array.from(J), 1, 2); if (first.length < count) meta.K = f.add(Uint8Array.from(K), 1, 1);
+  const { I, J, K, points, corners } = trail(part.I, V, first.length), meta = {
+    lo: part.lo, step: part.step, n: first.length, t: part.I.length / 3, w: count,
+    I: f.add(Uint8Array.from(I), 1, 1),
+    J: f.add(Uint16Array.from(J), 1, 2),
+  }; if (first.length < count) meta.K = f.add(Uint8Array.from(K), 1, 1);
   const cols: Loose = {}; for (const k of has) { const wide = WIDE[k], bytes = part[k].BYTES_PER_ELEMENT; cols[k] = f.guessed(k === 'U' ? rows(part.U, 2, corners) : rows(part[k], wide, points.map((p) => first[p])), wide, bytes); meta[k] = cols[k].col; }
   const back = new Map(Object.values(cols).map((c) => [c.col, c])), path = walk(meta, I, J, meta.K && K);
   solid(meta, (col) => back.get(col), path); return meta;

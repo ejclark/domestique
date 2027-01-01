@@ -50,7 +50,7 @@ const place = (e) => (ORDER.includes(e.id) ? ORDER.indexOf(e.id) : ORDER.length)
 export const WAITING = EXPERIMENTS.filter((e) => ![GRADUATED, RETIRED, CHOICES].some((door) => door.has(e.id))).sort((a, b) => place(a) - place(b));
 
 /** What this phone saved, as it stands: {id: true}, and nothing for a phone whose Lab was switched off. */
-export function savedPicks(storage: Storage = phone): Record<string, boolean> {
+export function savedPicks(storage: ReadsShelf = phone): Record<string, boolean> {
   if (storage?.getItem(MODE_KEY) === 'off') return {};
   try {
     const saved = JSON.parse(storage?.getItem(KEY) ?? '{}');
@@ -64,7 +64,7 @@ export function savedPicks(storage: Storage = phone): Record<string, boolean> {
  * Which experiments on trial this phone has on. One from before keeps what ran: with the Lab switched off, none; and a ride
  * page left on the power trial, from before it was an experiment, keeps that.
  * */
-export function labPicks(storage: Storage = phone): Record<string, boolean> {
+export function labPicks(storage: ReadsShelf = phone): Record<string, boolean> {
   const saved = savedPicks(storage);
   const picks = Object.fromEntries(WAITING.map((e) => [e.id, saved[e.id] === true]));
   if ((storage?.getItem(MODE_KEY) ?? null) === null && storage?.getItem(VIEW_KEY) === 'power') picks.trial = true;
@@ -72,7 +72,7 @@ export function labPicks(storage: Storage = phone): Record<string, boolean> {
 }
 
 /** Keep the picks on this phone; what an older page saved beside them stays. */
-export function savePicks(picks: Record<string, boolean>, storage: Storage = phone) {
+export function savePicks(picks: Record<string, boolean>, storage: KeepsShelf = phone) {
   const all = { ...savedPicks(storage), ...picks };
   try {
     storage?.setItem(KEY, JSON.stringify(all));
@@ -84,7 +84,7 @@ export function savePicks(picks: Record<string, boolean>, storage: Storage = pho
 export const running = (picks: Record<string, boolean>) => Object.fromEntries(EXPERIMENTS.map((e) => [e.id, GRADUATED.has(e.id) || (WAITING.includes(e) && picks[e.id] === true)]));
 
 /** What runs on this phone. */
-export const loadLab = (storage: Storage = phone): Record<string, boolean> => running(labPicks(storage));
+export const loadLab = (storage: ReadsShelf = phone): Record<string, boolean> => running(labPicks(storage));
 
 /** Whether any experiment is on. */
-export const trying = (storage: Storage = phone) => Object.values(labPicks(storage)).some(Boolean);
+export const trying = (storage: ReadsShelf = phone) => Object.values(labPicks(storage)).some(Boolean);

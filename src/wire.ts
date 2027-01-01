@@ -5,7 +5,7 @@
  *   drawWire(x, route, { from, to, color, power, width, bare, edge })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them, edge: the dark that keeps those apart from what they lie over
  *   drawLanding(x, [px, py], { color, power, ring, bare })  where it arrives: the light it throws (bare: none) and the ring that closes on the spot
  */
-export function route(points, r = 16): {at(s), length, pts} {
+export function route(points: number[][], r = 16) {
   const pts = [];
   const push = (p) => { const l = pts.at(-1); if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.4) pts.push(p); };
   points.forEach((p, i) => {

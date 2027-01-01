@@ -28,7 +28,7 @@ export const KINDS = {
 export type Kind = keyof typeof KINDS;
 
 /** Lines the coach says that read better as a chime. */
-export const AS_CHIME = [[/^Back in your band\.?$/, 'good']];
+export const AS_CHIME: [RegExp, string][] = [[/^Back in your band\.?$/, 'good']];
 
 /** Rough playing time of a line at the voice's rate. */
 export function speechMs(text: string) {

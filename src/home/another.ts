@@ -13,7 +13,7 @@ import { settleLift } from '../strength/settle.ts';
  */
 export const tagged = (rows: ReturnType<typeof import('../saved.ts').records>, person: number) => ({
   ...rows,
-  async put(row, o = {}) {
+  async put(row, o: {came?: boolean} = {}) {
     const was = o.came ? await rows.get(row.id) : null;
     const from = was ? was.cameFrom : person; // one of this laptop's own stays its own, also when it was put right elsewhere
     const { cameFrom, ...plain } = row;
