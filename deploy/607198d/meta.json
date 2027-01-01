@@ -1,0 +1,35 @@
+{
+  "before": "37d80b08fdd9c87b162adf2d1af946409e72e02f",
+  "after": "607198d2d174d464c85eb5ea9c4724d44c8d8a27",
+  "paths": 15,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/hooks/hooks.json",
+      ".claude/agents/hooks/review.mjs",
+      "CLAUDE.md",
+      "docs/adr/0019-shared-push-clean-checkout.md",
+      "docs/adr/0155-a-quick-check-before-a-commit.md",
+      "docs/adr/README.md",
+      "package.json",
+      "test/ship/coach.test.ts",
+      "test/ship/quick.test.ts",
+      "tools/ci/kept.mts",
+      "tools/ci/push.mts",
+      "tools/ci/quick.mts",
+      "tools/coach/health.mts",
+      "tools/coach/ratchet.mts",
+      "tools/types/check.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}

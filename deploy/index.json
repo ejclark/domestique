@@ -1,5 +1,11 @@
 [
   {
+    "sha": "607198d",
+    "at": "2027-01-01T08:43:02.857Z",
+    "run": "53114580581",
+    "note": "Ask what a change touches before each commit, and run the suite once. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "37d80b0",
     "at": "2027-01-01T08:12:00.408Z",
     "run": "53111208276",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T23:22:38.237Z",
     "run": "53054401147",
     "note": "Ask our screens what a screen reader, a key and a thumb meet; Press with a mouse's own events, and measure a ring by the thing's own edge; Put the trial's three versions beside the judge; +15 more. Look at screens: strength (night)."
-  },
-  {
-    "sha": "4b4c5d1",
-    "at": "2026-12-31T23:03:40.221Z",
-    "run": "53052321878",
-    "note": "Rehearse a whole workout on two screens at once; Know one rest from the next by the sets behind it; Let the pictures arrive before they are taken; +3 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
