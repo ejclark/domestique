@@ -1,0 +1,34 @@
+{
+  "before": "b6c2010dff1b48eb2c1bf8d638a68d5a30594340",
+  "after": "2cd79f32e180e7768d702a9f4d068d95003b9aa1",
+  "paths": 14,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/builder.md",
+      ".claude/skills/absorb/SKILL.md",
+      ".claude/skills/adr/SKILL.md",
+      ".claude/skills/idea-intake/SKILL.md",
+      ".claude/skills/stream-pickup/SKILL.md",
+      "CLAUDE.md",
+      "docs/absorb/adaptive-plan-with-reasons.md",
+      "docs/absorb/ask-your-own-data.md",
+      "docs/absorb/trainerroad-progression-levels.md",
+      "docs/adr/README.md",
+      "docs/agent-kit.md",
+      "docs/ideas.md",
+      "docs/research-backlog.md",
+      "test/ship/deploy-filter.test.ts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 14
+  },
+  "skipped": [],
+  "kept": []
+}
