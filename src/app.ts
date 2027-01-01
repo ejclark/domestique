@@ -92,6 +92,7 @@ import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loa
 import { dayLabel, clockLabel } from './format.ts';
 import { phone, records as rowsOf, tab } from './saved.ts';
 import { K } from './saved-keys.ts';
+import { workerHere } from './worker-here.ts';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -1123,7 +1124,7 @@ async function main() {
     if (riding) saveLog();
     e.preventDefault(); // Chrome asks before leaving mid-ride
   });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  void workerHere();
   $('test-cue').addEventListener('click', () => speaker.retry(minuteCue(live, coach)));
   $('cue-sec').addEventListener('change', restartCues);
   $('download').addEventListener('click', () => log.download() || note('no-log-yet'));

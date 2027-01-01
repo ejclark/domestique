@@ -115,6 +115,7 @@ import { phone, records } from '../saved.ts';
 import { K } from '../saved-keys.ts';
 import { actionNode } from '../kit/press/button.ts';
 import { say as tell } from '../kit/say/said.ts';
+import { workerHere } from '../worker-here.ts';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
 const asker = new Asker();
@@ -2167,7 +2168,7 @@ const updates = setupUpdateNote({
   isActive: () => Boolean(run), // a lift is on, or the made-up one
   isHeld: () => ['summary', 'usual', 'body', 'tech', 'gear', 'progress-sheet', 'week-panel', 'settings-panel', 'position'].some((id) => !$(id).hidden), // reps still to save, or a card being read
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // network-first, so a deploy never mixes old and new modules
+void workerHere(); // network-first, so a deploy never mixes old and new modules
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') newDay(); else awaySince ||= Date.now(); });
 globalThis.addEventListener?.('pageshow', newDay);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && run) holdWakeLock(() => Boolean(run), () => {}); });
