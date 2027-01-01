@@ -14,7 +14,7 @@ import '../theme.js'; // day or night, the same pick as the other apps
 import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
-import { action } from '../part-action.js';
+import { action } from '../kit/press/button.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });

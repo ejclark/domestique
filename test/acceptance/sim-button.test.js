@@ -15,5 +15,5 @@ test('Q1 the sensors are played on the Demo page and nowhere else: no switch to 
 test('Q2 "What will I watch?" One line says what plays and for how long, then one button', () => {
   assert.equal(demoLine({ plan: PLANS.vo2 }), '5 × 3 min VO2, played fast: 3 short intervals in about 3 min.');
   assert.match(demoLine({ plan: PLANS.steady }), /Hold Stop/);
-  assert.match(read('ride.html'), /<button id="demo" class="start sim-go">Watch it ride<\/button>/);
+  assert.match(read('ride.html'), /<button id="demo" class="start sim-go"[^>]*>Watch it ride<\/button>/);
 });

@@ -2,7 +2,7 @@
 import * as atoms from '../../src/part-atoms.js';
 import * as gauges from '../../src/part-gauges.js';
 
-/** The plain button is a function that a screen calls (src/part-action.js), so its entry is only its name and what it is for. */
+/** The plain button is a function that a screen calls (src/kit/press/button.js), so its entry is only its name and what it is for. */
 const ACTION = { id: 'atom.action', level: 'atom', title: 'Button with words', question: 'What happens when I press this?', reads: [], variants: { words: {} }, default: 'words' };
 
 /** @type {Record<string, object>} */

@@ -7,7 +7,7 @@
 import { VIEWS } from '../views.js';
 import { phone, tab } from '../saved.js';
 import { K } from '../saved-keys.js';
-import { action } from '../part-action.js';
+import { action } from '../kit/press/button.js';
 
 const TOUR_KEY = K.tour;
 const VIEW_KEY = K.view; // views.js, which opens on the first one until someone picks another

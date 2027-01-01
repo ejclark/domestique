@@ -1,6 +1,6 @@
 /**
  * Hold to end: for the press that can't be taken back while his hands are busy. It acts once, when full, and shows how far it is.
- * Use it to end or throw away something mid-effort. Not where it can be undone (a plain press, src/part-action.js), nor where he must first read what goes (a question).
+ * Use it to end or throw away something mid-effort. Not where it can be undone (a plain press, src/kit/press/button.js), nor where he must first read what goes (a question).
  * Ways in: a finger or a mouse, held; Enter or Space, held; a press that can't be held, as a screen reader's, is asked for a second one.
  * The button says how long, and its sheet fills it while data-holding is "true", in the time that stands in --hold (ride-bar.css).
  */

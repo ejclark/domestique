@@ -3,6 +3,7 @@
  * checks each file, asks twice whether the music kept playing, has a dozen words said, listens to the song alone, and ends on one verdict.
  * The sound is worked on here and thrown away line by line: nothing is kept and nothing is sent.
  */
+import { actionNode } from './kit/press/button.js';
 import { RATE, command, features, pieces, verdict } from './hear.js';
 
 const AT = new URL('../voice/', import.meta.url);
@@ -23,7 +24,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const show = (...kids) => { main.replaceChildren(...kids); main.querySelector('button')?.focus({ preventScroll: true }); };
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const press = (...labels) => new Promise((ok) => {
-  const row = el('div', { className: 'two' }, ...labels.map((textContent, i) => el('button', { type: 'button', textContent, className: i ? 'no' : '', onclick: () => ok(i) })));
+  const row = el('div', { className: 'two' }, ...labels.map((textContent, i) => actionNode(textContent, { does: 'run', type: 'button', class: i ? 'no' : undefined }, () => ok(i))));
   main.append(row);
   row.firstChild.focus({ preventScroll: true });
 });
@@ -205,7 +206,7 @@ async function run() {
     result = 'stopped';
     show(el('h1', { textContent: 'The test stopped' }),
       el('p', { textContent: err?.name === 'NotAllowedError' ? 'The phone needs your yes to use the microphone. Press the icon beside the address, allow the microphone, then start again.' : `Take a screenshot and send it to Claude. It stopped at: ${String(err?.message ?? err).slice(0, 120)}` }),
-      el('button', { type: 'button', className: 'last', textContent: 'Start again', onclick: run }));
+      actionNode('Start again', { does: 'run', type: 'button', class: 'last' }, run));
   } finally {
     document.removeEventListener('visibilitychange', awake);
     lock?.release?.();
@@ -220,5 +221,5 @@ show(el('h1', { textContent: 'Can your phone hear you by itself?' }),
   el('p', { textContent: 'A 3-minute test. Put your headset on and have a song with words ready.' }),
   el('p', { className: 'small', textContent: 'It downloads about 60 MB. The sound stays on this phone and isn’t kept.' }),
   el('p', { className: 'small' }, 'At your laptop? ', el('a', { href: 'two-mics.html', textContent: 'Try two microphones side by side' }), '.'),
-  el('button', { type: 'button', id: 'start', className: 'last', textContent: 'Start', onclick: run }));
+  actionNode('Start', { does: 'run', type: 'button', id: 'start', class: 'last' }, run));
 document.documentElement.dataset.ready = 'hear';

@@ -1,0 +1,71 @@
+/**
+ * Every plain button does what it says (src/kit/press, ADR 0144): each one the kit drew (data-part="atom.action") is pressed on a page opened fresh, and what happened is compared with its data-does.
+ * Three things are looked at: what is kept on the phone, what left the app (the clipboard, a share, a file), and what stands on the screen.
+ *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "buttons do"        node tools/look/ask.mjs run tools/e2e/presses-plants.mjs puts lies in: each has to be seen
+ * Not seen: a wrong word between open and run, a lie on a button no screen here shows, and what is kept in a database of its own (rides).
+ */
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+/** Made up. With a key and an account the buttons that take them away are there to press. */
+const KEPT = { 'ride-coach:claude': 'sk-ant-fake-not-real', 'ride-coach:icu': '{"athlete":"i0","key":"not-real"}' };
+/** Where, and how to get to the buttons that stand further in. Settings of the ride are shown all at once, so that one visit meets them all. */
+const ALL = `for (const d of document.querySelectorAll('details')) d.open = true;`;
+export const PRESSED = [
+  ['the ride\'s settings', 'ride.html#prefs', ALL], ['the ride\'s samples and checks', 'ride.html#build', ALL],
+  ['today', 'today.html', ''], ['today\'s week', 'today.html#week', ''], ['devices', 'devices.html', ''], ['dinner', 'dinner.html', ''],
+];
+
+/** Before the page's own scripts: what leaves the app is written down and goes nowhere, and nobody is asked over the network. */
+const DOORS = `(() => { if (!location.protocol.startsWith('http')) return; window.__sent = []; const gone = (what) => async () => { window.__sent.push(what); };
+  for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: gone('copied'), write: gone('copied') } }); navigator.share = gone('shared'); navigator.canShare = () => true;
+  const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) window.__sent.push('a file'); else click.call(this); };
+  const ask = window.fetch; window.fetch = (u, o) => (new URL(u?.url ?? u, location.href).origin === location.origin ? ask(u, o) : Promise.resolve(new Response('{}', { status: 401 })));
+})()`;
+const EYES = `window.__press = {
+  all: () => [...document.querySelectorAll('button[data-part="atom.action"]')].filter((b) => !b.disabled && b.checkVisibility({ visibilityProperty: true })),
+  key: (b) => b.id ? '#' + b.id : JSON.stringify({ ...b.dataset, part: undefined, does: undefined }) + b.textContent,
+  list: () => window.__press.all().map((b) => ({ key: window.__press.key(b), does: b.dataset.does, words: b.textContent.trim(), open: b.getAttribute('aria-expanded') })),
+  see: (key) => { const b = window.__press.all().find((x) => window.__press.key(x) === key); return { kept: { ...localStorage }, sent: window.__sent.length, open: b?.getAttribute('aria-expanded') ?? null, up: location.href + document.body.innerText + [...document.querySelectorAll('input, textarea')].map((i) => i.checkVisibility()).join() + document.activeElement?.id + [...document.querySelectorAll('[data-open], dialog')].map((d) => d.dataset.open + d.open).join() }; },
+  go: (key) => { const b = window.__press.all().find((x) => window.__press.key(x) === key); b?.click(); return Boolean(b); } }; true`;
+
+/** What is wrong with one press, in words; '' when it did what it says. @param {string} does @param {object} a before @param {object} b after */
+export function unlike(does, a, b) {
+  const lost = Object.keys(a.kept).filter((k) => a.kept[k].length > 2 && (b.kept[k] ?? '').length <= 2), kept = JSON.stringify(a.kept) !== JSON.stringify(b.kept), moved = a.up !== b.up, sent = b.sent > a.sent;
+  if (lost.length && !['delete', 'discard', 'undo'].includes(does)) return `takes ${lost.join(', ')} away and doesn't say so`;
+  if (sent && does !== 'send') return 'takes something out of the app and doesn\'t say so';
+  if (a.open !== null && b.open !== null && a.open === b.open) return 'says that it opens or shuts something, and says the same after';
+  if (does === 'send' && !sent) return 'sends nothing';
+  if (does === 'delete' && !lost.length) return 'says something is gone for good, and nothing is gone';
+  if (['open', 'save', 'undo', 'discard'].includes(does) && !moved && !kept) return `nothing changed`;
+  return '';
+}
+
+export const pressesScenario = {
+  name: 'the plain buttons do what they say',
+  async run(p, base, device, { screens = PRESSED, plant } = {}) {
+    if (device && !device.metrics.mobile) return { skipped: 'a press is the same on every size' };
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: DOORS });
+    const bad = []; let pressed = 0;
+    for (const [where, at, further] of screens) {
+      const open = async () => {
+        await p.go('about:blank'); await p.go(`${base}${at}`); await p.waitFor(`document.readyState === 'complete' && document.querySelectorAll('button').length > 0`, where); await wait(400);
+        await p.evaluate(`localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) localStorage.setItem(k, v); ${further} ${plant ?? ''}; ${EYES}`); await wait(100);
+      };
+      await open();
+      for (const b of await p.evaluate('window.__press.list()')) {
+        p.doing = `${where}: "${b.words}"`;
+        await open();
+        const key = JSON.stringify(b.key), was = await p.evaluate(`window.__press.see(${key})`);
+        if (!(await p.evaluate(`window.__press.go(${key})`, { userGesture: true }))) continue; // gone by itself since the list was made
+        pressed += 1; let now = null, why = '';
+        for (let i = 0; i < 12; i += 1) { // a busy machine is given time; what is right at once is not waited for
+          await wait(150); now = await p.evaluate(`window.__press?.see(${key}) ?? null`).catch(() => null);
+          why = now ? unlike(b.does, was, now) : b.does === 'open' || b.does === 'run' ? '' : 'goes to another page'; if (!why) break;
+        }
+        if (why) bad.push(`${where}: "${b.words}" (${b.does}): ${why}`);
+      }
+    }
+    if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
+    return { screens: screens.length, pressed };
+  },
+};

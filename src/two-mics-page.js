@@ -3,6 +3,7 @@
  * ten in quiet and ten over his music. One thing on the screen at a time, one button. Nothing is kept but the model, and nothing of ours is sent; Chrome's own
  * goes to Google, as in every workout.
  */
+import { actionNode } from './kit/press/button.js';
 import { Listener } from './talk-listen.js';
 import { TUNED, pageEar } from './page-ear.js';
 import { ALONE_SEC, LINES, PARTS, TERMS, WAIT_MS, WALK_SEC, outcome, understood } from './two-mics.js';
@@ -19,14 +20,14 @@ const show = (...kids) => { main.replaceChildren(...kids); main.querySelector('b
 let turn = 0;
 const pause = (ms) => { const mine = turn; return new Promise((ok) => { setTimeout(() => { if (mine === turn) ok(); }, ms); }); };
 /** The one button, at the bottom; the space bar presses it too, since it has the focus. One press counts. */
-const press = (textContent, id) => new Promise((ok) => { const b = el('button', { type: 'button', id, className: 'last', textContent, onclick: () => { b.disabled = true; ok(); } }); main.append(b); b.focus({ preventScroll: true }); });
+const press = (textContent, id) => new Promise((ok) => { const b = actionNode(textContent, { does: 'run', type: 'button', id, class: 'last' }, () => { b.disabled = true; ok(); }); main.append(b); b.focus({ preventScroll: true }); });
 const is = (state) => { document.documentElement.dataset.ready = 'two-mics'; document.documentElement.dataset.state = state; };
 const phoneTest = () => el('p', { className: 'small' }, 'The ', el('a', { href: 'hear.html', textContent: 'phone’s own hearing test' }), ' is still here.');
 
 const worker = () => new Worker(`${SITE}two-mics-worker.js`, { type: 'module' });
 /** The model's store is the worker's: is it there, or away with it. @param {'have'|'drop'} k @returns {Promise<boolean>} */
 const store = (k) => new Promise((ok) => { const w = worker(), end = (yes) => { w.terminate(); ok(yes); }; w.onmessage = ({ data }) => { if (data.k === k) end(data.is); }; w.onerror = () => end(false); w.postMessage({ k }); });
-const drop = () => { const b = el('button', { type: 'button', id: 'drop', className: 'quiet', textContent: 'Delete the 165 MB', onclick: async () => { b.disabled = true; await store('drop'); begin(); } }); return b; };
+const drop = () => { const b = actionNode('Delete the 165 MB', { does: 'delete', type: 'button', id: 'drop', class: 'quiet' }, async () => { b.disabled = true; await store('drop'); begin(); }); return b; };
 
 /** Pictures drawn, counted only while a line stands on a screen he can see. */
 const drawn = (() => {
@@ -140,8 +141,8 @@ async function run() {
 function finish(o) {
   const table = el('table', {}, ...o.table.map((r, i) => el('tr', {}, ...r.map((c, j) => el(i && j ? 'td' : 'th', { textContent: c })))));
   show(...o.title.map(h1), table, p(o.notes.join(' ')), p('Copy it, or take a screenshot, and send it to Claude.', 'small'));
-  const copy = el('button', { type: 'button', id: 'copy', className: 'last', textContent: 'Copy the result', onclick: async () => { copy.textContent = await navigator.clipboard.writeText(o.text).then(() => 'Copied', () => 'Take a screenshot instead'); } });
-  const again = el('button', { type: 'button', id: 'again', className: 'no', textContent: 'Once more', onclick: () => { again.disabled = true; run(); } });
+  const copy = actionNode('Copy the result', { does: 'send', type: 'button', id: 'copy', class: 'last' }, async () => { copy.textContent = await navigator.clipboard.writeText(o.text).then(() => 'Copied', () => 'Take a screenshot instead'); });
+  const again = actionNode('Once more', { does: 'run', type: 'button', id: 'again', class: 'no' }, () => { again.disabled = true; run(); });
   main.append(copy, again, drop());
   copy.focus({ preventScroll: true });
   main.dataset.text = o.text;
