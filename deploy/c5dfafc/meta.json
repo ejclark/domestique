@@ -1,0 +1,26 @@
+{
+  "before": "5b3b6232e925f8845a3f8d39a06fadc5251eeb11",
+  "after": "c5dfafc923d712dfd462abf7ef27f9a425b2baae",
+  "paths": 6,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/lessons/a-name-in-a-tool-nobody-ran.md",
+      "test/deploy-shots.test.ts",
+      "tools/deploy-shots/voice.mts",
+      "tools/e2e/easier-day.mts",
+      "tools/lifter3d/how.mts",
+      "tools/lifter3d/loops.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 13
+  },
+  "skipped": [],
+  "kept": []
+}

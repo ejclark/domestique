@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c5dfafc",
+    "at": "2027-01-01T07:52:37.773Z",
+    "run": "53109317564",
+    "note": "Name three tools' files as they are on the disk; Press a button of the easier day once it stands still. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "5b3b623",
     "at": "2027-01-01T07:25:57.784Z",
     "run": "53106163758",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T22:15:05.251Z",
     "run": "53046743038",
     "note": "Let the rehearsed ride day take its pictures without waiting on its own clock; Have the stand-in for Claude skip a song, not a question asked after one. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b9627b6",
-    "at": "2026-12-31T22:01:35.581Z",
-    "run": "53044961217",
-    "note": "Rehearse a whole ride day in a loud room, start to saved; Say watts once as a free ride opens, and keep the count out of what stands in. Look at voice: 14 spoken lines differ in 7 rides (voice-diff.md)."
   }
 ]
