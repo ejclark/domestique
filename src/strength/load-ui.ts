@@ -79,9 +79,9 @@ export function loadSvg(step: Loose, kit: Loose = DEFAULT_KIT, from: Loose|null 
   } else if (step.load !== 'body') {
     out += word(x, 47, 56, step.weight, INK, 'start');
     x += wide(step.weight, 56) + 6;
-    const pair = each && step.load === 'each';
-    out += pair ? `<text x="${x}" y="47" font-size="30" font-weight="700" fill="var(--text)">lb each</text>` : `<text x="${x}" y="47" font-size="22" font-weight="600" fill="var(--muted)">lb</text>`;
-    x += pair ? 106 : 24;
+    const pair = each && step.load === 'each'; // on a list one unit is as large as the next
+    out += each ? `<text x="${x}" y="47" font-size="30" font-weight="700" fill="var(--text)">${pair ? 'lb each' : 'lb'}</text>` : `<text x="${x}" y="47" font-size="22" font-weight="600" fill="var(--muted)">lb</text>`;
+    x += pair ? 106 : each ? 32 : 24;
   } else x -= 12;
   return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(x)} 52" aria-hidden="true" focusable="false">${out}</svg>`;
 }

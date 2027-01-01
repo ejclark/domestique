@@ -28,7 +28,7 @@ const FAULTS = (thumb) => `(() => {
     for (const b of [less, more].filter((e) => e.checkVisibility())) { const r = box(b); if (${thumb} && Math.min(r.width, r.height) < ${thumb}) say(b.textContent + ' is ' + Math.round(r.width) + ' by ' + Math.round(r.height)); }
     const now = mid.children[0].textContent; mid.children[0].textContent = '12.5'; // the widest a weight gets, whatever stands there today
     const words = [...mid.children].filter((e) => e.tagName !== 'SELECT').map(ink), arrow = getComputedStyle(mid, '::after'), zoom = mid.currentCSSZoom || 1;
-    const right = Math.max(...words.map((r) => r.right)) + (parseFloat(arrow.width) + parseFloat(arrow.marginLeft) + (parseFloat(getComputedStyle(mid).columnGap) || 0)) * zoom;
+    const right = Math.max(...words.map((r) => r.right)) + (arrow.content === 'none' ? 0 : 1) * (parseFloat(arrow.width) + parseFloat(arrow.marginLeft) + (parseFloat(getComputedStyle(mid).columnGap) || 0)) * zoom;
     if (Math.min(...words.map((r) => r.left)) < box(mid).left + 2 || right > box(mid).right - 1) say('12.5 has ' + Math.round(box(mid).width) + ' px and takes ' + Math.round(right - Math.min(...words.map((r) => r.left))));
     mid.children[0].textContent = now;
     if (box(n).right > edge.right + 9 || box(n).left < edge.left) say('the control leaves its lift'); if (box(n).right > innerWidth || edge.right > innerWidth) say('it is cut off at the edge of the window');
