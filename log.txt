@@ -1,0 +1,2 @@
+pass  every day of Lifting: workout, rest, done, missed, half done and another day, at every size  97984 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":108070,"results":[{"name":"every day of Lifting: workout, rest, done, missed, half done and another day, at every size","device":"pixel6","ok":true,"ms":97984,"detail":{"looked":110}}]}
