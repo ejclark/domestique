@@ -1,0 +1,4 @@
+pass  the plain buttons do what they say  19906 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":21414,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":true,"ms":19906,"detail":{"screens":9,"pressed":20,"gone":[]}}]}
+(node:2432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
