@@ -15,8 +15,8 @@ const SEED = `{ localStorage.clear();
 export const easierDayScenario = {
   name: 'a day to go easy on',
   async run(p, base) {
-    const on = () => p.evaluate(`document.querySelector('.wk-card[data-on="true"]').dataset.plan`);
-    const shown = (plan) => p.waitFor(`document.querySelector('.wk-card[data-on="true"]')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
+    const on = () => p.evaluate(`document.querySelector('#wk-cards [data-plan]:checked').dataset.plan`);
+    const shown = (plan) => p.waitFor(`document.querySelector('#wk-cards [data-plan]:checked')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
     const press = async (sel) => {
       p.doing = `pressing ${sel}`;
       // a person presses what stands still. On Jan 1 a press came to nothing twice in a dozen releases, on a page still coming in; if it does again, it says where it landed
