@@ -32,6 +32,7 @@ for (const [size, on] of [['phone', PIXEL_6], ['laptop', MAC_LAPTOP]] as [string
     await open(); await p.evaluate(`localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(saved))})`); await open();
     say('today', await title()); say('bench after a light day', await p.evaluate(TILE('db-bench'))); await pic('today');
     say('the keys on it', await p.evaluate(`[...document.querySelectorAll('[data-aim]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.aim).slice(0, 6).join(', ')`));
+    await p.go(`${site.url}strength.html?w=${Date.now()}#week`); await p.waitFor(`document.getElementById('week-panel').checkVisibility()`, 'all your workouts'); await pic('all-workouts'); await open();
     await hit(day('Tue'), 'Tuesday'); say('Tuesday pressed', await title()); say('the harder lift', await p.evaluate(TILE('ez-rdl'))); await pic('tuesday-harder');
     await hit(`document.getElementById('day-do')`, 'Do it today'); say('taken into today', await title()); await pic('taken-in');
     await hit(`document.getElementById('day-undo')`, 'Undo'); say('undone', await title()); say('bench is still', await p.evaluate(KEPT('db-bench')));
