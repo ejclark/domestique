@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--only",
+  "what it says is seen",
+  "--pieces"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 62
+}
