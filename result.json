@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/twice.mts",
+  "--root",
+  "{root}"
+ ],
+ "code": 2,
+ "ran": false,
+ "seconds": 0
+}
