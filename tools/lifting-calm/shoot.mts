@@ -10,6 +10,9 @@ import { deviceOf } from '../look/shots.mts';
 import { STATES, savedOf, worldOf } from './days.mts';
 import { type Version, pageOf } from './versions.mts';
 
+type Page = { send: (what: string, o: object) => Promise<unknown>, go: (url: string) => Promise<unknown>, waitFor: (js: string, why: string) => Promise<unknown>, evaluate: (js: string) => Promise<string>, shot: (o: object) => Promise<{ data: string }>, close: () => Promise<unknown>, errors: string[] };
+type Chrome = { page: (device: object) => Promise<Page> };
+
 const ROOT = resolve(import.meta.dirname, '../..');
 const a = process.argv.slice(2), opt = (f: string, d: string) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
 const out = resolve(opt('--out', 'out')), list = (f: string, d: string) => opt(f, d).split(',').filter(Boolean);
@@ -40,7 +43,7 @@ for (const state of states) {
   for (const v of versions) writeFileSync(join(tmp, `${v}-${state}.html`), pageOf(v, (pulled) => worldOf(state, pulled), opt('--line', '')));
   for (const size of sizes) for (const v of [...(a.includes('--now') ? ['now'] : []), ...versions]) jobs.push({ name: `${v}-${state}${press && v !== 'now' ? `-after-${press.replaceAll('+', '-')}` : ''}-${size}`, path: v === 'now' ? 'strength.html' : `tools/lifting-calm/made/${v}-${state}.html`, size, state, press: v === 'now' ? '' : press });
 }
-const site = await serve(ROOT), browser = await launch(findChrome()) as { ws: string, stop: () => Promise<void> }, cdp = await Cdp.open(browser.ws) as Loose, rows: object[] = [];
+const site = await serve(ROOT), browser = await launch(findChrome()) as { ws: string, stop: () => Promise<void> }, cdp = await Cdp.open(browser.ws) as Chrome, rows: object[] = [];
 try {
   for (const j of jobs) {
     const p = await cdp.page(deviceOf(j.size));
