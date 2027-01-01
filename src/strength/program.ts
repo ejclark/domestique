@@ -16,7 +16,7 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.ts';
+import { DEFAULT_KIT, EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.ts';
 import { buildSteps } from './planner.ts';
 import { planMin } from './pace.ts';
 import { liftDay, mondayOf } from '../day.ts';
@@ -248,7 +248,8 @@ function startLike(ex, weight, lifts, kit) {
 /**
  * One day as a workout to do: the slot's lift for this block, any lift that
  * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
- * (lifts[ex]) or, before it has any, a start from its nearest lift, then swaps for missing kit.
+ * (lifts[ex]) or, before it has any, a start from its nearest lift. A lift the kit can't do is swapped; the one that stands in
+ * keeps numbers of its own like any other, and only until it has some is its weight worked out from the lift it stands in for.
  * @param o
  *   told: what they say they usually lift; fresh: the ones of those not lifted since they said so, which win over an older saved weight
  */
@@ -261,9 +262,15 @@ export function resolveDay(dayId: string, { kit, block = 1, lifts = {}, told = {
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    return withNumbers(base, day, { kit, lifts, told, fresh });
+    return withKit(base, day, { kit, lifts, told, fresh });
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit);
+  return { id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items };
+}
+
+/** The lift itself, or the one that stands in where the kit can't do it: that one goes by its own numbers once it has some, as every lift does. */
+function withKit(base: {ex: string, weight?: number}, day: {id: string, outside?: boolean}, numbers: {kit: Partial<typeof DEFAULT_KIT>, lifts: Record<string, {guess?: boolean}>, told: Record<string, number>, fresh: Record<string, number>}) {
+  const it = fitKit(withNumbers(base, day, numbers), numbers.kit), own = it.swappedFrom && numbers.lifts[it.ex];
+  return own && !own.guess ? withNumbers({ ...base, ex: it.ex, weight: it.weight, swappedFrom: it.swappedFrom }, day, numbers) : it;
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */
