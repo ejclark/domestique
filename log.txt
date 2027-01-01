@@ -1,0 +1,16 @@
+ok  seen: a switch that says its state
+ok  seen: a number nobody listens to
+ok  seen: a number without limits
+ok  seen: a list that isn't kept
+ok  seen: a switch that isn't kept
+ok  seen: a switch that turns back
+ok  seen: something lies on a card
+ok  seen: a card that isn't kept
+ok  seen: two picked at once
+ok  seen: a name that isn't kept
+ok  seen: the place is lost on a pick
+ok  seen: a day that shows the other way round
+ok  seen: a goal that isn't kept
+ok  quiet: another look
+ok  quiet: other words on a switch
+13 faults and 2 harmless changes, 0 wrong
