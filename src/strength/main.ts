@@ -17,7 +17,7 @@ import { buzz } from '../haptics.ts';
 import { holdWakeLock, releaseWakeLock } from '../wake.ts';
 import { BAR_CHECK, EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.ts';
 import { buildSteps, checksGuess } from './planner.ts';
-import { DAYS, dayFromQuery, nameNow } from './program.ts';
+import { DAYS, dayFromQuery, isIn, nameNow } from './program.ts';
 import { DID, keepsDays, longDay, nextUp, todayWord } from './week-plan.ts';
 import { liftDay, noonOf } from '../day.ts';
 import { Session } from './session.ts';
@@ -169,16 +169,20 @@ const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { clim
   buddy.drawReport();
 } });
 /** The day the screen is about, when it isn't today, and the workout taken into today by hand: this page's alone, never saved and never another device's, and gone with a reload, with Undo, with a workout and with time. */
-const HERE: {at: number|null, id: string|null, pulled: string|null} = { at: null, id: null, pulled: null };
+const HERE: {at: number|null, id: string|null, pulled: string|null, did: number} = { at: null, id: null, pulled: null, did: 0 };
 let looked = HERE;
 const viewWith = (more) => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
 const view = () => viewWith({ pick: looked.id ?? looked.pulled, pulled: looked.pulled });
 /** One of the seven days, pressed. */
-const showDay = (at) => { const row = vm.rows.find((d) => d.at === at); if (!row) return; looked = row.today ? { ...HERE, pulled: looked.pulled } : { at, id: row.id, pulled: looked.pulled }; if (placeOf(here()).name === 'lift') go('', { replace: true }); drawPick(); };
+const showDay = (at) => { const row = vm.rows.find((d) => d.at === at); if (!row) return; looked = row.today ? { ...looked, at: null, id: null } : { ...looked, at, id: row.id }; if (placeOf(here()).name === 'lift') go('', { replace: true }); drawPick(); };
 /** A workout taken into today, or today as the plan has it. */
-const pullIn = (id) => { looked = { ...HERE, pulled: id }; drawPick(); globalThis.scrollTo?.(0, 0); };
+/** How often it was done today. */
+const didToday = (id) => store.sessions.filter((s) => s.dayId === id && liftDay(s.at) === liftDay(Date.now())).length;
+const pullIn = (id) => { looked = id ? { ...HERE, pulled: id, did: didToday(id) } : HERE; drawPick(); globalThis.scrollTo?.(0, 0); };
 /** A workout by its name: on its own day if the week shows one, else for today. */
-const lookAt = (id) => { const all = viewWith({}).rows, row = all.find((d) => d.id === id && d.state === 'plan') ?? all.find((d) => d.id === id && !d.today); if (!row) return pullIn(id); looked = HERE; drawPick(); showDay(row.at); };
+const lookAt = (id) => { const all = viewWith({}).rows, row = stillLeft()?.dayId === id ? null : all.find((d) => d.id === id && d.state === 'plan') ?? all.find((d) => d.id === id && !d.today); if (!row) return pullIn(id); looked = HERE; drawPick(); showDay(row.at); };
+/** What is looked at or taken in may be gone meanwhile: done on another device, not in the week any more with other days a week, or begun and not finished: then Start goes on with it, never with the whole of it once more. So the screen is about today, or title and Start would name two workouts. */
+const stands = () => (!looked.at || vm.rows.some((d) => d.at === looked.at && d.id === looked.id)) && (!looked.pulled || (didToday(looked.pulled) === looked.did && stillLeft()?.dayId !== looked.pulled && isIn(looked.pulled, store.data.days)));
 /** The day on the screen. */
 const dayOn = () => vm.rows.find((d) => d.at === looked.at) ?? vm.rows.find((d) => d.today);
 
@@ -290,6 +294,7 @@ function drawToday(open: Loose|null) {
 function drawPick() {
   drawnOn = liftDay(Date.now());
   vm = view();
+  if (!stands()) { looked = HERE; vm = view(); }
   drawOpen();
   drawToday(drawLeftOver());
   $('dropped').textContent = vm.today.dropped;
@@ -324,7 +329,7 @@ let drawnLeft: Parameters<typeof restOf>[0]|null = null;
 const days = mountDays({ day: showDay, pull: pullIn });
 /** Where the quiet line leads. */
 const LINE = {
-  left: () => { leftAsked = true; later = false; drawPick(); globalThis.scrollTo?.(0, 0); },
+  left: () => { looked = HERE; leftAsked = true; later = false; drawPick(); globalThis.scrollTo?.(0, 0); },
   easy: () => pullIn(vm.easy.id),
   note: () => noteBox.open(),
   mic: () => { go('#settings'); $('listen').scrollIntoView?.({ block: 'center' }); },
@@ -333,8 +338,8 @@ const LINE = {
 };
 const front = mountFront({ lifts: () => shownLifts, line: (to) => LINE[to]() });
 const setsIn = (w) => w.items.reduce((n, it) => n + it.sets, 0);
-/** What the one quiet line has to say: about today, never about a day that is only looked at. */
-const lineNow = (open, row) => (!row.today || looked.pulled ? null : frontLine(vm, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
+/** What the one quiet line has to say: about today. What is left of a workout that isn't the one on the screen has its name: another one begun in its place would end it (visits.ts), so it is named before. */
+const lineNow = (open, row) => (open && !looked.pulled && row.id !== open.dayId ? { say: `${bigName(restOf(open).name)[0]}: ${setsIn(restOf(open))} sets left`, to: 'left' as const } : !row.today || looked.pulled ? null : frontLine(vm, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
 /** @param o on: what is left, when Start goes on with it; lifts: the day has any to show */
 function drawFront({ on, open, row, minutes, name, whose, lifts }: {on: ReturnType<typeof restOf>|null, open: Parameters<typeof restOf>[0]|null, row: Row, minutes: number, name: string, whose: string, lifts: boolean}) {
   const groups = !lifts ? [] : on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;

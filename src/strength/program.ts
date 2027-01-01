@@ -287,6 +287,9 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
   return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }), ...begin };
 }
 
+/** Is it a workout of this plan, or one beside every plan? */
+export const isIn = (id: string, days: number) => OUTSIDE.includes(id) || (SPLITS[days]?.days ?? []).includes(id);
+
 /**
  * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of
  * the current split, or null: a link that opens on a look at it (Dec 20: the

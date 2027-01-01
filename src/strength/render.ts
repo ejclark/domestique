@@ -22,7 +22,7 @@ import { showsOf } from './how-show.ts';
 import { buildSteps, groups, restText, workSets, PAIR_MOVE } from './planner.ts';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.ts';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.ts';
-import { bigName, daysBehind, startWeek, type Cell, type Extra } from './start-week.ts';
+import { bigName, daysBehind, startWeek, type Cell, type Extra, type Row } from './start-week.ts';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, REASONS, DID, SKIP, WEEKDAYS, nextSeven, sevenWith } from './week-plan.ts';
 import { areaWord } from './areas.ts';
 import { localDay, liftDay, dayAt, mondayOf, dowOf, noonOf } from '../day.ts';
@@ -292,7 +292,8 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
   const week7 = s.pulled ? pulledWeek(s, cal, day) : cal ? stripOf(s.left && s.left !== seven[0].id ? sevenWith(cal, s.left) : seven, extra) : suggested(s, day, lifted ? last : null, today);
   const doneOn = (t) => s.sessions.find((x) => x.dayId && didDay(x) && liftDay(x.at) === t)?.dayId ?? null;
   const behind = cal ? cells.filter((c) => c.at < day).map((c) => (c.id || !doneOn(c.at) ? c : { ...c, id: doneOn(c.at), state: 'done' })) : daysBehind(since, day, doneOn);
-  const rows = startWeek(behind, week7);
+  const twice = (r: Row) => s.sessions.find((x) => r.state === 'done' && x.dayId !== r.id && DAYS[x.dayId] && didDay(x) && liftDay(x.at) === r.at);
+  const rows = startWeek(behind, week7).map((r) => { const x = twice(r); return x ? { ...r, also: DAYS[x.dayId].name } : r; }); // two in one day: both are told
   // how the week stands, counted once for every place that says it: workouts of the week, one of the plan before this one too, and never the extras
   const did = new Set(s.sessions.filter((x) => DAYS[x.dayId] && !DAYS[x.dayId].outside && didDay(x) && liftDay(x.at) >= since).map((x) => x.dayId)).size, whole = split.days.length;
   const left = cells.filter((c) => c.state === 'plan').length;

@@ -10,8 +10,8 @@ import { WEEKDAYS } from './week-plan.ts';
 export const bigName = (name: string): [string, string] => { const [, first, rest] = /^(.*?)( and .*)?$/.exec(name) ?? ['', name]; return [first, rest ?? '']; };
 
 export type Cell = { at: number, id: string|null, state: string };
-/** id: null on a day with nothing planned; state: done, plan, missed or open */
-export type Row = Cell & { wd: string, word: string, name: string, today: boolean };
+/** id: null on a day with nothing planned; state: done, plan, missed or open; also: the name of another one done that day (render.ts) */
+export type Row = Cell & { wd: string, word: string, name: string, today: boolean, also?: string };
 
 /** A workout that a day can take in: its picture is that of one of its lifts. */
 export type Extra = { id: string, name: string, word: string, minutes: number, lift: string };
