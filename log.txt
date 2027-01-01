@@ -1,0 +1,4 @@
+FAIL  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  103013 ms  no end after 100 s, at in a ride, "This step only, 2 bpm harder" by key, waiting for Page.navigate http://127.0.0.1:39179/ride.html; idle; 1 did not load, first 404 http://127.0.0.1:39179/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":104120,"results":[{"name":"by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":false,"ms":103013,"why":"no end after 100 s, at in a ride, \"This step only, 2 bpm harder\" by key, waiting for Page.navigate http://127.0.0.1:39179/ride.html; idle; 1 did not load, first 404 http://127.0.0.1:39179/favicon.ico","errors":[]}]}
+(node:2903) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
