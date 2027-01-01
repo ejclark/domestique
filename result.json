@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/headset.mts",
+  "--out",
+  "{out}",
+  "--as",
+  "weeks"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 17
+}
