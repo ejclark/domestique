@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/critic/walk.mts",
+  "--out",
+  "{out}",
+  "--as",
+  "ride",
+  "--ask"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 106
+}
