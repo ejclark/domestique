@@ -1,0 +1,13 @@
+FAIL  the phone test, start to verdict  50885 ms  a phone that hears all of it is told: Not good enough yet
+Heard: 13 of 14 orders. Missed 1.
+Speed: 0.3 seconds after you stop talking. The slowest took 0.3.
+Lifter: 0 pictures a second while it listened, 60 before. The page never stuck.
+Memory: the phone kept the page open to the end.
+The coach’s voice: never taken for your order.
+
+Your sentence came out as “my left shoulder felt better on the second set”.
+
+Copy the report
+
+Listener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT. No sound was kept or sent. [["ten reps","",256,"ten reps"],["done","",253,"done"],["ready","",253,"ready"],["I got eight","",253,"i got eight"],["skip this one","",253,"skip this one"],["thirty pounds","",253,"thirty pounds"],["pause","",253,"pause"],["go","",252,"go"],["make it twenty five","",253,"make it twenty five"],["yes","",253,"yes"],["ready","over coach",262,"ready"],["I got twelve","over coach",null,"yes"],["stop","over coach",262,"stop"],["done","over coach",263,"done"]]; 1 did not load, first 404 http://127.0.0.1:35483/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":52178,"results":[{"name":"the phone test, start to verdict","device":"pixel6","ok":false,"ms":50885,"why":"a phone that hears all of it is told: Not good enough yet\nHeard: 13 of 14 orders. Missed 1.\nSpeed: 0.3 seconds after you stop talking. The slowest took 0.3.\nLifter: 0 pictures a second while it listened, 60 before. The page never stuck.\nMemory: the phone kept the page open to the end.\nThe coach’s voice: never taken for your order.\n\nYour sentence came out as “my left shoulder felt better on the second set”.\n\nCopy the report\n\nListener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT. No sound was kept or sent. [[\"ten reps\",\"\",256,\"ten reps\"],[\"done\",\"\",253,\"done\"],[\"ready\",\"\",253,\"ready\"],[\"I got eight\",\"\",253,\"i got eight\"],[\"skip this one\",\"\",253,\"skip this one\"],[\"thirty pounds\",\"\",253,\"thirty pounds\"],[\"pause\",\"\",253,\"pause\"],[\"go\",\"\",252,\"go\"],[\"make it twenty five\",\"\",253,\"make it twenty five\"],[\"yes\",\"\",253,\"yes\"],[\"ready\",\"over coach\",262,\"ready\"],[\"I got twelve\",\"over coach\",null,\"yes\"],[\"stop\",\"over coach\",262,\"stop\"],[\"done\",\"over coach\",263,\"done\"]]; 1 did not load, first 404 http://127.0.0.1:35483/favicon.ico","errors":[]}]}
