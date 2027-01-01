@@ -1,0 +1,4 @@
+FAIL  the plain buttons do what they say  283009 ms  no end after 280 s, at the ride's settings: "Read again", waiting for Page.navigate http://127.0.0.1:40137/ride.html#prefs; idle
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":284399,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":false,"ms":283009,"why":"no end after 280 s, at the ride's settings: \"Read again\", waiting for Page.navigate http://127.0.0.1:40137/ride.html#prefs; idle","errors":[]}]}
+(node:2502) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
