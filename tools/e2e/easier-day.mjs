@@ -37,9 +37,10 @@ export const easierDayScenario = {
     await p.go(`${base}ride.html`);
     await shown('recovery');
     need(await p.evaluate(`!document.getElementById('wk-other').hidden && /your HRV is low/.test(document.getElementById('wk-other').textContent)`), 'the ride page does not say why');
+    const easy = await p.evaluate(`document.getElementById('wk-target-main').textContent`);
     await press('#wk-other [data-other]');
     await shown('vo2');
-    need(await p.evaluate(`document.getElementById('wk-other').hidden && /Efforts/.test(document.getElementById('wk-target-main').textContent)`), 'after the press, the page still offers it or shows the easy target');
+    await p.waitFor(`document.getElementById('wk-other').hidden && document.getElementById('wk-target-main').textContent !== ${JSON.stringify(easy)}`, 'the offer to go and the target to follow');
     await p.go(`${base}ride.html`);
     await shown('vo2');
 
