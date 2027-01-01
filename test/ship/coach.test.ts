@@ -1,8 +1,9 @@
 /** ADR 0154: what counts as worse, and that it is asked at the end of a turn, before a push and at a release. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { crossed, paired, pile, shown, sorted, words } from '../../tools/coach/ratchet.mts';
+import { files } from '../../tools/ci/files.mts';
 
 const found = (rule_id: string, subject: string, evidence: string, rows = [0], path = 'a.ts') => ({ rule_id, path, subject, evidence, location: { start_row: rows[0] }, related_locations: rows.map((start_row) => ({ location: { start_row } })) });
 const knot = (path: string, subject: string, n: number) => found('complexity.cognitive_complexity', subject, `cognitive_complexity=${n}`, [0], path);
@@ -64,7 +65,7 @@ test('one script holds the rules, and a push, a release and the end of a turn al
 test('every folder a layer names is there, and every folder of the app is in a layer and read', () => {
   const { layers } = JSON.parse(read('tools/coach/layers.json')) as { layers: { prefixes: string[] }[] }, named = layers.flatMap((l) => l.prefixes);
   for (const p of named) assert.ok(existsSync(new URL(`../../${p}`, import.meta.url)), p);
-  const folders = readdirSync(new URL('../../src', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `src/${d.name}`);
+  const folders = [...new Set(files(/^src\/[^/]+\/.*\.m?ts$/).map((f) => f.split('/').slice(0, 2).join('/')))];
   assert.deepEqual(folders.filter((f) => !named.includes(f)), [], 'say in layers.json what it may not reach into');
   assert.ok(JSON.parse(read('tsconfig.json')).include.includes('src/**/*.mts'), 'a file the checker leaves out, Coach leaves out too');
 });
