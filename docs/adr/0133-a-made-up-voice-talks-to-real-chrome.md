@@ -5,7 +5,7 @@
 - Structural: a new way of testing
 
 ## Context
-The microphone crawled and went deaf during a real workout of 36 minutes. Every rehearsal of ours hands the page finished words (`tools/rehearse/world.js`), so Chrome's own
+The microphone crawled and went deaf during a real workout of 36 minutes. Every rehearsal of ours hands the page finished words (`tools/rehearse/world.ts`), so Chrome's own
 listening had never been tested. Eric: "shouldn't that be something that we should be able to simulate?", "that experience is the lifeline to the user", and, on the level:
 "high level tests like this", not "overly explicit tests that get too granular".
 
@@ -24,13 +24,13 @@ listening had never been tested. Eric: "shouldn't that be something that we shou
 - Music without words did no harm. A second voice counting aloud leaves Chrome no silence, so nothing ends a slow connection.
 
 ## Decision
-- `tools/mic/run.mjs`: a computer voice plays into a sound card made of software, Chrome's own recogniser hears it, and `src/talk-listen.js` makes lines of it. On a Mac the sound goes in as
+- `tools/mic/run.mts`: a computer voice plays into a sound card made of software, Chrome's own recogniser hears it, and `src/talk-listen.ts` makes lines of it. On a Mac the sound goes in as
   a track. It runs on GitHub's machine (ADR 0103). Every word is invented; they go to Google's speech service, as they do from any Chrome that listens.
 - **One fitness test**: half an hour of talk, judged by what a lifter would notice. Proposed marks (`MARKS`): 80 of 100 lines heard, nine in ten on the screen within 3 s, never deaf for more than 15 s without saying so.
-- **What blocks a release is a copy** (`tools/mic/chrome.mjs`, `test/mic-fitness.test.js`): Chrome's timing on a made-up clock, eight made-up workouts in about a second, the same answer each time.
+- **What blocks a release is a copy** (`tools/mic/chrome.mts`, `test/mic-fitness.test.ts`): Chrome's timing on a made-up clock, eight made-up workouts in about a second, the same answer each time.
   The listener of Dec 30 fails all of them with one connection in three slow. The one that waits for a slow connection to end fails the eighth. The fixed one passes 20 of 20 (97 lines of 100 at the least, 11 s deaf at the most).
 - **Real Chrome is a tool for whoever changes the listener**, no step in a release: it leans on a service that fails for reasons of its own.
-  `node tools/look/ask.mjs run tools/mic/run.mjs --out "{out}" --plan workout --minutes 50 --wait 3400`. It runs on GitHub's machine only.
+  `node tools/look/ask.mts run tools/mic/run.mts --out "{out}" --plan workout --minutes 50 --wait 3400`. It runs on GitHub's machine only.
 - A look may take up to 60 minutes (`--minutes`) and may run on a Mac (`--machine mac`).
 
 ## Consequences

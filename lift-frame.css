@@ -5,7 +5,7 @@
      the bar beside it             the same number, drawn
      beside the bar                the lift that is next, or how many reps are to go; its weight and reps under it. In a set the name is small, over the number
      left, under them              words: how to start, one cue, how to end it
-     right                         the lifter, in one box from set to end (--fr-him-*). in3d.js reads where it is and frames him in it */
+     right                         the lifter, in one box from set to end (--fr-him-*). in3d.ts reads where it is and frames him in it */
 .st-set-what, .st-set-cue, .st-end-bar, .st-end-line, #sum-weights, #sum-under, #sum-copy { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   body.st-lift {
@@ -44,7 +44,7 @@
   #live[data-screen="set"]:is([data-options="true"], [data-count="finished"]) > .st-set-cue, #live[data-screen="set"]:has(> .st-steps-3:not([hidden])) > .st-set-cue { visibility: hidden; }
   body.st-lift #live[data-screen="set"] > .st-steps-3 li { text-align: left; font-size: 24px; line-height: 1.2; }
   #live[data-screen="set"] > .st-shown { display: none; }
-  /* its moment in the rep: the words light where they stand, and a ring closes on the spot they name (src/strength/set-ring.js). Nothing moves, comes or goes */
+  /* its moment in the rep: the words light where they stand, and a ring closes on the spot they name (src/strength/set-ring.ts). Nothing moves, comes or goes */
   #live[data-cued="true"] > .st-set-cue:not([hidden]) { color: color-mix(in srgb, var(--cue) calc(100% * var(--lit, 0)), var(--muted)); }
   #live[data-screen="set"][data-cued="true"] { position: relative; }
   #live[data-screen="set"][data-cued="true"] > .st-wire { display: block; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -136,7 +136,7 @@
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy:not([hidden]) ~ #sum-under { margin-left: 254px; }
   body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))) > #sum-weights { display: flex; align-items: flex-end; min-height: 38.4px; grid-area: 5 / 2 / 6 / 5; align-self: start; margin: 83px 0 0; color: var(--text); font: 600 16px/1.2 var(--font-text); } /* on two lines it grows upwards, off the question under it */
   #summary[data-scene="true"] > #sum-not-said:not(:empty) ~ #sum-weights { visibility: hidden; }
-  /* "Don't count this workout" (not-counted.js), quiet, in the corner that "End workout" had; what it did stands where the question was */
+  /* "Don't count this workout" (not-counted.ts), quiet, in the corner that "End workout" had; what it did stands where the question was */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not:not([hidden]) { position: static; grid-area: 1 / 5 / 2 / 6; z-index: 2; justify-self: end; align-self: center; width: 104px; min-height: 44px; margin: 0; padding: 0 4px; border-color: transparent; background: none; color: var(--text); font: 600 14px/1.2 var(--font-text); text-wrap: balance; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-not-said { grid-area: 5 / 2 / 6 / 5; align-self: end; justify-self: start; max-width: var(--left); margin: 0 0 18px; font-size: 18px; text-align: left; }
   body.st-lift #summary[data-scene="true"][data-not="false"]:not([hidden]) > #sum-not-said { align-self: start; margin: 92px 0 0; font-size: 16px; } /* it counts again: the question is back in its place */

@@ -9,7 +9,7 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 
 ## Decision
 - The job `e2e` runs in three parts side by side, `npm run e2e -- --part 1/3` and so on, each on a machine of its own with the same 330 s.
-- Every part works out the same shares from the same list (`tools/e2e/parts.mjs`): longest first, each to the part with the least to do,
+- Every part works out the same shares from the same list (`tools/e2e/parts.mts`): longest first, each to the part with the least to do,
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
 - From Dec 29 the tests too, in three parts by node's own `--test-shard`: `TEST_PART=1/3 npm test`, every third file. Each part is held to
@@ -46,4 +46,4 @@ planned to end by 240 s on a usual evening and by 285 on a slow one, less than a
 ## Update, 2026-12-31, night: the browser run in five
 In four, of 67 parts that night five took over 300 s of their 330, up to 323, with nothing wrong, and one was cut off. Looked at first: the same four
 machines, shared out by the seconds of that night. All four would be planned to end at 315, so no sharing makes the room. In five, on the same standard
-machine, each is planned to end at about 250 s, 80 under the limit. Two that draw the 3D lifter in software stand on two machines (`apart`, parts.mjs).
+machine, each is planned to end at about 250 s, 80 under the limit. Two that draw the 3D lifter in software stand on two machines (`apart`, parts.mts).

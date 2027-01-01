@@ -1,5 +1,5 @@
 /*
- * Trace and plan (trace.js): the main panel of the Focus and All views.
+ * Trace and plan (trace.ts): the main panel of the Focus and All views.
  * In Focus it takes the place of the dial and the workout strip; in All
  * it takes the dial's place, and the whole-workout strip and time in
  * zones stay (Eric, Dec 18: "Swap it").

@@ -336,7 +336,7 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .dial .lr { display: n
 .zr-band { fill: none; stroke: var(--strong); stroke-width: 3; stroke-linecap: round; opacity: 0.85; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--strong) 70%, transparent)); }
 /* The workout on the dial: step and countdown above the number, the gap to
    target under it, a time ring that runs down with the step, and the next
-   band ghosted in the last seconds (dial-target.js). */
+   band ghosted in the last seconds (dial-target.ts). */
 
 .tile { --tk: var(--accent); }
 .tile[data-kind="work"] { --tk: var(--strong); }
@@ -405,7 +405,7 @@ body[data-plan="on"] #plan-strip { display: block; }
 /* Next: lined up in the corner, brought forward in the last seconds of a step */
 .plan-next { margin: 4px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s; }
 .plan-next:empty { display: none; }
-.plan:not([data-kind="done"]) .plan-next::before { content: 'Next \00b7  '; } /* the label, so the words name the step once (instructions.js nextLine) */
+.plan:not([data-kind="done"]) .plan-next::before { content: 'Next \00b7  '; } /* the label, so the words name the step once (instructions.ts nextLine) */
 .plan[data-soon="true"] .plan-next { color: var(--text); font-size: 14px; font-weight: 800; } /* steady, not blinking: a blink halves its contrast */
 .plan[data-soon="true"] .plan-left { animation: pop 1s ease-in-out infinite; }
 body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4px var(--glow-bad); animation: hot 1.2s ease-in-out infinite; }
@@ -557,7 +557,7 @@ body[data-hot="true"] .plan { border-color: var(--bad); box-shadow: 0 0 18px -4p
 .curve-history li { margin: 3px 0; }
 .icu .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Today's readiness inside the intervals.icu block (readiness.js) */
+/* Today's readiness inside the intervals.icu block (readiness.ts) */
 .icu-ready { margin-top: 0.75rem; padding: 0.6rem 0.75rem; border-left: 3px solid var(--muted); }
 .icu-ready[data-state="below"] { border-left-color: var(--warn); }
 .icu-ready[data-state="normal"], .icu-ready[data-state="above"] { border-left-color: var(--ok); }

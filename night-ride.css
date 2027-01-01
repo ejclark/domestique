@@ -1,7 +1,7 @@
 /*
  * The night riders behind the bike coach's opening page (docs/night-riders.md): scenery before a ride, and only by night. It stands at the foot of the
  * page, above Start, and melts into the night every app wears (night.css). Gone on a ride, on a demo, after a ride and on the pages behind the menu.
- * It waits for data-entry (start-steps.js): which screen opens decides where it stands, and a picture already on the phone would be seen to drop.
+ * It waits for data-entry (start-steps.ts): which screen opens decides where it stands, and a picture already on the phone would be seen to drop.
  */
 .night-ride { display: none; }
 :root[data-theme="night"] body[data-entry]:not([data-page], [data-finish], [data-riding="true"]) {

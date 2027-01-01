@@ -1,5 +1,5 @@
 /*
- * Metric icons (icons.js): heart for heart rate, bolt for power, crank for
+ * Metric icons (icons.ts): heart for heart rate, bolt for power, crank for
  * cadence. The heart beats at your heart rate and the crank turns at your
  * cadence (--beat and --spin on <body>), so each icon is a reading too.
  * Both hold still with no reading, or when the phone asks for less motion.

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-31
-- Structural: test method (`tools/critic/questions.mjs`), workflow (job `questions` in `deploy.yml`), ownership of what a lift may ask of shared code
+- Structural: test method (`tools/critic/questions.mts`), workflow (job `questions` in `deploy.yml`), ownership of what a lift may ask of shared code
 - Extends: 0083 and 0094 (the readers), 0119 (a lesson goes over the whole app), 0129 (the walk in the release check)
 
 ## Context
@@ -13,10 +13,10 @@ over many narrow ones, and the template tested once instead of every lift. Our c
 - **Eight questions a person could ask at any moment** are asked by a script of every moment of a walk: can everything be read and pressed; do I know what to do now, how much and how to go
   on; do voice and screen say the same; does what was announced come; is everything I say or press answered; is there time to take it in; is all I did kept; does what can't be undone look like the way on.
 - **They name no lift, workout or screen.** A no still says where: the second, the state and the words.
-- **The walk they get goes further than the readers' one.** `tools/critic/errands.mjs` is somebody who doesn't do as planned, on a phone; no reader is paid for it.
-- **They run in the release check on a machine of their own**, on the workouts that show every kind of lift (`tools/critic/kinds.mjs` picks them from the plans) and on a ride. Only what is
+- **The walk they get goes further than the readers' one.** `tools/critic/errands.mts` is somebody who doesn't do as planned, on a phone; no reader is paid for it.
+- **They run in the release check on a machine of their own**, on the workouts that show every kind of lift (`tools/critic/kinds.mts` picks them from the plans) and on a ride. Only what is
   wrong in two walks counts. And they run before the readers' prompts are handed out, so nobody is paid to say what a script can.
-- **That one kind stands for all its lifts holds only while shared code knows no lift by name.** `test/strength/no-lift-by-name.test.js` holds today's count per file, and it may only go down.
+- **That one kind stands for all its lifts holds only while shared code knows no lift by name.** `test/strength/no-lift-by-name.test.ts` holds today's count per file, and it may only go down.
 - **A fault somebody finds** goes to the question it belongs to first. A narrow check is written only where no question can see it.
 
 ## Options weighed

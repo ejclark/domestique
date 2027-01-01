@@ -12,7 +12,7 @@ finding a fault takes, and it left only by Copy report, by hand, after a workout
 ## Decision
 - **Pressing Done is enough.** The report goes as the summary comes up, and again on Done if more was said since; when the page hides, when signal is back, and when the page opens. Never while a workout is on: one that
   no page has ended may still be open in another tab, so it goes once nothing was added to it for ten minutes.
-- **The record on the device is what waits** (`src/strength/report-out.js`). It is marked only when the account says it has it. A failed try is followed by another after 1 minute, then 2, 4, up to 30. Up to
+- **The record on the device is what waits** (`src/strength/report-out.ts`). It is marked only when the account says it has it. A failed try is followed by another after 1 minute, then 2, 4, up to 30. Up to
   12 workouts that wait are kept whole beside the last three, or fewer where they are long: 1.5 million letters together, the newest first.
 - **One row a workout**, however often the page was closed in it: a row of `notes`, id `<person>:report-lift-<when it began>`, `by: "report"`, the text readable by a plain query. No migration. A report
   with as many lines or more takes the last one's place; an older, shorter copy doesn't.
@@ -35,8 +35,8 @@ finding a fault takes, and it left only by Copy report, by hand, after a workout
 - Which lines are about a body is still a guess from words (0116): 22 of 26 written to get past the list do, as words did before this.
 - What follows a remark that stayed is there: a lift skipped, a lighter weight. So it is in the saved workout.
 - Other people's words and songs are in it where the microphone took them down, as in 0120.
-- **Rides are not in this**: their report is another one (`talk-log.js`). The same way out would take it.
+- **Rides are not in this**: their report is another one (`talk-log.ts`). The same way out would take it.
 
 ## Check
-`test/acceptance/report-out.test.js`, `test/home-private-notes.test.js`, `tools/home/trial.mjs` in Cloudflare's own runtime, and in the release check two real browsers and two whole workouts, one with
-the signal cut before the end and the tab closed after Done (`tools/e2e/report-sent.mjs`): what the account holds is held against what Copy report gives.
+`test/acceptance/report-out.test.ts`, `test/home-private-notes.test.ts`, `tools/home/trial.mts` in Cloudflare's own runtime, and in the release check two real browsers and two whole workouts, one with
+the signal cut before the end and the tab closed after Done (`tools/e2e/report-sent.mts`): what the account holds is held against what Copy report gives.

@@ -16,17 +16,17 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **Sign in with Claude**: login only; it doesn't carry plan usage.
 
 ## Decision
-- `src/talk-claude.js`: plain fetch (no SDK, ADR 0008) with the `anthropic-dangerous-direct-browser-access` header,
+- `src/talk-claude.ts`: plain fetch (no SDK, ADR 0008) with the `anthropic-dangerous-direct-browser-access` header,
   `claude-sonnet-5-6` (Eric's pick), low effort, no retries. Settings recommends a separate key
   with a spending limit and says plainly where the key and the sound go.
-- `src/talk.js`: questions the ride can answer (power, zone, hold time, heart rate, time left, next) are answered on the
+- `src/talk.ts`: questions the ride can answer (power, zone, hold time, heart rate, time left, next) are answered on the
   phone, free and at once. Only the rest go to Claude, with one line of live numbers.
-- `src/talk-session.js`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
+- `src/talk-session.ts`: safety wins. Coach cues cut in on an answer (`Director.answer`, lowest priority, no quiet gap);
   near max heart rate the only answer is to ease off, and a late reply is replaced by it.
 - **Open mic** (Eric, Dec 21: "just have the mic hot out of the gate with a ride"; it began as opt in, an hour earlier): with
   a key saved it comes on when a real ride starts. The ride screen says so and has a one-tap off switch the phone
-  remembers; no key, no microphone. Practice rides start with it off: that is where the app is shown to other people. `src/talk-listen.js` restarts the
-  recogniser, slower when it keeps failing. `judge()` in `src/talk.js` drops noise, the coach's own voice and a class on
+  remembers; no key, no microphone. Practice rides start with it off: that is where the app is shown to other people. `src/talk-listen.ts` restarts the
+  recogniser, slower when it keeps failing. `judge()` in `src/talk.ts` drops noise, the coach's own voice and a class on
   the phone; what gets through may still be met with SKIP or NOTED, which are never spoken. A free listening check in
   Settings shows each judgment with no call. 160 calls a ride at most, 120 of them from the open mic.
 - **No separate voice detector.** On Android Chrome only one of a page's own microphone stream and speech recognition
@@ -34,17 +34,17 @@ to Claude connection first. The site is static with no build and no server (ADR 
   returns only words, which does that job. An Android app could run both.
 - **No sensors is a real ride**: with no reading, the question goes to Claude with what the rider read out loud.
 - The event log and diagnostics never hold the key or what was said: only the kind of question and token counts.
-- **The coach speaks first** (Eric, Dec 21: "I have a hard time with conversation starters"): `src/talk-starter.js` asks one
+- **The coach speaks first** (Eric, Dec 21: "I have a hard time with conversation starters"): `src/talk-starter.ts` asks one
   easy question 15 s into a ride and another after 3 quiet minutes on an easy stretch, 4 when effort isn't known, slower
   each time nobody answers. Hard efforts (zone 4 up, by sensor or by the numbers read out) get a short line that "yep"
   ends; "not yet" buys 10 minutes. Never near max heart rate, in a pause, before a step change or while over the band.
   Ready-made questions are free and their answers land in the report; after a real answer, Claude words the next one.
 - **A report the rider sends** (Eric, Dec 21: "we need an event to kind of pick that up", so it can "drive that learning
-  loop"): `src/talk-log.js` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
+  loop"): `src/talk-log.ts` keeps the last 3 listening checks and rides with the words, each judgment, reply, error,
   timing and token count, in this phone's storage only. It leaves by the rider's tap on Copy or the share sheet, the
   screen says it holds their words, and the key is taken out twice over. Never commit one: the repo is public.
 - **Each key box turns down the other's key** (Eric pasted his Claude key into the intervals.icu box, Dec 21, so it was kept
-  and sent to the wrong company): `src/key-kind.js`. Nothing is kept or sent, and one already misplaced is dropped unsent.
+  and sent to the wrong company): `src/key-kind.ts`. Nothing is kept or sent, and one already misplaced is dropped unsent.
 - With no key saved nothing listens or calls out, but the mic still shows, crossed out, with what is missing: on the
   ride and first in Preflight (Eric, Dec 21: "the option should still be there, even if it's not physically working").
   No test calls the real API.
@@ -54,15 +54,15 @@ to Claude connection first. The site is static with no build and no server (ADR 
   left open says when a newer version is live; it never reloads by itself.
 - **A voice check before the ride** (Eric, Dec 21: "I was talking to what felt like myself"): one tap on the voice line
   in Preflight, then hands off. That line always shows and says when the key is missing: hidden, it hid the reason too. The coach asks aloud, says back what it heard and what Claude answered, or names the link that broke
-  (`src/voice-check.js`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
+  (`src/voice-check.ts`). One small call. Built to be one item of a spoken pre-flight later. The listening check stays silent.
 - **A ride whose mic is off or deaf says so aloud** (Eric, three rides on Dec 21 with nobody listening): off or a practice ride
   at 6 s, trouble after 10 s, and not one word a minute after the mic opened, because Android gives a page silence while a
-  call has the microphone (`src/mic-watch.js`). Turn mic off lasts for that ride; only Settings keeps it off.
+  call has the microphone (`src/mic-watch.ts`). Turn mic off lasts for that ride; only Settings keeps it off.
 - **The rider comes first** (Eric's first real ride, Dec 21: 18 of 34 lines dropped, and he stopped at six minutes):
   - Talking over the coach never costs the rider a line. Only words that match what the coach is saying, in order, are its
     own voice; every line it speaks, cues too, is known to `EchoGuard`. At the rider's first three words, or "wait", it stops
     (`Talk.words`). A class can stop it too, so after two wrong stops it finishes its lines until spoken to again.
-  - On a computer the coach's voice reaches the microphone, and Chrome writes it and the rider down as one line. `src/two-voices.js`
+  - On a computer the coach's voice reaches the microphone, and Chrome writes it and the rider down as one line. `src/two-voices.ts`
     gives each word to whoever said it, so the coach stops for the rider's part and answers only that. Judged whole, as it was until
     Dec 22, such a line was "its own voice": it talked on and threw the rider's words away.
   - What the rider goes on to say while Claude thinks is added up, and nothing is answered until they have finished: then it asks
@@ -76,10 +76,10 @@ to Claude connection first. The site is static with no build and no server (ADR 
   - Lines nobody answered go along with the next question, so the coach knows what was said. That sends Claude more of
     what the microphone hears, a class included: at most six lines from the last two minutes.
 - **Answers to tap** (Eric, Dec 21: on a hard effort his voice may not be picked up): while a question of the coach's is on
-  screen, one tap swaps it for up to three written answers (`src/talk-canned.js`), in the coach's strip (ADR 0037). A tapped
+  screen, one tap swaps it for up to three written answers (`src/talk-canned.ts`), in the coach's strip (ADR 0037). A tapped
   answer goes the way the spoken words would. On the phone only so far; the watch hasn't been looked into.
 - **A strap reading too low to believe counts as lost** (one read far below the watch worn with it, and the coach would have said "Pick
-  it up"): `src/strap-check.js`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
+  it up"): `src/strap-check.ts`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
 - **An answer comes as soon as it can** (Eric's ask, Dec 22). A real reply takes about a second; the rest of the wait was ours. Cues still wait 1.5 s of quiet, but an answer was asked for, so it
   waits 0.6 s (1.5 when the line stops short: "and", "because"). A line the phone is sure of settles in 0.2 s, not 0.6. A line sent twice
@@ -90,7 +90,7 @@ to Claude connection first. The site is static with no build and no server (ADR 
 - **Replies are not streamed.** In real reports a longer reply takes hardly longer, so speaking the first sentence early would save
   a fifth of a second at best, for a reply that could no longer be checked whole (SKIP, NOTED, FEEDBACK, near max heart rate). Look again if replies grow.
 - **The wait is measured on every ride**: `lag` lines and one `answers:` line in the report hold its parts, never the words.
-  `tools/rehearse/lag.mjs` sweeps pretend delays for a before and after. The phone's own delay before it finishes a line is the largest
+  `tools/rehearse/lag.mts` sweeps pretend delays for a before and after. The phone's own delay before it finishes a line is the largest
   unknown; if real rides show it is long, start thinking on words that have stopped growing. `micGapMs` is what Chrome takes to open again.
 
 ## What a real ride showed (Dec 23)
@@ -99,18 +99,18 @@ middle wait was 8 s, and 10 of 22 were over 10 s. Where it went, measured on tha
 
 | Wait | Best | Worst seen | What we did |
 |---|---|---|---|
-| An answer cut off as it begins, by words that come in late, and never said again (7 of 24) | 0 | 64 s, until the next answer | said again once he is done, to its end (`talk-reply.js`) |
+| An answer cut off as it begins, by words that come in late, and never said again (7 of 24) | 0 | 64 s, until the next answer | said again once he is done, to its end (`talk-reply.ts`) |
 | Feedback Claude heard in plain talk: 6 s of quiet, then the summing up | 7.8 s | 17 s | 2.5 s of quiet when the thought is whole |
 | Silence on purpose (NOTED, SKIP), looking like a dead microphone | none | no answer | the icon says it was heard |
 | The coach's own line still going, by an estimate that runs long | 0 | 4.6 s | its turn ends when the voice does; a tap ends the last answer |
 | The phone keeping a line open while music or a class plays | not measured | about 5 s, by reasoning from two lines | words still for 1.2 s are taken as said (`STILL_MS`), except from a class that talks on, where each would cost a call |
 | Chrome's signal dropping, or no words for a long stretch | 0.6 s | 88 s, he or the phone: unknown | a `silence` line says what the phone heard |
 
-These add up: a cut answer, then feedback, then a cue in the way is how 30 s happens. Our earlier sweep (`lag.mjs`) missed it because its phone is
-tidy and it stops the clock at the first sound. `tools/rehearse/rough.mjs` is a phone like his and counts only an answer he can
-hear; it gates the push (`test/acceptance/heard.test.js`). The report now holds an `answered` line for each wait, silence and cut-offs included.
+These add up: a cut answer, then feedback, then a cue in the way is how 30 s happens. Our earlier sweep (`lag.mts`) missed it because its phone is
+tidy and it stops the clock at the first sound. `tools/rehearse/rough.mts` is a phone like his and counts only an answer he can
+hear; it gates the push (`test/acceptance/heard.test.ts`). The report now holds an `answered` line for each wait, silence and cut-offs included.
 
-**He can see it** (`Talk.signal`, gear.js): the icon he used is lit. Three dots, an answer is coming; the microphone, it is being
+**He can see it** (`Talk.signal`, gear.ts): the icon he used is lit. Three dots, an answer is coming; the microphone, it is being
 said; a tick, got it and nothing to say. A tap lights the coach's button the same way, until the whole answer has been said; the
 room can't cut that one off, and a second tap on the way asks nothing new. The button says what it asks.
 
@@ -154,7 +154,7 @@ one that only sounds like his ("should I") is written, because a class says that
   the ride or the body stay on the phone, and the check says it is silent. He rides with fans aimed at him: untested.
 - Still unproven: whether Chrome used the headset's microphone, beeps on a restart, or hears the class or the fans.
   One app at a time gets the microphone, so a phone call or voice call likely blocks it.
-- Another product line that calls Claude should reuse `talk-claude.js`, not add a second key.
+- Another product line that calls Claude should reuse `talk-claude.ts`, not add a second key.
 - Later, a report that sends itself needs somewhere to go: a private repo through a second, narrow token on the phone; a
   small relay we run; or an Android app. Each holds words off the phone, so each needs Eric's yes and a new record.
 - More than one rider means the back end option; write a new record then.

@@ -1,4 +1,4 @@
-/* The coach's strip (talk-ui.js, ADR 0060): there only while there is something to read or to tap, in the flow right over the
+/* The coach's strip (talk-ui.ts, ADR 0060): there only while there is something to read or to tap, in the flow right over the
    Pause button, --strip high. The drawing above gives it the room and takes it back; Pause never moves, and nothing the
    coach shows covers a number (Eric, Dec 21 and 22). One tap turns a question into its answers. */
 :root { --strip: 64px; --strip-gap: 8px; }
@@ -39,7 +39,7 @@ body[data-riding='true']:is([data-view='all'], [data-view='lab']) .ride > .talk-
 .talk-report[hidden] { display: none; }
 .talk-report .talk-copy { border: 2px solid var(--mark-cyan); }
 .talk-report-text { width: 100%; font: 12px/1.4 monospace; }
-/* The voice line in Preflight (voice-check.js): its hint always shows, since it says what to do or what was said */
+/* The voice line in Preflight (voice-check.ts): its hint always shows, since it says what to do or what was said */
 .sensor.pf-row.voice-row:not([data-tone='idle']) .pf-hint { display: block; font-size: 15px; color: var(--text); opacity: 1; }
 /* The key box the line opens: lined up under its words, like the pedals' own button */
 .key-box { display: grid; gap: 8px; margin: 0; padding: 2px 16px 12px 52px; }

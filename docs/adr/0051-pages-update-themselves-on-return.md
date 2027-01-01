@@ -22,7 +22,7 @@ The lifting and Today pages had nothing.
 - Let the service worker swap versions: it is network-first (it never holds an old version back), so it isn't the cause.
 
 ## Decision
-`src/update-note.js` is the one watcher, on all three pages.
+`src/update-note.ts` is the one watcher, on all three pages.
 - It looks on opening, on coming back, when the signal returns, when a ride or lift ends, and every three minutes; a failed
   look is tried again after 3, 12 and 30 seconds.
 - **Reload by itself** only within 5 seconds of opening or coming back, before the page is touched, and with nothing to lose.
@@ -35,7 +35,7 @@ The lifting and Today pages had nothing.
   is the live one: "Build b763aa4 · Dec 22, 10:22 AM". A screenshot now settles which version a phone has.
 
 ## Consequences
-- A new page needs `update.css`, a `data-build` line and one `setupUpdateNote` call; `test/acceptance/update.test.js` lists the pages.
+- A new page needs `update.css`, a `data-build` line and one `setupUpdateNote` call; `test/acceptance/update.test.ts` lists the pages.
 - The end-to-end run builds the site twice with the deploy's own script and walks a practice ride, an open ride, a lift and Today.
 - With sensors connected the page never reloads by itself (Chrome would need them paired again), so the button matters there.
 - A phone still open on a version from before this one needs one last refresh by hand, or its old button.

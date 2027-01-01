@@ -10,7 +10,7 @@ screenshot. The repo is public, so CI output and committed files are public
 too.
 
 ## Decision
-The app's own reader (`src/icu.js`) is checked against the owner's real
+The app's own reader (`src/icu.ts`) is checked against the owner's real
 account by `.github/workflows/icu-contract.yml` (nightly and on demand),
 which reads two repo secrets and writes only pass/fail, counts and field
 names to the run summary: no key, IDs, watts, heart rates or dates, and no

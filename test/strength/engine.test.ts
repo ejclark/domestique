@@ -1,0 +1,329 @@
+/**
+ * The technique engine's options (card.ts, figure.ts), checked on small
+ * made-up moves so they hold whatever a lift's file does. Each option is
+ * opt-in: a move file that doesn't use it draws exactly as before.
+ *  - starts: 'bottom' (rows, curls, raises): 0 Set up, 1 Start (the low
+ *    pose), 2 Top (up tempo), 3 Down (down tempo), then Don't; per-card
+ *    verb and title words so a face pull doesn't read "Down/Up".
+ *  - a Finish card (the safe way out after the last rep).
+ *  - views: a front-view figure, an inset from above (elbow angle), and a
+ *    figure scale so a standing overhead press fits under the title.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MOVES } from '../../src/strength/technique.ts';
+import { cardsOf, farCard, title, poseOf, scene, repPhase, thumbLabel, tempoLine, jointsOf, toCard } from '../../src/strength/card.ts';
+import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.ts';
+import { frontJoints, fromAbove } from '../../src/strength/figure-views.ts';
+import { setLook } from '../../src/strength/look.ts';
+
+setLook('flat'); // this file reads the plain drawing's shapes, whichever look the page wears
+
+const live = MOVES.row;
+// a default (top-start) move to test against: the one-arm row's cards in the old order, built from
+// the live file so the fixture survives the row's own move to starts: 'bottom' (no verbs, plain titles)
+const plain = ({ verb, title: t, ...c }) => c;
+const row = live.starts !== 'bottom' ? live : {
+  ...live, starts: undefined,
+  cards: {
+    setup: live.cards.setup,
+    start: { ...plain(live.cards.top), depthAt: undefined, ghost: undefined },
+    bottom: { ...plain(live.cards.start), depthAt: { x0: 110, x1: 150, y: 156 } },
+    up: { ...plain(live.cards.down), ghost: 'bottom' },
+    mistake: live.cards.mistake,
+  },
+};
+// the one-arm row redrawn to start at the bottom: arm long, row up in 1 s, lower in 2 s
+const flip = {
+  ...row,
+  id: 'flip-row',
+  name: 'Flip row',
+  starts: 'bottom',
+  up: 'pull your elbow back past your back.',
+  cards: {
+    setup: row.cards.setup,
+    start: { ...row.cards.bottom, depthAt: undefined },
+    top: { pose: row.cards.start.pose, depthAt: { x0: 96, x1: 130, y: 100 } },
+    down: { ...row.cards.up, ghost: 'top' },
+    mistake: row.cards.mistake,
+  },
+};
+const pull = { ...flip, id: 'flip-pull', cards: { ...flip.cards, top: { ...flip.cards.top, title: 'Pulled in', verb: 'pull' }, down: { ...flip.cards.down, verb: 'arms out' } } };
+
+test('starts bottom: its pictures are set up, start, top, down, the mistake; default lifts keep set up, start, bottom, up', () => {
+  assert.deepEqual(cardsOf(row), ['setup', 'start', 'bottom', 'up', 'mistake']);
+  assert.deepEqual(cardsOf(flip), ['setup', 'start', 'top', 'down', 'mistake']);
+  assert.equal(farCard(row), 'bottom');
+  assert.equal(farCard(flip), 'top');
+});
+
+test('starts bottom: the tempo is said in the rep\'s own order', () => {
+  assert.equal(tempoLine(flip), 'Up 1 s, down 2 s');
+  assert.equal(tempoLine(row), 'Down 2 s, up 1 s');
+});
+
+test('verbs: a card\'s verb and title replace Up/Down in its title and the tempo line', () => {
+  assert.equal(title(pull, 'top'), 'Pulled in');
+  assert.equal(title(pull, 'down'), 'Arms out');
+  assert.equal(tempoLine(pull), 'Pull 1 s, arms out 2 s');
+  const lower = { ...row, cards: { ...row.cards, start: { ...row.cards.start, verb: 'lower' }, up: { ...row.cards.up, verb: 'row' } } };
+  assert.equal(title(lower, 'up'), 'Row');
+});
+
+test('starts bottom: the looping rep goes start -> top over the up tempo, holds, then back over the down tempo', () => {
+  const t = { down: 2, up: 1 };
+  assert.equal(repPhase(t, 0, 'bottom'), 0);
+  assert.equal(repPhase(t, 1.2, 'bottom'), 1, 'at the top after 1 s');
+  assert.ok(Math.abs(repPhase(t, 0.5, 'bottom') - 0.5) < 1e-9);
+  assert.ok(Math.abs(repPhase(t, 2.5, 'bottom') - 0.5) < 1e-9, 'halfway down 1 s into the 2 s lower');
+  assert.equal(repPhase(t, 3.6, 'bottom'), 0);
+  assert.equal(repPhase(t, 1), repPhase(t, 1, 'top'), 'default unchanged');
+  assert.deepEqual(poseOf(flip, 1).arms.near.wrist, flip.cards.top.pose.arms.near.wrist, 'the rep frame 1 is the Top pose');
+  assert.deepEqual(poseOf(flip, 0).arms.near.wrist, flip.cards.start.pose.arms.near.wrist);
+  const dash = (p) => p.k === 'line' && p.dash && p.c === 'cyan' && p.pts[0][1] === 100;
+  assert.ok(scene(flip, 0.9, { mode: 'demo' }).some(dash), 'the peak line shows near the top of the rep');
+  assert.ok(scene(flip, 'top').some(dash) && !scene(flip, 'start').some(dash));
+});
+
+test('the picture label on today\'s list names the two thumbnails', () => {
+  assert.equal(thumbLabel(row), '1 Start, 2 Bottom');
+  assert.equal(thumbLabel(flip), '1 Start, 2 Top');
+});
+
+// db-bench draws its own Finish card and set-up steps now; the fixture is the bench press without them
+const { finish: _drawn, ...noFinish } = MOVES['db-bench'].cards;
+const { frames: _steps, ...oneSetup } = noFinish.setup;
+const bench = { ...MOVES['db-bench'], cards: { ...noFinish, setup: oneSetup } };
+// the bench press with a Finish card: dumbbells to the chest, then the thighs, then sit up
+const fin = { ...bench, cards: { ...bench.cards, finish: { pose: bench.cards.bottom.pose } } };
+
+test('finish: an optional picture after the rep and before the mistake', () => {
+  assert.deepEqual(cardsOf(fin), ['setup', 'start', 'bottom', 'up', 'finish', 'mistake']);
+  assert.deepEqual(cardsOf(bench), ['setup', 'start', 'bottom', 'up', 'mistake'], 'no finish card unless the move draws one');
+  assert.equal(title(fin, 'finish'), 'Finish');
+  assert.ok(!scene(fin, 'finish').some((p) => p.c === 'lime'), 'the set is over: no working muscle');
+  assert.deepEqual(cardsOf({ ...flip, cards: { ...flip.cards, finish: fin.cards.finish } }), ['setup', 'start', 'top', 'down', 'finish', 'mistake']);
+});
+
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const FEET = { near: leg([114, 175.5], 20, 1), far: leg([86, 175.5], 160, -1) };
+const frontPose = (near, far, more = {}) => ({ hip: [100, 101], lean: 0, head: 0, legs: FEET, arms: { near: arm(near, -1), far: arm(far, 1) }, ...more });
+const sides = frontPose([121, 104], [79, 104]);
+const tee = frontPose([167, 58], [33, 58]);
+// a lateral raise drawn from the front: it starts at the bottom, arms rise out to the sides
+const raise = {
+  ...lean0(), id: 'front-raise', name: 'Front raise', starts: 'bottom', muscles: ['shoulders'],
+  up: 'raise your arms out to the sides to shoulder height.', depth: 'hands level with the shoulders',
+  hold: () => ({ near: [], far: [] }), kit: () => [], supports: [],
+  cards: {
+    setup: { view: 'front', pose: sides },
+    start: { view: 'front', pose: sides },
+    top: { view: 'front', pose: tee, depthAt: { x0: 20, x1: 180, y: 58 } },
+    down: { view: 'front', pose: tee, ghost: 'top' },
+    mistake: { view: 'front', pose: frontPose([167, 46], [33, 46]) },
+  },
+};
+function lean0() { return { tempo: { down: 2, up: 1 }, mistake: { fault: 'Shrugging up high', fix: 'shoulders down, stop level', parts: ['shoulder'] }, sources: [] }; }
+
+test('front view: two shoulders, hands and feet on their marks, legs keep length, feet on the floor', () => {
+  for (const c of cardsOf(raise)) {
+    const pose = poseOf(raise, c);
+    const j = jointsOf(raise, c);
+    assert.equal(j.view, 'front', c);
+    assert.ok(Math.abs(j.near.shoulder[0] - j.far.shoulder[0] - 30) < 1e-9 && j.near.shoulder[1] === j.far.shoulder[1], `${c}: shoulders side by side`);
+    for (const side of ['near', 'far']) {
+      const s = j[side];
+      assert.ok(dist(s.wrist, pose.arms[side].wrist) < 0.6 && dist(s.ankle, pose.legs[side].ankle) < 0.3, `${c} ${side} reaches`);
+      assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${c} ${side} leg: foreshortens from the front, never stretches`);
+      const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
+      assert.ok(low <= FLOOR + 0.5 && low >= FLOOR - 4, `${c} ${side} foot on the floor (${low})`);
+    }
+  }
+  assert.ok(jointsOf(raise, 'top').near.wrist[1] < jointsOf(raise, 'top').near.shoulder[1] + 8, 'the T: hands at shoulder height');
+  assert.equal(jointsOf(row, 'start').view, undefined, 'side view by default');
+});
+
+test('front view: a straight arm in front foreshortens instead of bending; a bent torso shortens and lowers the head', () => {
+  const ahead = frontJoints(frontPose([116, 66], [84, 66], { arms: { near: arm([116, 66], 0), far: arm([84, 66], 0) } }));
+  assert.ok(Math.abs(ahead.near.elbow[0] - 115.5) < 1 && ahead.near.elbow[1] > ahead.near.shoulder[1] && ahead.near.elbow[1] < 66, 'elbow on the line shoulder-hand');
+  const up = frontJoints(sides);
+  const bent = frontJoints({ ...sides, lean: 70 });
+  assert.ok(bent.shoulder[1] > up.shoulder[1] + 25 && bent.shoulder[1] < up.hip[1], `bent torso foreshortened (${bent.shoulder[1].toFixed(1)})`);
+  assert.ok(bent.head[1] > up.head[1] + 25, 'the head drops with it');
+});
+
+test('front view draws both sides bright (no far tone), its muscles on both sides, in stills and the loop', () => {
+  for (const c of [...cardsOf(raise), 0.3, 0.8]) {
+    const P = scene(raise, c, { mode: typeof c === 'number' ? 'demo' : 'thumb' });
+    assert.ok(!P.some((p) => p.c === 'far'), `${c}: no dim far side from the front`);
+    if (['start', 'top', 'down', 0.3, 0.8].includes(c)) assert.equal(P.filter((p) => p.c === 'lime').length, 2, `${c}: both delts lime`);
+  }
+  assert.ok(scene(raise, 'mistake').filter((p) => p.k === 'circle' && p.stroke === 'amber').length === 2, 'both shoulders ringed on the Don\'t card');
+});
+
+/** The box a primitive covers (text by a cautious glyph width). */
+function extent(p) {
+  if (p.k === 'cap') { const r = p.w / 2; return [Math.min(p.a[0], p.b[0]) - r, Math.min(p.a[1], p.b[1]) - r, Math.max(p.a[0], p.b[0]) + r, Math.max(p.a[1], p.b[1]) + r]; }
+  if (p.k === 'circle') { const r = p.r + (p.sw ?? 0) / 2; return [p.at[0] - r, p.at[1] - r, p.at[0] + r, p.at[1] + r]; }
+  if (p.k === 'line' || p.k === 'poly') { const xs = p.pts.map((q) => q[0]); const ys = p.pts.map((q) => q[1]); const r = (p.w ?? 0) / 2; return [Math.min(...xs) - r, Math.min(...ys) - r, Math.max(...xs) + r, Math.max(...ys) + r]; }
+  if (p.k === 'text') { const w = p.s.length * p.size * 0.6; const x0 = p.anchor === 'middle' ? p.at[0] - w / 2 : p.anchor === 'end' ? p.at[0] - w : p.at[0]; return [x0, p.at[1] - p.size * 0.75, x0 + w, p.at[1] + 2]; }
+  return [p.x, p.y, p.x + p.w, p.y + p.h];
+}
+
+test('inset from above: arms about 45° toward the HIPS (not the head), the T dim with a ✕, the Don\'t card rings the fault amber', () => {
+  const P = fromAbove(120, 40, 45, { wrong: 90 });
+  assert.ok(P.some((p) => p.k === 'text' && p.s === '45°'));
+  const head = P.find((p) => p.k === 'circle' && p.c === 'body' && p.r > 5);
+  const right = P.filter((p) => p.k === 'cap' && p.c === 'body' && p.w === 5);
+  assert.equal(right.length, 2, 'two upper arms');
+  for (const a of right) {
+    assert.ok(a.b[1] > a.a[1] + 10, 'the elbow sits below the shoulder: angled toward the hips');
+    assert.ok(Math.abs(Math.abs(a.b[0] - a.a[0]) - (a.b[1] - a.a[1])) < 0.5, 'at 45° from the body');
+    assert.ok(head.at[1] < a.a[1] - 8, 'the head is above the shoulders, apart from them');
+  }
+  const t = P.filter((p) => p.k === 'cap' && p.c === 'ghost');
+  assert.equal(t.length, 2, 'the wrong arms, dim');
+  for (const a of t) assert.ok(Math.abs(a.b[1] - a.a[1]) < 0.01, 'the wrong one is the T (90°)');
+  assert.ok(P.some((p) => p.s === '✕') && !P.some((p) => p.c === 'amber' || p.stroke === 'amber'));
+  assert.ok(P.some((p) => p.c === 'body' && p.k === 'cap' && p.w === 6), 'legs drawn: the picture has a head end and a feet end');
+  const D = fromAbove(120, 40, 90, { wrong: 45, fault: true });
+  assert.equal(D.filter((p) => p.stroke === 'amber').length, 2, 'the Don\'t card rings both flared elbows amber');
+  assert.ok(D.filter((p) => p.k === 'cap' && p.c === 'ghost').every((a) => a.b[1] > a.a[1] + 10) && !D.some((p) => p.s === '✕'), 'the right angle dim, no ✕');
+  assert.deepEqual(fromAbove(120, 40, 45, { lying: true }).filter((p) => p.c === 'sub').map((p) => p.s), ['seen from above,', 'lying down']);
+  assert.deepEqual(fromAbove(120, 40, 45).filter((p) => p.c === 'sub').map((p) => p.s), ['from above']);
+});
+
+test('inset from above never runs past its panel, and the panel stays on the card (P-142)', () => {
+  for (const deg of [0, 15, 30, 45, 60, 75, 90]) for (const wrong of [null, 0, 45, 90]) for (const lying of [false, true]) for (const label of [null, 'elbows ~45°']) for (const fault of [false, true]) for (const x of [0, 124, 190]) {
+    const P = fromAbove(x, 34, deg, { wrong, lying, label, fault });
+    const [panel, ...rest] = P;
+    assert.ok(panel.x >= 4 && panel.x + panel.w <= 196, `panel on the card at x ${x}`);
+    for (const p of rest) {
+      const [x0, y0, x1, y1] = extent(p);
+      const where = `${deg}° wrong ${wrong} lying ${lying} label ${label} fault ${fault}: ${p.k} ${p.s ?? ''}`;
+      assert.ok(x0 >= panel.x + 0.5 && x1 <= panel.x + panel.w - 0.5 && y0 >= panel.y + 0.5 && y1 <= panel.y + panel.h - 0.5, `${where} [${[x0, y0, x1, y1].map((n) => n.toFixed(1))}] inside [${panel.x}, ${panel.y}, ${panel.x + panel.w}, ${panel.y + panel.h}]`);
+    }
+  }
+});
+
+test('scale: a standing overhead press fits in the picture; the floor stays put', () => {
+  const press = { ...row, id: 'press', starts: undefined, scale: 0.78, supports: [], kit: () => [], hold: () => ({ near: [], far: [] }),
+    cards: { ...row.cards, start: { ...row.cards.start, pose: { hip: [100, 101], lean: 0, head: 0, legs: { near: leg([104, 177], 0, -1), far: leg([98, 177], 0, -1) }, arms: { near: arm([102, -1], -1), far: arm([99, 0], -1) } } } } };
+  const j = joints(press.cards.start.pose);
+  assert.ok(j.near.wrist[1] < 0, 'unscaled, the hands go off the top');
+  assert.ok(toCard(press, j.near.wrist)[1] > 34, 'scaled, they clear the title bar');
+  assert.deepEqual(toCard(press, [100, FLOOR]), [100, FLOOR]);
+  assert.deepEqual(toCard(row, [3, 4]), [3, 4], 'no scale: unchanged');
+  const P = scene(press, 'start');
+  const fists = P.filter((p) => p.k === 'circle' && p.c === 'body' && p.r < 6);
+  assert.ok(fists.every((f) => f.at[1] > 34 && Math.abs(f.r - THICK.fist * 0.78) < 1e-9), 'the body is drawn scaled');
+});
+
+test('the strength page\'s own classes are prefixed st- so none collides with the ride pages\' stylesheets (P-100)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const sel = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const mine = sel(read('strength.css'));
+  const shared = new Set([...sel(read('styles.css')), ...sel(read('parts.css'))]);
+  assert.ok(mine.size > 40);
+  for (const c of mine) assert.ok(c.startsWith('st-'), `strength.css .${c} has no st- prefix`);
+  for (const c of mine) assert.ok(!shared.has(c), `.${c} is also in styles.css or parts.css`);
+  const used = [...read('strength.html').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
+  for (const f of readdirSync(new URL('../../src/strength/', import.meta.url)).filter((x) => x.endsWith('.ts'))) {
+    const js = read(`src/strength/${f}`);
+    for (const line of js.split('\n').filter((l) => l.includes('className:'))) {
+      // the className value: its string pieces, minus comparisons ('mistake') and the props after it
+      const v = line.split('className:').slice(1).join(' ').split(/textContent|innerHTML|type:|\.\.\.props|\s\}/)[0].replace(/===\s*'[^']*'/g, '').replace(/\/[^/]+\/\.test\([^)]*\)/g, '');
+      used.push(...[...v.matchAll(/'([^']*)'|`([^`]*)`/g)].flatMap((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}?/g, ' ').split(/\s+/)));
+    }
+    used.push(...[...js.matchAll(/classList\.\w+\('([^']*)'/g)].map((m) => m[1]));
+    used.push(...[...js.matchAll(/class="([^"$]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+  }
+  const theRides = ['gears', 'gear-sw', 'ping']; // gear.css: the ride page's own microphone switch, the same part on purpose
+  assert.match(read('strength.html'), /href="gear\.css"/);
+  for (const c of used.filter((x) => x && !theRides.includes(x))) assert.ok(c.startsWith('st-') || c.startsWith('pt-'), `class "${c}" on the strength page has no st- prefix`);
+});
+
+test('front view: standing legs are straight and hip-width, never knock-kneed (coach review round 2)', () => {
+  for (const m of Object.values(MOVES)) for (const c of cardsOf(m)) {
+    const j = jointsOf(m, c);
+    if (j.view !== 'front') continue;
+    for (const s of ['near', 'far']) {
+      const L = j[s];
+      const off = (p) => Math.abs(p[0] - j.hip[0]);
+      assert.ok(off(L.knee) >= Math.min(off(L.hip), off(L.ankle)) - 0.01, `${m.id} ${c} ${s}: the knee isn't closer in than the hip and the foot`);
+      const cross = (L.ankle[0] - L.hip[0]) * (L.knee[1] - L.hip[1]) - (L.ankle[1] - L.hip[1]) * (L.knee[0] - L.hip[0]);
+      assert.ok(Math.abs(cross) < 1, `${m.id} ${c} ${s}: hip, knee and ankle in one straight line`);
+      assert.ok(Math.abs(L.ankle[0] - L.hip[0]) <= 2.5, `${m.id} ${c} ${s}: the foot under the hip (hip-width), off by ${(L.ankle[0] - L.hip[0]).toFixed(1)}`);
+    }
+  }
+});
+
+test('set-up steps: setup.frames makes one picture a step, Set up 1 .. N; the last keeps the id setup', async () => {
+  const { setupCards, cardOf, stepIndex } = await import('../../src/strength/card.ts');
+  const b = bench; // one Set up picture, no steps
+  const lieBack = { ...b.cards.start.pose }, sit = b.cards.setup.pose;
+  const m = { ...b, cards: { ...b.cards, setup: { frames: [{ pose: sit, say: 'Sit, dumbbells on thighs' }, { pose: sit, say: 'Feet flat, grip tight' }, { pose: lieBack, say: 'Lie back, knees drive them up' }] } } };
+  assert.deepEqual(setupCards(m), ['setup-1', 'setup-2', 'setup']);
+  assert.deepEqual(cardsOf(m).slice(0, 4), ['setup-1', 'setup-2', 'setup', 'start']);
+  assert.deepEqual(['setup-1', 'setup-2', 'setup'].map((c) => title(m, c)), ['Set up 1', 'Set up 2', 'Set up 3']);
+  assert.equal(stepIndex(m, 'setup-2'), 1);
+  assert.equal(stepIndex(b, 'setup'), null, 'a one-picture set-up has no steps');
+  // each step draws its own pose, as big as any other, with the set-up kit
+  assert.deepEqual(jointsOf(m, 'setup-1').head, joints(sit).head);
+  assert.deepEqual(jointsOf(m, 'setup').head, joints(lieBack).head);
+  const P1 = scene(m, 'setup-1');
+  assert.ok(P1.some((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.c === 'rule'), 'the floor, one figure');
+  const pad = b.kit(joints(sit), 'setup').find((p) => p.k === 'rect' || p.k === 'poly');
+  assert.ok(P1.some((p) => JSON.stringify(p) === JSON.stringify(pad)), 'the bench at full scale, not shrunk');
+  assert.ok(!P1.some((p) => p.c === 'lime'), 'no working muscle on a set-up step');
+  assert.equal(cardOf(m, 'setup').pose, lieBack);
+  assert.deepEqual(cardsOf(b).slice(0, 2), ['setup', 'start']);
+});
+
+test('every move with set-up steps: one picture a step, numbered, on the same floor', async () => {
+  const { setupCards } = await import('../../src/strength/card.ts');
+  const stepped = Object.values(MOVES).filter((m) => m.cards.setup.frames);
+  assert.ok(stepped.length >= 15, `${stepped.length} moves with steps`);
+  for (const m of stepped) {
+    const ids = setupCards(m);
+    assert.equal(ids.length, m.cards.setup.frames.length, m.id);
+    assert.equal(ids.at(-1), 'setup', m.id);
+    assert.deepEqual(cardsOf(m).slice(0, ids.length + 1), [...ids, 'start'], m.id);
+    for (const [i, c] of ids.entries()) {
+      const P = scene(m, c);
+      assert.equal(title(m, c), `${m.cards.setup.title ?? 'Set up'} ${i + 1}`, `${m.id} ${c}: titled`);
+      assert.equal(P.filter((p) => p.k === 'line' && p.pts?.[0][1] === FLOOR && p.w === 1.5).length, 1, `${m.id} ${c}: one full-size floor`);
+    }
+  }
+});
+
+test('starting weight: the lift\'s line says the plan\'s weight; band lifts name the band', async () => {
+  const { startText } = await import('../../src/strength/words.ts');
+  const { liftLine } = await import('../../src/strength/render.ts');
+  const { DEFAULT_KIT, EXERCISES } = await import('../../src/strength/library.ts');
+  assert.equal(startText({ load: 'each', weight: 25 }), 'Start: 25 lb each hand');
+  assert.equal(startText({ load: 'band', weight: 1 }), 'Start: medium band');
+  assert.equal(startText({ load: 'band', weight: 3 }), 'Start: both bands');
+  assert.equal(startText({ load: 'body', weight: 0 }), 'Start: bodyweight');
+  const it = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 25 };
+  assert.equal(liftLine(it, DEFAULT_KIT).start, 'Start: 25 lb each hand · 3 × 8-12', 'the plan\'s weight and reps, the same ones its line shows');
+  assert.match(liftLine(it, DEFAULT_KIT).line, /25 lb each hand/);
+  const band = Object.values(EXERCISES).find((e) => e.load === 'band');
+  assert.equal(liftLine({ ex: band.id, sets: 2, low: 12, high: 15, reps: 12, weight: 2 }, DEFAULT_KIT).start, 'Start: heavy band · 2 × 12-15');
+});
+
+test('no spotter: a lift that can trap you is marked with the kind of trap it is', () => {
+  const want = { press: ['db-bench', 'floor-press', 'incline-press', 'close-press'], bar: ['ez-floor-press'], skull: ['skull-crusher'], overhead: ['ohp', 'seated-ohp', 'ez-ohp'], hinge: ['rdl', 'ez-rdl', 'sl-rdl'] };
+  for (const [kind, list] of Object.entries(want)) for (const id of list) assert.equal(MOVES[id].bail, kind, id);
+});
+
+test('the load rule is on the strength page once', async () => {
+  const { programView, toText } = await import('../../src/strength/render.ts');
+  const { DEFAULT_KIT } = await import('../../src/strength/library.ts');
+  const vm = programView({ days: 3, phase: 'build', short: false, superset: false, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: Date.UTC(2026, 11, 14), now: Date.UTC(2026, 11, 16) });
+  assert.match(vm.load, /stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step/);
+  assert.equal(toText(vm).split('go down one step').length - 1, 1, 'once');
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /id="load"/);
+});

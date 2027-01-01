@@ -17,12 +17,12 @@ like to see these views kind of integrated". Bars stays the default; no view is 
 - A separate page: no live sensors or controls.
 
 ## Decision
-- `src/clusters.js` is the data (a Ride record fed once a second of ride time); `src/cluster-draw.js` draws; colour is
-  only in `cluster.css`. `src/cluster-views.js` feeds the record from the app's live readings, takes the zone to chase
+- `src/clusters.ts` is the data (a Ride record fed once a second of ride time); `src/cluster-draw.ts` draws; colour is
+  only in `cluster.css`. `src/cluster-views.ts` feeds the record from the app's live readings, takes the zone to chase
   from the workout step (coaching number always, the other only when the step sets it; none on a free ride), and sizes
   the view to the room above the mic bar, target bar and controls.
 - One source: the number, its lit zone and every marker use the same smoothed watts (the app's 3 s power).
-- `tools/layout/check.mjs` (in `npm test` when Chrome is found): no clipped, overlapping or crossed text at Pixel 6 size
+- `tools/layout/check.mts` (in `npm test` when Chrome is found): no clipped, overlapping or crossed text at Pixel 6 size
   with Chrome's bars, in the prototype and in the app with today's controls.
 
 ## Consequences

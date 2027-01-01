@@ -11,10 +11,10 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 
 ## Decision
 - **Six small rows a person**, kind `set`: `numbers` (FTP, max and threshold heart rate, their dates, the "eased after a break" note), `weight`, `kit`, `weights` (next weight and reps by
-  exercise, what he says he usually lifts), `program`. Each is a yes-list of fields (`src/home/sets-fit.js`) and moves whole.
+  exercise, what he says he usually lifts), `program`. Each is a yes-list of fields (`src/home/sets-fit.ts`) and moves whole.
 - **What comes down is checked against the same list**: a row with anything else in it is never put in place, since pages draw these values as they are. A row carries `form`; a page that finds a form it
   doesn't know leaves the row alone, here and there. Whoever changes what a field means raises it.
-- **Taken first, sent last** (`oneRound` in `src/home/follow.js`): take the numbers, then the rides and lifts have their round, then send. A device that never had a number set, or lost them, only takes.
+- **Taken first, sent last** (`oneRound` in `src/home/follow.ts`): take the numbers, then the rides and lifts have their round, then send. A device that never had a number set, or lost them, only takes.
   What is taken is told at once: a workout may start while the rest still comes.
 - **The server refuses a blind write.** A send names the version it replaces (`?was=`); if another is there by then, nothing is kept and the device looks again.
 - **Two devices that both changed one: he is asked**, once, on the page You, with both values side by side. Nothing moves on either side until he picks, and for a week he can take the other after all, up to three back, whatever another device does meanwhile. An answer is sent either way, also "Online": else a workout that value had not heard of brings the other back. A button carries which two values it was drawn for (`pairKey`), and does nothing once either has changed.
@@ -40,18 +40,18 @@ so "the newer wins" is enough. A number changes, and every page of an empty brow
 - Known: a workout done on two devices between two rounds can end in a question about working weights. Count these before building any merging.
 - Known: numbers equal to the app's own guesses, never dated, aren't sent: clearing the browser gives the same ones back.
 - Equipment nobody set on a device takes what another one sets, without asking.
-- Tried on made-up weeks (three devices, a cleared browser, a laptop that sends no numbers): an independent reader's 2,100 found eight ways to lose or spread a number; all eight have a test in `test/home-sets.test.js`.
+- Tried on made-up weeks (three devices, a cleared browser, a laptop that sends no numbers): an independent reader's 2,100 found eight ways to lose or spread a number; all eight have a test in `test/home-sets.test.ts`.
 - A second independent reader took only the question and the way back (Dec 27): six more, all fixed and tested. The weight picked online came back changed, the way back went with the next news, and a button gave a newer value than it said.
 - Known: after "Delete my account" the next person to sign in on that browser gets its numbers with its rides; the page says so. Someone still signed in or only signed out keeps others off it, as before.
 - Known: missed days' reasons don't travel; since Dec 29 the days do, so nobody asks about one twice.
 
 ## The same workout on every screen (Dec 29, 2026)
 Signed in on both, the owner's phone had Bench at four days a week and his laptop the three-day plan everybody starts with, under a badge that said "Synced just now". This was built and not live. Added before it went:
-- **What he set on the phone counts at the first meeting** (`handheld` in `src/home/sets.js`). He lifts with the phone; a laptop has whatever was tried on it. Where the two differ the first time, the phone's stands and nobody is asked; the
+- **What he set on the phone counts at the first meeting** (`handheld` in `src/home/sets.ts`). He lifts with the phone; a laptop has whatever was tried on it. Where the two differ the first time, the phone's stands and nobody is asked; the
   other can be had back on the page You for a week. A phone that still has the plan everybody starts with has no such say (`own`): a new phone, one workout in, is asked. After the first whole round (`met`) a change on either is
   news, and only two changes at once are asked about. Two phones are still asked: nothing says which is his.
 - **A sixth row, `today`**: the day picked, the workout ended for good, what the lifter wears, which missed days were answered. The later pick counts, whichever arrives last, and nothing is asked.
-- **A plan that is nobody's says so** (`src/strength/whose-plan.js`): signed out "This is a starter plan", with the way to sign in; signed in, the page waits up to 4 s for his own before it shows any day, and says when it didn't come.
+- **A plan that is nobody's says so** (`src/strength/whose-plan.ts`): signed out "This is a starter plan", with the way to sign in; signed in, the page waits up to 4 s for his own before it shows any day, and says when it didn't come.
 - **The lifting page asks as it opens**, not 4 s later, and a second tab hears of it.
-- Weighed: field by field, the newest change winning. A critic walked it through the code: seven ways to end up with another weight, "don't count this workout" on the laptop the worst. This one had been tried on 2,100 made-up weeks. A fresh reader of the addition found six more, all closed, each with its test in `test/plan-everywhere.test.js`; 1,000 weeks since lost nothing.
-- A workout that began at the app's own guess (its `items` say so) doesn't move a weight he had: that device didn't know it (`fromGuess` in `src/strength/settle.js`).
+- Weighed: field by field, the newest change winning. A critic walked it through the code: seven ways to end up with another weight, "don't count this workout" on the laptop the worst. This one had been tried on 2,100 made-up weeks. A fresh reader of the addition found six more, all closed, each with its test in `test/plan-everywhere.test.ts`; 1,000 weeks since lost nothing.
+- A workout that began at the app's own guess (its `items` say so) doesn't move a weight he had: that device didn't know it (`fromGuess` in `src/strength/settle.ts`).

@@ -12,14 +12,14 @@ view should revolve around the workout" and that "one view should be raw
 data" (Dec 19, 10:34-10:42 PM CST), and noted it could lead to custom views.
 
 ## Decision
-`src/view-charters.js` gives each view one rider question, its moment, the
+`src/view-charters.ts` gives each view one rider question, its moment, the
 act it leads to, what it shows and what leaves. Views: Focus (this second),
 Rest (Focus becomes it in a workout's rest; not a pill), Workout (the
 workout's arc), Data (every number, raw), Lab (experiments).
 `view-charters.css` shows each view's own sections. Workout and Data share
 the scrolling layout (`body[data-view="all"]`) and differ by
 `body[data-lens]`, so the existing sheets' layout rules serve both without
-being rewritten. `test/acceptance/charters.test.js` checks every view and
+being rewritten. `test/acceptance/charters.test.ts` checks every view and
 pill has a charter. A new or custom view starts with its charter; the parts
 library (ADR 0011) already gives each piece a rider question, so a custom
 view is a question plus the parts that answer it.

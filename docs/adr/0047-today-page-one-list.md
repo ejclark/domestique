@@ -17,9 +17,9 @@ week, the day in order, one thing at a time. This is the day and one thing, for 
 - **Read his calendar for the week**: needs a sign-in and shows more than this page needs. Typed hours first.
 
 ## Decision
-- `src/today/day.js` owns the shape and picks what leads: the latest open item whose time has come (30 minutes ahead
+- `src/today/day.ts` owns the shape and picks what leads: the latest open item whose time has come (30 minutes ahead
   counts, our own number), else the first. Nothing is called missed; it stays open. It never asks what kind an item is.
-- `src/today/systems.js` lists the systems. A system earns its place only if it changes what he does today, and hands over
+- `src/today/systems.ts` lists the systems. A system earns its place only if it changes what he does today, and hands over
   nothing when it has nothing to say. One that throws is left out and the rest still shows.
 - At most three reasons on one thing: what others lend it (sleep), whether it fits before the next, then its own facts.
 - His usual week is typed once and kept on this phone (`domestique:week`). Until then the page doesn't guess: it asks, and

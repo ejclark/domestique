@@ -1,0 +1,189 @@
+/**
+ * Kept on the phone (localStorage, one JSON value): the lifter's kit, the
+ * program settings (days per week, phase, short-day switch, start date for
+ * the 5-week blocks, the day the four-day week was picked and its missed days), each lift's own numbers (weights move on after a
+ * session, read back by lift on every day it appears), and a short list of
+ * past sessions. A Map-backed stand-in works for tests. Demo sessions are
+ * never saved. v2: the program replaced the v1 templates, so v1 data is
+ * left alone rather than read. Each session is also a row of its own, all of
+ * them kept (lift-rows.ts, ADR 0065); the screens read this value.
+ */
+import { DEFAULT_KIT } from './library.ts';
+import { DEFAULT_DAYS, SPLITS } from './program.ts';
+import { liftDay } from '../day.ts';
+import { whole } from './visits.ts';
+import { K } from '../saved-keys.ts';
+
+export const KEY = K.strength;
+export const KEEP = 60;
+
+/** A Storage-shaped object backed by a Map, for tests. */
+export function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
+}
+
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], buddy: true, gearSeen: false, watch: null, watched: null,
+  count: true, known: {}, // the figure counts along (count.ts); when a lift's teaching was last sent away, for that day only (teach.ts)
+  // the four-day week (week-plan.ts): the day it was picked, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
+  planAt: null, was: null, misses: [],
+  top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.ts)
+  letGo: null, // the workout they ended for good with lifts left (visits.ts)
+  usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
+  effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
+  ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
+/** Missed days kept: enough to see a reason come back. */
+const MISSES = 20;
+/** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
+const MOVED = { from: 3, to: 4 };
+
+/** What the phone holds, with whatever an older version lacked filled in. */
+function readFrom(storage: Storage, now: number) {
+  let saved: Loose = {};
+  try {
+    saved = JSON.parse(storage.getItem(KEY) ?? '{}') ?? {};
+  } catch {
+    saved = {};
+  }
+  const fresh = blank(now);
+  const data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
+  if (!SPLITS[data.days]) data.days = DEFAULT_DAYS;
+  delete data.pick; delete data.pickAt; // a workout looked at is never kept (main.ts `look`): kept, it stood in for today's all day, on every device (Dec 31)
+  return { data, started: Boolean(saved.startAt), said: saved.days };
+}
+
+export class StrengthStore {
+  declare storage: any; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
+  /** @param now start date for a fresh program */
+  constructor(storage: Storage, now: number = Date.now()) {
+    this.storage = storage;
+    this.kept = new Set(); // sessions that have a row of their own, by `at`: only these may drop off the end of the list
+    this.unsaved = []; // changes a full phone turned down, made again with the next one
+    const { data, started, said } = readFrom(storage, now);
+    this.data = data;
+    if (data.planAt == null) {
+      const move = started && said === MOVED.from;
+      this.edit((d) => {
+        d.planAt = liftDay(now);
+        if (move) Object.assign(d, { days: MOVED.to, was: MOVED.from });
+      });
+    }
+  }
+
+  /**
+   * Every change goes through here: made to what the phone holds now, not to what this page read when it opened, so two
+   * open pages don't undo each other.
+   * @param o again: made once more with the next change if the phone has no room now
+   * @returns whether it is on the phone
+   */
+  edit(change: (data: Loose) => void, { again = true }: {again?: boolean} = {}): boolean {
+    const now = () => {
+      const { data } = readFrom(this.storage, this.data.startAt);
+      for (const c of this.unsaved) c(data);
+      return data;
+    };
+    const data = now();
+    change(data);
+    try {
+      const text = JSON.stringify(data);
+      this.storage.setItem(KEY, text);
+      if (this.storage.getItem(KEY) !== text) throw new Error('it did not read back');
+      this.unsaved = [];
+      this.data = data;
+      return true;
+    } catch { // storage full or blocked: the session still ran, and stays open until it is kept (main.ts)
+      if (again) this.unsaved.push(change);
+      this.data = again ? data : now();
+      return false;
+    }
+  }
+
+  get kit() {
+    return this.data.kit;
+  }
+
+  setKit(kit) {
+    this.edit((d) => { d.kit = { ...d.kit, ...kit }; });
+  }
+
+  get lifts() {
+    return this.data.lifts;
+  }
+
+  /** Merge per-lift numbers set by hand. When is kept beside them (hand), so that a workout from before then, arriving later, leaves them (settle.ts). */
+  setLifts(updates, now = Date.now()) {
+    this.edit((d) => {
+      mergeLifts(d, updates);
+      byHand(d, Object.keys(updates), now);
+      for (const [ex, v] of Object.entries(updates)) if (d.usual?.weights[ex] && v.weight) d.usual.weights[ex] = v.weight; // the newest word on it
+    });
+  }
+
+  /** What they say they usually lift, lb by lift; none of them known is an answer too, and it isn't asked again. @param said the ones they said just now: only those are newer than a weight set by hand */
+  setUsual(weights, now = Date.now(), said: Loose = weights) {
+    this.edit((d) => {
+      d.usual = { at: now, weights };
+      for (const ex of Object.keys(said)) if (d.lifts[ex]) delete d.lifts[ex].own; // said later than set by hand: the newest word on it
+    });
+  }
+
+  /** Back to the program's starting numbers for these lifts. */
+  resetLifts(exIds, now = Date.now()) {
+    this.edit((d) => {
+      for (const ex of exIds) delete d.lifts[ex];
+      byHand(d, exIds, now);
+    });
+  }
+
+  /** Days per week, phase, short day, supersets, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
+  setPrefs(p, now = Date.now()) {
+    this.edit((d) => {
+      if (p.days !== undefined && p.days !== d.days) d.planAt = liftDay(now);
+      for (const k of ['days', 'phase', 'short', 'superset', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
+      if (p.days !== undefined) d.was = null;
+    });
+  }
+
+  /** The new plan is fine: its note goes. */
+  keepPlan() {
+    this.edit((d) => { d.was = null; });
+  }
+
+  /** What a missed day was put down to. @param day "2026-12-28" @param why one of week-plan.ts REASONS */
+  addMiss(day: string, why: string, now: number = Date.now()) {
+    this.edit((d) => { d.misses = [...(d.misses ?? []).filter((m) => m.day !== day), { day, why, at: now }].slice(-MISSES); });
+  }
+
+  /**
+   * Keep a finished session's summary (newest first), the weights it leaves, and what its row needs, in one go. A session
+   * finished twice (the page closed between the two) is there once, and moves the weights once. One the phone has no room
+   * for isn't kept here at all: the lift is still open, and may go on.
+   * @param lifts per-lift numbers for next time @param detail liftDetail() in lift-rows.ts
+   * @returns whether it is on the phone
+   */
+  addSession(sum: Loose, lifts: Loose = {}, detail: Loose = null): boolean {
+    return this.edit((d) => {
+      if (sum.at !== undefined && d.sessions.some((s) => s.at === sum.at)) return;
+      mergeLifts(d, lifts);
+      if (detail) forRow(d, sum.at, detail);
+      d.sessions = [sum, ...d.sessions].filter((s, i) => i < KEEP || !this.kept.has(s.at));
+    }, { again: false });
+  }
+
+  /** What the plan and the progress count: a workout in two goes is one (visits.ts). By a workout's own time, look in `data.sessions`. */
+  get sessions() {
+    return whole(this.data.sessions);
+  }
+}
+
+const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.fromEntries(exIds.map((ex) => [ex, at])) }; };
+
+/** @param updates per-lift numbers, laid over what each lift has */
+export function mergeLifts(data: Loose, updates: Loose) {
+  for (const [ex, v] of Object.entries(updates)) data.lifts[ex] = { ...(data.lifts[ex] ?? {}), ...v };
+}
+
+/** What a lift's row needs beyond its summary waits here until the row has it: a page can close in between. Three at most, for a browser that keeps no rows. */
+export function forRow(data, at, detail) {
+  data.forRows = [{ at, ...detail }, ...(data.forRows ?? []).filter((x) => x.at !== at)].slice(0, 3);
+}

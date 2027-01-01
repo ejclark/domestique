@@ -22,7 +22,7 @@ led to: `docs/ai-engine.md`.
 - Adopt six of its ideas, natively:
   1. Every design token has a declared job and its pairs (shadcn's
      surface / foreground convention): `src/tokens.js`, enforced by
-     `test/parts/tokens.test.js`, `npm run parts:tokens`, gallery
+     `test/parts/tokens.test.ts`, `npm run parts:tokens`, gallery
      `?colours`.
   2. Composition shown, not just declared (its composition trees and
      data-slot names): `src/part-tree.js` finds what each part draws;

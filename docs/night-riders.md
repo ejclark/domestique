@@ -1,6 +1,6 @@
 # The night riders
 
-Three riders in a line, the front one taking the wind, behind the bike coach's opening page (`night-ride.css`, `src/night-ride.js`, `ride.html`).
+Three riders in a line, the front one taking the wind, behind the bike coach's opening page (`night-ride.css`, `src/night-ride.ts`, `ride.html`).
 Put there on Dec 27, 2026 as it stood; the look is on the shelf and may change. Made by us in 3D; no real person, house or place.
 
 | Screen | Still | Film (one turn, 2.3 s) |
@@ -12,7 +12,7 @@ Rules
 - Scenery before a ride, by night only. Never on a ride, a demo, the page after a ride or the pages behind the menu. By day the page stays plain.
 - The still comes last (lazy, low priority), and the film only after the page has loaded.
 - It shows once the page knows which screen opens; before that it stood higher and dropped. Measured with and without it on one machine, line and processor slowed
-  (`tools/look/opens.mjs`, Dec 29, 2026): the first paint is as soon (within 35 ms either way), the page is loaded at most 70 ms later, nothing jumps because of it, and it brightens once, with no
+  (`tools/look/opens.mts`, Dec 29, 2026): the first paint is as soon (within 35 ms either way), the page is loaded at most 70 ms later, nothing jumps because of it, and it brightens once, with no
   flash. A real phone wasn't measured.
 - It moves for two turns, 4.6 s, then rests on the still. Anything that moves by itself for more than five seconds beside other content needs a way to
   pause it ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)), and it stands right above Start.
