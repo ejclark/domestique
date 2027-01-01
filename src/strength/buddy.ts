@@ -27,6 +27,7 @@ import { REST_NOW, asks } from './buddy-asks.ts';
 import { why } from './why.ts';
 import { tried } from './step-back.ts';
 import { aboutHealth, aboutThem } from '../stays.ts';
+import { doubt } from './buddy-doubt.ts';
 import { HIDDEN as OWN } from './buddy-log.ts'; // in place of anything about what hurts before the workout: that answer stays on the phone (hurt-ask.ts)
 import { plainHurt } from './hurt.ts';
 import { moveLine, moveNow, moveSays, movesOff, skipMove } from './between.ts';
@@ -136,7 +137,7 @@ export class Buddy {
   declare story: any; declare partial: any; declare rescued: any; declare asking: any; declare kept: any;
   declare queue: any[]; declare saying: any; declare saidUp: boolean; declare saidUnder: Set<any>; declare cares: boolean;
   declare saidStuck: boolean; declare history: any[]; declare aside: any[]; declare raised: Set<any>; declare seen: Set<any>;
-  declare loads: any; declare stood: any; declare rest: any; declare setAt: number; declare confirm: any;
+  declare loads: any; declare stood: any; declare lightSaid: Set<string>; declare promised: string|null; declare staysThere: (text: string) => boolean; declare plain: boolean; declare weighReason: (text: string, confidence?: number) => void; declare wentLighter: () => void; declare inTheirWords: <T>(said: string, act: () => T) => T; declare rest: any; declare setAt: number; declare confirm: any;
   declare ending: number; declare tank: any; declare lastSaid: any; declare wantReps: boolean; declare fewer: boolean;
   declare denied: boolean; declare hurried: boolean; declare owed: boolean; declare lastKept: string; declare bye: any;
   declare askedCount: boolean; declare inAll: boolean; declare askedAt: number; declare hush: boolean; declare whichDue: string;
@@ -205,6 +206,9 @@ export class Buddy {
     this.seen = new Set(); // lifts already set up
     this.loads = {}; // the last load announced per lift
     this.stood = {}; // the weights each lift stood at before they were changed (goesBackTo)
+    Object.assign(this, { plain: true, wrongAt: -Infinity, lowered: new Map(), weighed: null }); // buddy-doubt.ts
+    this.promised = null; // the lift it was last said of that its weight comes back, until they say otherwise (staysThere)
+    this.lightSaid = new Set(); // lifts taken lighter, where it was said that their usual weight comes back (justToday)
     this.rest = null;
     this.setAt = 0;
     this.confirm = null;
@@ -843,6 +847,13 @@ export class Buddy {
    */
   heard(text: string, confidence?: number, over: boolean = false, when: {grew: number, passed: number, openMs: number}|null = null) {
     if (this.mode === 'off') return;
+    const row = this.takes(text, confidence, over, when);
+    this.wentLighter();
+    this.plain = true;
+    return row;
+  }
+
+  takes(text: string, confidence?: number, over: boolean = false, when: {grew: number, passed: number, openMs: number}|null = null) {
     this.hearsAgain();
     const t = this.now();
     text = wholeEnd(once(text, this.room), (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt);
@@ -873,6 +884,7 @@ export class Buddy {
     }
     if (!mine) return keep('echo');
     this.soundAt = t;
+    this.weighReason(mine, confidence);
     let hint = null; // what the line says, where the room had to be weighed
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.ts)
@@ -918,6 +930,11 @@ export class Buddy {
       if (over) this.voice.cut();
       this.reply(this.limits.take(answer));
       return keep(`limit ${answer}`);
+    }
+
+    if (this.staysThere(mine)) {
+      this.wordsAt = -Infinity;
+      return keep('weight');
     }
 
     if (this.rest) this.rest.talked = true;
@@ -1141,7 +1158,7 @@ export class Buddy {
     if (unsure || !['ready', 'set', 'rest'].includes(this.session.phase) || this.mode !== 'lift') return false;
     const want = wantsIn(said) ?? (part ? null : wholeWeight(said)) ?? lastWords(said);
     if (!want) return false;
-    if (want.type !== 'which') return this.command(want, said);
+    if (want.type !== 'which') return this.inTheirWords(said, () => this.command(want, said));
     const line = this.whichLine(want.what);
     if (!line) return false;
     if (this.session.phase === 'set') this.whichDue = want.what; // nobody reads out a number under a weight: asked once it is down
@@ -1220,7 +1237,7 @@ export class Buddy {
     if (reply.sets.length) this.log.sets(this.session.log);
     let words = reply.say;
     if (limit) words = limit;
-    else if (reply.weight !== 'same') words = this.changeWeight(reply.weight, words) ?? words;
+    else if (reply.weight !== 'same') words = this.inTheirWords(said, () => this.changeWeight(reply.weight, words)) ?? words;
     if (reply.act === 'more') this.session.addRest(MORE_SEC, this.now());
     if (reply.act === 'skip') this.skipLift(this.session.next?.ex);
     if (closing) this.play(this.session.done(this.now()));
@@ -1349,6 +1366,7 @@ export class Buddy {
   /** Every quarter second. */
   tick() {
     if (this.mode === 'off') return;
+    this.wentLighter();
     const t = this.now();
     const speaking = this.voice.active();
     if (!speaking) this.saying = null;
@@ -1577,4 +1595,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, asks, why, room);
+Object.assign(Buddy.prototype, commands, asks, why, room, doubt);

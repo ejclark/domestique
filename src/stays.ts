@@ -50,3 +50,5 @@ export const aboutThem = (text: string) => {
 
 /** Hurt or ill in so many words. */
 export const aboutHealth = (text: string) => new RegExp(`\\b${HURT}\\b`).test(normal(text));
+/** Is a part of the lifter's body in it? Not one of the drawn lifter's. */
+export const namesPart = (text: string) => MY_PART.test(normal(text)) || (PART.test(normal(text)) && !DRAWN.test(normal(text)));

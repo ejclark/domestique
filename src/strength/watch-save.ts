@@ -4,7 +4,7 @@
  * called 8 doesn't raise the weight. A lift changed by hand, or lifted again since, is left as it is.
  */
 import { summarize, sessionLifts } from './summary.ts';
-import { nextForWorkout, liftUpdates } from './progression.ts';
+import { heldToday, nextForWorkout, liftUpdates } from './progression.ts';
 import { forRow, mergeLifts } from './store.ts';
 import { liftDetail } from './lift-rows.ts';
 import { changeTime } from '../saved.ts';
@@ -16,7 +16,7 @@ const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))
 export function pendingFrom({ session, workout, sum, before, after }) {
   const touched = Object.keys(after).filter((ex) => !same(before[ex], after[ex]));
   const pick = (from) => Object.fromEntries(touched.map((ex) => [ex, copy(from[ex]) ?? null]));
-  return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after) };
+  return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), ...(workout.sore && { sore: true }) };
 }
 
 /** Put sets right in a finished workout: the reps, and what they changed for next time. A lift whose numbers changed since is left alone. */
@@ -27,7 +27,7 @@ function redo(d, p, rows, extra?) {
     const { unsure, ...rest } = r; // somebody has looked at it
     return { ...rest, reps: row.reps };
   });
-  const workout = { name: p.name, items: p.items };
+  const workout = { name: p.name, items: p.items, sore: p.sore };
   const kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
   for (const [ex, was] of Object.entries(p.before)) {
     if (kept.includes(ex)) continue;
@@ -60,6 +60,13 @@ export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType
   if (ok === false || !done) return null;
   Object.assign(p, { log: done.log, after: done.after });
   return done;
+}
+
+/** Told on the finish page that something hurt: what comes back by itself is taken back (progression.ts heldToday). @returns as saveSet */
+export function saveHurt(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>): ReturnType<typeof saveSet> {
+  Object.assign(p, { ...heldToday({ items: p.items }, { steps: [], log: p.log, sore: true }) });
+  store.edit((d) => { if (d.watched?.at === p.at) Object.assign(d.watched, { items: copy(p.items), sore: true }); }, { again: false });
+  return saveSet(store, p, -1, 0);
 }
 
 /**
