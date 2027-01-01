@@ -1,0 +1,31 @@
+ok  seen: a number nobody listens to
+ok  seen: a switch that says its state
+ok  seen: a number without limits
+ok  seen: a switch that isn't kept
+ok  seen: a list that isn't kept
+ok  seen: a switch that turns back
+ok  seen: something lies on a card
+ok  seen: two picked at once
+ok  seen: a card that isn't kept
+ok  seen: a name that isn't kept
+ok  seen: a day that shows the other way round
+ok  seen: the place is lost on a pick
+NO  seen: a goal that isn't kept   it said: lifting's settings, "Lighter start": something else lies on it
+lifting's settings, "Lighter start": the place is lost after Space
+lifting's settings, "Adjustable dumbbells, 5 to 52.5 lb": the place is lost after Space
+lifting's settings, "Fixed dumbbells, 8 and 15 lb pairs": the place is lost after Space
+lifting's settings, "EZ curl bar and plates (45, 25, 10, 5, 2": the place is lost after Space
+lifting's settings, "Adjustable bench": the place is lost after Space
+lifting's settings, "Leg attachment: leg extension": the place is lost after Space
+lifting's settings, "Leg attachment: leg curl (if yours has i": the place is lost after Space
+lifting's settings, "Preacher pad (if you have it)": the place is lost after Space
+lifting's settings, "Resistance bands (medium and heavy)": the place is lost after Space
+lifting's settings, "Door anchor strap for the bands": the place is lost after Space
+lifting's settings, "Pull-up bar": its words change with its state: "Pull-up bar", "Pull-up bar Before you hang: pull on it "
+lifting's settings, "Pull-up bar": the place is lost after Space
+lifting's settings: #warm said true, and after loading it says false
+ok  quiet: another look
+ok  quiet: other words on a switch
+13 faults and 2 harmless changes, 1 wrong
+(node:2457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
