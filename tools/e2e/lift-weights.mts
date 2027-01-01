@@ -111,7 +111,7 @@ export const liftWeightsScenario = {
     const before = await weights();
     for (const ex of Object.keys(before)) await p.evaluate(`document.querySelector('#plan [data-aim="${ex}+"]').click()`);
     const after = await weights();
-    await again();
+    await p.go(`${base}strength.html?look=${DAYS.at(-1)[1]}&again`); await p.waitFor(READY, 'the same day, opened again'); // a plain reload opens on today's
     const kept = await weights(), stuck = Object.keys(before).filter((ex) => !(after[ex] > before[ex]) || kept[ex] !== after[ex]);
     must(Object.keys(before).length === 5 && !stuck.length, `these don't change and stay: ${stuck.join(', ')} of ${JSON.stringify({ before, after, kept })}`);
     await p.evaluate('localStorage.clear()');
