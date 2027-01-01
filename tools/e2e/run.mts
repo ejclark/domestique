@@ -74,6 +74,7 @@ import { holdsScenario } from './holds.mts';
 import { liftPressesScenario, pressesScenario } from './presses.mts';
 import { easierDayScenario } from './easier-day.mts';
 import { opensScenario } from './opens.mts';
+import { readingsScenario } from './readings.mts';
 import { rideBarScenario } from './ride-bar.mts';
 import { nightRideScenario } from './night-ride.mts';
 import { homeScenario } from './home.mts';
@@ -944,6 +945,7 @@ export const SCENARIOS = [
   liftPressesScenario,
   easierDayScenario,
   opensScenario,
+  readingsScenario,
   nightRideScenario,
   pausedScenario,
   labScenario,

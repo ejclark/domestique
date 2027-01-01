@@ -12,6 +12,7 @@ import type { Chime } from '../voice.ts';
 import type { Buzz } from '../haptics.ts';
 import { ON_PACE_MIN } from './pace.ts';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.ts';
+import { gone } from '../kit/time/clock.ts';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -161,7 +162,7 @@ export function rirText(step) {
 }
 
 /** Seconds as the rest clock shows them: 1:30, 0:09. */
-export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
+export const clock = (sec) => gone(sec * 1000);
 
 /**
  * Why this rest is this long, in a line (sources: rest-interval, supersets; 45 and 60 s after a light set are our own).

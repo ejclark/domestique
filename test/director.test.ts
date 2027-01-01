@@ -5,7 +5,7 @@ import { Director, speechMs } from '../src/director.ts';
 import { vo2Time } from '../src/zones.ts';
 import { PLANS, Plan, quickSteps, QUICK_PACE } from '../src/plan.ts';
 import { pivotFor } from '../src/pivots.ts';
-import { mins } from '../src/workout.ts';
+import { lengthSaid as mins } from '../src/kit/time/clock.ts';
 
 const rig = () => {
   let t = 0;

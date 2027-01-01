@@ -6,6 +6,7 @@
 import { actionNode, type Does } from './kit/press/button.ts';
 import { asPlain, asText, marks, measure } from './how-said.ts';
 import { begins, kept, listen } from './how-said-ear.ts';
+import { gone } from './kit/time/clock.ts';
 import { store } from './page-store.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
@@ -44,7 +45,6 @@ function Spoken(text) {
 
 const partner = createPartner({ storage: phone });
 const judged = () => { try { return JSON.parse(phone.getItem(K.talkTrial)) ?? []; } catch { return []; } };
-const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
 const cost = (usd) => (partner.by === 'laptop' ? 'On your own Claude plan' : `This talk: ${costSaid(usd)}`);
 
 /** One talk, from the press to its end. */
@@ -132,7 +132,7 @@ async function talk() {
     ears = await listen({ show, title: TITLE, voice: () => heardHim, heard: (x) => {
       n += x.length;
       if (floor.whose !== 'claude' && turn) { turn.parts.push(x); turn.when.give(x); }
-      when.textContent = clock(n / 16000);
+      when.textContent = gone(n / 16);
     }, line: (d) => {
       heardHim = true;
       failed = null;
@@ -185,7 +185,7 @@ function judge(row, history) {
     const list = judged();
     if (got !== null) { list.push({ at: Date.now(), ...row, got }); phone.setItem(K.talkTrial, JSON.stringify(list)); }
     const all = el('p', { className: 'small', textContent: progress(list) });
-    show(h1(row.marks ? 'This one had the marks' : 'This one had your words alone'), p(row.marks ? 'Claude saw your silences, the words you lean on and your changes of pace.' : 'Claude got the same words with nothing about how you said them.'), p(`${clock(row.sec)} of talk. ${cost(row.usd)}.`, 'small'), ...verdict(list), all,
+    show(h1(row.marks ? 'This one had the marks' : 'This one had your words alone'), p(row.marks ? 'Claude saw your silences, the words you lean on and your changes of pace.' : 'Claude got the same words with nothing about how you said them.'), p(`${gone(row.sec * 1000)} of talk. ${cost(row.usd)}.`, 'small'), ...verdict(list), all,
       el('div', { className: 'row' }, button('Talk again', 'again', talk), copyOf(history)));
     main.querySelector('#again').focus({ preventScroll: true });
     is('told');
