@@ -1,0 +1,21 @@
+was {"page":3977,"tap":5336,"there":16610,"longest":1365,"kb":{"page":821,"solid":1379,"pics":429}}
+now {"page":3949,"tap":4266,"there":20077,"longest":1256,"kb":{"page":822,"solid":1379,"pics":429}}
+now {"page":3992,"tap":4394,"there":18996,"longest":1443,"kb":{"page":822,"solid":1379,"pics":429}}
+was {"page":3880,"tap":5384,"there":17346,"longest":1542,"kb":{"page":821,"solid":1379,"pics":429}}
+was {"page":3919,"tap":4391,"there":15871,"longest":1405,"kb":{"page":821,"solid":1379,"pics":429}}
+now {"page":3988,"tap":4216,"there":21826,"longest":1381,"kb":{"page":822,"solid":1379,"pics":429}}
+now {"page":3949,"tap":4297,"there":18022,"longest":1342,"kb":{"page":822,"solid":1379,"pics":429}}
+was {"page":3855,"tap":5503,"there":17173,"longest":1467,"kb":{"page":821,"solid":1379,"pics":429}}
+was mean 16750 16610 17346 15871 17173
+now mean 19730 20077 18996 21826 18022
+From https://github.com/ejclark/domestique
+ * branch            864fa187e6de1f8a9f8a994035ac57e250f6d2fd -> FETCH_HEAD
+Preparing worktree (detached HEAD 864fa18)
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
