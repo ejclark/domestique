@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifting-calm/shoot.mts",
+  "--out",
+  "{out}",
+  "--only",
+  "side",
+  "--size",
+  "laptop,phone,tv",
+  "--states",
+  "easy,finished,sunday"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 21
+}

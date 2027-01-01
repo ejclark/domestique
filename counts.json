@@ -1,0 +1,155 @@
+[
+ {
+  "name": "side-easy-laptop",
+  "words": 53,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 26,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "side-easy-phone",
+  "words": 53,
+  "smallest": 13,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 26,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "side-easy-tv",
+  "words": 53,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 26,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "side-finished-laptop",
+  "words": 30,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-finished-phone",
+  "words": 30,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-finished-tv",
+  "words": 30,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-laptop",
+  "words": 31,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-phone",
+  "words": 31,
+  "smallest": 13,
+  "small": [
+   "Sun",
+   "Mon",
+   "Tue"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-tv",
+  "words": 31,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ }
+]
