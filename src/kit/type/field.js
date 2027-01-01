@@ -25,6 +25,8 @@ function drawn(words, { kind = 'text', says, named, by, row, value, ...is }) {
  * @returns {string}
  */
 export const field = (words, is = {}) => text(drawn(words, is));
+/** The same as an element. @param {any[]|null} words @param {Parameters<typeof field>[1]} [is] @param {Document} [doc] @returns {any} */
+export const fieldNode = (words, is = {}, doc = document) => node(drawn(words, is), doc);
 
 const copied = ({ named, value, ...is }) => boxed('atom.copybox', null, ['textarea', [['readonly', true], ...marks('atom.copybox', is)], value ?? ''], { named });
 /** Words to take out by hand, where the phone won't copy them by itself. Nobody types in it. @param {{named: string, value?: string} & Record<string, any>} is @returns {string} */
