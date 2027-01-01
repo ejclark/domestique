@@ -4,7 +4,10 @@ import { PIXEL_6 } from './devices.mts';
 import { build } from './swap.mts';
 import { Cdp, findChrome, launch, serve } from './run.mts';
 
-const made = await build(new URL('../../', import.meta.url).pathname, 'aaaaaaa'), site = await serve(`${made}/`), b = await launch(findChrome()), cdp = await Cdp.open(b.ws);
+const made = await build(new URL('../../', import.meta.url).pathname, 'aaaaaaa');
+const site = await serve(`${made}/`), b = await launch(findChrome()) as { ws: string, stop: () => Promise<void> };
+type Page = { go: (url: string) => Promise<void>, waitFor: (js: string, what: string, ms?: number) => Promise<unknown>, close: () => Promise<void> };
+const cdp = await Cdp.open(b.ws) as { ws: WebSocket, page: (on: object) => Promise<Page> };
 const left = { twice: 0, waited: 0 }, TRIES = 48;
 for (const wait of [false, true]) for (let n = 0; n < TRIES; n += 8) await Promise.all(Array.from({ length: 8 }, async () => {
   const p = await cdp.page(PIXEL_6), up = `document.documentElement.dataset.booted !== undefined || document.getElementById('pf-summary')?.textContent.length > 0`;
