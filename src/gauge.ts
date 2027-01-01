@@ -76,7 +76,7 @@ function el(tag, attrs, parent) {
 export class Gauge {
   declare host: any; declare onStep: any; declare onSettle: any; declare state: any; declare svg: any; declare zones: any;
   declare ticks: any; declare band: any; declare grips: any[]; declare needle: any; declare big: any; declare sub: any;
-  declare hint: any; declare drawnScale: string; declare settleTimer: number;
+  declare hint: any; declare drawnScale: string; declare settleTimer: ReturnType<typeof setTimeout>;
   /**
    * @param handlers
    *   onStep on every notch, onSettle once the rider stops adjusting

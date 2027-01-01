@@ -31,7 +31,7 @@ const ZONES_OF = { power: POWER_ZONES.length, hr: HR_ZONES.length };
  *   steps: stackModel; lead: the coached number's cluster, other: the other one's (powerCluster, hrCluster); cells:
  *   coreStrip, without what no sensor gives; riding: the height without the Paused sign; held: paused, so nothing is asked; fast: a speed worth showing
  */
-export function overviewStepsSvg({ steps, lead, other, cells, h, riding = h, held = false, fast = null }: {steps: Loose, lead: Loose, other: Loose, cells: Loose[], h: number, riding?: number, held?: boolean, fast?: Loose|null}) {
+export function overviewStepsSvg({ steps, lead, other, cells, h, riding = h, held = false, fast = null }: {steps: Loose, lead: Loose, other: Loose, cells: Loose[], h: number, riding?: number, held?: boolean, fast?: ReturnType<import('./speed-moment.ts').SpeedMoment['add']>}) {
   const cell = (k) => cells.find((c) => c.key === k);
   const [mine, theirs, rpm] = [cell(lead.kind), cell(other.kind), cell('rpm')];
   const foot = theirs ? FOOT_H + BELOW : 0;

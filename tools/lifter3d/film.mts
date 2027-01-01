@@ -39,7 +39,7 @@ export async function open(url, w, h, { before = '', ready = 'window.ready', fla
   let over = false; ws.onclose = () => { if (!over) { console.error('film: Chrome stopped by itself (out of memory?); nothing was written'); process.exit(1); } };
   const send = (method, params = {}) => new Promise((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
   const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
-  const close = async () => { over = true; ws.close(); chrome.kill(); await new Promise((ok) => (chrome.exitCode === null && chrome.signalCode === null ? chrome.on('close', ok) : ok())); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); };
+  const close = async () => { over = true; ws.close(); chrome.kill(); await new Promise<void>((ok) => (chrome.exitCode === null && chrome.signalCode === null ? chrome.on('close', ok) : ok())); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); };
   try {
     await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: 1, mobile: false });
     if (before) await send('Page.addScriptToEvaluateOnNewDocument', { source: before });

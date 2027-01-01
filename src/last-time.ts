@@ -7,6 +7,9 @@
  */
 import { dayLabel } from './format.ts';
 
+/** Against the last run. first: there was none (unread: there was, with no watts); otherwise the rest is there. of: only so many intervals were compared; day: in the rider's zone. */
+export type LastRun = Partial<ReturnType<typeof lastTime>> & {first?: true, unread?: true, of?: number, day?: string};
+
 /**
  * The comparison the summary shows, always with an answer (an after-ride
  * question left silent sent riders hunting, round 12): the last run with as
@@ -16,7 +19,7 @@ import { dayLabel } from './format.ts';
  * (`unread` when an earlier run saved no interval watts, so it isn't called the first).
  * @returns null with no workout or no finished interval
  */
-export function lastRunOf(today: Parameters<typeof lastTime>[0], past: Parameters<typeof lastTime>[1]): ReturnType<typeof lastTime> | (ReturnType<typeof lastTime> & {of: number}) | {first: true, unread?: true} | null {
+export function lastRunOf(today: Parameters<typeof lastTime>[0], past: Parameters<typeof lastTime>[1]): LastRun | null {
   if (!today?.plan || !today.intervals?.length) return null;
   const whole = lastTime(today, past);
   if (whole) return whole;
@@ -31,7 +34,7 @@ export function lastRunOf(today: Parameters<typeof lastTime>[0], past: Parameter
  * How today went against last time, in one sentence for the summary's answer.
  * @param day the earlier ride's day, in the rider's zone
  */
-export function againstLast(c: ReturnType<typeof lastRunOf>, day: string) {
+export function againstLast(c: LastRun | null, day: string) {
   if (!c) return '';
   if (c.unread) return 'Your earlier run of this workout saved no interval watts, so there is nothing to compare yet.';
   if (c.first) return 'First time on this workout, so there is no last time to compare with yet.';
@@ -58,7 +61,7 @@ export function lastTime(today: {plan: string|null, intervals: number[]}, past: 
 }
 
 /** The summary's line. */
-export function lastTimeText(c: ReturnType<typeof lastTime>, timeZone?: string) {
+export function lastTimeText(c: LastRun | null, timeZone?: string) {
   if (!c || c.first) return '';
   const day = c.day ?? dayLabel(c.at, timeZone, { weekday: true }); // the summary sets c.day in the rider's zone
   const d = c.avgDiff;

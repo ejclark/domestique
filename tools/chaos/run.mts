@@ -44,7 +44,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
   const out = { runs: 0, broke: 0, simMin: 0, sets: 0, struck: {}, odd: {} };
   const found = new Map(); // rule:key -> { n, first: [{seed, plan, faults, broke}] }
   const crew = [];
-  const lane = () => new Promise((ok, fail) => {
+  const lane = () => new Promise<void>((ok, fail) => {
     let kid = null;
     let done = 0;
     const start = () => {
@@ -90,7 +90,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
   played?.({ ...out, ms: Date.now() - t0, causes: causes.map((c) => ({ ...c })) }); // cutting them down takes as long again: what is known by now is worth keeping
   if (shrinkEach) {
     const todo = causes.flatMap((c) => { c.short = []; return c.first.slice().sort((a, b) => a.faults.length - b.faults.length).slice(0, shrinkEach).map((x) => ({ c, x })); });
-    const bee = () => new Promise((ok) => {
+    const bee = () => new Promise<void>((ok) => {
       const kid = fork(WORKER, [], { execArgv: FLAGS, serialization: 'json' });
       const give = () => { const j = todo.shift(); if (!j) { kid.kill(); return ok(); } kid.once('message', (r) => { if (r.short) j.c.short.push(r.short); give(); }); kid.send({ do: 'shrink', job: j.x, name: j.c.id, plant }); };
       give();

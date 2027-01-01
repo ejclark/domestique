@@ -47,7 +47,7 @@ export function route(url: string): 'athlete'|'power-curve-42d'|'power-curve-1y'
 /**
  * Move every YYYY-MM-DD date at the start of a `*_date_local` string by whole days.
  * @template T */
-export function shiftDates(json: T, days: number): T {
+export function shiftDates<T>(json: T, days: number): T {
   if (!days) return json;
   const move = (s) => greenwichDay(Date.parse(`${s.slice(0, 10)}T12:00:00Z`) + days * DAY) + s.slice(10);
   const walk = (v) => {

@@ -30,7 +30,7 @@ const ago = (at, now) => {
 };
 
 /** Where this device stands, once signed in, as a sentence (devices.html). @param only workouts on this device alone @param what where not everything is, what is copied from here */
-export const homeLine = (mark: {at: number|null}, now = Date.now(), only: number = 0, what: string = '') => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `${what ? `${what} are copied` : 'Copied'} online, checked ${ago(mark.at, now)}` : 'Copying…');
+export const homeLine = (mark: {at?: number|null, unsure?: boolean}, now = Date.now(), only: number = 0, what: string = '') => (mark.unsure && !only ? 'Copying…' : only ? `${only} ${only === 1 ? 'workout is' : 'workouts are'} only on this device` : mark.at ? `${what ? `${what} are copied` : 'Copied'} online, checked ${ago(mark.at, now)}` : 'Copying…');
 
 /**
  * The way to sign in, which becomes the way to your account: what it says, or null while there is no home.
@@ -54,7 +54,7 @@ export function homeWay(where: {home: string|null, door?: string, place?: string
 const FACE = '<circle cx="12" cy="8.5" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
 const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', waits: '<circle class="hw-wait" cx="19.500" cy="18.500" r="3"/>' };
 /** The same small button on every page that has one. @param from the address of that page, to come back to */
-export const wayHtml = ({ state, title, note }: string, from?: string) => `<a href="${wayTo(from)}" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
+export const wayHtml = ({ state, title, note }: {state: string, title: string, note: string}, from?: string) => `<a href="${wayTo(from)}" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
 
 /** Something was saved here: until the next look nobody may call it copied, also after this page closes. */
 export function doubt(storage: Storage) {
@@ -95,10 +95,10 @@ const setsState = (storage, me, where = WHERE): ''|'ask'|'going' => (me && sets 
  * @param o
  *   both: the numbers too; came: something from another device is in place, told as it happens
  */
-export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<string, Loose|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}) {
+export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}): Promise<{did: string, sent: number, got: number, why?: string, sets?: Loose|null}> {
   const [{ rideCame }, { settleLift, settleLifts, unlisted }, { syncSets, settled, inWeights, setsWaiting }] = await Promise.all([import('./arrive.ts'), import('../strength/settle.ts'), loadSets()]);
   let some = false;
-  const lifts = new Map((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
+  const lifts = new Map<number, {id?: number, discarded?: number}>((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
   const seqs = new Map(); // each lift's number on the home's list
   const known = (l) => both && seqs.has(String(l.id)) && inWeights(storage, person, l.id, seqs.get(String(l.id)));
   const settle = (fn) => (both ? settled(storage, person, fn) : fn());

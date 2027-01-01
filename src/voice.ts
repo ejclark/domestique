@@ -159,7 +159,7 @@ export function createSpeaker({
     u.rate = 1.05;
     const other = tries === RETRY_MS.length ? otherVoice(synth) : null;
     if (other) Object.assign(u, { voice: other, lang: other.lang });
-    const line = { text, p, u, started: false, at };
+    const line: {text: string, p: number, u: SpeechSynthesisUtterance, started: boolean, at: number, startedAt?: number, gone?: boolean} = { text, p, u, started: false, at };
     current = line;
     const mine = () => current === line;
     u.onstart = () => {

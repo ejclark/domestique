@@ -49,7 +49,7 @@ test('H28: the chart key names the interval numbers and every mark the chart sho
   assert.equal(chartMarks([{ kind: 'free', state: 'now', name: '0 to 10 min' }]), '');
   // a step under way has a verdict so far, but the chart marks only finished ones, so the key names only theirs
   assert.equal(chartMarks([work('done', 'ok', 1), work('now', 'low', 2)]), '1 2 on the chart: intervals · ✓ on target');
-  const seg = (state, verdict, n, t0) => ({ ...work(state, verdict, n), name: `Interval ${n} of 2`, t0, ms: 60000, left: state === 'now' ? 30000 : 0, pts: [], band: [190, 210], hrBand: null, now: null });
+  const seg = (state, verdict, n, t0) => ({ ...work(state, verdict, n), name: `Interval ${n} of 2`, t0, ms: 60000, left: state === 'now' ? 30000 : 0, pts: [], band: [190, 210] satisfies [number, number], hrBand: null, now: null });
   const svg = rideSvg([seg('done', 'ok', 1, 0), seg('now', 'low', 2, 60000)], 200, 0);
   assert.deepEqual([...svg.matchAll(/class="sl-rep"[^>]*>([^<]*)</g)].map((m) => m[1]), ['1 ✓', '2']);
   // the numbers come from the steps' names, not their places: a ride picked up at interval 4 says 4
@@ -118,7 +118,7 @@ test('F-48: strap only, a line by the sensors says the ride coaches by heart rat
 });
 
 test('F-48: coachNote speaks only when the coached sensor reads and another one needed does not', () => {
-  const band = { mode: 'hr', low: 145, high: 160 };
+  const band = { mode: 'hr' as const, low: 145, high: 160 };
   assert.equal(coachNote({ hr: 'live', power: 'off' }, band), 'Your strap is enough: this ride coaches by heart rate. Without the pedals, no watts show.');
   assert.equal(coachNote({ hr: 'live', power: 'quiet' }, { ...band, planned: true }), 'Your strap is enough: this ride coaches by heart rate. Without the pedals, no watts show.');
   assert.equal(coachNote({ hr: 'off', power: 'live' }, { mode: 'power', low: 140, high: 160 }), 'Your pedals are enough: this ride coaches by power. Without the strap, no heart rate shows.');

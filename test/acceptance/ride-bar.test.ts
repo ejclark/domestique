@@ -83,7 +83,7 @@ test('Q4b the slide lets go past every edge, and at SLIP_PX exactly it still hol
     for (const [past, stops] of [[0, 1], [1, 0]]) {
       s.riding = true; s.stops = 0;
       stop.fire('pointerdown'); stop.fire('pointermove', { [axis]: edge + way * (SLIP_PX + past) });
-      assert.equal(stop.dataset.holding, !past);
+      assert.equal(stop.dataset.holding, String(!past));
       wait(t, HOLD_MS); stop.fire('pointerup');
       assert.equal(s.stops, stops, `${axis} ${edge}, ${past} px past the slack`);
     }
@@ -100,7 +100,7 @@ test('Q4c the thresholds: Stop at HOLD_MS, a held Pause at PAUSE_HELD_MS, not a 
 test('Q5 a hold Android cancels does nothing, and the next one works', (t) => {
   const { s, stop } = bar(t);
   stop.fire('pointerdown'); wait(t, 500); stop.fire('pointercancel'); wait(t, HOLD_MS);
-  assert.equal(s.stops, 0); assert.equal(stop.dataset.holding, false);
+  assert.equal(s.stops, 0); assert.equal(stop.dataset.holding, 'false');
   thumb(t, stop, HOLD_MS + 10); assert.equal(s.stops, 1);
 });
 

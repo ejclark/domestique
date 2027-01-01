@@ -25,6 +25,9 @@ export const shown = (v: number|null|undefined, digits: number = 0) => (Number.i
 /** What a strap sent: 0 comes from one that isn't on the skin, and is no heartbeat. */
 export const beats = (bpm: number|null|undefined): number|null => (bpm > 0 ? bpm : null);
 
+/** What the sensors say this second: null or left out is not reading. */
+export type Live = {hr?: number|null, watts?: number|null, rpm?: number|null, mph?: number|null, speedSource?: string|null};
+
 /**
  * Where a number sits against its target, and how far outside it.
  * @returns free: nothing is asked of it

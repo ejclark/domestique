@@ -50,7 +50,7 @@ export const isReason = (reason: string) => Object.hasOwn(REASONS, reason);
 /**
  * A close log over a storage (or none) and a clock. Pure apart from what it is handed.
  */
-export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date.now() }: {storage?: Storage|null, key?: string, max?: number, now?: () => number} = {}) {
+export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date.now() }: {storage?: KeepsShelf|null, key?: string, max?: number, now?: () => number} = {}) {
   let list = [];
   try {
     const saved = JSON.parse(storage?.getItem(key) ?? '[]');

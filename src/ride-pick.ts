@@ -46,7 +46,7 @@ const known = (key) => (Object.hasOwn(PLANS, key ?? '') ? key : 'steady');
  * @param o wellness: nights fresher than the ones this phone kept
  * @returns key: today's ride; picked: the workout picked last; why: what made them differ, or ''
  */
-export function ridePick(storage: Storage, o?: {wellness?: Loose[], now?: number}): {key: string, picked: string, why: string} {
+export function ridePick(storage: ReadsShelf, o?: {wellness?: Loose[], now?: number}): {key: string, picked: string, why: string} {
   return held && !o ? held : asked(storage, o);
 }
 

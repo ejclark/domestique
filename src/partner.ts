@@ -22,6 +22,7 @@
 import { ringAngle } from './ring.ts';
 import { VERSION } from './duo.ts';
 import { ran } from './kit/time/clock.ts';
+import type { Dial } from './ring.ts';
 
 /** The pretend partner. */
 export const PARTNER = { name: 'Alex', ftp: 260, maxHr: 182, restHr: 58 };
@@ -63,9 +64,9 @@ let last = 0;
 
 /** Put Alex's mark on the hero ring, made once per ring. */
 function markRing(hero, f) {
-  const svg = document.getElementById(`zr-${hero}`);
+  const svg: Found & Pick<Dial, 'ring'> = document.getElementById(`zr-${hero}`);
   if (!svg?.ring) return;
-  let m = svg.querySelector?.('.lp-mark');
+  let m: HTMLElement|SVGElement = svg.querySelector?.('.lp-mark');
   if (!m && svg.ring.dot && document.createElementNS) {
     const NS = 'http://www.w3.org/2000/svg';
     m = document.createElementNS(NS, 'g');

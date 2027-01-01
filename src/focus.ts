@@ -60,7 +60,7 @@ export function resetFocus() {
 /**
  * The rider tapped a tile: lead with it for the rest of this step.
  * */
-export function pickHero(hero: 'hr'|'power') {
+export function pickHero(hero: string) {
   pick = { hero, step: current };
 }
 

@@ -27,6 +27,7 @@ import { workKj, totalsLine } from './ride-totals.ts';
 import { dayLabel, lengthLabel } from './format.ts';
 import { K } from './saved-keys.ts';
 import { rideLength } from './kit/time/clock.ts';
+import type { Sample } from './metrics.ts';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -101,7 +102,7 @@ export function compareBests(now: Record<number, number|null>, saved: Record<num
 }
 
 /** Saved bests, or none. */
-export function loadBests(storage: Storage|null) {
+export function loadBests(storage: ReadsShelf|null) {
   try {
     const v = JSON.parse(storage?.getItem(BESTS_KEY) ?? '{}');
     return v && typeof v === 'object' ? v : {};
@@ -111,13 +112,13 @@ export function loadBests(storage: Storage|null) {
 }
 
 /** Keep the higher of saved and new. */
-export function saveBests(storage: Storage, efforts: {sec: number, w: number}[]) {
+export function saveBests(storage: KeepsShelf, efforts: {sec: number, w: number}[]) {
   const saved = loadBests(storage);
   for (const e of efforts) if (!saved[e.sec] || e.w > saved[e.sec]) saved[e.sec] = e.w;
   setBests(storage, saved);
 }
 /** @param bests watts by length in seconds */
-export const setBests = (storage: Storage, bests: Record<number, number>) => storage.setItem(BESTS_KEY, JSON.stringify(bests));
+export const setBests = (storage: KeepsShelf, bests: Record<number, number>) => storage.setItem(BESTS_KEY, JSON.stringify(bests));
 
 /**
  * Load from heart rate when there's no power (research backlog T2): Friel's
@@ -143,6 +144,9 @@ export function hrLoad(hrs: (number|null)[], lthr: number|null) {
 const STEADY_KEY = K.steady;
 const STEADY_MIN_MS = 20 * 60000;
 
+/** A ride held in one heart rate zone: how far its heart rate drifted, over how long. */
+type Steady = {zone: number, drift: number, minutes: number};
+
 /**
  * A steady ride, or null: 20 moving minutes or more with 70% of the pedalling
  * time in two neighbouring power zones, and a drift reading. Its zone is the
@@ -156,11 +160,12 @@ export function steadyRide({ power, heart, movingMs, driftPct }: {power: number[
   const pair = Math.max(...power.slice(0, -1).map((s, i) => s + power[i + 1]));
   if (pair / all < 0.7) return null;
   const zone = heart.indexOf(Math.max(...heart)) + 1;
-  return { zone, drift: Math.round(driftPct * 10) / 10, minutes: Math.round(movingMs / 60000) };
+  const ride: Steady & {prev?: Steady|null} = { zone, drift: Math.round(driftPct * 10) / 10, minutes: Math.round(movingMs / 60000) };
+  return ride;
 }
 
 /** Steady rides kept for comparing drift ride to ride, newest last. */
-export function loadSteady(storage: Storage) {
+export function loadSteady(storage: ReadsShelf) {
   try {
     const v = JSON.parse(storage?.getItem(STEADY_KEY) ?? '[]');
     return Array.isArray(v) ? v : [];
@@ -170,7 +175,7 @@ export function loadSteady(storage: Storage) {
 }
 
 /** Keep this steady ride, the last 20. */
-export function saveSteady(storage: Storage, ride: {zone: number, drift: number, minutes: number}, date: string) {
+export function saveSteady(storage: KeepsShelf, ride: {zone: number, drift: number, minutes: number}, date: string) {
   const list = [...loadSteady(storage), { ...ride, date }].sort((a, b) => a.date.localeCompare(b.date)).slice(-20); // by day: a ride put back goes to its place
   storage.setItem(STEADY_KEY, JSON.stringify(list));
 }
@@ -246,7 +251,7 @@ export function verdictLine(v: ReturnType<typeof rideVerdict>) {
 /**
  * The summary as plain facts, ready to draw or say.
  * */
-export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, maxHrAt = null, pacedBy = 'power', now = Date.now() }: {samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,   ftp: number, maxHr: number, saved?: Record<number, number>; practice?: boolean; elapsedMs?: any; miles?: any; speedEst?: boolean; driftPct?: any; steadyBefore?: any; laps?: any; lthr?: any; kg?: any; free?: boolean; planName?: any; recent?: any; intervals?: any; lastRun?: any; pastHrAt?: any; aim?: any; checks?: any; pastPurpose?: any; timeZone?: any; baselineRides?: any; ftpAt?: any; lthrAt?: any; maxHrAt?: any; pacedBy?: string; now?: any }) {
+export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, practice = false, elapsedMs = null, miles = null, speedEst = false, driftPct = null, steadyBefore = [], laps = [], lthr = null, kg = null, free = false, planName = null, recent = null, intervals = [], lastRun = null, pastHrAt = [], aim = null, checks = [], pastPurpose = [], timeZone, baselineRides = null, ftpAt = null, lthrAt = null, maxHrAt = null, pacedBy = 'power', now = Date.now() }: {samples: Omit<Sample, 't'>[], np: number|null, movingMs: number,   ftp: number, maxHr: number, saved?: Record<number, number>; practice?: boolean; elapsedMs?: any; miles?: any; speedEst?: boolean; driftPct?: any; steadyBefore?: any; laps?: any; lthr?: any; kg?: any; free?: boolean; planName?: any; recent?: any; intervals?: any; lastRun?: any; pastHrAt?: any; aim?: any; checks?: any; pastPurpose?: any; timeZone?: any; baselineRides?: any; ftpAt?: any; lthrAt?: any; maxHrAt?: any; pacedBy?: string; now?: any }) {
   const ridden = samples.filter((s) => !s.held); // seconds the rider paused count for nothing
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);
@@ -266,7 +271,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
   const check = Number.isFinite(tss)
     ? loadCheck({ tss: Math.round(tss), hr: hrLoad(hrs, lthr)?.value ?? null, movingMs, hardEfforts: efforts.filter((e) => e.watts > ftp).length })
     : null;
-  const out = {
+  const facts = {
     title: rideTitle({ movingMs, planName: free ? null : planName, free, efforts, steady, power, heart }),
     trained: trainedLine(power),
     efforts: free ? efforts : [],
@@ -316,6 +321,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     speedEst,
     kj: workKj(samples), // work at the pedals; calories from it (ride-totals.ts)
   };
+  const out: Flat<typeof facts & Judged> = facts;
   out.hrAtPower = hrAtPower(out.hrAt, pastHrAt);
   // what the ride was meant to do, and how it went against that and your own past rides (purpose.ts)
   // are FTP and threshold heart rate still right? Checked against the last 6 weeks, today included (baseline.ts)
@@ -337,7 +343,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
  * a source (Eric, Dec 19: "any thoughts I can take with me after the workout
  * helps me ask better questions"). Facts, not advice.
  * */
-export function takeaways(s: ReturnType<typeof rideSummary>): {text: string, source: string}[] {
+export function takeaways(s: Partial<Summary>): {text: string, source: string}[] {
   const out = [];
   const d = s.steady;
   if (d) {
@@ -375,7 +381,7 @@ export function zoneBar(m: 'power'|'hr', secs: number[]) {
 }
 
 /** With no power zones to name what it trained, where heart rate spent most of the ride. */
-function hrMost(s: {heart: number[]}, paced = false) {
+function hrMost(s: {heart?: number[], power?: number[], maxHr?: number}, paced = false) {
   const h = s.heart ?? [];
   const total = h.reduce((a, b) => a + b, 0);
   if (!total || (s.power?.some(Boolean) && !paced)) return '';
@@ -410,8 +416,16 @@ const LOAD_PROBLEMS = ['hr-low', 'hr-high'];
 /** Trust lines that answer "Is my FTP still right?" instead, when that question shows. */
 const BASELINE_KINDS = ['ftp-drift', 'baseline', 'baseline-hr'];
 
+export type Summary = ReturnType<typeof rideSummary>;
+type Checked = NonNullable<Judged['baseline']>;
+/** A summary as an older build may have kept it: any part may be missing, and the FTP answer may have less in it. */
+export type KeptSummary = Partial<Omit<Summary, 'baseline'>> & {baseline?: Omit<Checked, 'ftp'> & {ftp: Partial<Checked['ftp']>}};
+type Flat<T> = {[K in keyof T]: T[K]};
+/** What is added once the ride is judged against the plan, his past rides and his settings. */
+type Judged = {baseline?: ReturnType<typeof baselineCheck>, ftpSet?: string|null, purpose?: ReturnType<typeof ridePurpose>, reps?: {watts: number, band: [number, number]}[], verdict?: ReturnType<typeof rideVerdict>};
+
 /** TrainingPeaks' recovery bands by load (sources.ts training-load), the same as recoveryLine. */
-const RECOVERY_BANDS = [[150, 'under 150', 'Most likely'], [300, '150 to 300', 'Not fully'], [450, '300 to 450', 'Probably not'], [Infinity, 'over 450', 'No']];
+const RECOVERY_BANDS: [number, string, string][] = [[150, 'under 150', 'Most likely'], [300, '150 to 300', 'Not fully'], [450, '300 to 450', 'Probably not'], [Infinity, 'over 450', 'No']];
 
 /**
  * "Am I recovered tomorrow?" answered in its first words, then TrainingPeaks'
@@ -453,7 +467,7 @@ const folded = (label, html) => (html ? `<details class="sm-qd"><summary>${label
  * folded under it. The rest (averages, zones, each effort) goes to More.
  * @returns bottom: the big bottom line that opens the summary (bottom-line.ts, F-62)
  */
-export function summaryParts(s: ReturnType<typeof rideSummary>): {bottom: string, top: string, more: string} {
+export function summaryParts(s: KeptSummary): {bottom: string, top: string, more: string} {
   // no power on this ride: FTP lines don't apply, and the load comes from heart rate
   const noPower = !(s.power ?? []).some((sec) => sec > 0) && !Number.isFinite(s.np) && !Number.isFinite(s.tss);
   const hrLoadOnly = !Number.isFinite(s.tss) && !!s.hrLoad;
@@ -577,7 +591,7 @@ export function summaryParts(s: ReturnType<typeof rideSummary>): {bottom: string
 /**
  * What "Can I trust the numbers?" weighs: every trust line and the load check,
  * and the ones that name a problem. */
-function trustList(s: ReturnType<typeof rideSummary>) {
+function trustList(s: KeptSummary) {
   const shown = (s.trust ?? []).filter((l) => !(s.baseline && BASELINE_KINDS.includes(l.kind)));
   const load = s.loadCheck ? { kind: 'load-check', text: loadCheckText(s.loadCheck), off: LOAD_PROBLEMS.includes(s.loadCheck.kind) } : null;
   const all = [...shown, ...(load ? [load] : [])];
@@ -590,7 +604,7 @@ function trustList(s: ReturnType<typeof rideSummary>) {
  * are in doubt hears that instead of a promise.
  * @returns for bookends.ts closingLine
  */
-export function closingTomorrow(s: ReturnType<typeof rideSummary>): string|null {
+export function closingTomorrow(s: KeptSummary): string|null {
   const line = recoveryLine(Number.isFinite(s.tss) ? s.tss : s.hrLoad?.value ?? null);
   return line && trustList(s).problems.length ? 'check the numbers on screen' : line;
 }
@@ -601,7 +615,7 @@ export const rideHeading = (s: {title?: string|null}, fallback: string) => s?.ti
 /**
  * The whole summary as one piece: the bottom line (F-62), the top, then the rest.
  * */
-export function summaryHtml(s: ReturnType<typeof rideSummary>) {
+export function summaryHtml(s: KeptSummary) {
   const { bottom, top, more } = summaryParts(s);
   return `${bottom}${top}${more}`;
 }

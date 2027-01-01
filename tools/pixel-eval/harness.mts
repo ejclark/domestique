@@ -120,7 +120,7 @@ export function install(win: any, opts: {epoch: number, storage?: Record<string,
     }
   }
   /** One real macrotask, so promise chains, fetches and storage callbacks catch up. */
-  const yieldTask = () => new Promise((r) => {
+  const yieldTask = () => new Promise<void>((r) => {
     const ch = new win.MessageChannel();
     ch.port1.onmessage = () => {
       ch.port1.close();

@@ -17,13 +17,16 @@ export const TARGETS = {
   cooldown: { power: [0.45, 0.6], hr: [0.55, 0.68], name: 'Cool-down' },
 };
 
-export type Step = {kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number};
+/** One stretch of a workout. target, hrTarget: shares of FTP and of max heart rate; lift: how far the rider moved it, 1 = as planned; label: its own name; ms: its length, once a Plan holds it. */
+export type Step = {kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number, label?: string, target?: [number, number], hrTarget?: [number, number], lift?: number, ms?: number};
+/** What the coach measures by: the rider's max heart rate, FTP and, when it's known, threshold heart rate. */
+export type Anchors = {hr: number|null, power: number|null, lthr?: number|null};
 
 /** A step where easier than asked is right, so nobody is ever told to push: a rest, and a cool-down. Every view and the coach ask here (ADR 0148). */
 export const easierOk = (kind: string|null|undefined) => kind === 'rest' || kind === 'cooldown';
 
 function intervals(reps: number, workSec: number, restSec: number): Step[] {
-  const steps = [{ kind: 'warmup', sec: 600 }];
+  const steps: Step[] = [{ kind: 'warmup', sec: 600 }];
   for (let r = 1; r <= reps; r++) {
     steps.push({ kind: 'work', sec: workSec, rep: r });
     if (r < reps) steps.push({ kind: 'rest', sec: restSec, rep: r });
@@ -62,7 +65,7 @@ export const WORKOUT_TYPES = {
  * WORKOUT_TYPES key. A single long block carries a `label` ("Easy spin"), so
  * it isn't called "Interval 1 of 1".
  */
-export const PLANS = {
+export const PLANS: Record<string, {name: string, short: string, type: string, blurb: string, steps: Step[]}> = {
   steady: { name: 'Steady', short: 'Steady', type: 'free', blurb: 'Ride as long as you like at an effort you set.', steps: [] },
   recovery: { name: '30 min recovery spin', short: 'Recovery', type: 'recovery', blurb: 'Thirty easy minutes in Z1 to help you recover.', steps: [{ kind: 'work', sec: 1800, rep: 1, label: 'Easy spin', target: [0.4, 0.55], hrTarget: [0.5, 0.62] }] },
   endurance: { name: '60 min endurance', short: 'Endurance', type: 'endurance', blurb: 'An hour of steady Z2, the base most training rests on.', steps: [{ kind: 'warmup', sec: 600 }, { kind: 'work', sec: 2400, rep: 1, label: 'Endurance', target: [0.6, 0.72], hrTarget: [0.62, 0.72] }, { kind: 'cooldown', sec: 600 }] },
@@ -85,7 +88,7 @@ export const topZone = (steps: Step[]) => Math.max(-1, ...steps.map(stepZone));
 export const planSec = (steps: Step[]) => steps.reduce((t, s) => t + s.sec, 0);
 
 export class Plan {
-  declare steps: any; declare pace: number; declare idx: number; declare inStep: number; declare done: boolean;
+  declare steps: (Step & {ms: number})[]; declare pace: number; declare idx: number; declare inStep: number; declare done: boolean;
   /**
    * @param pace 1 for a real workout; under 1 for the quick demo,
    *   which shortens stretches and the coach's timing by the same share
@@ -183,7 +186,7 @@ export class Plan {
 /**
  * Target range for a step, as shares of the anchor.
  * */
-export function targetOf(step: Step, mode: 'hr'|'power'): [number, number] {
+export function targetOf(step: Partial<Step>, mode: 'hr'|'power'): [number, number] {
   const lift = step.lift ?? 1;
   // heart rate moves about half as much as power for the same lift
   const [lo, hi] = mode === 'power' ? step.target ?? TARGETS[step.kind].power : step.hrTarget ?? TARGETS[step.kind].hr;
@@ -213,13 +216,13 @@ export function hrGuided(step: {ms?: number}, mode: 'hr'|'power' = 'power') {
  * The band to coach for a step, in bpm or watts.
  * @param anchor max heart rate or FTP
  * */
-export function bandOf(step: Step, mode: 'hr'|'power', anchor: number): [number, number] {
+export function bandOf(step: Partial<Step>, mode: 'hr'|'power', anchor: number): [number, number] {
   const [lo, hi] = targetOf(step, mode);
   return [Math.round(lo * anchor), Math.round(hi * anchor)];
 }
 
 /** "Interval 2 of 5", "Rest", "Warm-up". */
-export function stepName(step: Step, reps: number) {
+export function stepName(step: Partial<Step>, reps: number) {
   if (step.label) return step.label;
   if (step.kind === 'work' && reps === 1) return 'Interval'; // "Interval 1 of 1" counts nothing
   return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
@@ -234,7 +237,7 @@ export const QUICK_PACE = 0.2;
  * Targets are kept, so the ranges and the coach read as in a real ride.
  * */
 export function quickSteps(steps: Step[]): Step[] {
-  const out = [{ kind: 'warmup', sec: 20 }];
+  const out: Step[] = [{ kind: 'warmup', sec: 20 }];
   for (const s of steps) {
     if (s.kind === 'work' && s.rep <= 3) out.push({ ...s, sec: 35 });
     if (s.kind === 'rest' && s.rep < 3) out.push({ ...s, sec: 30 });

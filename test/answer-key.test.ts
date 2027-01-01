@@ -236,7 +236,7 @@ test('summary numbers: pedalling-only averages, glitches out, rounded, totals on
 });
 
 test('takeaways: VO2 note from a minute in Z5, burst note from 10 s in Z6+, two at most', () => {
-  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null, ftp: 200, bests: [{ sec: 30, w: 242 }] }; // a real 30-second burst in Z6
+  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null, ftp: 200, bests: [{ sec: 30, w: 242, best: false, was: null }] }; // a real 30-second burst in Z6
   const t = (power) => takeaways({ ...base, power });
   assert.equal(t([0, 0, 0, 0, 59, 0, 0]).length, 0);
   assert.equal(t([0, 0, 0, 0, 60, 0, 0])[0].source, 'power-levels');
@@ -244,7 +244,7 @@ test('takeaways: VO2 note from a minute in Z5, burst note from 10 s in Z6+, two 
   assert.equal(t([0, 0, 0, 0, 0, 5, 5])[0].source, 'hr-engine'); // 10 s, Z6 and Z7 together
   assert.match(t([0, 0, 0, 0, 0, 0, 10])[0].text, /Z6 and up, 10 s/);
   // seconds over Z6 with no 30 seconds that reach it are scattered spikes, not a burst
-  assert.equal(takeaways({ ...base, bests: [{ sec: 30, w: 241 }], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
+  assert.equal(takeaways({ ...base, bests: [{ sec: 30, w: 241, best: false, was: null }], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
   assert.equal(takeaways({ ...base, bests: [], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
   const three = takeaways({ ...base, power: [0, 0, 0, 0, 60, 5, 5], steady: { zone: 4, drift: 3, minutes: 30, prev: null } });
   assert.equal(three.length, 2);

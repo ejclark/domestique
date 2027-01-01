@@ -16,7 +16,7 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  * recovery.* from readiness.ts parseWellness days.
  * @param now ms
  */
-export function recoveryData(days: {day: string, hrv: number|null, rhr: number|null, sleepSecs: number|null}[], now: number) {
+export function recoveryData(days: Parameters<typeof hrvState>[0], now: number) {
   const h = hrvState(days, now);
   const week = within(days, 'rhr', 7, now);
   const slept = sleepLastNight(days, now);

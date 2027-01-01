@@ -71,12 +71,15 @@ function spoke(deg, r0, r1) {
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
 
+/** A dial's drawing, and the parts of it that move. */
+export type Dial = SVGElement & {ring?: {segs: SVGElement[], band: SVGElement, sweep: SVGElement, caps: SVGElement, next: SVGElement, dot: SVGElement, scale: [number, number], colors: string[], nums: SVGElement, numSig: string}};
+
 /**
  * Draw the bezel, sweep, target window and needle into an empty svg.
  * @param zones fractions of the anchor
  * @param scale fractions at the ring's ends
  * */
-export function buildRing(svg: SVGElement, zones: {lo: number, hi: number}[], scale: [number, number], colors: string[]) {
+export function buildRing(svg: Dial, zones: {lo: number, hi: number}[], scale: [number, number], colors: string[]) {
   svg.setAttribute('viewBox', VIEW);
   el('path', { class: 'zr-track', d: ringArc(-SPAN / 2, SPAN / 2) }, svg);
   const segs = zones.map((z, i) => {
@@ -123,7 +126,7 @@ export function scaleTicks(anchor: number, scale: [number, number]): {v: number,
 /**
  * Write the scale figures around the ring for this anchor (once per change).
  * */
-export function setRingScale(svg: SVGElement, anchor: number) {
+export function setRingScale(svg: Dial, anchor: number) {
   const ring = svg?.ring;
   if (!ring?.nums || ring.numSig === String(anchor)) return;
   ring.numSig = String(anchor);
@@ -140,7 +143,7 @@ export function setRingScale(svg: SVGElement, anchor: number) {
  * @param zone live zone index, -1 for none
  * @param band target band as fractions, or null
  */
-export function updateRing(svg: SVGElement, f: number|null, zone: number, band: [number, number]|null) {
+export function updateRing(svg: Dial, f: number|null, zone: number, band: [number, number]|null) {
   const ring = svg?.ring;
   if (!ring) return;
   ring.segs.forEach((s, i) => s?.setAttribute('data-on', i === zone ? 'true' : 'false'));
@@ -168,7 +171,7 @@ export function updateRing(svg: SVGElement, f: number|null, zone: number, band: 
  * @param _frac unused; kept so callers need not change
  * @param next next band as fractions, or null
  */
-export function updateRingTime(svg: SVGElement, _frac: number|null, next: [number, number]|null) {
+export function updateRingTime(svg: Dial, _frac: number|null, next: [number, number]|null) {
   const ring = svg?.ring;
   if (!ring) return;
   ring.next.setAttribute('d', next ? ringArc(ringAngle(next[0], ring.scale), ringAngle(next[1], ring.scale), R - 10) : '');

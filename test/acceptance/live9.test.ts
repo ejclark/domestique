@@ -89,7 +89,7 @@ test('F-46: near max, the plan stays in view, secondary and on hold', () => {
 });
 
 test('F-46: plannedLine only under a near-max ease on a plan step, never in a rest', () => {
-  const coach = { mode: 'power', low: 190, high: 210 };
+  const coach = { mode: 'power' as const, low: 190, high: 210 };
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'work' }, coach), 'Planned 190–210 W, on hold');
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'warmup' }, { mode: 'hr', low: 118, high: 145 }), 'Planned 118–145 bpm, on hold');
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'rest' }, coach), '');

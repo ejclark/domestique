@@ -14,6 +14,7 @@
 import { POWER_ZONES, HR_ZONES, zoneIndex, Reserve } from './zones.ts';
 import { sustain, Smooth } from './power-view.ts';
 import { NONE, beats, shown, sits } from './kit/read/reading.ts';
+import type { Span } from './zones.ts';
 
 /** Best-effort windows, in seconds: a sprint, a minute, five minutes (the usual power-curve marks). */
 export const BEST_WINDOWS = [5, 60, 300];
@@ -28,7 +29,7 @@ const NEAR_Z5 = 0.03;
  * Where a value sits on a strip of equal zones: the zone's index plus how far through it (2.5 is the middle of Z3),
  * so a number, its marker and a target's edges all use one ruler.
  * */
-export function placeOf(v: number, anchor: number, zones: Array<{lo: number, hi: number}>, [from, to]: [number, number]) {
+export function placeOf(v: number, anchor: number, zones: Span[], [from, to]: [number, number]) {
   const x = Math.min(to, Math.max(from, v / anchor));
   const i = Math.max(0, zoneIndex(x * anchor, anchor, zones));
   const lo = Math.max(from, zones[i].lo);
@@ -45,7 +46,7 @@ const CLOSE = { W: 5, bpm: 3 };
  * hold; "5 W short" was understood but left the act to work out).
  * @returns far: worth a colour
  */
-export function askOf(v: number|null, band: {lo: number, hi: number}|null, unit: 'W'|'bpm'): {state: 'on'|'under'|'over', words: string, far: boolean}|null {
+export function askOf(v: number|null, band: {lo: number, hi: number}|null, unit: 'W'|'bpm'): {state: ReturnType<typeof sits>['at'], words: string, far: boolean}|null {
   if (!band || !v) return null;
   const { at, by } = sits(v, band);
   return { state: at, words: at === 'on' ? 'on target' : at === 'under' ? `push +${by} ${unit}` : `ease -${by} ${unit}`, far: by > CLOSE[unit] };

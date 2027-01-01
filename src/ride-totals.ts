@@ -50,7 +50,7 @@ export const NEEDS_POWER = 'a power reading (a smart bike or power pedals)';
  * @param s miles as the summary shows them (one decimal)
  * @returns HTML, or '' when there is nothing honest to say
  */
-export function totalsLine({ miles, speedEst, kj }: {miles: string|null, speedEst: boolean, kj: number|null}): string {
+export function totalsLine({ miles, speedEst, kj }: {miles?: string|null, speedEst?: boolean, kj?: number|null}): string {
   const cal = Number.isFinite(kj) ? Math.round(kj) : null;
   if (cal !== null && miles != null) {
     return speedEst

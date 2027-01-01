@@ -77,7 +77,7 @@ export function steady() {
         move();
         if (!over) break;
         over = false;
-        await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
+        await new Promise<void>((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
         await still();
       }
     },

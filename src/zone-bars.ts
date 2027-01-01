@@ -95,6 +95,7 @@ export const STEADY_MS = 5 * 60000;
 const KIND_WORD = { work: 'Interval', rest: 'Rest', cooldown: 'Cool-down', warmup: 'Warm-up' };
 
 import { coachedWords } from './state-words.ts';
+import type { Live } from './kit/read/reading.ts';
 
 /**
  * The zone line under the status: the zone you're in and the one the step
@@ -130,11 +131,11 @@ export function zoneLine({ now, target, tail, clockTail = true }: {now: {key: st
  * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
  * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }: {live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,   band?: {power?: number[], hr?: number[]}, lead?: 'power'|'hr', hrHeading?: number|null,   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null, inBandMs?: number|null; next?: any; nextIn?: any; held?: boolean; lost?: any; fallback?: any; hot?: any; nextKind?: any; stepKind?: any; capped?: boolean }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }: {live: Live, ftp: number, maxHr: number,   band?: {power?: [number, number], hr?: [number, number]}, lead?: 'power'|'hr', hrHeading?: number|null,   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null, inBandMs?: number|null; next?: any; nextIn?: any; held?: boolean; lost?: any; fallback?: any; hot?: any; nextKind?: any; stepKind?: any; capped?: boolean }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
-  const order = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
+  const order: ('power'|'hr')[] = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
   // one zone on screen (round 5 B): the other row is a number and a plain word, no bar, so it sits
   // closer, under a full-width slot kept for the drift line (kept empty, so rows never jump)
   const rows = { [order[0]]: 8, [order[1]]: 150 };
@@ -334,7 +335,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const p = zoneMs.power;
     const h = zoneMs.hr ?? [];
     const byHr = lead === 'hr';
-    const hard = (byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]]).filter(([, ms]) => ms >= 5000);
+    const every: [string, number][] = byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]];
+    const hard = every.filter(([, ms]) => ms >= 5000);
     const head = byHr ? 'Heart rate this ride' : 'This ride';
     // stopped: the story gives way to what a stop holds; the ride bar's clock is elapsed time and runs on,
     // the workout and moving time wait (metrics.ts), so it says both (live-11)

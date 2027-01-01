@@ -10,7 +10,7 @@ test('the instruction says what to do with the band', () => {
 });
 
 test('the next step comes with its length and band', () => {
-  const rest = { kind: 'rest', rep: 1, ms: 180000 };
+  const rest = { kind: 'rest' as const, rep: 1, ms: 180000 };
   assert.equal(nextLine(rest, 5, 'power', 200), 'Rest · 3 min under 110 W'); // a rest's ceiling, as the panel and voice say it
   assert.equal(nextLine(null, 5, 'power', 200), 'Finish'); // the page labels the line Next
   assert.equal(nextLine(rest, 5, 'power', 200, 34000), 'Rest in 0:34 · under 110 W');

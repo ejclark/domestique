@@ -39,7 +39,7 @@ export function missJudge(avg: number, [lo, hi]: [number, number], ftp: number):
  * trained by its average, which a VO2 credit for seconds over the line
  * doesn't contradict.
  */
-export function missWords(m: {counts: boolean, target: string, got: string, wantZ: number, gotZ: number}, many: boolean = false) {
+export function missWords(m: {counts: boolean, target: string, got: string, wantZ?: number, gotZ?: number}, many: boolean = false) {
   if (m.counts) return `still count${many ? '' : 's'} as ${m.target} work (Z${m.wantZ})`;
   return `still count${many ? '' : 's'}, though ${many ? 'they' : 'it'} averaged ${m.got} power (Z${m.gotZ}), not ${m.target}`;
 }
