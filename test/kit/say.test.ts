@@ -71,7 +71,8 @@ function lane() {
   const p = page(), box = p.el('div'), body = p.doc.body, told = []; body.append(box);
   const n = notes(box, { clock: p.clock, later: p.later, body, tell: (w, { urgent }) => told.push(urgent ? `${w}!` : w) });
   const made = Object.fromEntries(KEYS.map((k) => { const e = p.el('p'); e.textContent = k; e.hidden = true; box.append(e); return [k, e]; })), next = box.children[0];
-  return { ...p, n, box, body, told, next, made, put: (...ks) => ks.forEach((k) => n.set(k, made[k])), over: (...ks) => ks.forEach((k) => n.set(k, null)), shows: () => KEYS.filter((k) => !made[k].hidden).join(), more: () => (next.hidden ? '' : next.textContent), press: () => next.on.click[0]() };
+  const tap = (on) => { let stopped = false; box.on.click[0]({ target: on, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); return stopped; }; // did it stop the press?
+  return { ...p, tap, n, box, body, told, next, made, put: (...ks) => ks.forEach((k) => n.set(k, made[k])), over: (...ks) => ks.forEach((k) => n.set(k, null)), shows: () => KEYS.filter((k) => !made[k].hidden).join(), more: () => (next.hidden ? '' : next.textContent), press: () => next.on.click[0]() };
 }
 
 test('whatever comes together, in any order, one shows: the one that matters most, and the rest are counted and one press away', () => {
@@ -110,7 +111,7 @@ test('in a ride only what the ride needs shows; a newer version waits for the pa
 });
 
 test('a press that lands on a note as it changes by itself was for the one before, and does nothing', () => {
-  const l = lane(), tap = (on) => { let stopped = false; l.box.on.click[0]({ target: on, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); return stopped; };
+  const l = lane(), { tap } = l;
   l.put('sensors', 'voice'); l.over('sensors'); assert.equal(tap(l.made.voice), true); l.run(SLIP_MS); assert.equal(tap(l.made.voice), false);
   l.made.voice.textContent = 'other words'; l.put('voice'); assert.equal(tap(l.made.voice), true, 'its buttons may have moved under his finger'); l.run(SLIP_MS);
   l.put('wake'); l.press(); assert.equal(tap(l.made.wake), false, 'he brought this one up himself'); assert.equal(first([], 'room', true, false), null);
@@ -118,8 +119,7 @@ test('a press that lands on a note as it changes by itself was for the one befor
 
 test('the button says how many wait, in one word more for two; and news behind the one that shows leaves a press on it alone', () => {
   const l = lane(), said = () => l.next.attrs['aria-label']; l.put('voice', 'update'); assert.equal(said(), '1 more note'); l.put('bluetooth'); assert.equal(said(), '2 more notes');
-  l.run(SLIP_MS); let stopped = false; l.made.update.textContent = 'other words'; l.put('update');
-  l.box.on.click[0]({ target: l.made.voice, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); assert.equal(stopped, false, 'nothing moved under his finger');
+  l.run(SLIP_MS); l.made.update.textContent = 'other words'; l.put('update'); assert.equal(l.tap(l.made.voice), false, 'nothing moved under his finger');
 });
 
 test('a note without a place in the order is refused, and every place says why it is there', () => {
