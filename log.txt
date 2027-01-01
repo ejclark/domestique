@@ -1,0 +1,7 @@
+6 kinds of piece in 1 looks: 1 from the library, 0 new on purpose, 5 not accounted for. Nothing new. 3.9 s
+pass  the plain buttons do what they say  35303 ms
+FAIL  lifting's plain buttons do what they say  69688 ms  lifting, and its plan: "Back to the starting guesses for this day" (delete): says something is gone for good, and nothing is gone, at in a workout: "Legship, knee, ankle"; 8 did not load, first 404 http://127.0.0.1:36123/favicon.ico
+pass  every piece on every screen is accounted for  3929 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":103051,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":true,"ms":35303,"detail":{"screens":9,"pressed":20,"gone":[]}},{"name":"lifting's plain buttons do what they say","device":"pixel6","ok":false,"ms":69688,"why":"lifting, and its plan: \"Back to the starting guesses for this day\" (delete): says something is gone for good, and nothing is gone, at in a workout: \"Legship, knee, ankle\"; 8 did not load, first 404 http://127.0.0.1:36123/favicon.ico","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":3929,"why":""}]}
+(node:2711) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
