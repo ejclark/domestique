@@ -90,7 +90,7 @@ export function notes(box: HTMLElement, { clock = Date.now, later = setTimeout, 
   function news(key, asked, was) {
     picked &&= KEYS.indexOf(key) >= KEYS.indexOf(at); // one that matters more than the one he turned to may take its place
     if (asked) { if (waiting().includes(key)) show(key); } // it has its five seconds too
-    else if (was && key !== at) slipped = clock(); // a button in it may have moved under his finger
+    else if (was && key === at) slipped = clock(); // a button in it may have moved under his finger
   }
   if (globalThis.MutationObserver) new MutationObserver(() => { picked = false; settle(); }).observe(body, { attributes: true, attributeFilter: ['data-riding', 'data-paused'] });
   return {
