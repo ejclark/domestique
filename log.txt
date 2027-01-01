@@ -1,0 +1,1 @@
+tools/critic/walk.mts is no tool of ours: name a file like tools/critic/walk.mjs
