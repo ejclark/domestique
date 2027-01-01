@@ -21,6 +21,9 @@ export const TARGETS = {
  * @typedef {{kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number}} Step
  */
 
+/** A step where easier than asked is right, so nobody is ever told to push: a rest, and a cool-down. Every view and the coach ask here (ADR 0148). @param {string|null|undefined} kind */
+export const easierOk = (kind) => kind === 'rest' || kind === 'cooldown';
+
 /** @param {number} reps @param {number} workSec @param {number} restSec @returns {Step[]} */
 function intervals(reps, workSec, restSec) {
   const steps = [{ kind: 'warmup', sec: 600 }];

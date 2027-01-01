@@ -18,7 +18,7 @@
  * keeps the 90 s of history and puts the SVG on the page.
  */
 
-import { bandOf, hrGuided } from './plan.js';
+import { bandOf, hrGuided, easierOk } from './plan.js';
 import { redraw } from './kit/open/open.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
@@ -211,7 +211,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="${m === lead}" x="${x}" y="99" font-size="17"><title>${m === lead ? `no ${NAME[m].toLowerCase()} signal, ${word}` : word}</title>${word}</text>`);
     }
     const way = held || leadLost ? null : direction(v, nowBand[m]);
-    const dir = way === 'up' && m === lead && stepKind === 'rest' ? 'ok' : way; // easier than easy is right, as the other views say (ADR 0148)
+    const dir = way === 'up' && m === lead && easierOk(stepKind) ? 'ok' : way; // easier than easy is right, as the other views say (ADR 0148)
     const hotHere = Boolean(hot && v != null && !held && !leadLost && ((m === 'hr' && (hot.kind === 'ease' || m !== lead)) || (m === 'power' && m === lead && hot.kind === 'ease' && dir !== 'down')));
     if ((dir || hotHere) && (m === 'power' || m === 'hr')) {
       const coached = m === lead;

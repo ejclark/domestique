@@ -25,5 +25,5 @@ backwards when the phone's clock did. Fed the same made-up moment, the views dis
 - A ride's clocks still give a sleeping phone five seconds, so ride and step stay together and behind the wall clock: nobody knows that he rode.
 - A ride that is over is told in minutes past the hour, "90:00" (`rideLength()`), since its frozen questions ask for it so; the tiles under it say 1:30:00.
 - The coach judges the reading before rounding, so when it speaks is as it was. It can differ from the screen by half a watt.
-- Ridden easier than asked, a cool-down is fine to the zone rows, which no view shows today, and "push" to the views that are seen. That is a question of coaching, and open.
+- Ridden easier than asked, a cool-down is fine everywhere, as a rest is: views, coach and the story after the ride ask `easierOk` (`src/plan.js`). It has a ceiling and no floor, so nobody is told to push while cooling down.
 - Lifting keeps rounding time left up: it looks four times a second and its own clock (`session.js`) counts so. The writing is the kit's.

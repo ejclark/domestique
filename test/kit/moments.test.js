@@ -63,6 +63,10 @@ test('the number, its zone and the way to go are one, at the target\'s edges and
   }
   for (const hr of [165, 157, 178]) same(asks(views({ live: { watts: 200, hr }, mode: 'hr' })), hr === 165 ? 'hold' : hr < 165 ? 'push' : 'ease', `${hr} bpm`);
   same(asks(views({ live: { watts: 60, hr: 150 }, idx: 2 })), 'hold', 'an easy rest');
+  same(asks(views({ live: { watts: 60, hr: 80 }, mode: 'hr', idx: 2 })), 'hold', 'a slow heart in a rest');
+  const last = PLANS.vo2.steps.length - 1;
+  for (const [mode, live] of [['power', { watts: 40, hr: 110 }], ['hr', { watts: 90, hr: 84 }]]) same(asks(views({ live, mode, idx: last })), 'hold', `a cool-down ridden easier than asked, by ${mode}`);
+  same(asks(views({ live: { watts: 180, hr: 120 }, idx: last })), 'ease', 'a cool-down ridden too hard');
 });
 
 test('no reading is a dash in every view: never 0, and nothing is judged, asked or called easy', () => {

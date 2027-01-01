@@ -12,6 +12,7 @@
  * Text uses the trace's classes, so the page audit measures it the same way.
  */
 import { ZONES, zoneOf, meaningOf, plainWord, driftLine, driftWhy } from './zone-style.js';
+import { easierOk } from './plan.js';
 import { direction } from './trace.js';
 import { left } from './kit/time/clock.js';
 import { NONE, sits, whole } from './kit/read/reading.js';
@@ -152,7 +153,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   const leadV = lead === 'power' ? live.watts : live.hr;
   const counting = Boolean(next?.[lead]) && Number.isFinite(nextIn) && nextIn <= COUNT_S && leadV != null && !held && !leadLost;
   // on target in a hold, time left leads the coached row (F-60); the other row's number steps down so it stays the biggest
-  const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: sits(leadV, band[lead]).by, unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
+  const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: sits(leadV, band[lead]).by, unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: easierOk(stepKind), capped }) : null;
   const holding = !counting && leadWords && !leadWords.act && Number.isFinite(leftMs) && leftMs >= 1000 && !next?.[lead]
     && (['cooldown', 'warmup', 'rest'].includes(stepKind) || leftMs >= STEADY_MS);
   // on target with a band and nothing due (an interval's middle, a short hold): the zone you're in, named as on target,
@@ -210,13 +211,13 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const tx = 172;
     const u = m === 'power' ? 'W' : 'bpm';
     if (counting && m === lead) {
-      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) });
+      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot, ceiling: easierOk(stepKind), capped }) });
       continue;
     }
     // an action due: the push cue is the biggest thing on the row (F-43, blind round Dec 19: glance ease 7.0 vs 3.75)
     if (m === lead && v != null && !held && !leadLost && z) {
       const easing = hot?.kind === 'ease';
-      const w = coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped });
+      const w = coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: easierOk(stepKind), capped });
       if (w?.act && w.pill) {
         const up = next?.[m];
         const nz = up ? zoneOf(m, (up[0] + up[1]) / 2, anchor) : null;
@@ -268,7 +269,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (z && m !== lead) parts.push(`<text class="tr-mean" data-m="${m}" data-plain="true" x="${tx}" y="${top + 16}" font-size="17">${plainWord(m, z.i)}</text>`);
     // what the coached row says: one plain direction on the top line, the zones under it (F-40)
     const easing = hot?.kind === 'ease' && !held && !leadLost && v != null;
-    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
+    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: easierOk(stepKind), capped }) : null;
     if (z && m === lead) {
       if (words) parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${tx}" y="${top + 16}" font-size="17">${words.say}</text>`);
       else parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);

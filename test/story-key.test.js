@@ -137,3 +137,9 @@ test('story key: rows know what is left of the step under way, and skip a heart-
   assert.equal(rows[0].hrVerdict, null);
   assert.deepEqual(rows.map((r) => r.t0), [0, 60000]);
 });
+
+test('story key: a cool-down ridden easier than asked is fine, as a rest is; over it still is not', () => {
+  assert.equal(stepVerdict('cooldown', 40, [90, 120]), 'ok');
+  assert.equal(stepVerdict('cooldown', 130, [90, 120]), 'over');
+  assert.equal(stepVerdict('warmup', 40, [90, 120]), 'under');
+});

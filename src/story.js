@@ -15,7 +15,7 @@
  */
 
 import { missJudge, missNext } from './missed.js';
-import { bandOf, stepName, hrGuided } from './plan.js';
+import { bandOf, stepName, hrGuided, easierOk } from './plan.js';
 import { gone, left } from './kit/time/clock.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, shareIn, ZONES, ENGINE } from './zone-style.js';
@@ -43,6 +43,7 @@ const CHIP_STATE = { ok: 'on', under: 'under', over: 'over', hot: 'over' };
 export function stepVerdict(kind, avg, [lo, hi]) {
   if (avg === null || !Number.isFinite(avg)) return null;
   if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : avg > hi ? 'high' : 'ok';
+  if (avg < lo && easierOk(kind)) return 'ok'; // a cool-down: easier is fine
   if (avg < lo * 0.97) return 'under';
   if (avg > hi * 1.03) return 'over';
   if (avg < lo) return 'low';
@@ -107,7 +108,7 @@ export class StepLog {
       s.w += live.watts;
       s.wn += 1;
       const where = sits(live.watts, band).at;
-      if (where === 'on' || (kind === 'rest' && where === 'under')) s.inn += 1;
+      if (where === 'on' || (easierOk(kind) && where === 'under')) s.inn += 1;
     }
     if (Number.isFinite(live.hr)) {
       s.h += live.hr;

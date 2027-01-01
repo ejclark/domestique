@@ -8,7 +8,7 @@
  * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
-import { bandOf, stepName } from './plan.js';
+import { bandOf, stepName, easierOk } from './plan.js';
 import { nextLine } from './instructions.js';
 import { loopSvg } from './glance-draw.js';
 import { morph } from './svg-morph.js';
@@ -66,10 +66,12 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const raw = mode === 'hr' ? live.hr : live.watts;
   const value = whole(mode === 'hr' ? beats(raw) : raw);
   const rest = step.kind === 'rest';
-  // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
-  const band = rest ? [rideScale[0], hi] : [lo, hi];
-  const scale = stepScale(band, rest);
-  const state = held ? 'held' : sits(value, band).at;
+  // a rest and a cool-down have a ceiling, not a band (easier is fine), as the coach says
+  const ceiling = easierOk(step.kind);
+  const band = ceiling ? [rideScale[0], hi] : [lo, hi];
+  const scale = stepScale(band, ceiling);
+  const at = sits(value, band).at;
+  const state = held ? 'held' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();

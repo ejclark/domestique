@@ -21,7 +21,7 @@
  */
 
 import { effortKind } from './heart-guard.js';
-import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.js';
+import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE, easierOk } from './plan.js';
 import { workoutStartLead } from './bookends.js';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
 import { PlanStrip } from './strip.js';
@@ -354,7 +354,7 @@ export class Workout {
     }
     const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
-    this.coach.ceilingOnly = step.kind === 'rest';
+    this.coach.ceilingOnly = easierOk(step.kind);
     this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.js)
     this.coach.step = step;
     this.coach.retarget(lo, hi, now);

@@ -22,7 +22,7 @@ import { stackModel, standIn } from './step-stack.js';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.js';
 import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
-import { bandOf, targetOf, stepName } from './plan.js';
+import { bandOf, targetOf, stepName, easierOk } from './plan.js';
 import { morph } from './svg-morph.js';
 import { LOST, NONE } from './kit/read/reading.js';
 
@@ -35,13 +35,13 @@ const HARD_FROM = POWER_ZONES[4].lo;
 /**
  * What each cluster is asked for this second: only the number the coach is coaching gets a target, the very band the
  * coach speaks and the target bar shows (so a nudge moves all three), because riders shown two aims at once couldn't
- * tell which to follow (Dec 22). A rest is a ceiling: anything under it is right.
+ * tell which to follow (Dec 22). A rest and a cool-down have a ceiling only: anything under it is right.
  * @param {{band?: [number, number]|null, mode: 'power'|'hr', step?: object|null}} o
  * @returns {{power: {lo: number, hi: number}|null, hr: {lo: number, hi: number}|null, hard: boolean}}
  */
 export function asksFor({ band, mode, step = null }) {
   const ok = band && Number.isFinite(band[0]) && Number.isFinite(band[1]) && band[1] > 0;
-  const ask = ok ? { lo: step?.kind === 'rest' ? 0 : band[0], hi: band[1] } : null;
+  const ask = ok ? { lo: easierOk(step?.kind) ? 0 : band[0], hi: band[1] } : null;
   const hard = Boolean(step) && step.kind === 'work' && targetOf(step, 'power')[0] >= HARD_FROM;
   return { power: mode === 'power' ? ask : null, hr: mode === 'hr' ? ask : null, hard };
 }
