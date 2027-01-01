@@ -1,5 +1,11 @@
 [
   {
+    "sha": "0213a88",
+    "at": "2027-01-01T02:22:24.841Z",
+    "run": "53074943187",
+    "note": "Don't read a dull sound as a high voice. Look at screens: lift-today."
+  },
+  {
     "sha": "9711e60",
     "at": "2027-01-01T01:52:34.160Z",
     "run": "53071426442",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T12:50:00.086Z",
     "run": "52967481688",
     "note": "Freeze thirteen faults that change only the look; Ask of every moment what a thumb meets, and where a muscle lights; Keep the reader where only the look changed, and say why. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "57e3c07",
-    "at": "2026-12-31T12:34:05.034Z",
-    "run": "52965286362",
-    "note": "Press the microphone in a rest's last second, and talk to the bundled app; Press the microphone just as a rest comes to wait for them; Don't take the clock's own word for a move of the microphone's switch; +4 more. Nothing to rate: docs/test/tooling only."
   }
 ]
