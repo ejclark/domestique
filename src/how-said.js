@@ -44,7 +44,7 @@ export function pitch(x, at) {
     e += x[from + lag + n] ** 2 - x[from + lag] ** 2;
   }
   if (top < 0.6 || e0 / n < 1e-7) return null;
-  let lag = lo;
+  let lag = lo + 1; // at the edge a dull sound is still like itself from lag 0 on, and would read as 400 Hz (a third of the false marks, Jan 1)
   while (lag < hi && !(all[lag] > top * 0.9 && all[lag] >= all[lag - 1] && all[lag] >= all[lag + 1])) lag += 1; // the first good one, or a low voice reads an octave too low
   return 12 * Math.log2(RATE / lag / 50);
 }
