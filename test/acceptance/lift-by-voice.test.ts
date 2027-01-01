@@ -246,6 +246,12 @@ test('Q: I begin the same line again, and it is about something that hurts, or a
   await g.say('nine one four ten reps');
   await g.wait(4);
   assert.ok(!JSON.stringify(g.log.workouts).includes('nine one four ten reps'));
+  const told = await resting(25), reps = told.session.log.at(-1).reps;
+  await told.say('my brother said');
+  await told.wait(0.3);
+  await told.say('my brother said nine reps');
+  await told.wait(4);
+  assert.equal(told.session.log.at(-1).reps, reps, 'his reps, not mine');
   const dont = await resting(25), lifts = dont.session.steps.length;
   await dont.say('do not');
   await dont.wait(0.3);

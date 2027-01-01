@@ -1117,11 +1117,11 @@ export class Buddy {
 
   /**
    * "Make it", a breath, "make it 15": they began the same line again, so what stands open is only its first go and no story the order would be lost in.
-   * Not a word about how they are or anything private, which the whole thought is weighed for, nor a "don't".
+   * An order, a word or two into it, and nothing else: how many they had left, how they are and what is private are weighed in the whole thought, and "don't" turns it round.
    */
-  beganAgain(cmd: object|null, text: string) {
+  beganAgain(cmd: {type: string}|null, text: string) {
     const { texts = [], notes = [] } = this.turn ?? {}, line = normal(text);
-    if (cmd && texts.length === 1 && !notes.length && line.startsWith(`${normal(texts[0])} `) && !/^(not|dont|do not|never)\b/.test(line) && !isPrivate(text) && !aboutHealth(text)) this.turn = null;
+    if (cmd && ORDERS.includes(cmd.type) && texts.length === 1 && !notes.length && wordsIn(texts[0]) < 3 && line.startsWith(`${normal(texts[0])} `) && !/^(not|dont|do not|never)\b/.test(line) && !isPrivate(text) && !aboutHealth(text)) this.turn = null;
   }
 
   /** The moment, in words, that a line is about. */
