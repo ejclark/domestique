@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/as-released.mts",
+  "--only",
+  "views wait for their sensor"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 26
+}
