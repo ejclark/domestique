@@ -66,7 +66,7 @@ export const opensScenario = {
         no(shut && !shut.says, 'Escape doesn\'t shut it'); if (inside) { const on = await until(() => ask('on'), (x) => x === key); no(on === key || (on && shut?.there), `shut from inside, the place is ${on ? `on ${on}` : 'nowhere'}`); }
       } else { await press('Space'); const back = await until(() => ask('of', key), (s) => turned(now, s)); no(turned(now, back) && back.on, 'doesn\'t go back to how it was'); }
     };
-    for (const [where, at, further] of places) { await go(where, at, further); for (const c of await ask('list')) await both(c, where); }
+    for (const [where, at, further] of places) { await go(where, at, further); const met = await ask('list'); for (const c of met) await both(c, where); if (where === 'the ride\'s start' && !met.some((c) => c.key === '#voice-check')) bad.push(`${where}: no way to the coach's key: ${await p.evaluate(`(() => { const e = document.getElementById('voice-check'); const up = []; for (let x = e; x; x = x.parentElement) up.push(x.id + ' ' + getComputedStyle(x).display + ' ' + getComputedStyle(x).opacity + ' ' + getComputedStyle(x).visibility); return e.outerHTML.slice(0, 300) + up.join(' < '); })()`)}`); }
 
     /** A box that stands: what holds for each, then Escape and the place. back: where that should be. */
     const aBox = async (what, back, edge) => {
