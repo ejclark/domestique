@@ -1,0 +1,19 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "today.html,today.html#one-ride,ride.html",
+  "--size",
+  "phone",
+  "--long",
+  "--seed",
+  "tools/look/run-down-week.json",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 11
+}
