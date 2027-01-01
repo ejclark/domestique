@@ -1,0 +1,17 @@
+floor: 31.3 min (lift 9.4, rest 15.3, questions 0.8, setUp 0.0, countIn 3.5, putDown 1.4, end 0.9), 15 sets, 15 kept, 0 walks to the laptop, ended at the summary. kept 4
+early: 16.5 min (lift 5.1, rest 8.2, questions 0.8, setUp 0.0, countIn 1.3, putDown 1.1, end 0.0), 9 sets, 9 kept, 0 walks to the laptop, ended at the summary. kept 5, deaf 2, warm 2
+
+KEPT   floor       6:09  Bench press, warm-up 1: 35 lb in the hands, 17.5 kept
+KEPT   floor       6:09  the set says 17.5 lb, and I have 35 in my hands: that is what it told me in the rest
+KEPT   floor       7:27  Bench press, warm-up 2: 35 lb in the hands, 25 kept
+KEPT   floor       7:27  the set says 25 lb, and I have 35 in my hands: that is what it told me in the rest
+KEPT   early       6:05  Bench press, warm-up 1: 35 lb in the hands, 17.5 kept
+KEPT   early       6:05  the set says 17.5 lb, and I have 35 in my hands: that is what it told me in the rest
+KEPT   early       7:03  Bench press, warm-up 2: 35 lb in the hands, 25 kept
+KEPT   early       7:03  the set says 25 lb, and I have 35 in my hands: that is what it told me in the rest
+KEPT   early      12:09  Bench press, set 3: 7 reps done, 9 kept
+DEAF   early       1:24  said again: “done” (2 times)
+WARM   early       6:05  Bench press, warm-up 1: 3 reps done, 8 kept
+WARM   early       7:03  Bench press, warm-up 2: 3 reps done, 5 kept
+
+56 s
