@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/hear/said-real.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 124,
+ "ran": true,
+ "seconds": 1800
+}
