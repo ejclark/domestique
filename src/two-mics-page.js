@@ -5,9 +5,9 @@
  */
 import { Listener } from './talk-listen.js';
 import { TUNED, pageEar } from './page-ear.js';
+import { ENGINE, ready, store, worker } from './page-store.js';
 import { ALONE_SEC, LINES, PARTS, TERMS, WAIT_MS, WALK_SEC, outcome, understood } from './two-mics.js';
 
-const SITE = new URL('../', import.meta.url).href, ENGINE = `${SITE}two-mics/voice/index.js`;
 /** Chrome says nothing for this long after it was asked to listen: something is wrong with it, ms. */
 const OPEN_MS = 20000;
 const main = document.getElementById('two'), Chrome = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
@@ -23,9 +23,6 @@ const press = (textContent, id) => new Promise((ok) => { const b = el('button', 
 const is = (state) => { document.documentElement.dataset.ready = 'two-mics'; document.documentElement.dataset.state = state; };
 const phoneTest = () => el('p', { className: 'small' }, 'The ', el('a', { href: 'hear.html', textContent: 'phone’s own hearing test' }), ' is still here.');
 
-const worker = () => new Worker(`${SITE}two-mics-worker.js`, { type: 'module' });
-/** The model's store is the worker's: is it there, or away with it. @param {'have'|'drop'} k @returns {Promise<boolean>} */
-const store = (k) => new Promise((ok) => { const w = worker(), end = (yes) => { w.terminate(); ok(yes); }; w.onmessage = ({ data }) => { if (data.k === k) end(data.is); }; w.onerror = () => end(false); w.postMessage({ k }); });
 const drop = () => { const b = el('button', { type: 'button', id: 'drop', className: 'quiet', textContent: 'Delete the 165 MB', onclick: async () => { b.disabled = true; await store('drop'); begin(); } }); return b; };
 
 /** Pictures drawn, counted only while a line stands on a screen he can see. */
@@ -148,18 +145,6 @@ function finish(o) {
   is('done');
 }
 
-/** Loaded for the second time, with its helper in place. */
-const AGAIN = '?again';
-/** The two headers the new microphone needs come from a small worker for this page and what it starts, all under one beginning of an address, from the second load on. @returns {Promise<boolean>} false: it is about to load again */
-async function ready() {
-  if (globalThis.crossOriginIsolated) { history.replaceState(null, '', location.pathname); return true; }
-  if (!('serviceWorker' in navigator) || location.search === AGAIN) { history.replaceState(null, '', location.pathname); return true; } // it was tried, and the headers didn't come
-  const reg = await navigator.serviceWorker.register('two-mics-sw.js', { scope: 'two-mics' }), w = reg.installing ?? reg.waiting;
-  if (!reg.active) await new Promise((ok, no) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('its helper was refused')); }); });
-  location.replace(`${location.pathname}${AGAIN}`);
-  return false;
-}
-
 async function begin() {
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
   if (phone) {
@@ -184,6 +169,7 @@ async function begin() {
   drawn.count(true);
   is('start');
   const start = press(have ? 'Start' : 'Download 165 MB and start', 'start');
+  main.append(el('p', { className: 'small' }, 'Also here: ', el('a', { href: 'how-said.html', textContent: 'how you say it, beside what you say' }), '.'));
   if (have) main.append(drop());
   await start;
   drawn.count(false);

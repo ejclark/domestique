@@ -16,7 +16,7 @@ if [ -f "$OWN" ] && [ ! "$OWN" -ef "${BASH_SOURCE[0]}" ] && grep -q 'apps.html' 
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
-for f in layouts.html pulse.html pulse.js strength.html today.html dinner.html ride.html apps.html devices.html hear.html two-mics.html two-mics-sw.js two-mics-worker.js metrics; do
+for f in layouts.html pulse.html pulse.js strength.html today.html dinner.html ride.html apps.html devices.html hear.html two-mics.html how-said.html two-mics-sw.js two-mics-worker.js metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
 # The ride page moved from the base address to ride.html, and the list from apps.html to the base (ADR 0057): both

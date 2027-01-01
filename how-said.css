@@ -1,0 +1,16 @@
+/* How you say it (how-said.html): the same words twice, side by side, read from across a room. A mark says in words what was heard, so nothing has to be learned. */
+.hs main { max-width: 1500px; }
+.hs .live { flex: 1; display: flex; align-items: center; color: var(--strong); font: 600 clamp(36px, 4.6vw, 74px)/1.25 var(--font-text); text-wrap: pretty; }
+.hs .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px 56px; align-items: start; }
+.hs h2 { margin: 0 0 14px; color: var(--muted); font: 700 20px/1.2 var(--font-text); }
+.hs .talk { font-size: clamp(24px, 2.1vw, 34px); line-height: 1.5; }
+.hs .heard { color: var(--text); line-height: 2; }
+.hs .heard button.mark { min-height: 0; display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; padding: 0 6px; border-radius: 10px; background: none; color: inherit; font: inherit; line-height: inherit; }
+.hs .mark small { color: var(--cue); font: 700 max(15px, .52em)/1.1 var(--font-text); white-space: nowrap; }
+.hs .mark b { color: var(--strong); font-weight: 800; font-size: 1.22em; line-height: 1.2; }
+.hs .mark.gap { flex-direction: row; gap: 8px; margin: 0 .3em; }
+.hs .mark.gap i { display: inline-block; width: calc(var(--sec) * 1.1em); max-width: 5em; border-bottom: 3px solid var(--cue); }
+.hs .heard button.mark[aria-pressed="true"] { opacity: .55; text-decoration: line-through; }
+.hs .row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: auto; }
+.hs .row button { flex: 1 1 260px; }
+@media (max-width: 900px) { .hs .pair { grid-template-columns: 1fr; } }

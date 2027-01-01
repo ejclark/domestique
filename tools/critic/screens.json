@@ -41,6 +41,7 @@
     "devices.html": { "judged": "no", "why": "a tool for builders" },
     "hear.html": { "judged": "no", "why": "a three-minute test for one phone (ADR 0119), walked by its own rehearsal; it goes once it is answered" },
     "two-mics.html": { "judged": "no", "why": "a three-minute test for one laptop (ADR 0140), walked by its own rehearsal; it goes once it is answered" },
+    "how-said.html": { "judged": "no", "why": "a trial on one laptop (ADR 0144): he talks and sees his words twice; walked by its own rehearsal" },
     "pulse.html": { "judged": "no", "why": "plain-reader and the page audit" }
   }
 }
