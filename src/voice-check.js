@@ -246,7 +246,8 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
     $('key-go').disabled = false;
     if (r.kept) $('key-paste').value = '';
     keyBox(true, !r.kept);
-    if (r.kept) btn.focus?.({ preventScroll: true }); // the button he pressed is gone; this row is what comes next
+    const at = doc.activeElement;
+    if (r.kept && (!at || at === doc.body || box.contains?.(at))) btn.focus?.({ preventScroll: true }); // what he pressed is gone and this row comes next; somebody who went on to another box stays there
     if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
     else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
   };

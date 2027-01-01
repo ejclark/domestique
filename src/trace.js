@@ -331,6 +331,16 @@ export class TraceView {
     });
   }
 
+  /** The fold under the drawing is left alone while it says the same: what is open, where the place is and what a screen reader reads aloud all last longer than a second. */
+  put({ svg, html }) {
+    const why = html.slice(svg.length), fold = this.el.querySelector?.('.zb-why');
+    if (fold) this.whyOpen = fold.open; // remembered, for when the line comes and goes
+    if (fold && why === this.why) return void (this.el.querySelector('svg').outerHTML = svg);
+    redraw(this.el, html);
+    const now = (this.why = why) && this.el.querySelector?.('.zb-why');
+    if (now) now.open = Boolean(this.whyOpen);
+  }
+
   clear() {
     this.history = [];
     this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
@@ -367,7 +377,7 @@ export class TraceView {
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      redraw(this.el, zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html);
+      this.put(zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }));
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld) });

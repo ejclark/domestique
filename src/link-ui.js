@@ -99,19 +99,21 @@ async function startCam() {
     return;
   }
   let live = true, stream;
-  stopCam = () => { // heard while the phone still asks whether it may use the camera, too
+  const stop = () => { // heard while the phone still asks whether it may use the camera, too
     live = false;
     stream?.getTracks().forEach((tr) => tr.stop());
+    if (stopCam !== stop) return; // the sheet was opened again meanwhile: the picture is the next one's
     video.hidden = true;
     video.srcObject = null;
   };
+  stopCam = stop;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
   } catch {
     if (live) note('No camera access. Paste a code below instead.');
     return;
   }
-  if (!live) return void stopCam(); // the sheet went meanwhile: no camera stays on behind it
+  if (!live) return void stop(); // the sheet went meanwhile: no camera stays on behind it
   video.hidden = false;
   video.srcObject = stream;
   await video.play().catch(() => {});
@@ -120,7 +122,7 @@ async function startCam() {
     if (!live) return;
     const found = await det.detect(video).catch(() => []);
     const hit = found.find((c) => c.rawValue?.startsWith(`${PREFIX}~`));
-    if (hit) { stopCam(); useCode(hit.rawValue); } else setTimeout(look, 250);
+    if (hit) { stop(); useCode(hit.rawValue); } else setTimeout(look, 250);
   };
   look();
 }

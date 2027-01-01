@@ -74,11 +74,13 @@ function setupPlay(from) {
   const over = document.createElement('dialog');
   over.className = 'fr-over';
   document.body.append(over);
-  const screen = box(over);
+  let asking = false;
+  const screen = box(over, { track: { open() {}, close(why) { if (asking && why === 'escape') location.assign(BACK[from].href); } } }); // Back from the question leaves, as it did when this was no dialog
   const say = (html) => { over.innerHTML = html; over.setAttribute('aria-label', over.querySelector('h2').textContent); screen.open(); over.querySelector('h2').focus(); };
   const view = phone.getItem(VIEW_KEY);
   const lend = !view || view === VIEWS[0]; // the gauge on the tile is the one they get, for this demo; a view someone picked stays
   const start = () => {
+    asking = false;
     screen.close('completed');
     // Started once: Back or a reload finds the ride page, not the same ride starting over
     history.replaceState(history.state, '', `${location.pathname}${from === 'tour' ? '?from=tour' : ''}`);
@@ -100,7 +102,7 @@ function setupPlay(from) {
     say(endHtml(from));
   }).observe(document.body, { attributes: true, attributeFilter: ['data-show'] });
   addEventListener('hashchange', () => { if (!location.hash) screen.close('back'); }); // Back leaves the end screen for the ride behind it
-  maySpeak().then((ok) => (ok ? start() : say(askHtml())));
+  maySpeak().then((ok) => (ok ? start() : (asking = true, say(askHtml()))));
 }
 
 /** The ride page has the mark and its name in a header of its own. */

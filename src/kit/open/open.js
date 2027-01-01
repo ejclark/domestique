@@ -81,8 +81,13 @@ export function panel(opener, what, { show, words, press = true, doc = globalThi
   return me;
 }
 
-/** The same thing in the old drawing and the new: by its id, or by what it is marked with and, for a fold, its words. */
-const mark = (e) => e.id || e.localName + JSON.stringify({ ...e.dataset }) + ((e.localName === 'summary' ? e : e.querySelector(':scope > summary'))?.textContent ?? '');
+/** The same thing in the old drawing and the new: by its id, or by what it is marked with, or else its words (a fold: always), and which one of those that are alike. */
+const mark = (e) => {
+  if (e.id) return e.id;
+  const own = JSON.stringify({ ...e.dataset }), words = e.localName === 'details' ? e.querySelector(':scope > summary')?.textContent : e.localName === 'summary' || own === '{}' ? e.textContent : '';
+  return e.localName + own + words;
+};
+const marks = (root, name) => { const met = {}; return [...root.querySelectorAll(name)].map((e) => { const m = mark(e); met[m] = (met[m] ?? 0) + 1; return [`${m} ${met[m]}`, e]; }); };
 
 /**
  * Draws a screen anew: a fold that stood open stays open, and the place stays on the same control.
@@ -90,8 +95,8 @@ const mark = (e) => e.id || e.localName + JSON.stringify({ ...e.dataset }) + ((e
  */
 export function redraw(root, html, { place = true } = {}) {
   if (!root.querySelectorAll) return void (root.innerHTML = html); // a picture of a screen drawn without a page (tools/ux-eval): nobody is on it
-  const at = root.ownerDocument.activeElement, held = place && at !== root && root.contains(at) ? [at.localName, mark(at)] : null, open = [...root.querySelectorAll('details[open]')].map(mark);
+  const at = root.ownerDocument.activeElement, held = place && at !== root && root.contains(at) ? [at.localName, marks(root, at.localName).find(([, e]) => e === at)[0]] : null, open = marks(root, 'details').filter(([, d]) => d.open).map(([m]) => m);
   root.innerHTML = html;
-  for (const d of open.length ? root.querySelectorAll('details') : []) if (open.includes(mark(d))) d.open = true;
-  if (held) [...root.querySelectorAll(held[0])].find((e) => mark(e) === held[1])?.focus({ preventScroll: true });
+  if (open.length) for (const [m, d] of marks(root, 'details')) if (open.includes(m)) d.open = true;
+  if (held) marks(root, held[0]).find(([m]) => m === held[1])?.[1].focus({ preventScroll: true });
 }
