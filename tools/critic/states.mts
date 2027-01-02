@@ -54,6 +54,12 @@ export function weekendSaved(monday: number, finished: boolean) {
   const rest = resolveDay('f3a', { kit: DEFAULT_KIT }).items.map((it) => it.ex).filter((ex) => !first.includes(ex));
   return goesSaved([...(finished ? [goOf(start - 14 * 3600000, rest, at)] : []), goOf(at, first)], { days: 4, planAt: start, startAt: at, lifts: { row: { weight: 25, reps: 10, guess: false }, ...(finished && { 'db-bench': { weight: 25, reps: 10, guess: false } }) } });
 }
+/** A day with only the band left to do: the set before it just in. */
+function bandLeft(now: number) {
+  const saved = lastSetIn(now, { 'split-squat': [10, 10, 10], row: [10, 10, 10], 'db-bench': [10, 10, 10], rdl: [10, 10, 10], 'leg-extension': [12, 12, 12], 'ez-curl': [10, 10, 10], 'lateral-raise': [12, 12], 'band-pull-apart': [15, 15] }), session = saved[K.liftOpen].session;
+  if (session) Object.assign(session, { i: session.steps.length - 3, log: session.log.filter((l) => l.ex !== 'band-pull-apart') });
+  return saved;
+}
 /** The same day in goes: two lifts, then three more. */
 const fiveDone = (now) => goesSaved([goOf(now - 3 * 3600000, ['db-bench', 'rdl', 'leg-extension'], now - 8 * 3600000), goOf(now - 8 * 3600000, ['split-squat', 'row'])], { days: 3, planAt: now - 9 * 3600000, startAt: now - 9 * 3600000 });
 /** And the last three, their last set just in. */
@@ -164,6 +170,8 @@ export function hands(p) {
   return { run, tap, press, say, up, is: (expr) => p.evaluate(expr), until, oneSet, toLift };
 }
 
+type Hands = ReturnType<typeof hands>;
+type Snap = (state: string, moment: string) => Promise<void>;
 /** Each walk: { name, now, saved, path, deaf, go(h, snap) }. snap(state, moment): the moment in the person's own words, for whoever judges the picture. */
 export const WALKS = [
   { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) {
@@ -599,6 +607,24 @@ export const WALKS = [
   } },
   { name: 'visits-sunday', now: SUNDAY, saved: sundaySaved(SUNDAY), async go(h, snap) {
     await snap('visits-sunday', 'It is Sunday. You did two lifts late last night, and your next workout is on Monday.');
+  } },
+  { name: 'band-day', now: FIRST, path: 'strength.html?look=u4b', saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h: Hands, snap: Snap) { // every place that says which band (load-ui.ts, front.ts)
+    await snap('band-day', 'You are about to lift and look at what you need.');
+    await h.press('#plan [data-lift="band-pull-apart"]'); await h.run(2);
+    await snap('band-large', 'You tapped one lift of the day to see it large.');
+  } },
+  { name: 'band-sets', now: FIRST, saved: bandLeft(FIRST), async go(h: Hands, snap: Snap) {
+    await snap('band-open', 'You come back to a workout you left open.');
+    await h.tap('open-go'); await h.run(2);
+    if (await h.up('ask')) await h.press('#rir-row button:nth-of-type(3)');
+    await h.run(3);
+    await snap('band-next', 'You are resting before the last lift of the day.');
+    await h.until(`${screen} === 'set'`, 400); await h.run(8);
+    await snap('band-set', 'You are in the first set of the last lift.');
+    await h.run(1500);
+    await snap('band-paused', 'You walked off in the middle of a set and come back 25 minutes later.');
+    await h.tap('still-finish'); await h.run(1); await h.tap('sure-go'); await h.run(2);
+    await snap('band-done', 'You stopped there, and the workout is over.');
   } },
   { name: 'day-list', now: FIRST, saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h, snap) { // the day before it starts: names, weights, and a weight changed on its tile (lift-tile.ts, tile-weight.ts)
     await snap('day-list', 'You are about to lift and look at what is coming.');

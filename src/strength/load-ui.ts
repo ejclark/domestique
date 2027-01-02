@@ -31,6 +31,13 @@ function plates(x, list, dir) {
   }).join('');
 }
 
+/** A tube band with a handle at each end, hanging; a heavy one is thicker, both together are two. */
+function tube(which = 1): string {
+  const grip = (x: number, y: number, dir: number): string => `${box(x - 4, y - 14, 8, 28, 4)}<path d="M${x} ${y - 11}L${x + dir * 17} ${y}L${x} ${y + 11}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  const hang = (low: number, w: number): string => `<path d="M21 17C30 ${low} 64 ${low} 73 17" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return `${grip(5, 17, 1)}${grip(89, 17, -1)}${which === 3 ? hang(46, 4) : ''}${hang(56, which > 1 ? 9 : 5.5)}`;
+}
+
 /** @returns drawn 52 high */
 function gear({ load, weight }: {load?: string, weight?: number}, kit): {svg: string, w: number} {
   const fixed = isFixed(kit, weight);
@@ -42,7 +49,7 @@ function gear({ load, weight }: {load?: string, weight?: number}, kit): {svg: st
     const mid = load === 'ez' ? 52 : 26;
     return { svg: box(0, 23, 2 * reach + mid, 6, 3) + plates(reach, side, -1) + plates(reach + mid, side, 1), w: 2 * reach + mid };
   }
-  if (load === 'band') return { svg: `<rect x="5" y="10" width="84" height="32" rx="16" fill="none" stroke="${INK}" stroke-width="${weight > 1 ? 9 : 6}"/>${weight > 2 ? `<rect x="15" y="20" width="64" height="12" rx="6" fill="none" stroke="${INK}" stroke-width="5"/>` : ''}`, w: 94 };
+  if (load === 'band') return { svg: tube(weight), w: 94 };
   // no weight: a dumbbell crossed out
   return { svg: `<g opacity="0.5">${dumbbell(4, 8, false)}</g><path d="M18 50L70 2" stroke="var(--bg)" stroke-width="12"/><path d="M18 50L70 2" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, w: 86 };
 }
