@@ -14,6 +14,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.ts';
 import { costUsd, WHY, KEEP } from '../talk-claude.ts';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, UNDER_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.ts';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.ts';
+import { fixTalk } from './fix-talk.ts';
 import { lastWords, parseHeard, eachLeft, liftOnly, askedBack, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
 import { NAME_MS, afterName } from './buddy-name.ts';
 import { HALF, room, roomLine } from './room.ts';
@@ -118,7 +119,7 @@ const LONG_REST = 60;
 const TALK_WORDS = 8;
 
 /** For the report: how long the line was open and how long it stood still before it was passed on, seconds. Is a slow microphone ours, or the browser's? */
-const lateness = (when) => (when ? { open: Math.round(when.openMs / 100) / 10, still: Math.round((when.passed - when.grew) / 100) / 10, ...Object.fromEntries(Object.entries(when.renewed ?? {}).filter(([, n]) => n > 0)) } : {}); // long, slow, dead: how often the page closed a line or a session itself since the last one
+const lateness = (when) => (when ? { open: Math.round(when.openMs / 100) / 10, still: Math.round((when.passed - when.grew) / 100) / 10, ...Object.fromEntries(Object.entries(when.renewed ?? {}).filter(([, n]) => Number(n) > 0)) } : {}); // long, slow, dead: how often the page closed a line or a session itself since the last one
 const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
 const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|could|is|am|do|does|which|where|why) /;
 /** A question about how a lift is done that no note answers, with no one else to ask. */
@@ -127,6 +128,9 @@ const NO_NOTE = "I don't have a checked answer to that. I kept your question.";
 /** A microphone that tells nothing but words. */
 const NO_EARS = { sounds: () => 0, tryAgain: async () => 'unknown' };
 
+/** What its other files put on it, in the last line of this one. */
+type Put = typeof commands & typeof asks & typeof why & typeof room & typeof doubt;
+export interface Buddy extends Put {}
 export class Buddy {
   declare afterGear: any; declare screen: any; declare session: any; declare name: any; declare kit: any; declare voice: any;
   declare echo: any; declare log: any; declare getKey: any; declare ask: any; declare play: any; declare onStart: any;
@@ -139,12 +143,12 @@ export class Buddy {
   declare canHear: boolean; declare ear: string; declare wasDeaf: boolean; declare deaf: any; declare ears: any;
   declare nudgedAt: any; declare standsAt: any; declare hint: string; declare busy: (t: number, sure?: boolean) => boolean; declare turn: any; declare wordsAt: number;
   declare story: any; declare partial: any; declare rescued: any; declare asking: any; declare kept: any;
-  declare queue: any[]; declare saying: any; declare saidUp: boolean; declare saidUnder: Set<any>; declare cares: boolean;
+  declare queue: any[]; declare saying: any; declare saidUp: false|'heavy'|'light'; declare saidUnder: Set<any>; declare cares: boolean;
   declare saidStuck: boolean; declare history: any[]; declare aside: any[]; declare raised: Set<any>; declare seen: Set<any>;
   declare loads: any; declare stood: any; declare lightSaid: Set<string>; declare promised: string|null; declare staysThere: (text: string) => boolean; declare plain: boolean; declare weighReason: (text: string, confidence?: number) => void; declare wentLighter: () => void; declare inTheirWords: <T>(said: string, act: () => T) => T; declare rest: any; declare setAt: number; declare confirm: any;
   declare ending: number; declare tank: any; declare lastSaid: any; declare wantReps: boolean; declare fewer: boolean;
   declare denied: boolean; declare hurried: boolean; declare owed: boolean; declare lastKept: string; declare bye: any;
-  declare askedCount: boolean; declare inAll: boolean; declare askedAt: number; declare hush: boolean; declare whichDue: string;
+  declare askedCount: boolean; declare inAll: boolean|'asked'; declare askedAt: number; declare hush: boolean; declare whichDue: string;
   declare whichAt: number; declare whichCut: number; declare whichOf: any; declare talked: any; declare saidFrom: number;
   declare saidWhole: boolean; declare toldAt: number; declare pairAskedAt: number; declare countFor: any;
   declare cantAt: number; declare wantUnit: any; declare mode: string; declare asked: number; declare last: any;
@@ -154,7 +158,7 @@ export class Buddy {
   declare saidOpen: boolean; declare onLine: any; declare saidFollow: boolean; declare saidStop: boolean;
   declare askedAll: boolean; declare quickBy: any; declare talkFrom: any; declare lineSeen: any; declare soundAt: any;
   declare passed: any; declare askedWhy: any; declare token: any; declare askedFrom: any; declare repliedAt: any;
-  declare wrapAt: any; declare how: any; declare leaving: boolean;
+  declare wrapAt: any; declare how: any; declare mend: import('./fix-talk.ts').Mend; declare fixes: (text: string) => boolean; declare leaving: boolean;
   declare warmInTwo: (text: string) => {type: string, weight: number, warm: true}|null; declare leftByTheWay: (text: string, did: number) => {n: number, named: true, range: false, remark: true}|null;
   /**
    * @param o
@@ -310,7 +314,7 @@ export class Buddy {
    * Asked for "ready" before the first lift that goes over them: standing, because the figure is lying down by then. Once a workout, and
    * once more where that was a warm-up: with the first heavy press comes the way out of a rep that won't go up, while the lift is still taught.
    */
-  upFirst(text, q = {}) {
+  upFirst(text, q: {ahead?: boolean} = {}) {
     const s = this.session;
     const about = s.phase === 'rest' ? s.next : s.phase === 'ready' ? s.step : null;
     const asks = text.endsWith(W.READY);
@@ -363,7 +367,7 @@ export class Buddy {
    * Back in a workout the page closed on: where it stands, and nothing starts before they say ready.
    * @param brief the page only loaded again: the rest goes on as it was, the coach's last answer still up
    */
-  again(brief: {gate: boolean, answer?: string}|null = null) {
+  again(brief: {gate: boolean, answer?: string; still?: number|null}|null = null) {
     const s = this.session;
     this.owed = s.quick; // "did you get them all?": once it hears
     if (s.stillFrom !== null) return this.stillAgain(brief);
@@ -1285,7 +1289,7 @@ export class Buddy {
   /* ---------- speaking ---------- */
 
   /** A line of the walk-through: waits for a gap, and is dropped once its moment has passed. from: not before then (land.ts). */
-  cue(line: () => string, o: {ahead?: boolean, from?: () => number} = {}) {
+  cue(line: () => string, o: {ahead?: boolean, from?: () => number, [more: string]: unknown} = {}) {
     const at = `${this.session.i}${this.session.phase}`;
     this.queue.push({ ...o, line, kind: 'cue', ok: () => at === `${this.session.i}${this.session.phase}` });
   }
@@ -1523,8 +1527,8 @@ export class Buddy {
    * @param line what has to be said before anything else @param how where "how hard was it" and the reps of a set nobody answered for go (finish/page.ts); null: it isn't asked
    * @param bye the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
-    this.how = how;
+  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => {next: number|null}|null, log?: () => {kind: string, ex: string, name?: string, set: number, reps: number}[], look?: (ex: string) => void, lift?: () => string|null, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
+    Object.assign(this, { how, mend: {} });
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
@@ -1546,6 +1550,7 @@ export class Buddy {
       this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
       return true;
     }
+    if (this.how?.fix && this.fixes(text)) return true; // first: it names the set, where "I got eight" is about the one that is asked for
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? `${said.reps} reps.` : 'It isn\'t saved, there is no room.');
@@ -1622,4 +1627,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, asks, why, room, doubt);
+Object.assign(Buddy.prototype, commands, asks, why, room, doubt, fixTalk);

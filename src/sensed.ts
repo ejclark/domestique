@@ -16,8 +16,8 @@ export class Sensed {
   /**
    * The kinds connected this second: linked, or read a moment ago. One that went quiet before the ride isn't.
    * */
-  static kindsOf({ linked, lastAt, lost }: {linked: (k: string) => boolean, lastAt: Record<string, number>, lost: (k: string) => boolean}) {
-    return ['hr', 'power'].filter((k) => linked(k) || (lastAt[k] !== undefined && !lost(k)));
+  static kindsOf({ linked, lastAt, lost }: {linked: (k: string) => boolean, lastAt: Record<string, number>, lost: (k: string) => boolean}): ('hr'|'power')[] {
+    return (['hr', 'power'] as const).filter((k) => linked(k) || (lastAt[k] !== undefined && !lost(k)));
   }
 
   /**

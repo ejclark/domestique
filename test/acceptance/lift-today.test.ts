@@ -68,7 +68,7 @@ function play(seed): {faults: string[], looked: number} {
       if (/^(Today|Tonight)/.test(l.v.today.header) || l.v.look.start === 'Start') faults.push(`${where}: ${id} reads as today's: ${l.v.today.header}, ${l.v.look.start}`);
     }
     const line = { from: localDay(at(0)), weeks: 3, perWeek: 4, goal: 9 }, p = workoutsView(s.sessions, s.now, line, 4), nights = s.sessions.filter((x) => x.dayId !== BONUS && didDay(x)); // Your progress puts each on the evening it was, and stands in the same week
-    const byNight = [0, 0, 0]; for (const k of new Set(nights.map((x) => `${Math.floor((liftDay(x.at) - at(0, 0)) / 604800000)} ${liftDay(x.at)} ${x.dayId}`))) if (Number(k.split(' ')[0]) >= 0) byNight[Number(k.split(' ')[0])] += 1;
+    const byNight = [0, 0, 0]; for (const k of new Set<string>(nights.map((x) => `${Math.floor((liftDay(x.at) - at(0, 0)) / 604800000)} ${liftDay(x.at)} ${x.dayId}`))) if (Number(k.split(' ')[0]) >= 0) byNight[Number(k.split(' ')[0])] += 1;
     const early = nights.filter((x) => liftDay(x.at) < at(0, 0) && liftDay(x.at) >= at(-2, 0) && x.dayId !== EASY).length; // the weekend before the first week is its own rule
     if (String(p.weeks) !== String([byNight[0] + early, byNight[1], byNight[2]]) || p.now !== Math.floor((liftDay(s.now) - at(0, 0)) / 604800000)) faults.push(`${where}: Your progress has ${p.weeks}, week ${p.now}; by the evenings ${byNight}`);
     return v;

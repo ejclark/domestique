@@ -156,7 +156,7 @@ export const redrawn = (rows, was) => { const old = new Set(was ?? []); return w
 export function touched(rows: Loose[], was: string[]|undefined, text: string, come: string[]) {
   const names = rows.filter((r) => r.who === 'PICTURE').map((r) => r.what), now = shotsOf(rows);
   if (!was) return names;
-  const old = new Set(was), hit = new Set(now.flatMap((h, i) => (old.has(h) ? [] : [i])));
+  const old = new Set(was), hit = new Set<number>(now.flatMap((h, i) => (old.has(h) ? [] : [i])));
   const lines = text.split('\n'), fresh = new Set(come), pic = (l) => names.findIndex((n) => /  PICTURE\b/.test(l) && l.includes(n));
   lines.forEach((l, i) => {
     if (/^\d+:\d\d  GONE AGAIN/.test(l) || !fresh.has(l.replace(/^\d+:\d\d  /, ''))) return; // how long a line stood never falls twice alike, and the reader has it in words

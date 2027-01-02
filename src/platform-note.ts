@@ -36,7 +36,7 @@ const GROUPS = ['room', 'sensors', 'voice', 'wake'];
 export function paintPlatformNotes(list: ReturnType<typeof platformNotes>, onTap: (action: 'voice'|'wake'|'power'|'hr') => void, notes: {set: (key: string, node: HTMLElement|null) => void}, box: HTMLElement) {
   for (const group of GROUPS) {
     const mine = list.filter((n) => (GROUP[n.key] ?? n.key) === group);
-    let node = [...box.children].find((c) => c.dataset.group === group);
+    let node = ([...box.children] as HTMLElement[]).find((c) => c.dataset.group === group);
     if (!mine.length) { notes.set(group, null); continue; }
     if (!node) {
       node = document.createElement('div');

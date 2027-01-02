@@ -44,7 +44,7 @@ export async function bundle(site: string, version: string, { maps = false, spli
   /** One entry for each script of each page, and one runtime a page: pages then share pieces but not each other's leftovers, and a piece that two scripts of a page use runs once. */
   const asked = Object.fromEntries(pages.map((p) => [p, [...new Set([...html[p].matchAll(SCRIPT)].map((m) => m[1]))]]));
   const group = (p) => pages.find((o) => `${asked[o]}` === `${asked[p]}`), name = (p, src) => `${basename(group(p), '.html')}~${src}`, entries = pages.filter((p) => group(p) === p).flatMap((p) => asked[p].map((src) => [p, src])); // the list of apps has two addresses
-  const own = filesIn(join(site, 'src')).filter((f) => f.endsWith('.js')), was = new Map(own.map((f) => [f, readFileSync(f, 'utf8')]));
+  const own = filesIn(join(site, 'src')).filter((f) => f.endsWith('.js')), was = new Map<string, string>(own.map((f) => [f, readFileSync(f, 'utf8')]));
   for (const [f, js] of was) { const now = places(js, f, join(site, DIR)); if (now !== js) writeFileSync(f, now); }
   const stats = !entries.length ? { chunks: [], entrypoints: {} } : await new Promise((ok, no) => {
     const all = rspack({

@@ -64,7 +64,7 @@ const SEEDED_RANDOM = '(() => { let s = 20261218; Math.random = () => ((s = (Mat
  * @returns paths from the site root
  */
 export function toolSrcDeps(toolsRoot: string = TOOLS_ROOT): Set<string> {
-  const out = new Set();
+  const out = new Set<string>();
   const seen = new Set();
   const walk = (rel) => {
     if (seen.has(rel)) return;

@@ -88,7 +88,7 @@ function renderReadyToday(read, now) {
   if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, savedPicks(phone)); // parts library, blind round 3
 }
 
-export function setupIcu({ coach, storage, onChange }: {coach: import('./coach.ts').Coach & {anchors: Loose, anchorsAt?: Loose}, storage: Storage, onChange: () => void}) {
+export function setupIcu({ coach, storage, onChange }: {coach: import('./coach.ts').Coach & {anchors: Loose, anchorsAt?: Loose}, storage: Shelf, onChange: () => void}) {
   const el = Object.fromEntries(['athlete', 'key', 'key-state', 'connect', 'forget', 'head', 'table', 'rows', 'compare', 'in-use', 'use', 'undo', 'curve', 'next'].map((k) => [k, $(`icu-${k}`)]));
   if (Object.values(el).some((e) => !e)) return;
   let last = loadLast(storage);

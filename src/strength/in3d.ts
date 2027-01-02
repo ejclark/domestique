@@ -161,10 +161,10 @@ async function loadAll() {
 }
 
 /** Load what today's lifts need, before the workout. It is all right to call it often, and never to wait for it. */
-export function prepare(lifts) {
+export function prepare(lifts: string[]) {
   mode ??= asked();
   if (mode === 'off' || why) return Promise.resolve();
-  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id) || isMove(id)).sort((a, b) => isMove(a) - isMove(b)); // the gentle moves after the lifts: a lift is what opens him
+  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id) || isMove(id)).sort((a, b) => Number(isMove(a)) - Number(isMove(b))); // the gentle moves after the lifts: a lift is what opens him
   if (want.length) wanted = want;
   if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
   return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));

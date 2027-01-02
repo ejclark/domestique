@@ -17,9 +17,9 @@ const NEAR = 0.93;
 const STAY_MS = 6000;
 
 export class SpeedMoment {
-  declare storage: any; declare best: number; declare top: number; declare last: any[]; declare now: any; declare at: any;
+  declare storage: KeepsShelf|null; declare best: number; declare top: number; declare last: any[]; declare now: any; declare at: any;
   /** @param storage null for a demo: nothing read or kept */
-  constructor(storage: {getItem: Function, setItem: Function}|null) {
+  constructor(storage: KeepsShelf|null) {
     this.storage = storage;
     this.best = Number(storage?.getItem(KEY)) || null; // before this ride
     this.top = 0; // held on this ride

@@ -60,15 +60,15 @@ export const WAIT = 1200, HURRY = 2.5;
 /** Did the film just pass that second? A picture may come late, and the round begin again in between. */
 export const passed = (at, was, t) => at != null && (t >= was ? was < at && at <= t : was < at || at <= t);
 
-const page = { all: new Set(), eye: null };
+const page = { all: new Set<LiftLoop>(), eye: null };
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const inOrder = () => [...page.all].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 function settle() { const all = inOrder(), who = whoPlays(all.map((x) => x.asks), calm()); all.forEach((x, i) => (i === who ? x.go() : x.rest())); }
 const eye = () => (page.eye ??= new IntersectionObserver((list) => { for (const e of list) for (const l of page.all) if ((l.frame ?? l) === e.target) l.asks.seen = e.isIntersecting; settle(); }, { threshold: 0.5 }));
 
-class LiftLoop extends (globalThis.HTMLElement ?? Object) {
+class LiftLoop extends ((globalThis.HTMLElement ?? Object) as typeof HTMLElement) {
   declare is_: any; declare key: string; declare still: any; declare words: any; declare wired: boolean; declare frame: any;
-  declare pair: any; declare fits: any; declare stands: number; declare film: any; declare blob: string;
+  declare pair: any; declare fits: any; declare stands: ReturnType<typeof setTimeout>|null; declare film: any; declare blob: string;
   declare coming: any; declare ticks: any;
   asks = { seen: false, lead: false, touched: 0, rested: false };
   connectedCallback() {

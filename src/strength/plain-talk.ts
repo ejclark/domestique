@@ -33,7 +33,7 @@ const TO_COACH = /\b(you can|can you|could you|would you|will you) (?=(please )?
  * A phrase that settles it by itself, whatever else is in a short line: "holy cow that's way too heavy". Only the ones nobody says
  * about anything but the set, the weight or the workout.
  */
-const PHRASES = [
+const PHRASES: [string, string|string[]|null, RegExp, RegExp?][] = [
   ['finish', null, /\b((cancel|skip|forget|drop) (the rest of (the |this |my )?(workout|session|day|it)|everything( else)?|(the |this |my )?(whole )?(workout|session))|close it out|dont want to do any ?more|(give|giving) up( (for|on) (today|tonight|the day|this|it))?$|(just |please |can we |lets )end it( there| now| please)?$|leave (end it|stop it)|leave it (there|at that)( (for|today|tonight).*)?$|(going to|gonna|have to|need to|got to|gotta|want to|wanna|lets|just|should) (stop|quit|finish|end)( it| this)? (here|early|there|for (today|tonight|now|the day)|today|tonight)|finish(ing)? early|cut (it|this|things) short|tap(ping)? out|im out (see|later|bye|of here|for)|no more (im|i am) (done|finished)|no more sets( (today|tonight|for me|please))*$|(not doing|skip(ping)?) (the )?(last|other|remaining|rest)( (two|three|one|couple))?( (exercises?|lifts?|sets|ones))|that(ll| will) do( me)?( (for )?(today|tonight|now))?$|i quit|save (it|this|everything) and (finish|stop|quit|end|close)|(turn|shut|switch) (it|this|everything|the (app|thing)) off|im done done|(have|need|got|gotta) (to )?(leave|go|head out|get going)( now)?$|stop working out|stop training)\b/, /\b((this|the|that|next|another|one more) set|rest timer|timer|weights?|dont (quit|stop|finish|end|give|skip|turn|tap|cut)|hold on|back|minute|second)\b(?!.*\b(end it|quit)\b)/],
   ['finish', ['rest', 'checkin', 'paused', 'ready'], /^((ok|okay|so|right|and|yeah|well|alright) )*(were|we are) (all )?(done|finished)( now| here)?$/],
   ['undo', ['rest', 'checkin'], /\b(still (in the|mid|on my|doing (my )?)\s?(set|reps)|(sets?|its) (still going|not (over|done|finished))|wasnt the end of (the|my) set|(havent|not|wasnt|never said i was) (finished|done|through)\b.*\b(set|yet|reps)?|mid ?set|other (arm|side|leg) (to do|left|to go)|havent done the (left|right|other)|only one (arm|side|leg)|(back|return) (me )?(in|to) (the|my) set|ended my set|cut me off|revert|take that back|(hit|pressed|did) (it|that) by (accident|mistake)|(was|is) a mistake)\b/],
@@ -119,7 +119,7 @@ const SWAP_AROUND = set('swap swapping switch switching trade out for with this 
 /**
  * What a line says to a trainer at this moment, or null.
  * */
-export function plainTalk(text: string, at: 'ready'|'set'|'rest'|'checkin'|'paused'): {type: string, reps?: number, rir?: number, n?: number, weight?: number, plain: boolean}|null {
+export function plainTalk(text: string, at: 'ready'|'set'|'rest'|'checkin'|'paused'): {type: string, reps?: number, rir?: number, n?: number, weight?: number, plain: boolean, loose?: boolean}|null {
   const t = normal(text);
   const n = wordsOf(t).length;
   if (STOP.test(t)) return { type: 'pause', plain: true };

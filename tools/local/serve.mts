@@ -207,7 +207,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears =
     mark,
     server,
     /** This machine only. */
-    listen: () => new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
+    listen: () => new Promise<void>((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
     /** Files changed: tell the page, when it uses one of them. @param paths from the root */
     touch(paths: string[]) {
       const ours = paths.map((p) => p.replace(/\.ts$/, '.js')).filter((p) => loaded.has(p)); // the page knows a script by its browser's name
@@ -239,7 +239,7 @@ export async function sound(paths: string[], root): Promise<string|null> {
 
 /** Tell the page about saved files, a moment after the last of them. */
 function watchFiles(local, root, onPath) {
-  let paths = new Set();
+  let paths = new Set<string>();
   let timer = null;
   const flush = async () => {
     const now = [...paths];

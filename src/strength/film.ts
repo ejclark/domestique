@@ -148,7 +148,7 @@ function joined(pass, film) {
  * The clean reps counted, so that the last one ends as the rest does: whole reps only, and stood still for the part of one that
  * is left over. More time than the set takes: the first ones go by without a number.
  * @param left seconds of rest when they begin */
-export function countdown({ rep }: number, reps, left: number): {wait: number, skip: number} {
+export function countdown({ rep }: {rep: number}, reps, left: number): {wait: number, skip: number} {
   const whole = Math.floor(left / rep);
   return { wait: left - whole * rep, skip: Math.max(0, whole - reps) };
 }
@@ -160,8 +160,8 @@ export function repShown({ sec, rep }, { skip }, reps, t) {
 
 /** The film there is time for before a set. A rest too short for the way in goes without it; one too short for every guideline shows the one that matters most. The rest is never made longer for it. @param {{level: number, hidden?: boolean, room: number}} o */
 export function filmFor(ex, { level, hidden = false, room, from = null, down = 0 }) {
-  const full = level === 3 || hidden ? null : level === 1 ? 'all' : 'core';
-  const own = full ? [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}] : [...(down && !from ? [{ down }] : []), {}];
-  const over = from ? [{ from, teach: full, down }, { from, teach: full && 'core', down }, { from, down }] : [];
+  const full: 'all'|'core'|null = level === 3 || hidden ? null : level === 1 ? 'all' : 'core';
+  const own: Parameters<typeof filmOf>[1][] = full ? [{ lead: level === 1, teach: full }, { teach: full }, { teach: 'core' }, {}] : [...(down && !from ? [{ down }] : []), {}];
+  const over: typeof own = from ? [{ from, teach: full, down }, { from, teach: full ? 'core' : null, down }, { from, down }] : [];
   return [...over, ...own].map((o) => filmOf(ex, o)).find((f, k) => !f || (f.sec === 0 || f.sec <= room - REPS_AFTER_SEC) && (k >= over.length || f.over)) ?? null;
 }

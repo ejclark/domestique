@@ -52,7 +52,7 @@ export const NO_NETWORK = "This phone isn't on Wi-Fi the link can use. Join the 
 const hasAddress = (code) => !code.endsWith('~');
 
 /** The link this page uses: Sam's in Simulate, the real one otherwise. */
-export const currentLink = () => (simulating() ? simPeer : peer);
+export const currentLink = (): typeof peer & {sim?: boolean, friendCode?: string|null} => (simulating() ? simPeer : peer);
 /** How long the pretend phone takes to be scanned, in ms. */
 const SIM_SCAN_MS = 2500;
 let simTimer = null;

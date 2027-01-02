@@ -33,7 +33,7 @@ const ANCHORS = ['power', 'hr', 'lthr'];
 const PLAN_START = { days: DEFAULT_DAYS, phase: 'build', short: false, superset: true };
 
 /** The lifting page's one value, changed in place. @returns whether it is on the phone */
-const editLifting = (storage: Storage, change: Parameters<StrengthStore['edit']>[0]): boolean => new StrengthStore(storage).edit(change, { again: false });
+const editLifting = (storage: KeepsShelf, change: Parameters<StrengthStore['edit']>[0]): boolean => new StrengthStore(storage).edit(change, { again: false });
 /** Has lifting begun here? A value a fresh page just made knows of nothing but its own dates. */
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 
@@ -146,7 +146,7 @@ export function setsNote(storage, person) {
 }
 const keep = (storage, note) => storage.setItem(K.homeSets, JSON.stringify(note));
 /** Do something here that isn't the person's own change: what was as agreed before still is. @template T */
-function notHis(storage, person, change: () => T): T {
+function notHis<T>(storage, person, change: () => T): T {
   const before = setsNote(storage, person);
   const clean = names.filter((g) => isClean(storage, before, g));
   const did = change();
@@ -158,7 +158,7 @@ function notHis(storage, person, change: () => T): T {
 const isClean = (storage, note, g) => note.seen[g]?.here === plain(GROUPS[g].read(storage));
 
 /** Is something here that the home hasn't got, and that waits for no answer? */
-export function setsWaiting(storage: Storage, person: number) {
+export function setsWaiting(storage: ReadsShelf, person: number) {
   const note = setsNote(storage, person);
   return names.filter((g) => !note.ask[g]).some((g) => {
     if (g === 'weights' && note.owed) return true;
@@ -208,7 +208,7 @@ function take(storage, note, g, set, changed, at, knows = null) {
  * @returns
  *   ask: all but what the person has to choose; toSend: what only the second look may send; lifts: the number of each lift on the home's list, by id
  */
-export async function syncSets({ ask, storage, person, used, busy, send = true, handheld = false, has = () => true, clock = Date.now }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: Storage, person: number, used: {ride: boolean, lift: boolean}, busy: () => boolean, send?: boolean, handheld?: boolean, has?: (id: string, changed: number) => boolean, clock?: () => number}): Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts: Map<string, number>, why?: string}> {
+export async function syncSets({ ask, storage, person, used, busy, send = true, handheld = false, has = () => true, clock = Date.now }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: KeepsShelf, person: number, used: {ride: boolean, lift: boolean}, busy: () => boolean, send?: boolean, handheld?: boolean, has?: (id: string, changed: number) => boolean, clock?: () => number}): Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts: Map<string, number>, why?: string}> {
   const [took, sent, left, toSend] = [[], [], [], []];
   const lifts = new Map();
   const end = (did, why?) => ({ did, took, sent, toSend, lifts, ...(why && { why }) });
@@ -352,7 +352,7 @@ const turnedDown = (note, g, set, at, has) => { note.undo[g] = [{ at, set }, ...
  * @param o key: pairKey of what the button said
  * @returns false when it is no longer that question
  */
-export function choose(storage: Storage, person: number, g: string, which: 'here'|'online', { at = Date.now(), key }: {at?: number, key?: string} = {}): boolean {
+export function choose(storage: KeepsShelf, person: number, g: string, which: 'here'|'online', { at = Date.now(), key }: {at?: number, key?: string} = {}): boolean {
   const note = setsNote(storage, person);
   const asked = note.ask[g];
   const mine = GROUPS[g].read(storage);
@@ -389,6 +389,6 @@ const LATELY = 7 * 86400000;
 export function setsPage(storage, person, at = Date.now()): {here: Record<string, Loose>, ask: Loose, undo: Record<string, {at: number, set: Loose}[]>} {
   const { ask, undo } = setsNote(storage, person);
   const here = Object.fromEntries(names.map((g) => [g, GROUPS[g].read(storage)]));
-  const lately = Object.entries(undo).map(([g, all]) => [g, all.filter((u) => Math.abs(at - u.at) < LATELY && here[g] && !GROUPS[g].same(u.set, here[g]))]);
+  const lately = Object.entries<Loose[]>(undo).map(([g, all]) => [g, all.filter((u) => Math.abs(at - u.at) < LATELY && here[g] && !GROUPS[g].same(u.set, here[g]))]);
   return { here, ask, undo: Object.fromEntries(lately.filter(([, all]) => all.length)) };
 }

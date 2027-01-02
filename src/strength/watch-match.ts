@@ -40,7 +40,7 @@ export function matchSets(log: {ex: string, name: string, kind: string, set: num
     if (i >= 0) mine[i].push(s);
     else if (s.reps) extra += 1;
   }
-  const rows = log.flatMap((r, i) => {
+  const rows = log.flatMap((r, i): Row[] => {
     if (r.kind !== 'work') return [];
     const counted = mine[i].filter((s) => s.reps);
     const total = counted.reduce((n, s) => n + s.reps, 0);

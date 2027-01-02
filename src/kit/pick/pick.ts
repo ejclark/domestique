@@ -11,7 +11,7 @@ import { boxed, marks, node, text } from '../write.ts';
 const PART = 'atom.pick';
 const no = (why) => { throw new Error(`${PART}: ${why}`); };
 
-function drawn({ name, many = false, now = null, look = '' }: {name: string, many?: boolean, now?: any, kind?: string; look?: string }, all: Loose[]): any[][] {
+function drawn({ name, many = false, now = null, look = '' }: {name?: string, many?: boolean, now?: any, kind?: string; look?: string }, all: Loose[]): any[][] {
   if (!name) no('say which group this is (name): with one name, one is picked');
   if (many !== Array.isArray(now ?? (many ? [] : null))) no(many ? 'some of a few: now is a list' : 'one of a few: now is one value');
   if (!many && all.filter((o) => String(o.value) === String(now)).length > 1) no(`two of them are ${now}`);

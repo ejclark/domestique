@@ -92,7 +92,7 @@ export class Difficulty {
   }
 
   /** Level kept for a plan, 1 when none. */
-  static load(storage: ReadsShelf, plan: string) {
+  static load(storage: KeepsShelf, plan: string) {
     const v = Number(storage.getItem(KEY + plan));
     return Number.isFinite(v) && v > 0 ? clamp(v) : 1;
   }

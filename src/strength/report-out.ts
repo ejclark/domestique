@@ -80,7 +80,7 @@ export class ReportOut {
    * @param o
    *   words: whose sign-in, switch and address these are too; onNews: something became of one
    */
-  constructor({ log, words, env, fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); return h; }, onNews = () => {} }: {log: import('./buddy-log.ts').BuddyLog, words: import('../words-out.ts').WordsOut, env: () => {build: string, userAgent?: string, key?: string|null}, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function, onNews?: () => void}) {
+  constructor({ log, words, env, fetchImpl = (...a: Parameters<typeof fetch>) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); return h; }, onNews = () => {} }: {log: import('./buddy-log.ts').BuddyLog, words: import('../words-out.ts').WordsOut, env: () => {build: string, userAgent?: string, key?: string|null}, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function, onNews?: () => void}) {
     Object.assign(this, { log, words, env, fetchImpl, now, setTimer, onNews, failed: 0, after: 0, over: null, going: null, again: false });
     log.quiet = () => !words.on();
     log.waits = (w) => {

@@ -31,7 +31,7 @@ const DAY = 86400000;
 /** The app's curve lengths (summary.ts BEST_WINDOWS), kept here to avoid an import cycle. */
 const LENGTHS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
 
-export function loadIcu(storage: ReadsShelf): {athlete: string, key: string}|null {
+export function loadIcu(storage: KeepsShelf): {athlete: string, key: string}|null {
   try {
     const v = JSON.parse(storage.getItem(ICU_KEY));
     return v?.key ? { athlete: v.athlete || '0', key: v.key } : null;

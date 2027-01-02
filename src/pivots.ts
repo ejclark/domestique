@@ -37,7 +37,7 @@ export type Offer = {id: string, title: string, say: string,   options: [Choice,
  * @param s
  *   offered holds the ids already offered in this step
  * */
-export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }: {plan: import('./plan.ts').Plan, live: {hr: number|null, watts: number|null},   anchors: {hr: number, power: number}, reservePct: number, hotMs: number, offered: Set<string>}): Offer|null {
+export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }: {plan: import('./plan.ts').Plan, live: {hr?: number|null, watts?: number|null},   anchors: {hr: number, power: number}, reservePct: number, hotMs: number, offered: Set<string>}): Offer|null {
   const step = plan.current();
   if (!step) return null;
   const left = plan.left();

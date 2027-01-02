@@ -23,7 +23,7 @@ const TIMEOUT_MS = 12000;
 /** Exchanges sent along: enough to hold a conversation and the numbers read out in it, without growing all ride. */
 export const KEEP = 12;
 
-export const loadClaude = (storage: ReadsShelf): string|null => storage.getItem(CLAUDE_KEY) || null;
+export const loadClaude = (storage: KeepsShelf): string|null => storage.getItem(CLAUDE_KEY) || null;
 /** @param key an empty key keeps nothing */
 export function saveClaude(storage: Shelf, key: string) {
   const k = String(key ?? '').trim();

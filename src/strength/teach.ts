@@ -26,7 +26,7 @@ const DAY_MS = 86400000;
  * a hinge. Away longer than gapDays, or a weight this much above the last one, and a step of it comes back.
  * Only workouts count. "Got it" often means "let me get on", so it hides the teaching for that day and proves nothing.
  */
-export const FADE = { small: [1, 3], press: [2, 4], legs: [3, 5], gapDays: 28, jump: { times: 1.2, lb: 5 } };
+export const FADE: {small: [number, number], press: [number, number], legs: [number, number], gapDays: number, jump: {times: number, lb: number}} = { small: [1, 3], press: [2, 4], legs: [3, 5], gapDays: 28, jump: { times: 1.2, lb: 5 } };
 const LEGS = ['quads', 'hamstrings', 'glutes'];
 export function fadeOf(ex: string): [number, number] {
   const { kind, muscles = [] } = EXERCISES[ex] ?? {};
@@ -88,9 +88,9 @@ const bigJump = (weight, top) => Boolean(weight && top && weight >= top * FADE.j
 export function teachLevel(ex: string, sessions: Loose[], now: number, { weight = null, hid = null }: {weight?: number|null, hid?: number|null} = {}): {level: 1|2|3, turn: number, hidden: boolean} {
   const days = daysOf(ex, sessions);
   const [less, none] = fadeOf(ex);
-  let level = days.length < less ? 1 : days.length < none ? 2 : 3;
+  let level: 1|2|3 = days.length < less ? 1 : days.length < none ? 2 : 3;
   const [last] = days;
-  if (last && (now - last.at > FADE.gapDays * DAY_MS || bigJump(weight, last.top))) level = Math.max(1, level - 1);
+  if (last && (now - last.at > FADE.gapDays * DAY_MS || bigJump(weight, last.top))) level = level === 3 ? 2 : 1;
   return { level, turn: days.length, hidden: Boolean(hid) && liftDay(hid) === liftDay(now) };
 }
 

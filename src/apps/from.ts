@@ -20,7 +20,7 @@ export function readFrom(search: string): {from: 'apps'|'tour', play: boolean} {
 }
 
 /** The stops of the tour opened on this visit. */
-export function seen(session: Storage = tab) {
+export function seen(session: KeepsShelf = tab) {
   try {
     const v = JSON.parse(session.getItem(TOUR_KEY));
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];

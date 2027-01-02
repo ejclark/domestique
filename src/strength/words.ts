@@ -168,7 +168,7 @@ export const clock = (sec) => gone(sec * 1000);
  * Why this rest is this long, in a line (sources: rest-interval, supersets; 45 and 60 s after a light set are our own).
  * @param sec the rest as planned @param pair between two lifts done back to back
  */
-export function restWhy(sec: number, { warm = false, pair = false }: boolean = {}) {
+export function restWhy(sec: number, { warm = false, pair = false }: {warm?: boolean, pair?: boolean} = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
   if (sec < PAIR_MOVE) return '';
   if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.ts DIAL)
@@ -257,7 +257,7 @@ const holdText = (n: {reps: number, why?: string, back?: boolean, held?: boolean
 /**
  * Next time, in words, for one lift (progression; maxed-load).
  * */
-export function nextText(n: {action: string, weight: number, reps: number, from: number, why?: string, back?: boolean, held?: boolean}, ex: {name?: string, load: string, high: number}) {
+export function nextText(n: import('./progression.ts').Next, ex: {name?: string, load: string, high?: number, climbs?: string}) {
   const w = (x) => weightText({ load: ex.load, weight: x });
   if (n.by === 'reps') return `Up next time: ${n.reps} reps a set`;
   if (n.action === 'up') return `Up next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;

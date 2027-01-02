@@ -58,7 +58,7 @@ export const repSec = (ex) => {
 export const ownRepSec = (ex) => repSec(ex) - 2 * HOLD;
 const OWN_GET_IN = 2 / 3;
 /** The two numbers a set is planned with. */
-export const paceOf = (step: {ex: string, own?: boolean}) => (step.own ? { rep: ownRepSec(step.ex), getIn: getInSec(step.ex) * OWN_GET_IN } : { rep: repSec(step.ex), getIn: getInSec(step.ex) });
+export const paceOf = (step: {ex?: string, own?: boolean}) => (step.own ? { rep: ownRepSec(step.ex), getIn: getInSec(step.ex) * OWN_GET_IN } : { rep: repSec(step.ex), getIn: getInSec(step.ex) });
 
 /**
  * How far the rep is, 0 to 1: half on the way out and half on the way back, as far as the figure has moved. It is whole the
@@ -84,7 +84,7 @@ export class RepCount {
   declare open: boolean; declare start: number; declare side: number; declare first: number; declare from: number;
   declare heldAt: any;
   /** @param o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
-  constructor(step: {ex: string, reps: number, side?: boolean}, { now, lead = getInSec(step.ex), slow = 1 }: {now: number, lead?: number, slow?: number}) {
+  constructor(step: {ex: string, reps: number, side?: boolean; own?: boolean}, { now, lead = getInSec(step.ex), slow = 1 }: {now: number, lead?: number, slow?: number}) {
     Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: goesOn(step) && !step.side }); // open: it counts on past the target (build-up.ts)
     this.start = now;
     this.side = 1;
@@ -114,7 +114,7 @@ export class RepCount {
    * @returns
    *   left: whole seconds to the first rep; at: seconds into the figure's rep, whole reps past 0
    */
-  view(clock): {state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number} {
+  view(clock): {state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number, reps?: number} {
     const now = this.heldAt ?? clock;
     const { of, sides } = this;
     if (this.own && !this.isOff) return { state: 'own', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };

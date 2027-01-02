@@ -47,7 +47,7 @@ export const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles
  * Did the set just done show that this weight is within reach? 4 or more left at the low end or better earns the next step;
  * otherwise the reps it works out to there, with 2 kept back, must reach the low end of the range.
  * */
-export function earned(row: {ex: string, reps: number, rir: number|null, weight: number}|null, to: number, low: number, kit) {
+export function earned(row: {ex?: string, reps?: number, rir?: number|null, weight?: number; unsure?: boolean; aim?: number[]}|null, to: number, low: number, kit) {
   if (!row || row.unsure || row.rir == null || row.rir < (row.aim?.[0] ?? 2)) return false; // it stopped closer to the end than the plan does
   if (row.rir >= 4 && row.reps >= low && to <= nextWeight(EXERCISES[row.ex], kit, row.weight)) return true;
   return (repsAt(row, to) ?? 0) >= low;
@@ -135,7 +135,7 @@ export function extraFor(steps: Loose[], history, sore: string[] = []) {
 /**
  * A weight typed before Start. @param o was: the lift as the day has it
  * */
-export function typedLimit(ex: string, lb: number, { was, history, kit }: {was: {weight: number, guess?: boolean}, history: Loose, kit: Loose}): {why: 'jump', ex: string, to: number, from: number, safe: number, line: string}|null {
+export function typedLimit(ex: string, lb: number, { was, history, kit }: {was: {weight?: number, guess?: boolean}, history: Loose, kit: Loose}): {why: 'jump', ex: string, to: number, from: number, safe: number, line: string}|null {
   const lift = EXERCISES[ex];
   if (lift.load === 'body' || !was || cameFrom(was) === 'guess') return null;
   const from = Math.max(history.best[ex] ?? 0, was.weight);

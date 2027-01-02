@@ -6,7 +6,7 @@ import { checkState, rowView, readiness } from '../../src/preflight.ts';
 
 /** A strap that answers from the nth try on. */
 function strap(id, answersAt = 1) {
-  const dev = new EventTarget();
+  const dev: EventTarget & Loose = new EventTarget();
   const ch = Object.assign(new EventTarget(), { startNotifications: async () => {} });
   dev.tries = 0;
   dev.gatt = { connected: false, disconnect() { this.connected = false; },

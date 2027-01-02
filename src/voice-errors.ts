@@ -8,7 +8,7 @@ import { K } from './saved-keys.ts';
 export const VOICE_KEY = K.voiceErrors;
 const KEEP = 20;
 
-export function voiceErrors(storage: ReadsShelf): {error: string, at: number, hidden: boolean, tries: number}[] {
+export function voiceErrors(storage: KeepsShelf): {error: string, at: number, hidden: boolean, tries: number}[] {
   try {
     const list = JSON.parse(storage.getItem(VOICE_KEY));
     return Array.isArray(list) ? list : [];

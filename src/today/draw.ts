@@ -94,7 +94,7 @@ export function drawOne({ items, lead }, id, { now }) {
 }
 
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
-const field = (name, label, value, type = 'time') => typed([`<span>${label}</span>`], { kind: type, id: `wk-${name}`, name, value: esc(value) });
+const field = (name: string, label: string, value: string, type: 'time'|'date' = 'time') => typed([`<span>${label}</span>`], { kind: type, id: `wk-${name}`, name, value: esc(value) });
 
 /**
  * Your usual week: a tap for each day, and the times.

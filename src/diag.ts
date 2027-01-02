@@ -78,7 +78,7 @@ const json = (storage, key) => {
  * The diagnostics blob. Pure apart from what it is handed.
  * @param env closes: a close log (close-reasons.ts); none, null in the blob
  */
-export function diagnostics({ nav, win, storage, version, log, now, closes = null }: {nav: Navigator, win: Loose, storage: Storage, version: string, log: Loose[], now: number,   closes?: {summary: () => Loose, recent: () => Loose[]}}) {
+export function diagnostics({ nav, win, storage, version, log, now, closes = null }: {nav: Navigator, win: Loose, storage: KeepsShelf, version: string, log: Loose[], now: number,   closes?: {summary: () => Loose, recent: () => Loose[]}}) {
   const coach = json(storage, K.coach) ?? {};
   const last = json(storage, K.icuLast)?.read ?? null;
   const has = (b) => !!b;

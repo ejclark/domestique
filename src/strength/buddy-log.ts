@@ -22,7 +22,7 @@ const PART_MS = 3 * 3600_000;
 const KEEP_PARTS = 12;
 const startsNew = (w, i, list) => i === 0 || w.name !== list[i - 1].name || w.at - list[i - 1].at > PART_MS;
 /** Each workout as its parts, oldest first. */
-export const visits = (list: Loose[]): Loose[][] => list.reduce((all, w, i) => { if (startsNew(w, i, list)) all.push([]); all.at(-1).push(w); return all; }, []);
+export const visits = (list: Loose[]): Loose[][] => list.reduce<Loose[][]>((all, w, i) => { if (startsNew(w, i, list)) all.push([]); all.at(-1).push(w); return all; }, []);
 /** The parts of the last `n` workouts. */
 const lastOf = (list, n) => {
   const from = list.map(startsNew).flatMap((starts, i) => (starts ? [i] : []));
@@ -33,11 +33,11 @@ export const KEEP_LINES = 1200;
 const THEIRS = new Set(['heard', 'safety']);
 
 export class BuddyLog {
-  declare storage: any; declare now: any; declare figures: any; declare holds: any; declare waits: any; declare gentle: any;
+  declare storage: Shelf; declare now: any; declare figures: any; declare holds: any; declare waits: any; declare gentle: any;
   declare quiet: any; declare wrote: any; declare wiped: any; declare open: any; declare next: any; declare saved: boolean;
   declare begun: Set<any>; declare workouts: any[]; declare raw: any;
   /** @param o figures: the 3D lifter's times on this device (in3d.ts) */
-  constructor({ storage, now = () => Date.now(), figures = () => null }: {storage: Storage, now?: () => number, figures?: () => Loose|null}) {
+  constructor({ storage, now = () => Date.now(), figures = () => null }: {storage: Shelf, now?: () => number, figures?: () => Loose|null}) {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.ts)
     this.waits = () => false; // one whose whole report still has to go to the account (report-out.ts): kept as it is
@@ -95,10 +95,10 @@ export class BuddyLog {
   }
 
   /** @param detail JSON-able; empty values are left out */
-  add(type: string, detail: Loose = {}) {
+  add(type: string, detail: Record<string, unknown> = {}) {
     const w = this.ensure();
     if (!w) return;
-    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries({ ...detail, ...(this.quiet() && { sent: 'off' }) }).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
+    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries<unknown>({ ...detail, ...(this.quiet() && { sent: 'off' }) }).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
     if (type === 'heard') this.wrote(w, w.lines.at(-1));
     if (w.lines.length > KEEP_LINES) {
       const i = w.lines.findIndex(([, t]) => !THEIRS.has(t));
