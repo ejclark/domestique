@@ -4,7 +4,7 @@
  * src/day.ts works it out, for everybody: localDay, the calendar's day, and liftDay, which ends at 3 at night. No other file does the sum.
  * Not seen: two screens that ask for different ones of the two (test/acceptance/lift-today.test.ts walks those), and a day worked out inside a library.
  */
-const SUMS = [
+const SUMS: [RegExp, string][] = [
   [/\bto(ISOString|JSON)\(\)\s*(\.(slice|substring|substr)\(0, ?10\)|\.split\(['"`]T['"`]\)|\.(replace|match)\()/g, 'the day in Greenwich, tomorrow from 6 PM in Iowa'],
   [/\btoDateString\(\)/g, 'a calendar day'],
   [/(toLocaleDateString|DateTimeFormat)\(\s*(\)|['"`](en-CA|sv-SE|sv|fr-CA)['"`])/g, 'a calendar day'],
@@ -18,7 +18,7 @@ const SUMS = [
 /** The one place itself: what it writes is what everybody else asks for. test/day.test.ts holds it to being the only one. */
 export const HOME = /^export function localDay\(/m;
 /** A remark may speak of it. */
-const bare = (code) => code.replace(/\/\*[^]*?\*\//g, (s) => s.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, (s) => ' '.repeat(s.length));
+const bare = (code: string) => code.replace(/\/\*[^]*?\*\//g, (s: string) => s.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, (s) => ' '.repeat(s.length));
 
 /** Every sum of a day. @param code a file of the app */
 export function look(code: string): {line: number, what: string}[] {
