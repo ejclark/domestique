@@ -11,7 +11,7 @@
  * adjusting after set 1 (no source in sources.ts covers in-session
  * adjustment, so it is labelled as ours).
  */
-import { EXERCISES, LIGHT_DB, platesText, hornText } from './library.ts';
+import { EXERCISES, isFixed, platesText, hornText } from './library.ts';
 import { moveFor } from './technique.ts';
 import { ownPace, planMin, supersetSaves } from './pace.ts';
 import { atOwnPace } from './teach.ts';
@@ -43,16 +43,15 @@ export const SWITCHES = {
 };
 /** The switch that makes every workout from now on shorter: it stays on, so its name must not sound like today's. */
 export const SHORTER = 'Shorter workouts';
-export const KIT_LINE = 'Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench with leg attachment, bands.';
 
 export const effortLine = ([low, high]: number[] = [2, 3]) => `How hard: stop each set while you could still do ${low} to ${high} more good reps, on every lift. Most people guess about one rep low.`;
 export const EFFORT_LINE = effortLine();
 export const RULE_LINES = [
   'Each lift has a rep range, 8 to 12 for many. The number on its card is what to aim for today, inside that range.',
-  'Going up: when every set reaches the top of the range at that effort, use the next weight (dumbbells go up 2.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2.5s, +5 lb) and start again at the bottom of the range.',
+  'Going up: when every set reaches the top of the range at that effort, use the next weight you have (the usual adjustable dumbbells go up 2.5 lb to 25, then 5 lb) and start again at the bottom of the range.',
   'Otherwise keep the weight and get one more rep.',
 ];
-export const CEILING_LINE = 'At the heaviest dumbbell (52.5 lb) or a full bar, it never just stalls: first the range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version (1½ reps, or the EZ bar, which loads to about 195 lb); presses and rows get one more set instead, since a heavy bar isn’t safe there alone.';
+export const CEILING_LINE = 'At your heaviest dumbbells or a full bar, it never just stalls: first the range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version (1½ reps, or the EZ bar); presses and rows get one more set instead, since a heavy bar isn’t safe there alone.';
 
 /** The program's own rule for a guessed weight, after set 1 (P-37): not from a study. In the one number a card shows, not the range behind it. */
 export const ADJUST_RULE = 'did all the reps with plenty to spare? One step heavier next set. Fell well short? One step lighter.';
@@ -104,8 +103,9 @@ export function liftLine(it, kit, { markGuess = false }: { markGuess?: boolean }
   const notes = []; // each with the word or two its tile has room for: a line more in one tile and every row beside it stands uneven (Eric, Dec 27)
   const say = (note, brief = '') => notes.push({ note, brief });
   if (it.tempo) say('lower over 3 s', 'lower over 3 s');
-  if (it.swappedFrom === 'leg-curl') say('leg curl instead if your leg attachment has it: tick it in Equipment');
-  else if (it.swappedFrom) say(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
+  if (it.swappedFrom === 'leg-curl') say('leg curl instead if your leg attachment has it: tick it in Your gear');
+  else if (it.swappedFrom) say(`instead of ${EXERCISES[it.swappedFrom].name} (not in your gear)`);
+  if (it.made) say(`${it.made.weight} lb isn't in your gear: this is the nearest, with more reps`, 'nearest weight');
   if (it.usual > it.weight && it.last !== 'light') say(`lighter this time, back to ${it.usual} lb after`, `${it.usual} next time`);
   else if (it.last === 'light' && !it.usual && !it.asIs && !it.guess) say('back to your weight: last time was light', 'back to yours');
   else if (it.had > it.weight) say(`the harder version, begun lighter: you had ${it.had} lb`, `you had ${it.had}`);
@@ -146,7 +146,7 @@ export function gearOut(workout, kit) {
     for (const k of ex.kit) if (!['dumbbells', 'lightdb'].includes(k)) needs.add(k);
     if (['ez', 'plates'].includes(ex.load) || !['each', 'one'].includes(ex.load)) continue;
     for (const lb of [it.weight, it.warm].filter(Boolean)) { // the light pair never turns a dial (words.ts fixedLine)
-      const light = Boolean(kit.lightdb) && LIGHT_DB.includes(lb);
+      const light = isFixed(kit, lb);
       needs.add(light ? 'lightdb' : 'dumbbells');
       if (light) fixed.add(lb);
     }
@@ -234,6 +234,9 @@ function offWhy(cells: Cell[], day, all: boolean) {
   return next ? 'A day off between workouts.' : cells.some((c) => c.state === 'done') ? 'No workouts left this week.' : 'Your plan starts Monday.';
 }
 
+/** The plan's state for one of its days: what is missing today is missing today, and back for the others. */
+const withGear = <S extends Loose>(s: S, today: boolean): S => (today ? s : { ...s, kit: s.own ?? s.kit, away: null });
+
 /**
  * The start screen: the program.
  * @param s planAt, was and misses: the split that keeps to a calendar (week-plan.ts); pick: another workout than today's, looked at by hand; left: the workout Start goes on with, when it is another one.
@@ -259,7 +262,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
   const doneIds = new Set(s.sessions.filter((x) => liftDay(x.at) >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && liftDay(x.at) === day);
   const then = { ...s, now: planned && open ? noonOf(planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
-  const resolve = (id) => dayPlan(id, then);
+  const resolve = (id) => dayPlan(id, withGear(then, id === pick));
   const full = resolve(pick);
   const pace = ownPace(s.sessions);
   const minutesOf = (wk) => planMin(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now), pace); // the length the finish time is made of (pace.ts), so the two always agree
@@ -309,7 +312,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
   const phase = PHASES[s.phase] ?? PHASES.build;
   const daysMin = (n) => { const m = SPLITS[n].days.map((id) => minutesOf(dayPlan(id, { ...then, days: n, ease: false }))); return Math.round(m.reduce((a, b) => a + b) / m.length); };
   const ownW = picked ? sized(own) : w; // the settings speak of the plan's next workout, whatever is looked at
-  const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: w.straight ? 0 : supersetSaves(w, s.kit), past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
+  const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: w.straight ? 0 : supersetSaves(w, s.kit), past: buildWeek(then) > EASE_WEEKS,
     today: { name: DAYS[own].name, minutes: picked ? minutesOf(ownW) : minutes }, when: planned && own === today ? whenWord(planned.at, s.now) : 'Today' });
   return {
     screen: 'pick',
@@ -518,7 +521,6 @@ export function toText(vm, { open = [] }: { open?: any } = {}) {
       if (vm.ease !== null) sw(vm.ease, 'Lighter start', o.ease);
       for (const [name, line] of Object.values(SWITCHES)) push(`  [Switch] ${name}: ${line}`);
       push(`  [What you usually lift ›] ${o.usual}`);
-      push(`  [Equipment] ${o.kit}`);
     }
     push(vm.guess);
     push(vm.effort);
