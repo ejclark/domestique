@@ -1,0 +1,526 @@
+{
+ "own": [
+  [
+   "(idle) :0",
+   5905.1
+  ],
+  [
+   "(program) :0",
+   2125.7
+  ],
+  [
+   "draw src/chart.js:127",
+   89.8
+  ],
+  [
+   "renderOutputMap src/output-map.js:243",
+   35.9
+  ],
+  [
+   "(garbage collector) :0",
+   18.5
+  ],
+  [
+   "rate src/breath.js:45",
+   15
+  ],
+  [
+   "update src/trace.js:355",
+   12.2
+  ],
+  [
+   "renderStory src/workout.js:751",
+   10.9
+  ],
+  [
+   "renderFeed src/data-feed.js:76",
+   8.9
+  ],
+  [
+   "render src/app.js:178",
+   5.2
+  ],
+  [
+   "traceSvg src/trace.js:162",
+   4.3
+  ],
+  [
+   "getElementById :0",
+   3.3
+  ],
+  [
+   "(no name) src/story.js:290",
+   3.1
+  ],
+  [
+   "(no name) src/ride-state.js:39",
+   3
+  ],
+  [
+   "reps src/plan.js:129",
+   2.9
+  ],
+  [
+   "requestAnimationFrame :0",
+   2.8
+  ],
+  [
+   "tick src/app.js:250",
+   2.5
+  ],
+  [
+   "setProperty :0",
+   2.4
+  ],
+  [
+   "glanceScale src/glance.js:28",
+   2.2
+  ],
+  [
+   "loadSays src/says.js:23",
+   2
+  ],
+  [
+   "setAttribute :0",
+   1.8
+  ],
+  [
+   "f src/story.js:266",
+   1.7
+  ],
+  [
+   "f1 src/trace.js:157",
+   1.6
+  ],
+  [
+   "draw src/ride-state.js:84",
+   1.6
+  ],
+  [
+   "renderLab src/lab.js:128",
+   1.5
+  ],
+  [
+   "storyHead src/story.js:180",
+   1.5
+  ],
+  [
+   "targetOf src/plan.js:189",
+   1.4
+  ],
+  [
+   "(no name) src/corridor.js:34",
+   1.4
+  ],
+  [
+   "row src/story.js:326",
+   1.4
+  ],
+  [
+   "$ src/app.js:97",
+   1.4
+  ],
+  [
+   "(no name) src/app.js:234",
+   1.3
+  ],
+  [
+   "snapshot src/metrics.js:97",
+   1.3
+  ],
+  [
+   "bandOf src/plan.js:219",
+   1.3
+  ],
+  [
+   "roll src/fx.js:28",
+   1.3
+  ],
+  [
+   "add src/metrics.js:45",
+   1.3
+  ],
+  [
+   "storyHtml src/story.js:311",
+   1.2
+  ],
+  [
+   "(no name) src/sensed.js:20",
+   1.2
+  ],
+  [
+   "seg src/trace.js:244",
+   1.2
+  ],
+  [
+   "yAt src/trace.js:69",
+   1.2
+  ],
+  [
+   "cell src/panels.js:36",
+   1.1
+  ]
+ ],
+ "whole": [
+  [
+   "(root) :0",
+   8311.7
+  ],
+  [
+   "(idle) :0",
+   5905.1
+  ],
+  [
+   "(program) :0",
+   2125.7
+  ],
+  [
+   "tick src/app.js:250",
+   243.9
+  ],
+  [
+   "draw src/ride-state.js:84",
+   186.6
+  ],
+  [
+   "drawSurfaces src/app.js:561",
+   186.6
+  ],
+  [
+   "draw src/chart.js:127",
+   89.8
+  ],
+  [
+   "(no name) src/app.js:240",
+   89.8
+  ],
+  [
+   "renderDialTarget src/dial-target.js:17",
+   38.6
+  ],
+  [
+   "(no name) src/app.js:221",
+   38.6
+  ],
+  [
+   "renderOutputMap src/output-map.js:243",
+   36.2
+  ],
+  [
+   "tick src/workout.js:439",
+   29.6
+  ],
+  [
+   "render src/workout.js:731",
+   27.6
+  ],
+  [
+   "renderStory src/workout.js:751",
+   26.6
+  ],
+  [
+   "update src/trace.js:355",
+   23
+  ],
+  [
+   "(no name) src/app.js:223",
+   23
+  ],
+  [
+   "(garbage collector) :0",
+   18.5
+  ],
+  [
+   "rate src/breath.js:45",
+   15
+  ],
+  [
+   "storyHtml src/story.js:311",
+   14.6
+  ],
+  [
+   "(no name) src/app.js:241",
+   14.4
+  ],
+  [
+   "render src/app.js:178",
+   13.5
+  ],
+  [
+   "traceSvg src/trace.js:162",
+   10.5
+  ],
+  [
+   "renderFeed src/data-feed.js:76",
+   10
+  ],
+  [
+   "rideSvg src/story.js:271",
+   9.3
+  ],
+  [
+   "renderEffort src/coach-ui.js:137",
+   5
+  ],
+  [
+   "showEffort src/app.js:990",
+   5
+  ],
+  [
+   "(no name) src/app.js:228",
+   5
+  ],
+  [
+   "(no name) src/story.js:290",
+   4.8
+  ],
+  [
+   "line src/story.js:289",
+   4.8
+  ],
+  [
+   "renderHero src/hero.js:109",
+   4.4
+  ],
+  [
+   "(no name) src/app.js:229",
+   4.4
+  ],
+  [
+   "(no name) src/talk-ui.js:523",
+   4.2
+  ],
+  [
+   "renderZones src/zone-panel.js:101",
+   4
+  ],
+  [
+   "corridorPath src/corridor.js:33",
+   3.8
+  ],
+  [
+   "target src/cluster-views.js:59",
+   3.7
+  ],
+  [
+   "stepFacts src/cluster-views.js:54",
+   3.7
+  ],
+  [
+   "$ src/app.js:97",
+   3.5
+  ],
+  [
+   "update src/gauge.js:113",
+   3.3
+  ],
+  [
+   "getElementById :0",
+   3.3
+  ],
+  [
+   "paint src/zone-panel.js:83",
+   3.2
+  ],
+  [
+   "(no name) src/app.js:220",
+   3
+  ],
+  [
+   "(no name) src/ride-state.js:39",
+   3
+  ],
+  [
+   "labFlags src/ride-state.js:38",
+   3
+  ],
+  [
+   "reps src/plan.js:129",
+   2.9
+  ],
+  [
+   "(no name) src/corridor.js:34",
+   2.8
+  ],
+  [
+   "requestAnimationFrame :0",
+   2.8
+  ],
+  [
+   "bandOf src/plan.js:219",
+   2.7
+  ],
+  [
+   "setProperty :0",
+   2.4
+  ],
+  [
+   "(no name) src/zone-panel.js:91",
+   2.4
+  ],
+  [
+   "glanceScale src/glance.js:28",
+   2.2
+  ],
+  [
+   "glanceModel src/glance.js:55",
+   2.2
+  ],
+  [
+   "light src/talk-ui.js:147",
+   2.2
+  ],
+  [
+   "loadSays src/says.js:23",
+   2
+  ],
+  [
+   "says src/says.js:30",
+   2
+  ],
+  [
+   "text src/trace.js:166",
+   2
+  ],
+  [
+   "(no name) src/app.js:234",
+   1.9
+  ],
+  [
+   "row src/story.js:326",
+   1.9
+  ],
+  [
+   "(no name) src/story.js:367",
+   1.9
+  ],
+  [
+   "roll src/fx.js:28",
+   1.9
+  ],
+  [
+   "renderRide src/panels.js:73",
+   1.8
+  ],
+  [
+   "(no name) src/app.js:224",
+   1.8
+  ],
+  [
+   "setAttribute :0",
+   1.8
+  ],
+  [
+   "(no name) src/sensed.js:20",
+   1.8
+  ],
+  [
+   "kindsOf src/sensed.js:19",
+   1.8
+  ],
+  [
+   "connected src/app.js:621",
+   1.8
+  ],
+  [
+   "f src/story.js:266",
+   1.7
+  ],
+  [
+   "f1 src/trace.js:157",
+   1.6
+  ],
+  [
+   "renderLab src/lab.js:128",
+   1.5
+  ],
+  [
+   "storyHead src/story.js:180",
+   1.5
+  ],
+  [
+   "targetOf src/plan.js:189",
+   1.4
+  ],
+  [
+   "snapshot src/metrics.js:97",
+   1.3
+  ],
+  [
+   "(no name) src/app.js:231",
+   1.3
+  ],
+  [
+   "add src/metrics.js:45",
+   1.3
+  ],
+  [
+   "seg src/trace.js:244",
+   1.2
+  ],
+  [
+   "(no name) src/trace.js:245",
+   1.2
+  ],
+  [
+   "yAt src/trace.js:69",
+   1.2
+  ],
+  [
+   "(no name) src/trace.js:274",
+   1.2
+  ],
+  [
+   "cell src/panels.js:36",
+   1.1
+  ],
+  [
+   "placeGrip src/gauge.js:142",
+   1.1
+  ],
+  [
+   "speedFactor src/app.js:155",
+   1.1
+  ],
+  [
+   "restAvg src/story.js:75",
+   1.1
+  ],
+  [
+   "(no name) src/story.js:140",
+   1.1
+  ],
+  [
+   "storyRows src/story.js:138",
+   1.1
+  ],
+  [
+   "(no name) src/data-feed.js:69",
+   1
+  ],
+  [
+   "feedHtml src/data-feed.js:68",
+   1
+  ],
+  [
+   "rideFacts src/app.js:569",
+   1
+  ],
+  [
+   "watch src/talk-session.js:645",
+   1
+  ],
+  [
+   "pastBands src/trace.js:144",
+   1
+  ],
+  [
+   "renderIcons src/icons.js:96",
+   1
+  ],
+  [
+   "signal src/talk-session.js:829",
+   0.9
+  ]
+ ]
+}
