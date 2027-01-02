@@ -1,0 +1,987 @@
+{
+ "part": "set",
+ "page": "strength.html",
+ "cpu": 2.8,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1412,
+   "mid": 1412,
+   "high": 1412
+  },
+  "first screen, its first 9 seconds: longest standstill ms": {
+   "n": 1,
+   "low": 2449,
+   "mid": 2449,
+   "high": 2449
+  },
+  "first screen, each standstill over 150 ms": {
+   "n": 7,
+   "low": 158,
+   "mid": 339,
+   "high": 2449
+  },
+  "first screen, nobody touching it: work ms a second": {
+   "n": 1,
+   "low": 150,
+   "mid": 150,
+   "high": 150
+  },
+  "first screen, nobody touching it: of it script": {
+   "n": 1,
+   "low": 3,
+   "mid": 3,
+   "high": 3
+  },
+  "first screen, nobody touching it: of it styles": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, nobody touching it: of it layout": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, nobody touching it: styles worked out a second": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, nobody touching it: pictures a second": {
+   "n": 1,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "first screen, nobody touching it: worst gap in 20 ms": {
+   "n": 1,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "first screen, nobody touching it: longest standstill ms": {
+   "n": 1,
+   "low": 208,
+   "mid": 208,
+   "high": 208
+  },
+  "first screen, held still: work ms a second": {
+   "n": 1,
+   "low": 22,
+   "mid": 22,
+   "high": 22
+  },
+  "first screen, held still: of it script": {
+   "n": 1,
+   "low": 1,
+   "mid": 1,
+   "high": 1
+  },
+  "first screen, held still: of it styles": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, held still: of it layout": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, held still: styles worked out a second": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "first screen, held still: pictures a second": {
+   "n": 1,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "first screen, held still: worst gap in 20 ms": {
+   "n": 1,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "first screen, held still: longest standstill ms": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "Start to the workout on screen": {
+   "n": 1,
+   "low": 267,
+   "mid": 267,
+   "high": 267
+  },
+  "Start to the 3D lifter, questions tapped away": {
+   "n": 1,
+   "low": 2013,
+   "mid": 2013,
+   "high": 2013
+  },
+  "Start to the first set, questions tapped away": {
+   "n": 1,
+   "low": 3716,
+   "mid": 3716,
+   "high": 3716
+  },
+  "in a set: work ms a second": {
+   "n": 4,
+   "low": 452,
+   "mid": 482,
+   "high": 484
+  },
+  "in a set: of it script": {
+   "n": 4,
+   "low": 374,
+   "mid": 404,
+   "high": 407
+  },
+  "in a set: of it styles": {
+   "n": 4,
+   "low": 23,
+   "mid": 25,
+   "high": 26
+  },
+  "in a set: of it layout": {
+   "n": 4,
+   "low": 4,
+   "mid": 4,
+   "high": 5
+  },
+  "in a set: styles worked out a second": {
+   "n": 4,
+   "low": 4,
+   "mid": 4,
+   "high": 4
+  },
+  "in a set: pictures a second": {
+   "n": 4,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "in a set: worst gap in 20 ms": {
+   "n": 4,
+   "low": 27,
+   "mid": 29,
+   "high": 34
+  },
+  "in a set: longest standstill ms": {
+   "n": 4,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "in a set, held still: work ms a second": {
+   "n": 1,
+   "low": 463,
+   "mid": 463,
+   "high": 463
+  },
+  "in a set, held still: of it script": {
+   "n": 1,
+   "low": 375,
+   "mid": 375,
+   "high": 375
+  },
+  "in a set, held still: of it styles": {
+   "n": 1,
+   "low": 41,
+   "mid": 41,
+   "high": 41
+  },
+  "in a set, held still: of it layout": {
+   "n": 1,
+   "low": 4,
+   "mid": 4,
+   "high": 4
+  },
+  "in a set, held still: styles worked out a second": {
+   "n": 1,
+   "low": 12,
+   "mid": 12,
+   "high": 12
+  },
+  "in a set, held still: pictures a second": {
+   "n": 1,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "in a set, held still: worst gap in 20 ms": {
+   "n": 1,
+   "low": 29,
+   "mid": 29,
+   "high": 29
+  },
+  "in a set, held still: longest standstill ms": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "Done to the rest": {
+   "n": 4,
+   "low": 150,
+   "mid": 214,
+   "high": 242
+  },
+  "in a rest: work ms a second": {
+   "n": 4,
+   "low": 531,
+   "mid": 539,
+   "high": 598
+  },
+  "in a rest: of it script": {
+   "n": 4,
+   "low": 424,
+   "mid": 426,
+   "high": 504
+  },
+  "in a rest: of it styles": {
+   "n": 4,
+   "low": 36,
+   "mid": 40,
+   "high": 55
+  },
+  "in a rest: of it layout": {
+   "n": 4,
+   "low": 4,
+   "mid": 4,
+   "high": 5
+  },
+  "in a rest: styles worked out a second": {
+   "n": 4,
+   "low": 7,
+   "mid": 8,
+   "high": 26
+  },
+  "in a rest: pictures a second": {
+   "n": 4,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "in a rest: worst gap in 20 ms": {
+   "n": 4,
+   "low": 30,
+   "mid": 30,
+   "high": 33
+  },
+  "in a rest: longest standstill ms": {
+   "n": 4,
+   "low": 0,
+   "mid": 77,
+   "high": 408
+  },
+  "in a rest, held still: work ms a second": {
+   "n": 1,
+   "low": 555,
+   "mid": 555,
+   "high": 555
+  },
+  "in a rest, held still: of it script": {
+   "n": 1,
+   "low": 423,
+   "mid": 423,
+   "high": 423
+  },
+  "in a rest, held still: of it styles": {
+   "n": 1,
+   "low": 73,
+   "mid": 73,
+   "high": 73
+  },
+  "in a rest, held still: of it layout": {
+   "n": 1,
+   "low": 3,
+   "mid": 3,
+   "high": 3
+  },
+  "in a rest, held still: styles worked out a second": {
+   "n": 1,
+   "low": 28,
+   "mid": 28,
+   "high": 28
+  },
+  "in a rest, held still: pictures a second": {
+   "n": 1,
+   "low": 59,
+   "mid": 59,
+   "high": 59
+  },
+  "in a rest, held still: worst gap in 20 ms": {
+   "n": 1,
+   "low": 34,
+   "mid": 34,
+   "high": 34
+  },
+  "in a rest, held still: longest standstill ms": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "Skip to the set": {
+   "n": 4,
+   "low": 106,
+   "mid": 124,
+   "high": 188
+  },
+  "a tap to the next picture (Chrome)": {
+   "n": 9,
+   "low": 88,
+   "mid": 168,
+   "high": 344
+  },
+  "errors": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1412
+  },
+  {
+   "side": "",
+   "what": "first screen, its first 9 seconds: longest standstill ms",
+   "v": 2449
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 348
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 158
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 2449
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 339
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 1257
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 162
+  },
+  {
+   "side": "",
+   "what": "first screen, each standstill over 150 ms",
+   "v": 176
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: work ms a second",
+   "v": 150
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: of it script",
+   "v": 3
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: of it styles",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: of it layout",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: styles worked out a second",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "first screen, nobody touching it: longest standstill ms",
+   "v": 208
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: work ms a second",
+   "v": 22
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: of it script",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: of it styles",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: of it layout",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: styles worked out a second",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "first screen, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Start to the workout on screen",
+   "v": 267
+  },
+  {
+   "side": "",
+   "what": "Start to the 3D lifter, questions tapped away",
+   "v": 2013
+  },
+  {
+   "side": "",
+   "what": "Start to the first set, questions tapped away",
+   "v": 3716
+  },
+  {
+   "side": "",
+   "what": "in a set: work ms a second",
+   "v": 484
+  },
+  {
+   "side": "",
+   "what": "in a set: of it script",
+   "v": 407
+  },
+  {
+   "side": "",
+   "what": "in a set: of it styles",
+   "v": 23
+  },
+  {
+   "side": "",
+   "what": "in a set: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: styles worked out a second",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a set: worst gap in 20 ms",
+   "v": 31
+  },
+  {
+   "side": "",
+   "what": "in a set: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: work ms a second",
+   "v": 463
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: of it script",
+   "v": 375
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: of it styles",
+   "v": 41
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: styles worked out a second",
+   "v": 12
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: worst gap in 20 ms",
+   "v": 29
+  },
+  {
+   "side": "",
+   "what": "in a set, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Done to the rest",
+   "v": 242
+  },
+  {
+   "side": "",
+   "what": "in a rest: work ms a second",
+   "v": 598
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it script",
+   "v": 504
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it styles",
+   "v": 36
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it layout",
+   "v": 5
+  },
+  {
+   "side": "",
+   "what": "in a rest: styles worked out a second",
+   "v": 8
+  },
+  {
+   "side": "",
+   "what": "in a rest: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a rest: worst gap in 20 ms",
+   "v": 30
+  },
+  {
+   "side": "",
+   "what": "in a rest: longest standstill ms",
+   "v": 408
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: work ms a second",
+   "v": 555
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: of it script",
+   "v": 423
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: of it styles",
+   "v": 73
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: of it layout",
+   "v": 3
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: styles worked out a second",
+   "v": 28
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: worst gap in 20 ms",
+   "v": 34
+  },
+  {
+   "side": "",
+   "what": "in a rest, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Skip to the set",
+   "v": 165
+  },
+  {
+   "side": "",
+   "what": "in a set: work ms a second",
+   "v": 484
+  },
+  {
+   "side": "",
+   "what": "in a set: of it script",
+   "v": 405
+  },
+  {
+   "side": "",
+   "what": "in a set: of it styles",
+   "v": 25
+  },
+  {
+   "side": "",
+   "what": "in a set: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: styles worked out a second",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a set: worst gap in 20 ms",
+   "v": 29
+  },
+  {
+   "side": "",
+   "what": "in a set: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Done to the rest",
+   "v": 239
+  },
+  {
+   "side": "",
+   "what": "in a rest: work ms a second",
+   "v": 565
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it script",
+   "v": 476
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it styles",
+   "v": 40
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a rest: styles worked out a second",
+   "v": 7
+  },
+  {
+   "side": "",
+   "what": "in a rest: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a rest: worst gap in 20 ms",
+   "v": 30
+  },
+  {
+   "side": "",
+   "what": "in a rest: longest standstill ms",
+   "v": 391
+  },
+  {
+   "side": "",
+   "what": "Skip to the set",
+   "v": 106
+  },
+  {
+   "side": "",
+   "what": "in a set: work ms a second",
+   "v": 482
+  },
+  {
+   "side": "",
+   "what": "in a set: of it script",
+   "v": 404
+  },
+  {
+   "side": "",
+   "what": "in a set: of it styles",
+   "v": 26
+  },
+  {
+   "side": "",
+   "what": "in a set: of it layout",
+   "v": 5
+  },
+  {
+   "side": "",
+   "what": "in a set: styles worked out a second",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a set: worst gap in 20 ms",
+   "v": 34
+  },
+  {
+   "side": "",
+   "what": "in a set: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Done to the rest",
+   "v": 214
+  },
+  {
+   "side": "",
+   "what": "in a rest: work ms a second",
+   "v": 531
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it script",
+   "v": 424
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it styles",
+   "v": 51
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a rest: styles worked out a second",
+   "v": 26
+  },
+  {
+   "side": "",
+   "what": "in a rest: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "in a rest: worst gap in 20 ms",
+   "v": 33
+  },
+  {
+   "side": "",
+   "what": "in a rest: longest standstill ms",
+   "v": 77
+  },
+  {
+   "side": "",
+   "what": "Skip to the set",
+   "v": 188
+  },
+  {
+   "side": "",
+   "what": "in a set: work ms a second",
+   "v": 452
+  },
+  {
+   "side": "",
+   "what": "in a set: of it script",
+   "v": 374
+  },
+  {
+   "side": "",
+   "what": "in a set: of it styles",
+   "v": 25
+  },
+  {
+   "side": "",
+   "what": "in a set: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: styles worked out a second",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a set: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "in a set: worst gap in 20 ms",
+   "v": 27
+  },
+  {
+   "side": "",
+   "what": "in a set: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Done to the rest",
+   "v": 150
+  },
+  {
+   "side": "",
+   "what": "in a rest: work ms a second",
+   "v": 539
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it script",
+   "v": 426
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it styles",
+   "v": 55
+  },
+  {
+   "side": "",
+   "what": "in a rest: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "in a rest: styles worked out a second",
+   "v": 23
+  },
+  {
+   "side": "",
+   "what": "in a rest: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "in a rest: worst gap in 20 ms",
+   "v": 32
+  },
+  {
+   "side": "",
+   "what": "in a rest: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Skip to the set",
+   "v": 124
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 344
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 200
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 168
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 168
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 88
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 192
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 160
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 96
+  },
+  {
+   "side": "",
+   "what": "a tap to the next picture (Chrome)",
+   "v": 104
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  }
+ ]
+}

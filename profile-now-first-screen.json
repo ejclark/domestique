@@ -1,0 +1,526 @@
+{
+ "own": [
+  [
+   "(idle) :0",
+   2104.4
+  ],
+  [
+   "(program) :0",
+   1032.6
+  ],
+  [
+   "paintFace src/lifter3d/face.js:16",
+   372.9
+  ],
+  [
+   "getProgramInfoLog :0",
+   337.3
+  ],
+  [
+   "setSize src/lifter3d/vendor/three.js:4371",
+   281.6
+  ],
+  [
+   "(garbage collector) :0",
+   178.4
+  ],
+  [
+   "fining src/lifter3d/film-man-bend.js:47",
+   145.5
+  ],
+  [
+   "roll src/lifter3d/face.js:18",
+   140
+  ],
+  [
+   "(no name) src/lifter3d/face.js:39",
+   131.6
+  ],
+  [
+   "applyMatrix4 src/lifter3d/vendor/three.js:2",
+   122
+  ],
+  [
+   "hairs src/lifter3d/film-man-file.js:102",
+   118.8
+  ],
+  [
+   "holds src/lifter3d/film-man-bend.js:35",
+   118.6
+  ],
+  [
+   "laying src/lifter3d/film-man-bend.js:94",
+   116.7
+  ],
+  [
+   "solid src/lifter3d/film-man-file.js:56",
+   108.2
+  ],
+  [
+   "middle src/lifter3d/film-man-bend.js:59",
+   101.9
+  ],
+  [
+   "(no name) src/lifter3d/face.js:89",
+   101.9
+  ],
+  [
+   "texSubImage2D :0",
+   83.3
+  ],
+  [
+   "shaderSource :0",
+   80
+  ],
+  [
+   "paint src/lifter3d/muscles.js:291",
+   79.8
+  ],
+  [
+   "(no name) src/lifter3d/film-man-bend.js:31",
+   77.5
+  ],
+  [
+   "grain src/lifter3d/light.js:13",
+   71.7
+  ],
+  [
+   "smoothed src/lifter3d/shapes.js:28",
+   66.8
+  ],
+  [
+   "setXYZ src/lifter3d/vendor/three.js:2",
+   64.3
+  ],
+  [
+   "pieces src/lifter3d/film-man-bend.js:22",
+   58.7
+  ],
+  [
+   "unpack src/lifter3d/body.js:38",
+   56.8
+  ],
+  [
+   "makeMan src/lifter3d/film-man.js:50",
+   54.8
+  ],
+  [
+   "facing src/lifter3d/film-man-file.js:131",
+   53.3
+  ],
+  [
+   "getShaderInfoLog :0",
+   51.5
+  ],
+  [
+   "bufferData :0",
+   48.1
+  ],
+  [
+   "hairAt src/lifter3d/face.js:29",
+   47.8
+  ],
+  [
+   "(no name) src/lifter3d/film-man-bend.js:102",
+   47
+  ],
+  [
+   "applyBoneTransform src/lifter3d/vendor/three.js:2",
+   46.5
+  ],
+  [
+   "two src/lifter3d/body.js:41",
+   46.2
+  ],
+  [
+   "(no name) src/lifter3d/tank-file.js:42",
+   45.6
+  ],
+  [
+   "computeBoundingSphere src/lifter3d/vendor/three.js:2",
+   45.3
+  ],
+  [
+   "step src/lifter3d/face.js:19",
+   44.3
+  ],
+  [
+   "ribbons src/lifter3d/film-man-file.js:137",
+   41.6
+  ],
+  [
+   "zh src/lifter3d/vendor/three.js:4279",
+   38.2
+  ],
+  [
+   "unfold src/lifter3d/film-man-file.js:121",
+   37.2
+  ],
+  [
+   "i src/lifter3d/vendor/three.js:2",
+   35.6
+  ]
+ ],
+ "whole": [
+  [
+   "(root) :0",
+   9325.3
+  ],
+  [
+   "makeLive src/lifter3d/live.js:119",
+   2429.8
+  ],
+  [
+   "(idle) :0",
+   2104.4
+  ],
+  [
+   "makeStage src/lifter3d/stage.js:47",
+   2062.7
+  ],
+  [
+   "tryOnce src/lifter3d/live.js:285",
+   1728.6
+  ],
+  [
+   "each src/lifter3d/live.js:98",
+   1402.5
+  ],
+  [
+   "put src/lifter3d/live.js:287",
+   1400.6
+  ],
+  [
+   "draw src/lifter3d/live.js:242",
+   1397.6
+  ],
+  [
+   "makeBody src/lifter3d/lifter.js:67",
+   1284.5
+  ],
+  [
+   "(no name) src/lifter3d/live.js:287",
+   1244.1
+  ],
+  [
+   "one src/lifter3d/live.js:287",
+   1244.1
+  ],
+  [
+   "show src/lifter3d/live.js:192",
+   1119
+  ],
+  [
+   "render src/lifter3d/vendor/three.js:4371",
+   1091.2
+  ],
+  [
+   "(program) :0",
+   1032.6
+  ],
+  [
+   "pictureOf src/lifter3d/face.js:95",
+   960.4
+  ],
+  [
+   "makeFace src/lifter3d/face.js:98",
+   960.4
+  ],
+  [
+   "draw src/lifter3d/stage.js:97",
+   937.6
+  ],
+  [
+   "paintFace src/lifter3d/face.js:16",
+   927.3
+  ],
+  [
+   "pieces src/lifter3d/film-man-bend.js:22",
+   868.9
+  ],
+  [
+   "renderBufferDirect src/lifter3d/vendor/three.js:4371",
+   632.7
+  ],
+  [
+   "au src/lifter3d/vendor/three.js:4371",
+   585.8
+  ],
+  [
+   "Hl src/lifter3d/vendor/three.js:4371",
+   505.7
+  ],
+  [
+   "ks src/lifter3d/vendor/three.js:4371",
+   502.8
+  ],
+  [
+   "Xl src/lifter3d/vendor/three.js:4371",
+   502.2
+  ],
+  [
+   "fining src/lifter3d/film-man-bend.js:47",
+   501.7
+  ],
+  [
+   "unfold src/lifter3d/film-man-file.js:121",
+   414.1
+  ],
+  [
+   "oo src/lifter3d/vendor/three.js:4371",
+   412.4
+  ],
+  [
+   "Og.getUniforms src/lifter3d/vendor/three.js:4320",
+   410.1
+  ],
+  [
+   "b src/lifter3d/vendor/three.js:4313",
+   409.2
+  ],
+  [
+   "loadBody src/lifter3d/body.js:11",
+   355.6
+  ],
+  [
+   "makeBell src/lifter3d/gear.js:36",
+   342.3
+  ],
+  [
+   "(no name) src/lifter3d/stage.js:55",
+   342.3
+  ],
+  [
+   "load src/lifter3d/weight.js:15",
+   342.3
+  ],
+  [
+   "getProgramInfoLog :0",
+   337.3
+  ],
+  [
+   "load src/strength/in3d.js:127",
+   330
+  ],
+  [
+   "makeLights src/lifter3d/light.js:79",
+   327.6
+  ],
+  [
+   "computeBoundingSphere src/lifter3d/vendor/three.js:2",
+   326.9
+  ],
+  [
+   "(no name) src/lifter3d/live.js:282",
+   324.2
+  ],
+  [
+   "tryBoth src/lifter3d/live.js:51",
+   324.2
+  ],
+  [
+   "tryOut src/lifter3d/live.js:282",
+   324.2
+  ],
+  [
+   "set src/lifter3d/stage.js:61",
+   322.5
+  ],
+  [
+   "set src/lifter3d/weight.js:18",
+   321.9
+  ],
+  [
+   "makeDialBell src/lifter3d/dial-bell.js:34",
+   321.4
+  ],
+  [
+   "fromScene src/lifter3d/vendor/three.js:4038",
+   315.5
+  ],
+  [
+   "unpack src/lifter3d/body.js:38",
+   310.2
+  ],
+  [
+   "update src/lifter3d/vendor/three.js:6",
+   308.3
+  ],
+  [
+   "laying src/lifter3d/film-man-bend.js:94",
+   295.8
+  ],
+  [
+   "setSize src/lifter3d/vendor/three.js:4371",
+   281.6
+  ],
+  [
+   "size src/lifter3d/stage.js:95",
+   274.8
+  ],
+  [
+   "(no name) src/lifter3d/film-man-bend.js:78",
+   262.2
+  ],
+  [
+   "i src/lifter3d/vendor/three.js:2",
+   258.7
+  ],
+  [
+   "middle src/lifter3d/film-man-bend.js:59",
+   255.1
+  ],
+  [
+   "Hi src/lifter3d/vendor/three.js:4371",
+   217.9
+  ],
+  [
+   "getVertexPosition src/lifter3d/vendor/three.js:2",
+   197.7
+  ],
+  [
+   "getVertexAttribute src/lifter3d/vendor/three.js:2",
+   196.2
+  ],
+  [
+   "applyMatrix4 src/lifter3d/vendor/three.js:2",
+   191.8
+  ],
+  [
+   "warm src/lifter3d/stage.js:111",
+   186.7
+  ],
+  [
+   "compileAsync src/lifter3d/vendor/three.js:4371",
+   185.9
+  ],
+  [
+   "slab src/lifter3d/shapes.js:35",
+   185.3
+  ],
+  [
+   "(no name) src/lifter3d/vendor/three.js:4371",
+   184.7
+  ],
+  [
+   "compile src/lifter3d/vendor/three.js:4371",
+   184.2
+  ],
+  [
+   "traverse src/lifter3d/vendor/three.js:2",
+   183.6
+  ],
+  [
+   "kl src/lifter3d/vendor/three.js:4371",
+   182.6
+  ],
+  [
+   "makeBench src/lifter3d/bench-frame.js:76",
+   179.5
+  ],
+  [
+   "(garbage collector) :0",
+   178.4
+  ],
+  [
+   "applyBoneTransform src/lifter3d/vendor/three.js:2",
+   175.1
+  ],
+  [
+   "plate src/lifter3d/dial-bell.js:13",
+   172.2
+  ],
+  [
+   "E src/lifter3d/vendor/three.js:4320",
+   172.1
+  ],
+  [
+   "Og src/lifter3d/vendor/three.js:4299",
+   170.7
+  ],
+  [
+   "solved src/lifter3d/lift.js:35",
+   160.5
+  ],
+  [
+   "(no name) src/lifter3d/live.js:290",
+   157.5
+  ],
+  [
+   "settle src/lifter3d/poses.js:75",
+   154.3
+  ],
+  [
+   "makeRig src/lifter3d/rig.js:19",
+   153
+  ],
+  [
+   "render src/lifter3d/vendor/three.js:4347",
+   152.8
+  ],
+  [
+   "solid src/lifter3d/film-man-file.js:56",
+   152.4
+  ],
+  [
+   "be src/lifter3d/stage.js:58",
+   150.4
+  ],
+  [
+   "computeVertexNormals src/lifter3d/vendor/three.js:2",
+   149.8
+  ],
+  [
+   "makeMan src/lifter3d/film-man.js:50",
+   147.8
+  ],
+  [
+   "T src/lifter3d/vendor/three.js:4347",
+   143.2
+  ],
+  [
+   "hairs src/lifter3d/film-man-file.js:102",
+   143
+  ],
+  [
+   "(no name) src/lifter3d/face.js:39",
+   142.9
+  ],
+  [
+   "roll src/lifter3d/face.js:18",
+   140
+  ],
+  [
+   "holds src/lifter3d/film-man-bend.js:35",
+   139.1
+  ],
+  [
+   "a src/lifter3d/vendor/three.js:2",
+   137.7
+  ],
+  [
+   "turnTo src/lifter3d/live.js:177",
+   137
+  ],
+  [
+   "half src/lifter3d/bench-frame.js:78",
+   128.3
+  ],
+  [
+   "fromBufferAttribute src/lifter3d/vendor/three.js:2",
+   118.1
+  ],
+  [
+   "seat src/lifter3d/live.js:132",
+   117.5
+  ],
+  [
+   "shape src/lifter3d/film-man.js:19",
+   117.5
+  ],
+  [
+   "(no name) src/lifter3d/rig.js:37",
+   115.3
+  ]
+ ]
+}
