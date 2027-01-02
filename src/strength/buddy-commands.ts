@@ -521,7 +521,7 @@ export const commands = {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.usual = { ...this.usual, ...told };
       this.usualAt = this.now();
-      this.check.onUsual(this.usual);
+      this.check.onUsual(this.usual, told);
       if (this.checking && !all) this.reply(`${W.toldLine(told)} ${W.MORE_LINE}`);
       else this.usualDone(W.toldLine(told));
       return true;
