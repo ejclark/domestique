@@ -64,25 +64,13 @@ export function weightNews(aim) {
 /** A short word with a hyphen stays in one piece: "One-arm", not "One-" and "arm". */
 const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.includes('-') && w.length <= 11 ? el('span', 'st-whole', w) : w));
 
-/** The warm-ups and the weight they lead to: 17.5 → 25 → 35. */
-const stepsUp = (list) => list.flatMap((w, i) => [i ? el('i', '', '→') : null, el(i === list.length - 1 ? 'b' : 'span', '', String(w))]);
-
-/** The line under the name: what a change of weight leaves, the steps up to the weight, or a word or two. */
-function newsOf(l: {steps?: number[], brief?: string, up?: boolean}, aim) {
-  const said = weightNews(aim);
-  if (said) return said;
-  if (l.steps?.length) return quiet(el('span', 'st-note st-ladder', ...stepsUp(l.steps)));
-  const news = el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief === 'up from last time' ? 'up today' : l.brief);
-  return l.brief ? quiet(news) : null;
-}
-
 /**
  * @param l
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
  * @param o
  *   near: the picture stands large (stills.ts nearPic); grows: framed by its whole rep, and followed by this name when it grows (rep-box.ts); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.ts)
  */
-export function liftTile(l: {id: string, name: string, tag?: string, dose?: string, each?: string, load?: {load: string, weight: number}|null, steps?: number[], brief?: string, up?: boolean, said?: string}, kit: Loose, { day, onTap = null, aim = null, near = false, grows = '' }: {day?: Loose[], onTap?: (tile: HTMLElement) => void, aim?: Loose|null; near?: boolean; grows?: string } = {}) {
+export function liftTile(l: {id: string, name: string, tag?: string, dose?: string, each?: string, load?: {load: string, weight: number}|null, brief?: string, up?: boolean, said?: string}, kit: Loose, { day, onTap = null, aim = null, near = false, grows = '' }: {day?: Loose[], onTap?: (tile: HTMLElement) => void, aim?: Loose|null; near?: boolean; grows?: string } = {}) {
   const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows, { soon: true }) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
   if (move && !rep) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
@@ -101,7 +89,7 @@ export function liftTile(l: {id: string, name: string, tag?: string, dose?: stri
     quiet(el('span', 'st-tile-name', l.tag ? el('span', 'st-ptag', l.tag) : null, el('b', '', ...whole(tileName(l, day))))),
     load,
     l.dose ? quiet(el('span', 'st-tile-dose', gear, el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
-    newsOf(l, aim)));
+    weightNews(aim) ?? (l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null)));
   if (go) go.dataset.lift = l.id;
   tile.dataset.ex = l.id;
   return tile;

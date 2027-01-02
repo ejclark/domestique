@@ -38,14 +38,6 @@
   &:not([data-one=""], :not([data-one])) #day-undo { display: none; } /* one lift, large: about that lift alone */
   & #boot-failed { grid-area: line; }
 
-  /* What the workout needs: each piece once, its weights in turn */
-  & > .st-needs { grid-area: needs; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 0; list-style: none; }
-  & .st-need-face { display: flex; align-items: center; gap: 7px; } & .st-need-pic { flex: none; &:empty { display: none; } }
-  & .st-need-pic > .st-load-pic { --tall: 22px; }
-  & .st-needs b { color: var(--strong); font: 700 15px/1.2 var(--font-num); }
-  &:not([data-one=""], :not([data-one])) > .st-needs { display: none; }
-  & .st-tile-words > .st-ladder { color: var(--text); display: flex; align-items: baseline; gap: 5px; font-family: var(--font-num); } & .st-ladder > i { color: var(--muted); font-style: normal; }
-
   /* Start, or for another day "Do it today", and the microphone beside it */
   & :is(#start, #day-do) { grid-area: act; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: auto; }
   & #day-do[hidden], & #start[hidden] { display: none; }
@@ -124,7 +116,7 @@
   html:has(.st-lift #pick:not([hidden], [data-open="true"])) { overflow: hidden; }
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { box-sizing: border-box; max-width: none; height: calc(100 * var(--dvh)); padding: 12px max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left)); overflow: hidden; }
   .st-lift #pick:not([hidden], [data-open="true"]) { --small: 12.6px; --name: 48px; --word: 20.5px; --mic-wide: 42px; --what: 16px; --lift: 15.4px; --gap: 9px; --in: 7px; --high: 30px; --lb: 18px; --step: 32px;
-    height: 100%; grid-template: "far lifts" 34px "whose lifts" auto "name lifts" auto "act lifts" auto "line lifts" auto "needs lifts" auto "week lifts" minmax(0, 1fr) / 217px minmax(0, 1fr); column-gap: 24px;
+    height: 100%; grid-template: "far lifts" 34px "whose lifts" auto "name lifts" auto "act lifts" auto "line lifts" auto "week lifts" minmax(0, 1fr) / 217px minmax(0, 1fr); column-gap: 24px;
     & > .st-far { gap: 11px; } & > .st-far > button { min-height: 30px; }
     & > .fr-bar .fr-home { width: 30px; height: 30px; }
     & .st-front-date { margin-top: 14px; }
@@ -133,8 +125,6 @@
     & :is(#front-line, #day-undo) { min-height: 26px; margin-top: 7px; }
     & > .st-week-days { align-self: end; }
     & .st-wd { grid-template-columns: 50px minmax(0, 1fr); align-items: center; min-height: 32px; padding: 0 8px; }
-    & > .st-needs { gap: 3px 12px; margin-top: 10px; & .st-need-face { gap: 6px; } & b { font-size: 14px; } & .st-load-pic { --tall: 18px; } }
-    &:has(> .st-needs:not([hidden])) .st-wd { min-height: 26px; }
     /* two in turn stand one over the other, and the pairs side by side; lifts one by one fill rows of three */
     & .st-plan[data-pairs="true"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     & .st-plan[data-pairs="true"] > li { grid-auto-rows: minmax(0, 1fr); }
@@ -154,7 +144,7 @@
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { padding-block: 6px 8px; }
   .st-lift #pick:not([hidden], [data-open="true"]) { --name: 38px; --small: 13px; --word: 21px; --mic-wide: 48px; --what: 13.5px; --lift: 13.5px; --gap: 6px; --in: 5px; --high: 40px; --step: 40px; --lb: 17px;
-    grid-template: "far week" 48px "whose lifts" auto "name lifts" auto "act lifts" auto "needs lifts" auto "line lifts" minmax(0, 1fr) / 228px minmax(0, 1fr); column-gap: 16px;
+    grid-template: "far week" 48px "whose lifts" auto "name lifts" auto "act lifts" auto "line lifts" minmax(0, 1fr) / 228px minmax(0, 1fr); column-gap: 16px;
     & > .st-far { gap: 7px; } & > .st-far > button { min-width: 34px; min-height: 44px; text-align: center; } & > .fr-bar .fr-home { width: 36px; height: 36px; }
     & .st-front-date { margin-top: 20px; }
     & :is(#front-line, #day-undo) { min-height: 44px; align-self: start; margin-top: 2px; }
@@ -168,8 +158,7 @@
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --top: 152px; max-width: none; padding: 0 0 calc(var(--foot) + 4px); }
   .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-open="true"])) { --top: 116px; }
   .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 44px; --lb: 20px; padding-inline: 12px;
-    grid-template: "far far" 52px "week week" 52px "name line" 48px "needs needs" auto "lifts lifts" auto / auto minmax(0, 1fr);
-    &:is([data-one=""], :not([data-one])):has(> .st-needs:not([hidden])) { --top: 188px; --least: 158px; &:has(> .st-needs[data-lines="2"]) { --top: 208px; --least: 150px; } } & > .st-needs { height: 30px; margin-bottom: 6px; flex-wrap: nowrap; gap: 11px; &[data-lines="2"] { height: 50px; flex-wrap: wrap; row-gap: 2px; align-content: center; } & .st-need-face { gap: 5px; } & b { font-size: 14px; } & .st-load-pic { --tall: 19px; } @media (max-width: 380px) { gap: 8px; & .st-need-face { gap: 4px; } & b { font-size: 13px; } & .st-load-pic { --tall: 16px; } } }
+    grid-template: "far far" 52px "week week" 52px "name line" 48px "lifts lifts" auto / auto minmax(0, 1fr);
     & > .st-far { gap: 16px; } & > .st-far > button { min-width: 40px; min-height: 40px; font-size: 15px; text-align: center; }
     & > .fr-bar .fr-home { width: 42px; height: 42px; }
     & .st-front-date { display: none; }
@@ -179,7 +168,7 @@
     & .st-wd { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 3px; } & .st-wd-day { justify-self: center; font-size: 12.5px; margin-left: 0 !important; }
     & .st-wd { position: relative; } & .st-wd b > :is(svg, i) { position: absolute; top: 9px; right: 0; width: 15px; height: 7px; margin: 0; } & .st-wd b > :is(svg, i) ~ :is(svg, i) { top: 15px; }
 
-    & .st-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(min(var(--least, 168px), calc((100dvh - var(--top) - var(--foot) - 14px) / 2)), 1fr); min-height: calc(100dvh - var(--top) - var(--foot) - 8px); }
+    & .st-plan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: minmax(min(168px, calc((100dvh - var(--top) - var(--foot) - 14px) / 2)), 1fr); min-height: calc(100dvh - var(--top) - var(--foot) - 8px); }
     & .st-plan > li { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     & .st-plan > li:not([data-place="half"]) { grid-column: 1 / -1; }
     & .st-tile-words > .st-lbs { --wide: minmax(0, 1fr); }
