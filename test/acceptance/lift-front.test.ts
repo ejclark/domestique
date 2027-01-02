@@ -89,7 +89,7 @@ test('Q: "What is that line on top?" One thing at a time, the most pressing firs
   assert.equal(frontLine(vm({ easy: { offer: true, title: 'First lift in a while? Start easy' } })).to, 'easy');
   assert.deepEqual([bigName('Thighs and calves'), bigName('Day A'), bigName('Bonus')], [['Thighs', ' and calves'], ['Day A', ''], ['Bonus', '']]);
   assert.deepEqual([rowsOf(5), rowsOf(6), rowsOf(7), rowsOf(8)], [1, 1, 2, 2]);
-  assert.deepEqual([shortLoad({ load: 'band', weight: 1 }), shortLoad({ load: 'body', weight: 0 }), shortLoad({ load: 'plates', weight: 12.5 })], ['Light', 'no weight', '12.5 lb']);
+  assert.deepEqual([shortLoad({ load: 'band', weight: 1 }), shortLoad({ load: 'body', weight: 0 }), shortLoad({ load: 'plates', weight: 12.5 })], ['medium', 'no weight', '12.5 lb']);
 });
 
 test('Q: "Do his hands stay in the picture?" Every lift with films knows where its whole rep is, and a film drawn anew must be measured anew', () => {

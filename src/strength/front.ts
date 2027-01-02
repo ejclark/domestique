@@ -12,6 +12,7 @@ import { hasLoop } from '../lift-loop.ts';
 import { hasLesson } from '../lift-lesson.ts';
 import { benchSays } from './bench-set.ts';
 import { lessonOf } from './how-show.ts';
+import { BANDS } from './library.ts';
 import { tileName } from './lift-tile.ts';
 import { repPic } from './rep-box.ts';
 import { wears } from './wears.ts';
@@ -42,8 +43,10 @@ export function frontLine(vm: {today: Loose, note: Loose|null, easy: Loose; days
   return vm.today.part ? { say: vm.today.part.replace(/^Done today: /, 'Done: ').replace(/, ended early\.$/, ''), to: null } : null;
 }
 
-/** A weight in the row, short: "20 lb", "Light band", "no weight". */
-export const shortLoad = ({ load, weight }) => (load === 'body' ? 'no weight' : load === 'band' ? ['Light', 'Heavy', 'Both'][weight - 1] ?? 'band' : `${weight} lb`);
+/** A weight in the row, short: "20 lb", "no weight", and of a band which one, "medium": six stand side by side on a phone, and the band is in the picture. */
+export const shortLoad = ({ load, weight }) => (load === 'body' ? 'no weight' : load === 'band' ? BANDS[weight]?.replace(/ bands?$/, '') ?? 'band' : `${weight} lb`);
+/** And for who hears it: of a band its whole name, the picture says nothing to them. */
+const heardLoad = (load: { load: string, weight: number }): string => (load.load === 'band' ? BANDS[load.weight] ?? 'band' : shortLoad(load));
 /** Rows of the small pictures: one, and two from seven lifts on. */
 export const rowsOf = (n) => (n > 6 ? 2 : 1);
 
@@ -134,7 +137,7 @@ export function mountFront({ lifts, line: goes, refit = () => {} }: {lifts: () =
       $('start').dataset.min = `${minutes} min`;
       const all = lifts();
       $('plan-row').dataset.rows = String(rowsOf(all.length)); $('plan-row').setAttribute('style', `--n: ${Math.ceil(all.length / rowsOf(all.length))}`);
-      $('plan-row').replaceChildren(...all.map((l) => { const b = el('button', { type: 'button' }, repPic(l.id, name(l.id)) ?? el('span', { className: 'st-tile-pic st-ph' }), el('b', { textContent: shortLoad(l.load) })); b.dataset.ex = l.id; b.setAttribute('aria-label', `${l.name}, ${shortLoad(l.load)}`); b.addEventListener('click', () => go(liftHash(l.id), { replace: true })); return b; }));
+      $('plan-row').replaceChildren(...all.map((l) => { const b = el('button', { type: 'button' }, repPic(l.id, name(l.id)) ?? el('span', { className: 'st-tile-pic st-ph' }), el('b', { textContent: shortLoad(l.load) })); b.dataset.ex = l.id; b.setAttribute('aria-label', `${l.name}, ${heardLoad(l.load)}`); b.addEventListener('click', () => go(liftHash(l.id), { replace: true })); return b; }));
       show();
     },
   };

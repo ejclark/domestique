@@ -1,6 +1,6 @@
 /**
- * A weight as the thing it is, with its number big beside it (ADR 0077): two dumbbells, one, a bar with its plates, two pegs, a
- * band. A change is the old number, small and grey, an arrow, and the new one. The picture says "each hand" and "fixed pair"
+ * A weight as the thing it is, with its number big beside it (ADR 0077): two dumbbells, one, a bar with its plates, two pegs; a
+ * band is its name alone. A change is the old number, small and grey, an arrow, and the new one. The picture says "each hand" and "fixed pair"
  * without a word; the words stay in the page for a screen reader, and the coach says them (gearStep).
  */
 import { BANDS, DEFAULT_KIT, isFixed, PLATES, perSide } from './library.ts';
@@ -42,7 +42,6 @@ function gear({ load, weight }: {load?: string, weight?: number}, kit): {svg: st
     const mid = load === 'ez' ? 52 : 26;
     return { svg: box(0, 23, 2 * reach + mid, 6, 3) + plates(reach, side, -1) + plates(reach + mid, side, 1), w: 2 * reach + mid };
   }
-  if (load === 'band') return { svg: `<rect x="5" y="10" width="84" height="32" rx="16" fill="none" stroke="${INK}" stroke-width="${weight > 1 ? 9 : 6}"/>${weight > 2 ? `<rect x="15" y="20" width="64" height="12" rx="6" fill="none" stroke="${INK}" stroke-width="5"/>` : ''}`, w: 94 };
   // no weight: a dumbbell crossed out
   return { svg: `<g opacity="0.5">${dumbbell(4, 8, false)}</g><path d="M18 50L70 2" stroke="var(--bg)" stroke-width="12"/><path d="M18 50L70 2" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, w: 86 };
 }
@@ -60,10 +59,20 @@ const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from
 const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : c === '1' ? 0.46 : 0.62) * size, 0);
 
 /**
+ * Which band, in words and nothing else: "medium band". An oval stood beside "medium" until Jan 2, and the owner could not tell what it was
+ * ("The band icon is an unknown"). The bands carry these names, so the words say what to fetch.
+ */
+function bandWords(which?: number): string {
+  const name = BANDS[which ?? 0] ?? 'band';
+  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(name.length * 19.5)} 52" aria-hidden="true" focusable="false">${word(0, 37, 29, name, INK, 'start')}</svg>`;
+}
+
+/**
  * The weight of a set as one picture; with the set before it, what changes. @param from the set just done @param o each: a pair says its number is for each hand, where nothing beside it does
  * @returns an svg, for the eye alone
  */
 export function loadSvg(step: Loose, kit: Loose = DEFAULT_KIT, from: Loose|null = null, { each = false }: {each?: boolean} = {}): string {
+  if (step.load === 'band') return bandWords(step.weight);
   const { svg, w } = gear(step, kit);
   let [x, out] = [w + 12, svg];
   if (changed(from, step)) {
@@ -72,11 +81,7 @@ export function loadSvg(step: Loose, kit: Loose = DEFAULT_KIT, from: Loose|null 
     out += `<path d="M${x} 30h20m-8 -8l8 8l-8 8" fill="none" stroke="var(--mark-cyan)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
     x += 32;
   }
-  if (step.load === 'band') {
-    const name = (BANDS[step.weight] ?? 'band').replace(/ bands?$/, '');
-    out += word(x, 36, 26, name, INK, 'start');
-    x += name.length * 17.5; // its own letters' width: at 16 the last one stood out of the picture
-  } else if (step.load !== 'body') {
+  if (step.load !== 'body') {
     out += word(x, 47, 56, step.weight, INK, 'start');
     x += wide(step.weight, 56) + 6;
     const pair = each && step.load === 'each'; // on a list one unit is as large as the next

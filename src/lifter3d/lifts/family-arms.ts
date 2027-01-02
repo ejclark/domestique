@@ -90,7 +90,7 @@ export const GRIPS = { outer: { z: 0.205, tilt: -21.8, rise: 0.014 }, inner: { z
  * @param o upper: the way each upper arm
  *   points; fore: the way both forearms point seen from the side; flex: the way the fists go as the elbows shut; over: palms down (thumbs in)
  */
-export function onBar(rig: Loose, pose: Loose, { upper, fore, flex, over = false, grip = GRIPS.outer, ...more }: { upper: (s: string) => number[], fore: number[], flex: number[], over?: boolean, grip?: Loose }) {
+export function onBar(rig: Loose, pose: Loose, { upper, fore, flex, over = false, grip = GRIPS.outer, ...more }: { upper: (s: string) => number[], fore: number[], flex: number[], over?: boolean, grip?: Loose, cock?: number }) {
   const [f, x] = [unit([fore[0], fore[1], 0]), unit([flex[0], flex[1], 0])], tip = rad(Math.abs(grip.tilt)), off = { L: 0, R: 0 }; let all;
   const arm = (s) => {
     const o = sign(s), u = unit(upper(s)), aim = o * grip.z + off[s];

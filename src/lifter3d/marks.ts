@@ -34,7 +34,7 @@ export function drawMark(x, W, H, project, mark, line, show, body = [], { stay =
 }
 
 /** A check for right or a cross for too far, in a disc: the shape says it to someone who can't tell the red from the green. */
-function sign(x, [a, b], r, ok) {
+function sign(x, [a, b]: number[], r, ok) {
   if (r < 1) return; x.save(); x.setLineDash([]); x.fillStyle = '#04070eeb'; x.strokeStyle = ok ? TONE.good : TONE.bad; x.lineWidth = r * 0.16; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.stroke();
   x.strokeStyle = '#f2f7ff'; x.lineWidth = r * 0.26; x.beginPath(); for (const line of ok ? [[[-0.45, 0.05], [-0.12, 0.4], [0.48, -0.36]]] : [[[-0.38, -0.38], [0.38, 0.38]], [[0.38, -0.38], [-0.38, 0.38]]]) line.forEach(([u, v], i) => (i ? x.lineTo(a + u * r, b + v * r) : x.moveTo(a + u * r, b + v * r))); x.stroke(); x.restore();
 }

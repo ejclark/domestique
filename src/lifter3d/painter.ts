@@ -3,5 +3,6 @@ import { PAINT } from './muscles.ts';
 
 globalThis.onmessage = ({ data: name }) => {
   const made = PAINT[name]();
-  globalThis.postMessage(made, [...new Set(Object.values(made).map((v) => v?.buffer).filter(Boolean))]);
+  // a worker takes the list itself; the checker only knows a page's own way
+  globalThis.postMessage(made, [...new Set(Object.values<{ buffer: ArrayBuffer }|null>(made).map((v) => v?.buffer).filter(Boolean))] as Transferable[] & WindowPostMessageOptions);
 };
