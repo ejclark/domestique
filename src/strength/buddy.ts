@@ -14,6 +14,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.ts';
 import { costUsd, WHY, KEEP } from '../talk-claude.ts';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, UNDER_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.ts';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.ts';
+import { fixTalk } from './fix-talk.ts';
 import { lastWords, parseHeard, eachLeft, liftOnly, askedBack, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
 import { NAME_MS, afterName } from './buddy-name.ts';
 import { HALF, room, roomLine } from './room.ts';
@@ -159,7 +160,7 @@ export class Buddy {
   declare saidOpen: boolean; declare onLine: any; declare saidFollow: boolean; declare saidStop: boolean;
   declare askedAll: boolean; declare quickBy: any; declare talkFrom: any; declare lineSeen: any; declare soundAt: any;
   declare passed: any; declare askedWhy: any; declare token: any; declare askedFrom: any; declare repliedAt: any;
-  declare wrapAt: any; declare how: any; declare leaving: boolean;
+  declare wrapAt: any; declare how: any; declare mend: import('./fix-talk.ts').Mend; declare fixes: (text: string) => boolean; declare leaving: boolean;
   declare warmInTwo: (text: string) => {type: string, weight: number, warm: true}|null; declare leftByTheWay: (text: string, did: number) => {n: number, named: true, range: false, remark: true}|null;
   /**
    * @param o
@@ -1528,8 +1529,8 @@ export class Buddy {
    * @param line what has to be said before anything else @param how where "how hard was it" and the reps of a set nobody answered for go (finish/page.ts); null: it isn't asked
    * @param bye the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
-    this.how = how;
+  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => {next: number|null}|null, log?: () => {kind: string, ex: string, name?: string, set: number, reps: number}[], look?: (ex: string) => void, lift?: () => string|null, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
+    Object.assign(this, { how, mend: {} });
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
@@ -1551,6 +1552,7 @@ export class Buddy {
       this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
       return true;
     }
+    if (this.how?.fix && this.fixes(text)) return true; // first: it names the set, where "I got eight" is about the one that is asked for
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? `${said.reps} reps.` : 'It isn\'t saved, there is no room.');
@@ -1627,4 +1629,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, gearCommands, asks, why, room, doubt);
+Object.assign(Buddy.prototype, commands, gearCommands, asks, why, room, doubt, fixTalk);

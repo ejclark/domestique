@@ -5,7 +5,7 @@
  */
 import { loadIcu } from '../icu.ts';
 import { readWatch, setsInFile } from './watch-icu.ts';
-import { matchSets, matchText, lookText, liftLines } from './watch-match.ts';
+import { matchSets, matchText, lookText, liftLines, type Row } from './watch-match.ts';
 import { saveReps } from './watch-save.ts';
 import { actionNode } from '../kit/press/button.ts';
 import { saidNode, drawn as toHear } from '../kit/say/said.ts';
@@ -30,6 +30,9 @@ const WORDS = {
   'bad-file': "Couldn't read lifting sets in that file.",
 };
 
+/** What they tapped on the sets that are still as they were. */
+const sameTaps = (was: Row[], rows: Row[]) => rows.forEach((r) => { r.reps = was.find((w) => w.i === r.i && w.logged === r.logged)?.reps ?? r.reps; });
+
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   e.append(...kids.filter((k) => k != null));
@@ -44,6 +47,7 @@ const button = (words, does: import('../kit/press/button.ts').Does, onTap, class
 export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, now = () => Date.now() }: {storage: KeepsShelf, store: import('./store.ts').StrengthStore, hosts: HTMLElement[], onSaved: (r: ReturnType<typeof saveReps>) => void,   read?: typeof readWatch, now?: () => number}) {
   let state = 'waiting';
   let found = null; // matchSets(), with the reps as tapped
+  let from = null; // the watch's sets it was made from
   let saved = ''; // the line after Save
   let busy = false;
   let lookedAt = -Infinity;
@@ -55,6 +59,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
 
   const take = (sets) => {
     const p = store.data.watched;
+    from = sets;
     found = p && { ...matchSets(p.log, sets, p.at), at: p.at };
     if (found && !found.rows.some((r) => r.watch !== null)) { found = null; state = 'no-sets'; }
   };
@@ -150,6 +155,14 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
 
   return {
     on, check, draw,
+    /** A count was put right on the page while the two stand beside each other: compared again, and what they tapped on the other sets stays. */
+    recount() {
+      if (!found) return;
+      const was = found.rows;
+      take(from);
+      sameTaps(was, found.rows);
+      draw();
+    },
     /** A workout just ended. @param pending pendingFrom() */
     ended(pending: Loose) {
       found = null;
