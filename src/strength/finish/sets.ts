@@ -42,8 +42,8 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
   const tap = (text: string, does: 'open'|'save', go: () => void, word = true) => actionNode(text, { does, type: 'button', 'data-word': word }, () => { if (Date.now() - since >= settle) go(); });
   /** Another stretch of numbers. */
   const other = (text: string, to: number[]) => tap(text, 'open', () => turn(() => { list = to; }));
-  const numbers = (now: number[], i: number) => now.map((n) => tap(String(n), 'save', () => fixSet(i, n), false));
-  const row = (...kids: Node[]) => el('div', { className: 'st-open-row' }, ...kids);
+  /** The numbers to press for a set, with a way to lower ones, and at the end the way to higher ones, or something else. */
+  const numbers = (now: number[], i: number, end = other('More', likely(now.at(-1) + 2))) => el('div', { className: 'st-open-row' }, ...[now[0] > 1 && other('Fewer', likely(now[0], true)), ...now.map((n) => tap(String(n), 'save', () => fixSet(i, n), false)), end].filter(Boolean));
 
   /** The first set nobody has spoken for. */
   const openSet = (): Open|null => (w ? open[0] ?? null : null);
@@ -65,9 +65,8 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
 
   /** The sets of one of today's lifts, each with its count; null puts them away. From a tap on its picture, or by voice. */
   function look(ex: string|null) {
-    const has = Boolean(ex) && setsOf(log(), ex).length > 0;
-    turn(() => { list = null; lift = has ? { ex, i: null, said: '' } : null; });
-    if (has) host.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    turn(() => { list = null; lift = ex && log().length ? { ex, i: null, said: '' } : null; });
+    if (lift) host.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }
   menu?.addEventListener('click', (e) => {
     const li = (e.target as HTMLElement).closest?.('li'), ex = li?.querySelector<HTMLElement>('[data-ex]')?.dataset.ex;
@@ -78,16 +77,17 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
     const name = upper(shortName({ ex: lift.ex, name: lift.ex })), rows = setsOf(log(), lift.ex), at = rows.find((r) => r.i === lift.i);
     if (at) {
       const now = list ?? near(at.reps);
-      return [...head(`${name}, set ${at.set}`, fault || `It says ${at.reps}. How many was it?`), row(...(now[0] > 1 ? [other('Fewer', likely(now[0], true))] : []), ...numbers(now, at.i), other('More', likely(now.at(-1) + 2)))];
+      return [...head(`${name}, set ${at.set}`, fault || `It says ${at.reps}. How many was it?`), numbers(now, at.i)];
     }
+    if (!rows.length) return head(name, 'Lifted in an earlier visit: its counts are saved.');
     const last = rows.at(-1), how = w.hears ? sayThis([`set ${last.set} was ${Math.max(1, last.reps - 2)}`]) : 'Press the one that is wrong.';
-    return [...head(`${name}: wrong count?`, fault || lift.said || how), row(...rows.map((r) => Object.assign(tap(String(r.reps), 'open', () => turn(() => { lift = { ...lift, i: r.i, said: '' }; list = null; }), false), { ariaLabel: `Set ${r.set}, ${r.reps} reps: change it` })))];
+    return [...head(`${name}: wrong count?`, fault || lift.said || how), el('div', { className: 'st-open-row' }, ...rows.map((r) => Object.assign(tap(String(r.reps), 'open', () => turn(() => { lift = { ...lift, i: r.i, said: '' }; list = null; }), false), { ariaLabel: `Set ${r.set}, ${r.reps} reps: change it` })))];
   }
 
   function drawOpen({ i, lift: name, set, reps, near: close }: Open, fault: string) {
     const now = list ?? likely(reps, !close), say = fault || askLine(w.hears, now.at(-1), open.length - 1);
-    const end = now.includes(reps) || close || list ? other('More', likely(now.at(-1) + 2)) : tap(`All ${reps}`, 'save', () => fixSet(i, reps));
-    return [...head(`${name}, set ${set}: ${reps} rep${reps === 1 ? '' : 's'}?`, say), row(...(now[0] > 1 ? [other('Fewer', likely(now[0], true))] : []), ...numbers(now, i), end)];
+    const all = !now.includes(reps) && !close && !list;
+    return [...head(`${name}, set ${set}: ${reps} rep${reps === 1 ? '' : 's'}?`, say), numbers(now, i, all ? tap(`All ${reps}`, 'save', () => fixSet(i, reps)) : undefined)];
   }
 
   function draw(fault = '') {
@@ -98,6 +98,8 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
 
   return {
     openSet, fixSet, look, log,
+    /** Whose sets they have before them, or null. */
+    lift: () => lift?.ex ?? null,
     /** @param now the workout on the page; null: none, or it isn't to count */
     show(now: Sets|null) { turn(() => { [w, open, lift, list] = [now, now?.sets ?? [], null, null]; }); },
   };

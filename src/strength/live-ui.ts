@@ -355,7 +355,7 @@ export function drawSteps(host, says: string[], on: number = -1, list: boolean =
 }
 
 /** What can be said, for a moment, after "options" (hands-free.ts). [] puts it away. */
-export function drawCanSay(host, says: string[], first = false) {
+export function drawCanSay(host, says: (string|[string, string])[], first = false) {
   host.dataset.first = String(first); // on their own before the first set, where there is room for them (lift-mic.css)
   host.hidden = !says.length;
   const also = says.filter((s) => typeof s === 'string');

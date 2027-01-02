@@ -142,6 +142,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     openSet: sets.openSet,
     fixSet: sets.fixSet,
     look: sets.look,
+    lift: sets.lift,
     /** The workout's sets as they are kept now. */
     log: sets.log,
     /** Is it answered, by voice or by tap, or is it not asked: the page is gone, or the workout isn't to count? */

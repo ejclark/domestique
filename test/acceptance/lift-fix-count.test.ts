@@ -9,7 +9,7 @@ import { fixIn, near, whichIn } from '../../src/strength/fix-set.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
 import { summarize, sessionLifts } from '../../src/strength/summary.ts';
 import { nextForWorkout, liftUpdates } from '../../src/strength/progression.ts';
-import { pendingFrom, saveSet } from '../../src/strength/watch-save.ts';
+import { pendingFrom, saveReps, saveSet } from '../../src/strength/watch-save.ts';
 import { liftDetail } from '../../src/strength/lift-rows.ts';
 import { EXERCISES } from '../../src/strength/library.ts';
 
@@ -21,13 +21,20 @@ test('Q: I say which set and how many it was. Does it know which one I mean?', (
   for (const [text, want] of [
     ['the second set of rows was eight', ['row', 2, 8]], ['set two of the squats was thirteen', ['goblet-squat', 2, 13]], ['no, the first set of goblet squats was twelve', ['goblet-squat', 1, 12]],
     ['the single leg RDL was 13', ['sl-rdl', 1, 13]], ['the single-leg romanian deadlift was 13 reps', ['sl-rdl', 1, 13]], ['I did thirteen on the single leg RDL', ['sl-rdl', 1, 13]],
-    ['it was 13 not 16', ['sl-rdl', 1, 13]], ['my rdl was thirteen, not sixteen', ['sl-rdl', 1, 13]], ['last set was nine', ['curl', 1, 9]], ['hammer curls was ten', ['hammer-curl', 1, 10]], ['curls was ten', ['curl', 1, 10]],
+    ['it was 13 not 16', ['sl-rdl', 1, 13]], ['my rdl was thirteen, not sixteen', ['sl-rdl', 1, 13]], ['hammer curls was ten', ['hammer-curl', 1, 10]], ['curls was ten', ['curl', 1, 10]],
+    ['I think the second set of rows was thirteen', ['row', 2, 13]], ['can you change the second set of rows to eight', ['row', 2, 8]], ['the second squat set was eight', ['goblet-squat', 2, 8]], ['2nd set of rows was 8', ['row', 2, 8]],
+    ['you counted sixteen, it was thirteen', ['sl-rdl', 1, 13]], ['change the single leg RDL from sixteen to thirteen', ['sl-rdl', 1, 13]], ['hammer curls set one was 11', ['hammer-curl', 1, 11]],
   ] as const) assert.deepEqual(at(text), want, text);
+  assert.deepEqual(fixIn('set two was seven', LOG, 'row'), { i: 5, reps: 7 }, 'the lift whose sets I have open');
+});
+
+test('Q: It could have been meant another way, or it is far off. Does it ask before it changes anything?', () => {
+  for (const text of ['the last set was ten', 'on the last set I had two', 'the second set of rows was three', 'the second set of rows was eight honest']) assert.ok((fixIn(text, LOG) as { ask?: boolean }).ask, text);
 });
 
 test('Q: I leave out which set, or the number. Does it ask, and change nothing?', () => {
   assert.deepEqual(at('the rows were eight'), { ex: 'row', reps: 8 });
-  for (const text of ['one of the counts is wrong', 'the count is wrong', 'set two was seven', 'the third set of rows was eight']) assert.deepEqual(at(text), { how: true }, text);
+  for (const text of ['one of the counts is wrong', 'the count is wrong', 'the reps are wrong', 'set two was seven', 'the third set of rows was eight']) assert.deepEqual(at(text), { how: true }, text);
   const rows = [{ i: 4, set: 1 }, { i: 5, set: 2 }];
   for (const [text, i] of [['the second', 5], ['set two', 5], ['two', 5], ['the last one', 5], ['the first one', 4], ['both', null], ['the fifth', null]] as const) assert.equal(whichIn(text, rows), i, text);
 });
@@ -36,7 +43,7 @@ test('Q: I talk about the workout. Is a count ever changed by that?', () => {
   for (const text of [
     'eight', 'I got eight', 'the squats were a nine', 'squats were hard', 'the rests are too long', 'make the squats 20 pounds', 'the squats need more weight', 'next time two sets of rows', 'the second set of rows was too heavy',
     'my wife did eight rows', 'rows were eight out of ten', 'it was an eight', 'why was the second set of rows eight', 'I want three sets of squats', 'the curls hurt at ten', 'the second set of rows was 45 pounds', 'set two of rows was ninety',
-    'could have done six more on the rows', 'no', 'done', 'nothing', 'seven',
+    'could have done six more on the rows', 'no', 'done', 'nothing', 'seven', 'the bench was 45', 'the rows were 45', 'two more sets of rows', 'I had two left on the last set',
   ]) assert.equal(at(text), null, text);
 });
 
@@ -63,6 +70,25 @@ test('Q: A set that was sure of its number was still wrong. Does next time follo
   assert.equal(store.sessions[0].reps, 40);
   saveSet(store, p, 1, 16);
   assert.equal(store.lifts.curl.weight, up, 'put back, it is as it was');
+});
+
+test('Q: I set a weight by hand after the workout, then put another lift\'s count right. Does mine stay?', () => {
+  const { store, p } = kept();
+  assert.equal(store.lifts.row.weight, 40);
+  store.edit((d) => { Object.assign(Reflect.get(d.lifts, 'row'), { weight: 50 }); });
+  saveSet(store, p, 1, 9);
+  assert.equal(store.lifts.row.weight, 50);
+});
+
+test('Q: My watch counted too. Do its numbers and mine undo each other?', () => {
+  const { store, p } = kept(), mine = JSON.parse(JSON.stringify(p));
+  store.edit((d) => { d.watched = JSON.parse(JSON.stringify(p)); });
+  const rows = p.log.map((r, i) => ({ i, reps: r.reps, logged: r.reps }));
+  saveSet(store, mine, 1, 9); // put right on the page, with the watch's card beside it
+  const first = saveReps(store, rows.map((r) => ({ ...r, reps: r.reps - 1 })), 5);
+  assert.deepEqual(first.log.map((r) => r.reps), [11, 9, 9, 8], 'what I said stands, the watch has the rest');
+  Object.assign(mine, { log: first.log, after: first.after }); // as the page takes it in
+  assert.deepEqual(saveSet(store, mine, 0, 12).log.map((r) => r.reps), [12, 9, 9, 8], 'and the next one put right starts from there');
 });
 
 /** The last page of a workout, as the coach has it. */
@@ -103,6 +129,36 @@ test('Q: I don\'t say which set. Is it asked, and my short answer taken?', async
   await g.say('the first one');
   await g.wait(4);
   assert.deepEqual(fixed, [[3, 8]]);
+});
+
+test('Q: It heard me wrong, or I take it back. Does my short answer go to the count, and not to how hard it was?', async () => {
+  const { g, fixed } = await page();
+  await g.say('the second set of rows was eighteen');
+  await g.wait(3);
+  assert.deepEqual(fixed, [], 'nine off: asked first');
+  await g.say('no, eight');
+  await g.wait(3);
+  assert.deepEqual(fixed, [[4, 8]]);
+  await g.say('no, it was seven');
+  await g.wait(3);
+  assert.deepEqual(fixed.at(-1), [4, 7]);
+  await g.say('no');
+  await g.wait(3);
+  assert.deepEqual(fixed.at(-1), [4, 8], 'a bare no takes the last one back');
+  assert.ok(!g.b.leaving);
+  await g.wait(20);
+  await g.say('no');
+  assert.equal(fixed.length, 3, 'later, no means that nothing else is to change');
+});
+
+test('Q: The last set was ten, I say, and mean it. Yes?', async () => {
+  const { g, fixed } = await page();
+  await g.say('the last set was ten');
+  await g.wait(3);
+  assert.ok(g.spoken.some((s) => s.text === 'Curl, set 1: was it 10 reps?'), g.all());
+  await g.say('yes');
+  await g.wait(2);
+  assert.deepEqual(fixed, [[6, 10]]);
 });
 
 test('Q: Which numbers can I press? The near ones first, and never none', () => {

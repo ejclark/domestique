@@ -138,7 +138,17 @@ let vm = null;
 const voice = createBuddyVoice({ onHealth: (h) => voiceNote(h) });
 const buddy = setupBuddy({ storage: phone, voice, wanted: () => store.data.buddy });
 
-const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => { drawPick(); if (r?.lift) keepLift(store, liftRows, r.lift); } });
+const watch = setupWatch({ storage: phone, store, hosts: [$('watch-sum'), $('watch-pick')], onSaved: (r) => {
+  drawPick();
+  if (!r?.lift) return;
+  keepLift(store, liftRows, r.lift);
+  const d = loadDone();
+  if (d?.ending?.at !== r.lift.at) return;
+  Object.assign(d.ending, { log: r.log, after: r.after }); // the page that shows this workout goes on from the watch's numbers, or the next set put right on it would bring the old ones back
+  watchTook(r);
+} });
+/** The workout on the finish page has other numbers now (showDone). */
+let watchTook: (r: ReturnType<typeof saveSet>) => void = () => {};
 
 
 const canOpen = () => !run;
@@ -2050,7 +2060,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   const bye = () => { const o = left(); return o ? restWords(o, Date.now()).say : goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())); }, upNext = !demo && sum.setsDone ? bye() : '';
   const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(first, rates ? { hurt: () => lateHurt(), not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet, log: finish.log, look: finish.look } : null, upNext ? bye : null); // how hard it was, then the goodbye; it stays on a little for what should change next time
+  if (run.buddy) buddy.finished(first, rates ? { hurt: () => lateHurt(), not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet, log: finish.log, look: finish.look, lift: finish.lift } : null, upNext ? bye : null); // how hard it was, then the goodbye; it stays on a little for what should change next time
   else speaker.say([first, upNext].filter(Boolean).join(' '), PRIORITY.step);
   buddy.drawReport();
   run = null;
@@ -2106,7 +2116,12 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   $('summary').hidden = false;
   const ending = d.ending ?? null;
   /** A set put right on this page, one that never got its count or one that got the wrong one: the weights for next time follow it, and a refresh shows it so. */
-  const fix = (i, reps) => newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps)));
+  const fix = (i, reps) => {
+    const done = newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps)));
+    watch.recount();
+    return done;
+  };
+  watchTook = (r) => void (d.ending === ending && shown(r));
   lateHurt = () => void (ending && !ending.sore && shown(saveHurt(store, ending)));
   const shown = (done: ReturnType<typeof saveSet>) => {
     if (!done) return null;

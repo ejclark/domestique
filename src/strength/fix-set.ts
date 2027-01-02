@@ -16,7 +16,7 @@ import { shortName } from './buddy-words.ts';
 const MOST = 50;
 const NTH = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6 };
 /** What may stand round the lift, the set and the number. Not "a": "the squats were a nine" says how hard they were. */
-const SMALL = new Set('the my that this it its on of for in at from with no oh uh um so well ok okay yeah and but actually sorry wait i we only just really did do got had have was were is be been should not instead then reps rep count counted number make change fix correct put to said says wrong right real all one s'.split(' '));
+const SMALL = new Set('the my that this it its on of for in at from with no oh uh um so well ok okay yeah and but actually sorry wait i we only just really did do got had have was were is be been should not instead then reps rep count counted number make change changed fix correct put to said say says wrong right real all one s think guess believe can could you please bicep tricep biceps triceps actual are am maybe probably of counted wrote coach set'.split(' '));
 /** Words that say the same lift, as they are spoken and written down. */
 const SAME = [[/\b(?:r d l|r d ls|rdls?|romanian deadlifts?|romanians?)\b/g, 'hinge'], [/\b(?:press(?:es)?)\b/g, 'press'], [/\b(?:one|1|single) (leg|arm)(?:ged|ed)?\b/g, 'single $1'], [/\bcalves\b/g, 'calf'], [/\bdumb ?bells?\b/g, 'dumbbell']];
 /** One way of writing it: singular, and one name for one thing. */
@@ -25,7 +25,7 @@ const plain = (text: string) => SAME.reduce((t, [from, to]) => t.replace(from as
 const wordsOf = (ex: string) => [EXERCISES[ex].name.replace(/\(.*\)/, ''), shortName({ ex, name: EXERCISES[ex].name })].map((n) => plain(n).split(' '));
 
 type Row = {kind: string, ex: string, set: number, reps: number};
-type Fix = {i: number, reps: number}|{ex: string, reps: number}|{how: true};
+type Fix = {i: number, reps: number, ask?: boolean}|{ex: string, reps: number}|{how: true};
 
 /** Words of a name that tell no lift by themselves. */
 const LOOSE = new Set(['dumbbell', 'single', 'leg', 'arm', 'bar', 'ez', 'band', 'standing', 'seated', 'body', 'up', 'of']);
@@ -37,31 +37,51 @@ function liftsIn(words: string[], all: string[]) {
   return { lifts: [...new Set(of.map((h) => h.ex))], used: new Set(of.flatMap((h) => h.used)) };
 }
 
-/**
- * @param log the workout's rows, in their order
- * @returns i, reps: that set was this many; ex, reps: a set of that lift was, and nobody has said which; how: something is wrong and the set or the number is missing; null: about something else
- */
-export function fixIn(text: string, log: Row[]): Fix|null {
-  const t = digits(plain(text)), rows = log.map((r, i) => ({ ...r, i })).filter((r) => r.kind === 'work');
-  if (!rows.length || /\b(pound|lb|kilo|minute|second[^ ]* rest|next time|next week|why|what|when|how|if)\b/.test(t)) return null;
-  let rest = ` ${t} `, set: number|'last'|null = null;
+/** What a line says: the set, what was written down and what it was, and the words that are left. */
+function partsOf(text: string) {
+  let rest = ` ${digits(plain(text))} `;
+  const out: {set: number|'last'|null, was: number|null, to: number|null} = { set: null, was: null, to: null };
   const take = (r: RegExp, does: (m: RegExpExecArray) => void) => { const m = r.exec(rest); if (m) { does(m); rest = rest.replace(m[0], ' '); } };
-  take(/ (?:set (?:number )?([1-9])|(first|second|third|fourth|fifth|sixth|last|final)(?: work(?:ing)?)? set) /, (m) => { set = m[1] ? Number(m[1]) : NTH[m[2]] ?? 'last'; });
-  let was: number|null = null;
-  take(/ (?:not|instead of|rather than)(?: (?:the|like))? (\d{1,2}) /, (m) => { was = Number(m[1]); });
-  let words = rest.trim().split(' ').filter(Boolean);
-  const { lifts, used } = liftsIn(words, [...new Set(rows.map((r) => r.ex))]);
-  words = words.filter((w) => !used.has(w));
-  const said = words.filter((w) => /^\d+$/.test(w)).map(Number);
-  if (words.some((w) => !/^\d+$/.test(w) && !SMALL.has(w))) return null; // a word nobody here knows: a remark
-  if ((!said.length || (said[0] === 1 && !lifts.length)) && was === null && /\b(wrong|fix|correct|change)\b/.test(t) && /\b(rep|count|number|set)\b/.test(t)) return { how: true };
-  if (said.length !== 1 || said[0] < 1 || said[0] > MOST || (!lifts.length && set === null && was === null)) return null;
+  take(/ (?:(?:you|it|that|the app|coach) )?(?:counted|count|says|said|say|wrote|put|heard|has) (?:down )?(\d{1,2})(?: rep)?(?: and| but)? (?:it|i|that)(?: really| actually)? (?:was|did|got)(?: only)? (\d{1,2}) /, (m) => { [out.was, out.to] = [Number(m[1]), Number(m[2])]; });
+  take(/ from (?:a )?(\d{1,2}) (?:down |up )?to (?:a )?(\d{1,2}) /, (m) => { [out.was, out.to] = [Number(m[1]), Number(m[2])]; });
+  take(/ (?:not|instead of|rather than)(?: (?:the|like))? (\d{1,2}) /, (m) => { out.was ??= Number(m[1]); });
+  take(/ set (?:number )?([1-9]) /, (m) => { out.set = Number(m[1]); });
+  if (out.set === null) take(/ (?:(first|second|third|fourth|fifth|sixth|last|final)|([1-6])(?:st|nd|rd|th))(?= .*\bset\b) /, (m) => { out.set = NTH[m[1]] ?? (m[2] ? Number(m[2]) : 'last'); });
+  return { ...out, rest: rest.replace(/ (?:set|working|work) /g, ' ').trim().split(' ').filter(Boolean) };
+}
+
+/** A count further off than this is asked about first, and so is one of "the last set", which people also say of how hard it was (our own number). */
+const FAR = 5;
+/** Over this many it is taken for a count only with "reps": "the bench was 45" is pounds. */
+const PLAIN_MOST = 30;
+
+/** Which of the sets it can be about. */
+function among(rows: (Row & {i: number})[], { set, was }: {set: number|'last'|null, was: number|null}, lifts: string[], within: string|null) {
   let of = rows.filter((r) => !lifts.length || lifts.includes(r.ex));
   if (set === 'last') of = of.slice(-1);
   else if (set !== null) of = of.filter((r) => r.set === set);
   if (was !== null) of = of.filter((r) => r.reps === was);
-  if (of.length === 1) return { i: of[0].i, reps: said[0] };
-  return of.length && new Set(of.map((r) => r.ex)).size === 1 ? { ex: of[0].ex, reps: said[0] } : { how: true };
+  const here = !lifts.length && of.length > 1 && within ? of.filter((r) => r.ex === within) : [];
+  return here.length ? here : of;
+}
+
+/**
+ * @param log the workout's rows, in their order @param within the lift whose sets they have before them: "set two was seven" is about that one
+ * @returns i, reps: that set was this many, and ask: it may have been meant another way; ex, reps: a set of that lift was, and nobody has said which; how: something is wrong and the set or the number is missing; null: about something else
+ */
+export function fixIn(text: string, log: Row[], within: string|null = null): Fix|null {
+  const t = digits(plain(text)), rows = log.map((r, i) => ({ ...r, i })).filter((r) => r.kind === 'work'), reps = /\brep\b/.test(t);
+  if (!rows.length || /\b(pound|lb|kilo|minute|second[^ ]* rest|next time|next week|why|what|when|how|if|left|more)\b/.test(t)) return null;
+  const said = partsOf(text), { set, was } = said, { lifts, used } = liftsIn(said.rest, [...new Set(rows.map((r) => r.ex))]);
+  const words = said.rest.filter((w) => !used.has(w)), counts = said.to !== null ? [said.to] : words.filter((w) => /^\d+$/.test(w)).map(Number), odd = words.filter((w) => !/^\d+$/.test(w) && !SMALL.has(w));
+  const names = lifts.length > 0 || set !== null || was !== null;
+  if (!odd.length && was === null && !lifts.length && /\b(wrong|fix|correct|change|off)\b/.test(t) && /\b(rep|count|number|set)\b/.test(t) && (!counts.length || (counts[0] === 1 && set === null))) return { how: true };
+  if (odd.length > 1 || (odd.length && !(lifts.length && typeof set === 'number')) || counts.length !== 1 || !names) return null; // more than one word nobody here knows: a remark
+  const [n] = counts;
+  if (n < 1 || n > (reps ? MOST : PLAIN_MOST)) return null;
+  const of = among(rows, said, lifts, within);
+  if (of.length === 1) return { i: of[0].i, reps: n, ...((odd.length > 0 || (set === 'last' && !lifts.length && was === null) || (was === null && Math.abs(of[0].reps - n) > FAR)) && { ask: true }) };
+  return of.length && new Set(of.map((r) => r.ex)).size === 1 ? { ex: of[0].ex, reps: n } : { how: true };
 }
 
 /** Which one, just asked: "the second", "set two", "two", "the last one". @param rows that lift's sets @returns its place in the log, or null */
