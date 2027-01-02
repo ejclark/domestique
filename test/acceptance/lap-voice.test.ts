@@ -28,7 +28,7 @@ test('"Can I just say it?" plain ways to ask for laps are read as miles, minutes
     ['turn auto lap off', { rule: OFF }], ['turn off laps', { rule: OFF }], ['stop auto laps', { rule: OFF }],
     ['lap every ten', { ask: 'unit', every: 10 }], ['change my lap setting', { ask: 'amount' }], ['lap every 500 miles', { ask: 'range' }],
     ['lap every five kilometers', { ask: 'metric' }], ['lap every 5k', null], ["what's my lap setting", { tell: true }], ['how often do laps happen', { tell: true }],
-  ]) assert.deepEqual(lapWords(said), want, said);
+  ] as const) assert.deepEqual(lapWords(said), want, said);
 });
 
 test('"Will a class change my laps?" talk of laps, numbers and minutes that asks for nothing changes nothing', () => {
@@ -45,7 +45,7 @@ test('"Will a class change my laps?" talk of laps, numbers and minutes that asks
 });
 
 test('numbers said or written come out the same; two numbers are no number', () => {
-  for (const [t, n] of [['ten', 10], ['twenty five', 25], ['1.5', 1.5], ['two point five', 2.5], ['one and a half miles', 1.5], ['ninety', 90], ['thirty', 30], ['forty five', 45], ['fifty', 50], ['sixty', 60], ['five or six', null], ['none', null]]) assert.equal(numberIn(plain(t)), n, t);
+  for (const [t, n] of [['ten', 10], ['twenty five', 25], ['1.5', 1.5], ['two point five', 2.5], ['one and a half miles', 1.5], ['ninety', 90], ['thirty', 30], ['forty five', 45], ['fifty', 50], ['sixty', 60], ['five or six', null], ['none', null]] as const) assert.equal(numberIn(plain(t)), n, t);
 });
 
 test('the rule keeps within limits, both edges, and what was saved before still reads', () => {
@@ -53,7 +53,7 @@ test('the rule keeps within limits, both edges, and what was saved before still 
   assert.deepEqual([lapRule(1, 'min').every, lapRule(0.9, 'min'), lapRule(180, 'min').every, lapRule(181, 'min'), lapRule(5, 'km')], [1, null, 180, null, null]);
   const m = new Map(); const storage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
   assert.deepEqual(loadRule(storage), DEFAULT_RULE);
-  for (const [kept, rule] of [['10', { every: 10, unit: 'mi' }], ['0', OFF], ['junk', DEFAULT_RULE], ['-3', DEFAULT_RULE], ['999min', DEFAULT_RULE]]) {
+  for (const [kept, rule] of [['10', { every: 10, unit: 'mi' }], ['0', OFF], ['junk', DEFAULT_RULE], ['-3', DEFAULT_RULE], ['999min', DEFAULT_RULE]] as const) {
     m.set(AUTO_LAP_KEY, kept);
     assert.deepEqual(loadRule(storage), rule, kept);
   }

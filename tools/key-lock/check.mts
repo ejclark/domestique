@@ -36,10 +36,10 @@ const DEFAULT_BANK = fileURLToPath(new URL('../../test/ux/tasks.json', import.me
 const UNITS = [
   [/^(w|watts?)$/i, 'W'], [/^bpm$/i, 'bpm'], [/^rpm$/i, 'rpm'], [/^%$/, '%'],
   [/^(s|secs?|seconds?)$/i, 's'], [/^(mins?|minutes?)$/i, 'min'], [/^(h|hrs?|hours?)$/i, 'h'], [/^kj$/i, 'kJ'],
-];
+] as const;
 const TO_SEC = { s: 1, min: 60, h: 3600 };
 // A label before a bare number says its unit ("heart rate 163 to 189" is bpm).
-const CUES = [[/\b(heart rate|hr|bpm)\b/gi, 'bpm'], [/\b(power|ftp|watts)\b/gi, 'W'], [/\b(cadence|rpm)\b/gi, 'rpm']];
+const CUES = [[/\b(heart rate|hr|bpm)\b/gi, 'bpm'], [/\b(power|ftp|watts)\b/gi, 'W'], [/\b(cadence|rpm)\b/gi, 'rpm']] as const;
 const NUM = /(?<![\w.:])(\d+:\d{2}(?::\d{2})?|\d+(?:\.\d+)?)(?:\s?(%|w\b|watts?\b|bpm\b|rpm\b|s\b|secs?\b|seconds?\b|mins?\b|minutes?\b|h\b|hrs?\b|hours?\b|kj\b))?/gi;
 
 const unitOf = (u) => (u ? UNITS.find(([re]) => re.test(u))?.[1] ?? null : null);

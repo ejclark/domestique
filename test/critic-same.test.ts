@@ -28,7 +28,7 @@ const walkOf = async ({ root, page }) => {
 /** A repository with that page on main, read once. */
 async function repo() {
   const root = mkdtempSync(join(tmpdir(), 'same-test-'));
-  const put = (files) => { for (const [f, t] of Object.entries(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); } };
+  const put = (files) => { for (const [f, t] of Object.entries<string>(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); } };
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const commit = (m) => { git('add', '-A'); git('commit', '-qm', m); };
   /** The critics read the page as it stands: what `record` writes. */

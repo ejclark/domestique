@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { pauseButton, startStopButton, PAUSE_HELD_MS } from '../../src/ride-bar.ts';
 import { ASK_MS, HOLD_MS } from '../../src/kit/hold/end.ts';
 import { SLIP_PX } from '../../src/kit/hold/press.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** Time goes by a little at a time, as it does: one big jump is a page that was busy (stop-hold.test.ts). */
 const wait = (t, ms) => { for (let left = ms; left > 0; left -= 50) t.mock.timers.tick(Math.min(left, 50)); };
@@ -16,7 +17,7 @@ const BOX = { left: 100, right: 290, top: 700, bottom: 776 };
 /** A button that takes events like the page's own: at the middle of its box, from a finger, unless said otherwise. */
 const fakeBtn = () => {
   const on: Loose = {};
-  return { dataset: {}, addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
+  return { dataset: {} as Record<string, string>, addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
     fire(ev, e = {}) {
       const event = { pointerId: 1, pointerType: 'touch', clientX: 195, clientY: 738, prevented: false, preventDefault() { this.prevented = true; }, ...e };
       for (const fn of on[ev] ?? []) fn(event);
@@ -36,8 +37,8 @@ const bar = (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
   const s = { riding: true, paused: false, starts: 0, stops: 0, toggles: 0, asks: [] };
   const pause = fakeBtn(); const stop = fakeBtn();
-  pauseButton(pause, { isRiding: () => s.riding, onToggle: () => { s.paused = !s.paused; s.toggles += 1; } });
-  startStopButton(stop, { isRiding: () => s.riding, onStart: () => { s.starts += 1; s.riding = true; }, onStop: () => { s.stops += 1; s.riding = false; }, onAsk: (a) => s.asks.push(a) });
+  pauseButton(madeUp(pause), { isRiding: () => s.riding, onToggle: () => { s.paused = !s.paused; s.toggles += 1; } });
+  startStopButton(madeUp(stop), { isRiding: () => s.riding, onStart: () => { s.starts += 1; s.riding = true; }, onStop: () => { s.stops += 1; s.riding = false; }, onAsk: (a) => s.asks.push(a) });
   return { s, pause, stop };
 };
 
@@ -78,7 +79,7 @@ test('Q4 a small roll keeps the press; a slide well off lets go, and a slide ont
 
 test('Q4b the slide lets go past every edge, and at SLIP_PX exactly it still holds', (t) => {
   const { s, stop } = bar(t);
-  const edges = [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]];
+  const edges = [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]] as const;
   for (const [axis, edge, way] of edges) {
     for (const [past, stops] of [[0, 1], [1, 0]]) {
       s.riding = true; s.stops = 0;

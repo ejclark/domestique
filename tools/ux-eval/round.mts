@@ -221,7 +221,7 @@ export function checkOut(out: string, root: string = ROOT, ignored: (p: string) 
 const gitIgnored = (p) => { try { execFileSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
 
 /** prep: render every part and write spawn.json. Returns the spawn object. */
-export function prep(o, io = {}) {
+export function prep(o, io: { changes?: typeof changedTasks } = {}) {
   const round = Number(o.round);
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
@@ -302,7 +302,7 @@ export function explicitBanks({ date, commit, blind, independence = null }): Rec
  * part's agents and panel size and the round's independence record.
  * @returns what it did, one line each
  */
-export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }: {date: string, commit: string, round: any, blind: Array<{part: string, rows: Loose[], agents?: number, panel?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|Loose|null, independence?: Loose|null}, io: {csv?: string, costFile?: string, fold?: () => string} = {}): string[] {
+export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }: {date: string, commit: string, round: number|string, blind: Array<{part: string, rows: Loose[], agents?: number, panel?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|Loose|null, independence?: Loose|null}, io: {csv?: string, costFile?: string, fold?: () => string} = {}): string[] {
   const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
   const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
   const fold = io.fold ?? ((ex) => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mts'), '--explicit', JSON.stringify(ex)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
@@ -322,7 +322,7 @@ export function logRound({ date, commit, round, blind, cost, tokens = null, inde
 }
 
 /** report: join, grade, write report.md and findings-draft.jsonl; with --log, log. */
-export function report(o, io = {}) {
+export function report(o, io: { csv?: string, costFile?: string, findings?: string, fold?: (e?: object) => string } = {}) {
   if (!o.out) throw new Error('report needs --out <dir> (the folder prep wrote spawn.json to)');
   const out = resolve(o.out);
   const spawn = JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8'));

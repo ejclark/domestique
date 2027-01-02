@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ICU_KEY, authHeader, loadIcu, saveIcu, forgetIcu, maskKey, parseAthlete, parseCurve, ftpSince, readIcu } from '../src/icu.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m }; };
 
@@ -60,7 +61,7 @@ test('reading calls only intervals.icu, with the key in the Authorization header
     if (url.includes('/activities')) return { ok: true, status: 200, json: async () => [{ start_date_local: '2026-11-20T07:00:00', icu_ftp: 212 }] };
     return { ok: true, status: 200, json: async () => ({ sportSettings: [{ types: ['Ride'], ftp: 212, lthr: 172 }] }) };
   };
-  const r = await readIcu({ athlete: '0', key: 'secret123' }, { fetchFn, now: Date.UTC(2026, 11, 19) });
+  const r = await readIcu({ athlete: '0', key: 'secret123' }, madeUp({ fetchFn, now: Date.UTC(2026, 11, 19) }));
   assert.equal(r.ok, true);
   assert.deepEqual({ ftp: r.ftp, lthr: r.lthr, ftpSince: r.ftpSince }, { ftp: 212, lthr: 172, ftpSince: '2026-11-20' });
   assert.deepEqual(r.curve.bests, [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }]);
@@ -83,7 +84,7 @@ test('failures say what happened in plain words, and never repeat the key', asyn
 test('details: zero values are no value, the window is the last 365 days, an empty athlete is 0, 403 is a refused key', async () => {
   assert.deepEqual(parseAthlete({ sportSettings: [{ types: ['Ride'], ftp: 0, lthr: -1 }] }), { ftp: null, lthr: null });
   assert.deepEqual(parseCurve({ list: [{ secs: [10, 60], values: [0, 1] }] }).bests, [{ sec: 60, w: 1 }]);
-  assert.equal(ftpSince([{ icu_ftp: 212 }, { start_date_local: '2026-12-01T07:00:00' }], 212), null); // rides missing either field are skipped
+  assert.equal(ftpSince([madeUp({ icu_ftp: 212 }), { start_date_local: '2026-12-01T07:00:00' }], 212), null); // rides missing either field are skipped
   const urls = [];
   const ok = (body) => ({ ok: true, status: 200, json: async () => body });
   const fetchFn = async (url) => {
@@ -92,7 +93,7 @@ test('details: zero values are no value, the window is the last 365 days, an emp
     if (url.includes('/activities')) return ok([{ start_date_local: '2026-11-20T07:00:00', icu_ftp: 212 }, { start_date_local: '2026-12-10T07:00:00', icu_ftp: 212 }]);
     return ok({ sportSettings: [{ types: ['VirtualRide'], ftp: 212 }] });
   };
-  const r = await readIcu({ athlete: '', key: 'k' }, { fetchFn, now: Date.UTC(2026, 11, 19, 12) });
+  const r = await readIcu({ athlete: '', key: 'k' }, madeUp({ fetchFn, now: Date.UTC(2026, 11, 19, 12) }));
   assert.ok(urls.every((u) => u.startsWith('https://intervals.icu/api/v1/athlete/0')));
   assert.ok(urls.some((u) => u.endsWith('/activities?oldest=2025-12-19&newest=2026-12-19')), urls.join(' '));
   assert.equal(r.ftpSince, '2026-11-20');
@@ -102,18 +103,18 @@ test('details: zero values are no value, the window is the last 365 days, an emp
   const none = await readIcu({ athlete: 'i9', key: 'k' }, { fetchFn: async (url) => (url.includes('/activities') ? ok([]) : url.includes('/power') ? ok({}) : ok({ sportSettings: [{ types: ['Ride'], ftp: 212 }] })), now: 0 });
   assert.equal(none.ftpAtLeast, false);
   assert.equal(none.ftpSince, null);
-  const refused = await readIcu({ athlete: '0', key: 'k' }, { fetchFn: async () => ({ ok: false, status: 403, json: async () => ({}) }), now: 0 });
+  const refused = await readIcu({ athlete: '0', key: 'k' }, madeUp({ fetchFn: async () => ({ ok: false, status: 403, json: async () => ({}) }), now: 0 }));
   assert.match(refused.error, /turned the key down/);
 });
 
 test('the Settings line: since at least, no FTP there, no curve yet, and the same FTP as here', async () => {
   const { icuText } = await import('../src/icu.ts');
-  assert.equal(icuText({ ok: true, ftp: 212, lthr: null, ftpSince: '2026-06-22', ftpAtLeast: true, curve: { bests: [{ sec: 3600, w: 195 }] } }, 212),
+  assert.equal(icuText(madeUp({ ok: true, ftp: 212, lthr: null, ftpSince: '2026-06-22', ftpAtLeast: true, curve: { bests: [{ sec: 3600, w: 195 }] } }), 212),
     'intervals.icu: FTP 212 W since at least Jun 22. Best hour in 6 weeks 195 W.');
-  assert.equal(icuText({ ok: true, ftp: null, lthr: 172, curve: { bests: [] } }, 200), 'intervals.icu: threshold heart rate 172 bpm. No power curve for the last 6 weeks yet.');
-  assert.equal(icuText({ ok: true, ftp: null, lthr: null, curve: { bests: [] } }, 200), 'intervals.icu: no cycling FTP set there yet. No power curve for the last 6 weeks yet.');
-  assert.equal(icuText({ ok: true, ftp: 212, ftpSince: null, curve: { bests: [{ sec: 1200, w: 215 }] } }, 0), 'intervals.icu: FTP 212 W. Best 20 min in 6 weeks 215 W.');
-  assert.equal(icuText({ ok: false, error: 'x' }, 200), 'x');
+  assert.equal(icuText(madeUp({ ok: true, ftp: null, lthr: 172, curve: { bests: [] } }), 200), 'intervals.icu: threshold heart rate 172 bpm. No power curve for the last 6 weeks yet.');
+  assert.equal(icuText(madeUp({ ok: true, ftp: null, lthr: null, curve: { bests: [] } }), 200), 'intervals.icu: no cycling FTP set there yet. No power curve for the last 6 weeks yet.');
+  assert.equal(icuText(madeUp({ ok: true, ftp: 212, ftpSince: null, curve: { bests: [{ sec: 1200, w: 215 }] } }), 0), 'intervals.icu: FTP 212 W. Best 20 min in 6 weeks 215 W.');
+  assert.equal(icuText(madeUp({ ok: false, error: 'x' }), 200), 'x');
 });
 
 test('an empty 6-week curve falls back to the last year, and a refused fallback leaves it empty', async () => {

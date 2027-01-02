@@ -35,7 +35,7 @@ const CALM = ['reload', 'endload', 'pause', 'offline', 'claude', 'mishear', 'mus
 /** Lengths shortened, so a few minutes hold several step changes. Targets, rules and words stay the app's own. */
 const SHORTER = [
   [/sec: 600/g, 'sec: 50'], ['intervals(2, 720, 300)', 'intervals(2, 110, 50)'], ['intervals(3, 480, 240)', 'intervals(3, 90, 45)'], ['intervals(5, 180, 180)', 'intervals(5, 60, 45)'],
-];
+] as const;
 
 /** The site as it is, copied aside with short workouts. @returns a folder */
 export function shortSite(root: string = ROOT): string {

@@ -73,7 +73,7 @@ const HOLD = 0.5;
 /**
  * @param v count.ts view() @returns land: how far the ring has closed on the spot, 0..1; power: 1 lit .. 0 gone
  */
-export function cueNow(step: Loose, v: {state: string, reps?: number, at: number}|null, tempo: {down: number, up: number}, { level = 1, starts = 'top', begin = 2 }: {level?: number, starts?: string, begin?: number} = {}): {cue: Loose, land: number, power: number}|null {
+export function cueNow(step: Loose, v: {state: string, reps?: number, at: number; n?: number}|null, tempo: {down: number, up: number}, { level = 1, starts = 'top', begin = 2 }: {level?: number, starts?: string, begin?: number} = {}): {cue: Loose, land: number, power: number}|null {
   const cue = setCueOf(step);
   if (!cue || v?.state !== 'follow') return null;
   // a lift that starts with the pull is at its far end after one second: there the words come up in the stop before the rep, once the number has been read

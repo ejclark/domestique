@@ -48,6 +48,21 @@ function missedOf(goes: Saved[], plan: Item[]): Item[] {
     return left > 0 ? [{ ...it, sets: left }] : [];
   });
 }
+/** What tires a lift before it is its turn: one for the same muscle right before or after it, or a small one for that muscle anywhere before a big one. */
+function tired(items: Item[]): number {
+  const big = (it: Item) => EXERCISES[it.ex].kind === 'compound';
+  return items.reduce((n, it, k) => n + Number(k > 0 && sameMuscle(items[k - 1].ex, it.ex)) + items.slice(0, k).filter((x) => big(it) && !big(x) && sameMuscle(x.ex, it.ex)).length, 0);
+}
+/**
+ * The lifts that came over, each in the place where the fewest lifts are tired before their turn; of two such places the earlier one for a big lift, the later one
+ * for a small one. The plan's own lifts stay in their order and the first one stays first. @param long the workout gets no longer than this, minutes
+ */
+function placed(kept: Item[], into: Item[], minutes: (items: Item[]) => number, long: number): Item[] {
+  const places = into.reduce((lists, it) => lists.flatMap((l) => l.map((_, k) => l.toSpliced(k + 1, 0, it))), [kept]);
+  const late = (items: Item[]) => into.reduce((n, it) => n + items.indexOf(it) * (EXERCISES[it.ex].kind === 'compound' ? 1 : -0.1), 0);
+  const ranked = places.map((items) => ({ items, tired: tired(items), late: late(items) })).sort((a, b) => a.tired - b.tired || a.late - b.late);
+  return ranked.find((p) => minutes(p.items) <= long)?.items ?? [...kept, ...into];
+}
 /** None, each one, each two of them. */
 const upTo2 = <T>(list: T[]): T[][] => [[], ...list.map((x) => [x]), ...list.flatMap((x, k) => list.slice(k + 1).map((y) => [x, y]))].filter((l) => l.length <= MOST);
 
@@ -90,7 +105,7 @@ function traded(workout: Workout, missed: Item[], week: Saved[], plan: (id: stri
     const items = [...workout.items.filter((it) => !out.includes(it)), ...into], score = lack(items) + WORTH * (into.length + out.length);
     if (score < best.score - 1e-9 && minutes(items) <= long + 1 && fits(items)) best = { score, items, into, out };
   }
-  return best.into.length ? best : null;
+  return best.into.length ? { ...best, items: placed(workout.items.filter((it) => !best.out.includes(it)), best.into, minutes, long + 1) } : null;
 }
 
 /** The workout whose missed lifts went into another one, by its time. */

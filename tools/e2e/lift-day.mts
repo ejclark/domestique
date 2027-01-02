@@ -62,6 +62,7 @@ const FINGER = `[...document.querySelectorAll('#pick button, #pick .st-wd')].fil
 
 export const liftDayScenario = {
   name: 'every day of Lifting: workout, rest, done, missed, half done and another day, at every size',
+  apart: 'long', // one of the five longest (lift-mic.mts): it took that place from the lifting screens (Jan 1, night)
   long: true,
   async run(p, base: string) {
     const bad: string[] = [], words: Record<string, number> = {}; let looked = 0;

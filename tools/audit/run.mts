@@ -121,7 +121,7 @@ export function audit() {
   const zt = zoneTokens(th);
   for (const mode of ['night', 'day']) {
     const jobs = [...(mode === 'night' ? zt.night : zt.day).map(([z, c]) => [`Z${z}`, c]), ['power', tk(mode, 'power')], ['heart rate', tk(mode, 'hr')]];
-    const pairs = jobs.flatMap(([j, c]) => ['ok', 'warn', 'bad', 'accent'].map((st) => [`${j}↔${st}`, c && tk(mode, st) ? deltaE(c, tk(mode, st)) : 0]));
+    const pairs = jobs.flatMap(([j, c]) => ['ok', 'warn', 'bad', 'accent'].map((st) => [`${j}↔${st}`, c && tk(mode, st) ? deltaE(c, tk(mode, st)) : 0] as const));
     const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0];
     rows.push({ persona: mode, what: 'zone and metric colours stay off the status colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: worst >= 20, sev: 3, where: 'theme.css' });
   }

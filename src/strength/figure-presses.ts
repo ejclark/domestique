@@ -35,7 +35,7 @@
 import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, worn, FLOOR, THICK } from './figure.ts';
 import { fromAbove } from './figure-views.ts';
 import { gear, unmarked } from './rig.ts';
-import type { Mark } from './figure.ts';
+import type { Mark, Pose } from './figure.ts';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
 export function delts(j, c = 'lime') {
@@ -105,8 +105,8 @@ export function overShoulder(pose, reach = 54.7) {
  * straight up over the shoulders, 1 the bottom), solved in depth (figure.ts
  * openArm) from the lift's numbers. depth: how far off the far side is drawn.
  * */
-export function pressed(pose: Loose, k: number, how: { open: number, dip: number, top?: number[] }, depth = [4, -2]) {
-  const arms = (nudge) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
+export function pressed(pose: Pose, k: number, how: { open: number, dip: number, top?: number[] }, depth = [4, -2]) {
+  const arms = (nudge: number[]) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
   const p = { ...pose, arms: { near: arms([0, 0]), far: arms(depth) } };
   const j = joints(p);
   for (const s of ['near', 'far']) p.arms[s].wrist = j[s].wrist;

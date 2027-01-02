@@ -77,7 +77,7 @@ test('Q4 nothing is wrong: do I hear what I always heard?', () => {
 });
 
 test('Q4 I made it harder, and then my power came back: is it the range on my screen?', () => {
-  for (const [mode, says] of [['power', (c) => `${c.low} to ${c.high} watts`], ['hr', (c) => `under ${c.high} beats`]]) {
+  for (const [mode, says] of [['power', (c) => `${c.low} to ${c.high} watts`], ['hr', (c) => `under ${c.high} beats`]] as const) {
     const { workout } = ridden({ mode, gone: () => false, sec: 700 });
     const { coach } = workout;
     coach.nudge(1, 700000); // the screen draws the coach's own range

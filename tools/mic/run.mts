@@ -116,7 +116,7 @@ function record(plan, dir) {
   }
   const n = at + RATE * 8, mix = new Float32Array(n), gym = Number(opt('--gym', '0')), rnd = dice(5);
   if (gym) for (let k = 0, s = 2; s * RATE < n; s += 1.5 + rnd() * 3) {
-    const what = ['breath', 'grunt', 'breath', 'clank'][(k += 1) % 4];
+    const what = (['breath', 'grunt', 'breath', 'clank'] as const)[(k += 1) % 4];
     if (said.some((l) => s < l.to + 0.2 && s + 1.6 > l.from - 0.2)) continue; // never over his words: then a line lost could be the noise's doing
     effort(what, rnd).forEach((v, i) => { if (s * RATE + i < n) mix[Math.round(s * RATE) + i] += v * gym; });
   }

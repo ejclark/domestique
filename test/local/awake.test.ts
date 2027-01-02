@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keepAwake } from '../../tools/local/awake.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -83,6 +84,6 @@ test('Q: And on a machine without it?', async () => {
   assert.equal(keepAwake({ platform: 'linux', run: (...a) => started.push(a) }), null);
   assert.deepEqual(started, []);
   assert.equal(keepAwake({ platform: 'darwin', run: () => { throw new Error('not allowed'); } }), null, 'refused at once');
-  const p = keepAwake({ platform: 'darwin', run: (_, a, o) => spawn('/nowhere/caffeinate', a, o) }); // missing: nothing falls over
+  const p = keepAwake({ platform: 'darwin', run: madeUp((_, a, o) => spawn('/nowhere/caffeinate', a, o)) }); // missing: nothing falls over
   await new Promise((ok) => { p.on('error', ok); });
 });

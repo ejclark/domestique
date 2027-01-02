@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makePacket, readPacket, createRoom, rows, together, STALE_MS, GONE_MS, MAX_RIDERS } from '../src/duo.ts';
 import { rowHtml } from '../tools/ux-eval/group-panel.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const anchors = { power: 200, hr: 180 };
 
@@ -55,8 +56,8 @@ test('Rows put you first, compare by share, and mark a quiet rider as signal los
 
 test('Together names the rider out of your zone and how far', () => {
   const r = (id, zone, you = false) => ({ id, name: id, you, stale: false, zone });
-  assert.equal(together([r('You', 3, true), r('Alex', 1)]).text, 'Alex 2 zones easier');
-  assert.equal(together([r('You', 3, true), r('Alex', 4), r('Pat', 3), r('Sam', 1)]).text, 'Alex 1 zone harder, +1 more');
+  assert.equal(together(madeUp([r('You', 3, true), r('Alex', 1)])).text, 'Alex 2 zones easier');
+  assert.equal(together(madeUp([r('You', 3, true), r('Alex', 4), r('Pat', 3), r('Sam', 1)])).text, 'Alex 1 zone harder, +1 more');
 });
 
 test('A room holds at most six riders', () => {

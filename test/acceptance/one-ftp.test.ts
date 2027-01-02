@@ -17,7 +17,7 @@ function ride(...parts) {
 }
 
 test('a ride from its file and the same ride kept in the app give one FTP', () => {
-  for (const [parts, want] of [[[[60, 195]], 195], [[[20, 240], [45, 120]], 228], [[[10, 100], [20, 200], [40, 190]], 193], [[[20, 200]], 190]]) {
+  for (const [parts, want] of [[[[60, 195]], 195], [[[20, 240], [45, 120]], 228], [[[10, 100], [20, 200], [40, 190]], 193], [[[20, 200]], 190]] as const) {
     const r = ride(...parts);
     assert.equal(baselines(r.file).suggest.ftp, want, JSON.stringify(parts));
     assert.equal(baselineCheck({ ftp: 180, rides: r.kept, now }).ftp.estimate, want, JSON.stringify(parts));

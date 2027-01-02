@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { kept } from '../ci/kept.mts';
+import { comingIn } from '../coach/ratchet.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 type Found = { file: string, line: number, code: string, says: string };
@@ -62,7 +63,7 @@ const strictOf = (dir: string): string[] => (existsSync(join(dir, STRICT)) ? JSO
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const opt = (n: string) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null), t0 = performance.now(), list = opt('--list');
   if (list !== null) { const all = (await complaints(ROOT)).filter((f) => f.file.startsWith(list)); for (const f of all) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`); console.log(`${all.length} open in ${list}`); process.exit(0); }
-  const base = git('merge-base', 'HEAD', opt('--base') ?? 'origin/main');
+  const base = git('merge-base', comingIn(), opt('--base') ?? 'origin/main');
   if (!git('ls-tree', '--name-only', base, 'tsconfig.json')) { console.log(`types: ${base.slice(0, 7)} is from before TypeScript; the count begins here, at ${(await complaints(ROOT)).length} open`); process.exit(0); }
   const dirs: string[] = [];
   /** A version as it was: what the checker says of it, and its holes. */

@@ -40,7 +40,7 @@ async function relay(to) {
     const got = Buffer.from(await a.arrayBuffer());
     res.writeHead(a.status, Object.fromEntries([...a.headers].filter(([k]) => !/^(content-length|transfer-encoding|connection|keep-alive|date)$/.test(k)))).end(got);
   });
-  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
   return Object.assign(r, { url: `http://127.0.0.1:${server.address().port}/`, close: () => { server.closeAllConnections(); server.close(); } });
 }
 const until = async (ok, what, ms = 15000) => {

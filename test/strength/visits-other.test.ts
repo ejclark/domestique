@@ -6,13 +6,14 @@ import { KEY } from '../../src/strength/store.ts';
 import { K } from '../../src/saved-keys.ts';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.ts';
 import { resolveDay } from '../../src/strength/program.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const kept = new Map();
 const later = (result) => { const r = { result }; queueMicrotask(() => r.onsuccess?.()); return r; };
 const shelf = { put: (v) => { kept.set(v.id, structuredClone(v)); return {}; }, get: (id) => ({ result: structuredClone(kept.get(id)) }), getAll: () => ({ result: [...kept.values()].map((v) => structuredClone(v)) }), getAllKeys: () => ({ result: [...kept.keys()] }), delete: (id) => { kept.delete(id); return {}; } };
-globalThis.indexedDB = { open: () => later({ transaction: () => { const tx = { objectStore: () => shelf }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) };
+globalThis.indexedDB = madeUp({ open: () => later({ transaction: () => { const tx = { objectStore: () => shelf }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) });
 globalThis.cancelAnimationFrame = () => {};
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 const MONDAY = new Date(2027, 0, 11, 7, 30).getTime(), H = 3600000;
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: MONDAY });
 const day = resolveDay('easy', { kit: DEFAULT_KIT }), done = resolveDay('easy', { kit: DEFAULT_KIT }).items.slice(0, 2).map((it) => it.ex);

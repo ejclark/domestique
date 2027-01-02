@@ -11,6 +11,7 @@ import { Laps } from '../../src/laps.ts';
 import { DemoRide } from '../../src/demo.ts';
 import { CHECKS } from '../../src/ride-checks.ts';
 import { RideLog } from '../../src/ride-log.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const was = { from: 'aaaaaaa', now: 1000, hushed: true, mic: false };
@@ -53,11 +54,11 @@ const base = 'https://x.test/d/';
 
 test('It is offered only when every file of it is there', async () => {
   const asked = [];
-  assert.equal(await wholeVersion('bbbbbbb', { fetchImpl: site(GOOD, asked), base }), true);
+  assert.equal(await wholeVersion('bbbbbbb', { fetchImpl: madeUp(site(GOOD, asked)), base }), true);
   assert.deepEqual([...asked].sort(), ['/d/ride.html', '/d/ride.html?whole=bbbbbbb', '/d/src/app.js?v=bbbbbbb', '/d/src/b.js?v=bbbbbbb', '/d/src/deep/c.js', '/d/theme.css?v=bbbbbbb'].sort());
   assert.equal(asked.at(-1), '/d/ride.html', 'the page itself last, or no signal halfway would leave a new page with old files');
-  for (const gone of ['/d/theme.css', '/d/src/deep/c.js', '/d/ride.html']) assert.equal(await wholeVersion('bbbbbbb', { fetchImpl: site({ ...GOOD, [gone]: undefined }), base }), false, gone);
-  assert.equal(await wholeVersion('ccccccc', { fetchImpl: site(GOOD), base }), false, 'version.json is ahead of the page');
+  for (const gone of ['/d/theme.css', '/d/src/deep/c.js', '/d/ride.html']) assert.equal(await wholeVersion('bbbbbbb', { fetchImpl: madeUp(site({ ...GOOD, [gone]: undefined })), base }), false, gone);
+  assert.equal(await wholeVersion('ccccccc', { fetchImpl: madeUp(site(GOOD)), base }), false, 'version.json is ahead of the page');
   assert.equal(await wholeVersion('bbbbbbb', { fetchImpl: async () => { throw new TypeError('no signal'); }, base }), false);
 });
 

@@ -138,7 +138,7 @@ export function rideSpec(state: Loose) {
  * The shots to take: one ride per distinct state and theme, each written
  * under every task that uses it.
  * */
-export function shotPlan(tasks: Loose[], themes: string[] = THEMES): Array<{key: string, theme: string, state: Loose, files: string[], tasks: string[]}> {
+export function shotPlan(tasks: Loose[], themes: string[] = THEMES): Array<{key: string, theme: string, state: Loose, files: string[], tasks: string[], screen?: string}> {
   const out = new Map();
   for (const t of tasks) {
     for (const theme of themes) {

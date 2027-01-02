@@ -138,17 +138,17 @@ function movedUp(had: number) {
   return { p, guess: next.find((n) => n.ex === 'rdl').weight, on: () => p.again().on('l4a', 'ez-rdl') };
 }
 
-test('Q: "150 on the bar? That was last spring." Moved up to a lift he once did much heavier, he begins at the worked-out guess, sees what he had, and one pick has it back', () => {
-  const { p, guess, on } = movedUp(150);
-  assert.ok(guess < 150);
-  assert.deepEqual([on().weight, on().guess, p.store.lifts['ez-rdl'].weight], [guess, true, 150], 'never more than the guess, and the old weight is kept');
+test('Q: "145 on the bar? That was last spring." Moved up to a lift he once did much heavier, he begins at the worked-out guess, sees what he had, and one pick has it back', () => {
+  const { p, guess, on } = movedUp(145);
+  assert.ok(guess < 145);
+  assert.deepEqual([on().weight, on().guess, p.store.lifts['ez-rdl'].weight], [guess, true, 145], 'never more than the guess, and the old weight is kept');
   assert.equal(fit('weights', { lifts: p.store.lifts })?.lifts['ez-rdl'].start, guess, 'and his other device is told the same');
   const l = liftLine(on(), DEFAULT_KIT, { markGuess: true });
-  assert.match(l.note, /you had 150 lb/); assert.equal(l.brief, 'you had 150');
+  assert.match(l.note, /you had 145 lb/); assert.equal(l.brief, 'you had 145');
   step(p.aim('l4a', 'ez-rdl')); p.aim('l4a', 'ez-rdl').set(guess); p.aim('l4a', 'ez-rdl').ask?.take();
-  assert.deepEqual([on().weight, on().had], [guess, 150], 'a slip, taken back, costs nothing');
-  p.aim('l4a', 'ez-rdl').set(150); p.aim('l4a', 'ez-rdl').ask?.take();
-  assert.deepEqual([on().weight, on().guess], [150, false], 'his own word goes');
+  assert.deepEqual([on().weight, on().had], [guess, 145], 'a slip, taken back, costs nothing');
+  p.aim('l4a', 'ez-rdl').set(145); p.aim('l4a', 'ez-rdl').ask?.take();
+  assert.deepEqual([on().weight, on().guess], [145, false], 'his own word goes');
 });
 
 test('Q: "I only ever did 40 on the bar." A weight of his own lighter than the guess is where he begins; and once the lift is done, it goes by what was lifted', () => {

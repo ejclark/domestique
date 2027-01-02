@@ -20,6 +20,7 @@ import { whereFor } from '../src/home/where.ts';
 import { takeCard } from '../src/home/signin.ts';
 import { loadBests } from '../src/summary.ts';
 import { home } from '../tools/home/stand-in.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-20T15:00:00Z');
@@ -80,7 +81,7 @@ test('"What did it send?" Only what is on the list: never the coach’s report, 
   assert.doesNotMatch(JSON.stringify(row), /pretend words|private/);
   // and nothing a ride or a lift needs is left behind: a field added there must be put on the list, or kept off it on purpose
   assert.deepEqual(Object.keys(ride()).filter((k) => !TRAVELS.ride.includes(k)), ['talk']);
-  const detail = liftDetail({ items: [] }, {}, { log: [], endedAt: 1, awayMs: 0 });
+  const detail = liftDetail({ items: [] }, {}, madeUp({ log: [], endedAt: 1, awayMs: 0 }));
   assert.deepEqual(Object.keys({ ...lift(1), ...detail }).filter((k) => !TRAVELS.lift.includes(k)), []);
   assert.deepEqual(forTheRoad('ride', { id: 1, talk: [1] }), { id: 1 });
 });
@@ -412,7 +413,7 @@ test('"What does this button delete?" It says account, asks on a screen of its o
 });
 
 test('"Am I still signed in?" Deleted or signed out, the page says so in its title, before it offers Google again', () => {
-  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]]) {
+  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]] as const) {
     const html = page({ me: null, at });
     assert.match(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1], says, at);
     assert.match(html, /signed out/i, at);

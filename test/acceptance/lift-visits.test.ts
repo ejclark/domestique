@@ -20,9 +20,10 @@ import { liftsView, progressView } from '../../src/strength/finish-line.ts';
 import { resultLine } from '../../src/strength/finish/line.ts';
 import { summaryView } from '../../src/strength/render.ts';
 import { summarize } from '../../src/strength/summary.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const H = 3600000, MON = new Date(2027, 0, 11).getTime(), at = MON + 7 * H; // a made-up Monday, 7 AM
-const setsOf = (did) => Object.entries(did).flatMap(([ex, n]) => Array.from({ length: n }, (_, k) => ({ kind: 'work', ex, set: k + 1, reps: 10, weight: 20, rir: 2 })));
+const setsOf = (did) => Object.entries<number>(did).flatMap(([ex, n]) => Array.from({ length: n }, (_, k) => ({ kind: 'work', ex, set: k + 1, reps: 10, weight: 20, rir: 2 })));
 /** One go, as it is saved. */
 const go = (when, dayId, did, more = {}) => {
   const { items, name } = resolveDay(dayId, { kit }), log = setsOf(did);
@@ -89,7 +90,7 @@ test('Q: "Until when is it open?" Until the day is over, at 3 at night; begun in
   for (const [from, until, why] of [
     [on(11, 7), on(12, 3), '7 AM: today'], [on(11, 17, 59), on(12, 3), '5:59 PM: today'], [on(11, 18), on(13, 3), '6 PM: through tomorrow'],
     [on(11, 23, 20), on(13, 3), '11:20 PM: through tomorrow'], [on(12, 1), on(13, 3), '1 AM counts as the evening before'], [on(12, 3), on(13, 3), '3 AM: a new day'],
-  ]) assert.equal(closesAt(from), until, why);
+  ] as const) assert.equal(closesAt(from), until, why);
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(11, 23, 50)), 'through tomorrow');
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 0, 30)), 'through tomorrow', 'half past midnight is the same evening');
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 10)), 'today');
@@ -180,7 +181,7 @@ test('A device with an older version drops whose go it is: the list gets it from
   assert.equal(new StrengthStore(storage, MON).sessions.length, 1);
   const late = b.at + 5000, bytes = await pack(without({ ...b, changed: late }));
   const ask = async (path) => (path.startsWith('/since/') ? { json: async () => (path === '/since/0' ? [{ kind: 'lift', id: String(b.at), changed: late, seq: 1, gone: null }] : []) } : { arrayBuffer: async () => bytes.buffer });
-  await sync({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false, came: () => {} });
+  await sync(madeUp({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false, came: () => {} }));
   const row = await rows.get(b.at);
   assert.deepEqual([row.changed, row.partOf], [late, at]);
   assert.ok(await keepLift(store, rows, { ...listed(a), items: a.items, log: a.log }));

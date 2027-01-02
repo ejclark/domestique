@@ -3,12 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { saidLine, saidNode, say, drawn, hear, GONE_MS, MEETS_MS } from '../../src/kit/say/said.ts';
 import { notes, first, fits, ORDER, READ_MS, SLIP_MS } from '../../src/kit/say/notes.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** Enough of a page to hear with: elements with children, attributes and a place in the tree. */
 function page() {
   const doc = { dialogs: [], querySelectorAll: () => doc.dialogs };
   const el = (tag) => {
-    const e = { tag, children: [], attrs: {}, dataset: {}, hidden: false, on: {}, up: null, textOwn: '', ownerDocument: doc,
+    const e = { tag, children: [], attrs: {} as Record<string, string>, dataset: {}, hidden: false, on: {} as { click?: number }, up: null, textOwn: '', ownerDocument: doc,
       get textContent() { return e.textOwn + e.children.map((c) => c.textContent).join(''); }, set textContent(v) { e.textOwn = String(v); e.children = []; e.writes = (e.writes ?? 0) + 1; },
       get id() { return e.attrs.id ?? ''; }, get className() { return e.attrs.class ?? ''; }, get ariaLive() { return e.attrs['aria-live']; },
       setAttribute: (k, v) => { e.attrs[k] = v; if (k.startsWith('data-')) e.dataset[k.slice(5)] = v; },
@@ -43,7 +44,7 @@ test('what it says is heard once: when it can be seen, when it is new, and again
     p.run(GONE_MS); assert.deepEqual(p.heard(), [], 'and nobody finds it lying there later');
     line.hidden = true; say(line, 'No key saved.'); p.run(200); assert.deepEqual([line.textContent, p.heard()], ['No key saved.', []], 'nothing is said of what can\'t be seen');
     line.hidden = false; say(line, ''); p.run(200); assert.deepEqual([line.textContent, p.heard()], ['', []]);
-    say(null, 'Copied.'); say({ textContent: '' }, 'Copied.'); // a page without the line, and a stand-in
+    say(null, 'Copied.'); say(madeUp({ textContent: '' }), 'Copied.'); // a page without the line, and a stand-in
   });
 });
 

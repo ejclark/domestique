@@ -258,21 +258,19 @@ function startLike(ex, weight, lifts, kit) {
 export function resolveDay(dayId: string, { kit, block = 1, lifts = {}, told = {}, fresh = told }: {kit: Loose, block?: number, lifts?: Record<string, Loose>, told?: Record<string, number>, fresh?: Record<string, number>}) {
   const day = DAYS[dayId];
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
+  const slots = new Map<string, Loose>(), numbers = { kit, lifts, told, fresh };
   const items = joined(day, kit).map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base: {ex: string, slot: string, weight?: number, warm?: number} = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    return withKit(base, day, { kit, lifts, told, fresh });
+    slots.set(ex, base);
+    return withNumbers(base, day, numbers);
   });
-  return { id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items };
-}
-
-/** The lift itself, or the one that stands in where the kit can't do it: that one goes by its own numbers once it has some, as every lift does. */
-function withKit(base: {ex: string, weight?: number}, day: {id: string, outside?: boolean}, numbers: {kit: Partial<typeof DEFAULT_KIT>, lifts: Record<string, {guess?: boolean}>, told: Record<string, number>, fresh: Record<string, number>}) {
-  const it = fitKit(withNumbers(base, day, numbers), numbers.kit), own = it.swappedFrom && numbers.lifts[it.ex];
-  return own && !own.guess ? withNumbers({ ...base, ex: it.ex, weight: it.weight, swappedFrom: it.swappedFrom }, day, numbers) : it;
+  /** One that stands in goes by its own numbers once it has some, on the plan's own sets and reps: nothing of how the other was going. */
+  const standing = (it: Loose) => withNumbers(lifts[it.ex] && !lifts[it.ex].guess ? { ...slots.get(it.swappedFrom), ex: it.ex, weight: it.weight, swappedFrom: it.swappedFrom } : it, day, numbers);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit, standing);
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */

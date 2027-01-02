@@ -14,6 +14,7 @@ import { Reserve } from '../../src/zones.ts';
 import { Plan } from '../../src/plan.ts';
 import { diagnostics } from '../../src/diag.ts';
 import { redact } from '../../src/shape.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const FAKE_KEY = 'sk-ant-fake-not-a-real-key-0000'; // made up; no real key ever goes in a test
 
@@ -311,7 +312,7 @@ const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? 
 test('the key is kept in one place, can be forgotten, and never reaches diagnostics', () => {
   const s = store(); saveClaude(s, `  ${FAKE_KEY} `);
   assert.equal(loadClaude(s), FAKE_KEY); assert.deepEqual([...s.m.keys()], [CLAUDE_KEY]);
-  const blob = JSON.stringify(diagnostics({ nav: { userAgent: 'x' }, win: {}, storage: s, version: 'dev', log: [], now: 0 }));
+  const blob = JSON.stringify(diagnostics({ nav: madeUp({ userAgent: 'x' }), win: {}, storage: s, version: 'dev', log: [], now: 0 }));
   assert.ok(!blob.includes('sk-ant'));
   assert.ok(!redact(`oops ${FAKE_KEY}`).includes('fake'), 'and the last guard knows its shape');
   forgetClaude(s); assert.equal(loadClaude(s), null);

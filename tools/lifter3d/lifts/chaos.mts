@@ -41,7 +41,7 @@ const people = new Map();
 function person(arms, legs) {
   const [a, l] = [arms, legs].map((v) => Math.round(v * 100) / 100), key = `${a} ${l}`; if (people.has(key)) return people.get(key);
   if (a === 1 && l === 1) { people.set(key, body); return body; }
-  const { rig, info } = body, seg = Object.fromEntries(SIDES.flatMap((s) => [['arm', a, 'upperarm01', 'lowerarm01', 'wrist'], ['leg', l, 'upperleg01', 'lowerleg01', 'foot']].map(([n, by, ...at]) => { const [p, q, r] = at.map((b) => rig.head(`${b}.${s}`)); return [n + s, [[p, q], [q, r]].map(([x, y]) => ({ from: x, way: unit(sub(y, x)), long: len(sub(y, x)), more: by - 1 }))]; })));
+  const { rig, info } = body, seg = Object.fromEntries(SIDES.flatMap((s) => ([['arm', a, 'upperarm01', 'lowerarm01', 'wrist'], ['leg', l, 'upperleg01', 'lowerleg01', 'foot']] as const).map(([n, by, ...at]) => { const [p, q, r] = at.map((b) => rig.head(`${b}.${s}`)); return [n + s, [[p, q], [q, r]].map(([x, y]) => ({ from: x, way: unit(sub(y, x)), long: len(sub(y, x)), more: by - 1 }))]; })));
   const limbOf = (n) => (/^(upperarm|lowerarm|elbow|wrist|finger)/.test(n) ? `arm${n.at(-1)}` : /^(upperleg|lowerleg|knee|foot|toe)/.test(n) ? `leg${n.at(-1)}` : null);
   const out = (n, p) => { const g = seg[limbOf(n)]; return g ? g.reduce((q, { from, way, long, more }) => add(q, mul(way, more * clamp(dot(sub(p, from), way), 0, long))), p) : p; };
   const bones = info.bones.map((b) => ({ ...b, head: out(b.name, b.head), tail: b.tail && out(b.name, b.tail) })), pos = new Float32Array(body.pos);

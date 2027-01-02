@@ -21,6 +21,7 @@ import { settleLift, settleLifts } from '../../src/strength/settle.ts';
 import { home } from '../../tools/home/stand-in.mts';
 import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -69,7 +70,7 @@ function device({ at, get, kinds = ['ride', 'lift'] }) {
     async go() {
       const me = signedIn(storage);
       const here = new Map((await rows.lift.all()).map((r) => [r.id, r]));
-      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used(me.person), busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
+      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: madeUp(used(me.person)), busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
       settleLifts(storage, await rows.lift.all());
       return r;
     },
@@ -425,7 +426,7 @@ async function wrongPick() {
   await theirs.go();
   assert.deepEqual(theirs.listed(), [T, T - DAY, T - 5 * DAY], 'it did go wrong');
   assert.deepEqual(lap.listed(), [T, T - DAY, T - 5 * DAY]);
-  const another = (o = {}) => useAnother({ ask: asker(l.at, signedIn(lap.storage).token, l.get), storage: lap.storage, rows: lap.rows.lift, ...o });
+  const another = (o = {}) => useAnother({ ask: asker(l.at, signedIn(lap.storage).token, madeUp(l.get)), storage: lap.storage, rows: lap.rows.lift, ...o });
   return { h, l, mine, theirs, lap, another };
 }
 
@@ -466,7 +467,7 @@ test('The internet drops halfway through that. No lift is lost, wherever it stop
     const { h, l, mine, lap, another } = await wrongPick();
     const { token } = signedIn(lap.storage);
     let n = 0;
-    const r = await another({ ask: asker(l.at, token, (...a) => { if ((n += 1) > at) throw new TypeError('fetch failed'); return l.get(...a); }) });
+    const r = await another({ ask: asker(l.at, token, madeUp((...a) => { if ((n += 1) > at) throw new TypeError('fetch failed'); return l.get(...a); })) });
     assert.ok(lap.listed().includes(T) && lap.listed().includes(T - DAY), `after ${at}`);
     for (const id of [T, T - DAY]) assert.ok(!(await lap.rows.lift.get(id)).discarded);
     if (r.said) {

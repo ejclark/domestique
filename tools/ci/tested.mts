@@ -28,7 +28,7 @@ export function tested({ trees, checks }: {trees: {merge: string, head?: string}
 function look(repo) {
   const run = (cmd, ...a) => execFileSync(cmd, a, { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   const tree = (rev) => run('git', 'rev-parse', '--verify', `${rev}^{tree}`);
-  const trees = { merge: tree('HEAD') };
+  const trees: { merge: string, head?: string } = { merge: tree('HEAD') };
   let sha; try { sha = run('git', 'rev-parse', '--verify', 'HEAD^2'); trees.head = tree('HEAD^2'); } catch { return { trees, checks: [] }; }
   const checks = JSON.parse(run('gh', 'api', `repos/${repo}/commits/${sha}/check-runs?check_name=test&filter=all&per_page=100`, '--jq', '[.check_runs[] | {name, app: .app.slug, conclusion, at: .completed_at}]'));
   return { trees, checks };

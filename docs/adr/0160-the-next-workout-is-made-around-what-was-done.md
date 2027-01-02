@@ -11,6 +11,9 @@ On the four-day week a workout stopped before half its sets came back whole, fin
 - **It comes back with only what was missed** (`carry.ts`). Lifts that were finished stay finished.
 - **If coming back would push another workout out of the week, it counts** (`withJoined`, `week-plan.ts`), and up to two missed lifts trade places with lifts of the next workout for the
   same half of the body: the trade that closes most of what the week still lacks by muscle, never longer than planned, the first lift always stays.
+- **Where a lift that came over goes is decided by its muscles** (the owner, Jan 2: "Shouldn't the muscle groups being worked have a larger material effect on sequencing?"). First it was put last. Now each one
+  goes where the fewest lifts are tired before their turn: no neighbour for the same muscle, no small lift for a muscle ahead of a big one for it. Of two such places a big lift takes the earlier. The plan's
+  own lifts keep their order, the first stays first, and the length holds.
 - It is said on the first screen in one line, and one press turns it round ("Picks up where Friday ended. Do it all?", "2 lifts from Friday came over. Undo?"). No setting.
   It never counts or names what wasn't done (0109): it says where the list comes from.
 - **What was missed is worked out, not saved**: the plan's sets less the sets saved for that day this week, over every time it was begun. A lift he swapped is done by the sets of the one in

@@ -30,7 +30,7 @@ test('a break is cut down to the trouble it takes, the same cause is counted onc
   const rule = (ride) => (ride.trouble.some((x) => x.kind === 'voice') ? 'unheard' : ride.trouble.some((x) => x.kind === 'lock') ? 'clock-wrong' : null);
   const play = async (ride) => (rule(ride) ? [{ rule: rule(ride) }] : []);
   const list = await causes(rides.map((ride) => ({ ride, found: [{ rule: rule(ride) ?? 'lost-ride', sec: 15, why: 'made up' }] })), play);
-  assert.deepEqual(list.map((c) => [c.rule, c.kinds.join(), c.times, c.repeats, Boolean(c.known)]).sort((a, b) => b[2] - a[2] || b[3] - a[3]), [['unheard', 'voice', 2, true, false], ['clock-wrong', 'lock', 1, true, true], ['lost-ride', 'offline', 1, false, false]]);
+  assert.deepEqual(list.map((c) => [c.rule, c.kinds.join(), c.times, c.repeats, Boolean(c.known)] as const).sort((a, b) => b[2] - a[2] || b[3] - a[3]), [['unheard', 'voice', 2, true, false], ['clock-wrong', 'lock', 1, true, true], ['lost-ride', 'offline', 1, false, false]]);
   assert.match(report(list, { rides: 4, hours: 0.1, withTrouble: 4 }), /1 new cause\n[\s\S]*### New\n- \*\*unheard\*\*[\s\S]*### Known[\s\S]*### Did not repeat/);
 });
 

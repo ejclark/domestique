@@ -5,8 +5,9 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../strength/page-dom.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 storage.set('domestique:strength:v2', JSON.stringify({ usual: { at: 0, weights: {} } })); // asked before (usual-ui.ts)
 await import('../../src/strength/main.ts');

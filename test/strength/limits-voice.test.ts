@@ -10,6 +10,7 @@ import { HurtAsk } from '../../src/strength/hurt-ask.ts';
 import { buildSteps } from '../../src/strength/planner.ts';
 import { memoryStorage } from '../../src/strength/store.ts';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** In the rest after the first working set of the bench, the row next: a weight said now is for the row. */
 async function resting({ left = 0, reps = 8 }: { left?: number; reps?: number } = {}) {
@@ -87,7 +88,7 @@ test('the offer of easy sets comes after the weight is settled, once, and a ques
 });
 
 test('a weight for a lift they name, in the words people use; what is not understood is not called done', async () => {
-  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]]) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
+  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]] as const) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
   const g = await resting({ left: 3 });
   g.session.steps = g.session.steps.map((s) => ({ ...s, guess: true }));
   await g.say('put 15 on the curls');
@@ -132,7 +133,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     await g.wait(8);
     return { g, hurt };
   };
-  for (const [line, open] of [['no', false], ['yeah sounds good', true], ['my back is killing this deal', true], ['coach, no', false]]) {
+  for (const [line, open] of [['no', false], ['yeah sounds good', true], ['my back is killing this deal', true], ['coach, no', false]] as const) {
     const { g, hurt } = await start();
     await g.say(line);
     assert.equal(hurt.open, open, line);
@@ -177,8 +178,8 @@ test('someone who chose to go all out is not told off for it', () => {
 test('a first workout asks what hurts, then what they usually lift, and an answer keeps what hurts', async () => {
   let g = null;
   const days = (usual) => dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual });
-  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(w, { kit, superset: true })), onClose: () => g.b.hurtDone() });
-  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(hurt.fit(days({ at: 1_000_000, weights })), { kit, superset: true })) });
+  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(madeUp(w), { kit, superset: true })), onClose: () => g.b.hurtDone() });
+  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(madeUp(hurt.fit(days({ at: 1_000_000, weights }))), { kit, superset: true })) });
   g = gym({ key: null, workout: hurt.workout, superset: true, warmup: true, hurt, check });
   await g.wait(3);
   assert.match(g.last(), /^Anything hurting/);

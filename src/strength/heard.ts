@@ -31,6 +31,8 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.ts';
+import { gearIn } from './gear-words.ts';
+import type { Change } from './kit.ts';
 import { viewIn } from './look-round.ts';
 import { poundsBy, repsBy } from './by-steps.ts';
 import { shortIn } from './short-set.ts';
@@ -54,7 +56,7 @@ const LEFT = [
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
 export const digits = (t) => t
-  .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
+  .replace(/\b(twent|thirt|fort|fift|sixt|sevent|eight|ninet)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
@@ -197,7 +199,7 @@ function leftIn(t) {
 }
 
 /** One thing said to the coach, as a command: its kind, and the numbers and words it came with. */
-export type Heard = { type: string, n?: number, reps?: number, rir?: number|null, weight?: number, fix?: boolean, bare?: boolean, was?: boolean, back?: boolean, by?: number, on?: boolean, view?: string, what?: string, plain?: boolean, loose?: boolean, lift?: string|null, each?: boolean };
+export type Heard = { type: string, n?: number, reps?: number, rir?: number|null, weight?: number, fix?: boolean, bare?: boolean, was?: boolean, back?: boolean, by?: number, on?: boolean, view?: string, what?: string, plain?: boolean, loose?: boolean, lift?: string|null, each?: boolean, changes?: Change[], undo?: boolean };
 
 const SHORT: [string, RegExp][] = [
   ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
@@ -265,6 +267,16 @@ const BAR_OFF = new RegExp(`^(?:(?:so|ok|okay|and|today) )*(?:(?:i|we) (?:dont|d
 /** Their pull-up bar, there or gone: a whole sentence that says so, never a mention of it. @param t normal() words */
 export const barIn = (t: string): boolean|null => (BAR_ON.test(t) ? true : BAR_OFF.test(t) ? false : null);
 
+/** A change of their gear, or the way back from one; null when it is about something else. */
+function gearHeard(text: string, t: string, words: number): {type: 'gear', undo?: boolean, changes?: Change[]}|null {
+  const gear = gearIn(text);
+  if (gear && (gear.unknown || gear.changes.length || /\b(back|fixed|repaired)\b/.test(t))) return { type: 'gear' }; // which piece, with what they have now: buddy-gear.ts
+  const bar = words <= 14 ? barIn(t) : null;
+  if (bar !== null) return { type: 'gear', changes: [{ id: 'pullbar', on: bar }] };
+  if (/^(?:undo|take back|put back) (?:the |that |my )?(?:gear|equipment)(?: change)?$|^(?:put|take) (?:the |that |my )?(?:gear|equipment) back$/.test(t)) return { type: 'gear', undo: true };
+  return null;
+}
+
 /**
  * @returns rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
@@ -277,8 +289,8 @@ function parseLine(text: string): Heard|null {
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
-  const bar = words <= 14 ? barIn(t) : null;
-  if (bar !== null) return { type: 'bar', on: bar };
+  const gear = gearHeard(text, t, words);
+  if (gear) return gear;
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
   if (short) return { type: 'short', ...short };

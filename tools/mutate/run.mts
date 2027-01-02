@@ -36,7 +36,7 @@ const OPS = [
   [/(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])/g, (n) => String(Number(n) + (Number(n) % 1 ? 0.1 : 1))],
   [/\bMath\.max\b/g, 'Math.min'], [/\bMath\.min\b/g, 'Math.max'],
   [/\bMath\.round\b/g, 'Math.floor'],
-];
+] as const;
 
 const lines = original.split('\n');
 const skip = (line) => /^\s*(\/\/|\*|\/\*\*|import |export \{)/.test(line) || /^\s*$/.test(line);

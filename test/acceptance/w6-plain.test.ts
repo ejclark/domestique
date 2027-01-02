@@ -17,6 +17,7 @@ import { shareModel } from '../../src/share-card.ts';
 import { closingLine } from '../../src/bookends.ts';
 import { missJudge, missSpoken, missAfter, missNext } from '../../src/missed.ts';
 import { ridePurpose } from '../../src/purpose.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const answerTo = (text, q) => {
   const lines = text.split('\n');
@@ -92,7 +93,7 @@ test('F-39 edges: the effort word from how the trained level feels (Coggan) or t
   assert.deepEqual([v(3, 'tempo', 'Hard ride', 88).word, v(3, 'tempo', 'Hard ride', 88).basis], ['Hard ride', 'whole ride 88% of FTP']);
   assert.equal(v(3, 'tempo', 'Moderate ride').basis, 'feels 3–4 of 10'); // a tie stays with the trained level
   // endurance or nothing trained: the whole-ride share, both sides of each TrainingPeaks edge
-  for (const [f, w] of [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.2, 'Very hard ride']]) assert.equal(effortWord(f), w, `IF ${f}`);
+  for (const [f, w] of [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.2, 'Very hard ride']] as const) assert.equal(effortWord(f), w, `IF ${f}`);
   const easy = v(2, 'endurance', 'Easy ride', 60);
   assert.deepEqual(easy, { word: 'Easy ride', basis: 'whole ride 60% of FTP', what: 'all-day pace', zone: '20 min in Z2, endurance', label: 'Easy ride, all-day pace', by: 'power' });
   assert.equal(rideVerdict({ trained: null, effort: 'Hard ride', effortBy: 'hr', intensityPct: null }).label, 'Hard ride');
@@ -136,10 +137,10 @@ test('F-42 edges: an interval under its band still counts as the work its averag
 test('F-42: what next after a miss: the rest\'s ceiling then the next interval, or the cool-down after the last', () => {
   const steps = [{ kind: 'warmup' }, { kind: 'work', rep: 1 }, { kind: 'rest' }, { kind: 'work', rep: 2 }, { kind: 'cooldown' }];
   const band = (st) => (st.kind === 'rest' ? [80, 110] : [190, 210]);
-  assert.deepEqual(missAfter(steps, 1, band), { restHi: 110, nextRep: 2 });
-  assert.deepEqual(missAfter(steps, 3, band), { restHi: null, nextRep: null });
+  assert.deepEqual(missAfter(steps, 1, madeUp(band)), { restHi: 110, nextRep: 2 });
+  assert.deepEqual(missAfter(steps, 3, madeUp(band)), { restHi: null, nextRep: null });
   // back-to-back intervals: the rest after the next one isn't this one's
-  assert.deepEqual(missAfter([{ kind: 'work', rep: 1 }, { kind: 'work', rep: 2 }, { kind: 'rest' }], 0, band), { restHi: null, nextRep: 2 });
+  assert.deepEqual(missAfter([{ kind: 'work', rep: 1 }, { kind: 'work', rep: 2 }, { kind: 'rest' }], 0, madeUp(band)), { restHi: null, nextRep: 2 });
   assert.equal(missNext({ restHi: 110, nextRep: 2 }), 'ease under 110 W, then go for interval 2');
   assert.equal(missNext({ restHi: null, nextRep: null }), 'that was the last one, so spin easy');
   assert.equal(missSpoken(184, [190, 210], 200, { nextRep: 2 }), ' It still counts as threshold work. Then go for interval 2.');

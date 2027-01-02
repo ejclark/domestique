@@ -15,6 +15,7 @@ import { Director, speechMs } from '../../src/director.ts';
 import { Spell, SPELL_MS } from '../../src/mic-watch.ts';
 import { waits } from '../../src/talk-log.ts';
 import { CHECKS } from '../../src/ride-checks.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const LONG = 'You are doing well so hold it there and let your heart rate come to you slowly.';
@@ -164,10 +165,10 @@ test('the icon: he is heard, an answer is coming, it is being said, and then not
 
 test('the microphone\'s icon keeps what the coach is at, under what lasts a moment', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] }); globalThis.document ??= undefined;
-  const button = () => ({ dataset: {}, addEventListener() {}, setAttribute() {} }); const [mark, mic, voice] = [button(), button(), button()];
-  const was = globalThis.document; globalThis.document = { documentElement: { style: { setProperty() {} } }, getElementById: () => null, head: { append() {} }, createElement: () => ({}) };
+  const button = () => ({ dataset: {} as DOMStringMap, addEventListener() {}, setAttribute() {} }); const [mark, mic, voice] = [button(), button(), button()];
+  const was = globalThis.document; globalThis.document = madeUp({ documentElement: madeUp({ style: { setProperty() {} } }), getElementById: () => null, head: madeUp({ append() {} }), createElement: () => ({}) });
   try {
-    const g = setupGear({ set innerHTML(v) {}, children: [mark, mic, voice] });
+    const g = setupGear(madeUp({ set innerHTML(v) {}, children: [mark, mic, voice] }));
     g.hold('working'); g.sign('you'); assert.equal(mic.dataset.sign, 'working'); g.hold('answering'); g.sign('you'); assert.equal(mic.dataset.sign, 'you'); t.mock.timers.tick(5000); assert.equal(mic.dataset.sign, 'answering');
     g.hold(null); assert.equal(mic.dataset.sign, undefined); g.sign('missed'); g.hold(null); assert.equal(mic.dataset.sign, 'missed'); t.mock.timers.tick(5000); assert.equal(mic.dataset.sign, undefined);
   } finally { globalThis.document = was; }

@@ -10,6 +10,7 @@ import { buildWeek, dayPlan } from '../../src/strength/build-up.ts';
 import { sessionLifts } from '../../src/strength/summary.ts';
 import { saveHurt } from '../../src/strength/watch-save.ts';
 import { GROUPS } from '../../src/home/sets.ts';
+import { EXERCISES } from '../../src/strength/library.ts';
 import { carryOver } from '../../src/strength/carry.ts';
 import { carriedOn, frontLine } from '../../src/strength/front.ts';
 
@@ -195,6 +196,30 @@ test('three sets in, late in the week: the two lifts he missed come in and the o
   assert.deepEqual([carried.into, carried.out, carried.kind, carried.say], [['rdl', 'leg-extension'], ['sl-rdl'], 'joined', '2 lifts from Friday came over. Undo?']);
 });
 
+/** Lifts tired before their turn: a neighbour for the same muscle, or a small lift for it anywhere before a big one. */
+const tiredIn = (list: string[]) => {
+  const same = (a: string, b: string) => EXERCISES[a].muscles.some((m) => EXERCISES[b].muscles.includes(m)), small = (ex: string) => EXERCISES[ex].kind === 'isolation';
+  return list.flatMap((ex, k) => [k > 0 && same(list[k - 1], ex), ...list.slice(0, k).map((x) => small(x) && !small(ex) && same(x, ex))]).filter(Boolean).length;
+};
+
+test('"Shouldn\'t the muscle groups have a larger effect on sequencing?": a lift that comes over goes where its muscles are fresh, not last', () => {
+  const pulls = { ...KIT, pullbar: true }, plan = (kit: typeof KIT) => (id: string) => dayPlan(id, { days: 4, kit, lifts: {}, sessions: [], startAt: MON, now: MON });
+  const cut = (dayId: string, kit: typeof KIT, left: string[]) => [{ dayId, at: at(4), setsDone: 3, setsPlanned: 30, joined: true, lifts: plan(kit)(dayId).items.map((it) => ({ ex: it.ex, done: left.includes(it.ex) ? 0 : it.sets })) }];
+  const row = carryOver('u4b', plan(pulls), { days: 4, kit: pulls, sessions: cut('u4a', pulls, ['row']), now: at(6) });
+  const order = row.workout.items.map((it) => it.ex);
+  assert.ok(row.carried && order.indexOf('row') < order.indexOf('lateral-raise'), order.join());
+  let moved = 0;
+  for (const kit of [KIT, pulls, { ...KIT, legcurl: true }]) for (const [from, to] of [['l4a', 'l4b'], ['l4b', 'l4a'], ['u4a', 'u4b'], ['u4b', 'u4a']]) for (const a of plan(kit)(from).items) for (const b of plan(kit)(from).items) {
+    const { workout, carried } = carryOver(to, plan(kit), { days: 4, kit, sessions: cut(from, kit, [a.ex, b.ex]), now: at(6) });
+    if (!carried) continue;
+    const now = workout.items.map((it) => it.ex), stays = now.filter((ex) => !carried.into.includes(ex)), last = [...stays, ...carried.into];
+    assert.ok(tiredIn(now) <= tiredIn(last), `${now.join()} against ${last.join()}`);
+    assert.deepEqual(stays, plan(kit)(to).items.map((it) => it.ex).filter((ex) => stays.includes(ex)), 'his own lifts keep their order');
+    moved += Number(tiredIn(now) < tiredIn(last));
+  }
+  assert.ok(moved > 0, 'and somewhere it matters');
+});
+
 test('a shorter workout takes only what it would keep: a lift that came over is never the one dropped', () => {
   const sessions = [{ dayId: 'u4a', at: at(4), setsDone: 5, setsPlanned: 20, joined: true, lifts: [{ ex: 'db-bench', done: 2 }, { ex: 'row', done: 2 }, { ex: 'close-press', done: 1 }, { ex: 'hammer-curl', done: 0 }, { ex: 'lateral-raise', done: 0 }] }];
   const s = { days: 4, kit: { ...KIT, legcurl: true }, superset: false, short: true, sessions, now: at(6) };
@@ -205,7 +230,7 @@ test('a shorter workout takes only what it would keep: a lift that came over is 
 
 test('only the sets he still had to do come over', () => {
   const { workout, carried } = trade(week({ 'sl-rdl': 2, rdl: 1, 'leg-extension': 2, 'calf-raise': 2 }));
-  assert.deepEqual(workout.items.slice(-2).map((it) => [it.ex, it.sets]), [['db-squat', 2], ['rdl', 1]]);
+  assert.deepEqual(workout.items.filter((it) => carried.into.includes(it.ex)).map((it) => [it.ex, it.sets]).sort(), [['db-squat', 2], ['rdl', 1]]);
   assert.deepEqual(carried.out, ['sl-rdl']);
 });
 

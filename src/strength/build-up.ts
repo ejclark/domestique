@@ -83,12 +83,13 @@ export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.ite
 const opens = (it, s) => it.sets > 1 && !it.light && !it.guess && Boolean(s.lifts[it.ex]) && EXERCISES[it.ex].load !== 'body' && !longAway(s.sessions, s.now);
 
 /** A day as it is to be done now. */
-export function dayPlan(id: string, s: {days: number, kit: Loose, lifts: Loose, sessions: Loose[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null}) {
+export function dayPlan(id: string, s: {days: number, kit: Loose, lifts: Loose, sessions: Loose[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null; planAt?: number}) {
   const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, ...numbersOf(s) });
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
   const eased = isEased(s) ? easeDay(at, buildWeek(s)) : at;
-  return { ...eased, items: eased.items.map((it) => (opens(it, s) ? { ...it, open: true } : it)) };
+  const items = eased.items.map((it) => (opens(it, s) ? { ...it, open: true } : it));
+  return { ...eased, items: s.away ? items.map((it) => (it.made ? { ...it, asIs: true, open: false } : it)) : items }; // another weight for one day is no news about their number
 }
 
 /** The one line that says why a day is short, '' when it isn't. */

@@ -24,7 +24,7 @@ function phone(src = SW) {
   const key = (r) => new URL(typeof r === 'string' ? r : r.url, HOME).href, plain = (u) => u.split('?')[0];
   const store = (m) => ({ match: async (r, o) => (o?.ignoreSearch ? [...m].find(([k]) => plain(k) === plain(key(r)))?.[1] : m.get(key(r)))?.clone(), put: async (r, res) => { m.set(key(r), res); }, delete: async (r) => m.delete(key(r)), keys: async () => [...m.keys()].map((url) => ({ url })) });
   const caches = { open: async (n) => { if (!stores.has(n)) stores.set(n, new Map()); return store(stores.get(n)); }, keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n), match: async (r, o) => { for (const m of stores.values()) { const x = await store(m).match(r, o); if (x) return x; } } };
-  const fetch = async (r, o = {}) => {
+  const fetch = async (r, o: Record<string, string> = {}) => {
     const url = new URL(key(r)), f = decodeURIComponent(url.pathname.slice('/app/'.length)); if (!p.signal) throw new TypeError('Failed to fetch');
     p.asked.push(f); if (p.down) return new Response('down', { status: p.down }); const old = o.cache !== 'reload' && p.edge[f], from = old || p.site; // edge: a machine on the way that still has the last release's file
     const text = f === 'files.json' ? from.json : from.all[f]; return text === undefined ? new Response('no such page', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : 'text/javascript' } });
@@ -134,7 +134,7 @@ test('loading again is for once: a site that keeps changing under a page does no
 test('two pages open on two versions each get their own; the hearing test, films asked for in pieces and the version itself are left alone', async () => {
   const p = phone(), one = release('aaaaaaa', { 'src/x.js': 'x one' }), two = release('bbbbbbb', { 'src/x.js': 'x two' }); p.site = one; const a = await p.open(); p.site = two; const b = await p.open(); p.sleep();
   assert.deepEqual([await p.ask(a.id, 'src/x.js'), await p.ask(b.id, 'src/x.js')], ['x one', 'x two']);
-  for (const [url, headers] of [['version.json', {}], ['voice/big.bin', {}], ['src/a.mp4', { range: 'bytes=0-' }]]) { let taken = false; p.on.fetch({ request: { url: HOME + url, method: 'GET', mode: 'cors', headers: new Headers(headers) }, respondWith: () => { taken = true; }, waitUntil() {} }); assert.equal(taken, false, url); }
+  for (const [url, headers] of [['version.json', {}], ['voice/big.bin', {}], ['src/a.mp4', { range: 'bytes=0-' }]] as const) { let taken = false; p.on.fetch({ request: { url: HOME + url, method: 'GET', mode: 'cors', headers: new Headers(headers) }, respondWith: () => { taken = true; }, waitUntil() {} }); assert.equal(taken, false, url); }
 });
 
 test('a page that was still on its way as the worker got ready is taken when it asks, and nothing else it may be told does that', async () => {

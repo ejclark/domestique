@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { makeDeck, onAt, reaction, title, without, wrongCard } from '../../docs/picks/tv.js';
 import { caught, fresh, pack, trend, wrongLine } from '../../tools/local/tv.mts';
 import { cardsFrom, wrong } from '../../tools/local/pick.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 test('nothing that comes by itself takes the screen while something is on it: it waits, in order', () => {
   const d = makeDeck();
@@ -141,11 +142,11 @@ test('the share counts only what a critic had looked at, and says when it is too
 });
 
 test('packed for handing over: the card, its files inside, and too much is refused', () => {
-  const p = JSON.parse(pack({ ask: 'Which?', files: ['/x/A one.PNG', '/y/b.html'], opts: { now: true, id: 'rest', guess: 'A' } }, (f) => `file ${f}`));
+  const p = JSON.parse(pack({ ask: 'Which?', files: ['/x/A one.PNG', '/y/b.html'], opts: { now: true, id: 'rest', guess: 'A' } }, madeUp((f) => `file ${f}`)));
   assert.deepEqual([p.now, p.id, p.card], [true, 'rest', { ask: 'Which?', pair: ['1-a-one.png', '2-b.html'], guess: 'A' }]);
   assert.equal(Buffer.from(p.files['2-b.html'], 'base64').toString(), 'file /y/b.html');
-  assert.throws(() => pack({ ask: 'x', files: ['a.exe'] }, () => ''));
-  assert.throws(() => pack({ ask: 'x', files: ['a.png'] }, () => Buffer.alloc(3_000_000)), /too much/);
+  assert.throws(() => pack({ ask: 'x', files: ['a.exe'] }, madeUp(() => '')));
+  assert.throws(() => pack({ ask: 'x', files: ['a.png'] }, madeUp(() => Buffer.alloc(3_000_000))), /too much/);
 });
 
 test('by the slow road it waits in line unless told, and a guess about him never goes that way', () => {

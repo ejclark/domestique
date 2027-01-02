@@ -149,7 +149,7 @@ export class World {
 }
 
 /** One browser tab with the page in it. */
-export class Tab {
+export class Tab { declare setLabel: string; declare search: string; declare opening: object|null;
   declare world: any; declare hidden: boolean; declare session: Map<any, any>; declare closed: boolean; declare loads: number;
   declare timers: Map<any, any>; declare nextId: number; declare frames: any[]; declare rec: any; declare loadedAt: any;
   declare page: any; declare byId: any; declare document: any; declare win: any; declare alive: any; declare hiddenAt: any;
@@ -248,7 +248,7 @@ export class Tab {
     }
     class Utterance {
     declare text: any; declare tab: any; constructor(text) { this.text = text; this.tab = tab; } call(k, e) { if (alive()) tab.try(() => this[k]?.(e)); } }
-    class Recognition {
+    class Recognition { declare onresult: (e?: object) => void; declare onend: () => void; declare onerror: (e?: object) => void; declare onstart: () => void;
       declare live: boolean; declare quietBy: any; declare gone: boolean;
       start() {
         if (tab.rec || tab.opening) throw new Error('InvalidStateError: recognition has already started');

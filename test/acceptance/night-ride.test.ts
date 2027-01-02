@@ -27,7 +27,7 @@ test('is it slow? No: the still comes last and is light, and the film waits for 
   assert.match(scene, /fetchpriority="low"/);
   assert.doesNotMatch(html, /preload[^>]*night-ride|<video[^>]*night-ride/);
   assert.match(read('src/night-ride.ts'), /addEventListener\('load', go/);
-  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['wide.mp4', 450_000]]) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
+  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['wide.mp4', 450_000]] as const) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
 });
 
 test('is anything behind my numbers on a ride, a demo, after a ride or in the menu? No, and by day there is no scene', () => {
@@ -45,7 +45,7 @@ test('I asked for less motion, save data or ride far from a mast: I get the stil
 /** A page just big enough for move(): what the scene shows, and what became of the film. */
 function page({ shown = true, reduce = false, wide = true, connection }: { shown?: boolean; reduce?: boolean; wide?: boolean; connection?: any } = {}) {
   const heard: Loose = {}, did = [], watch = [], scene = { display: shown ? 'block' : 'none', kids: [], append: (k) => scene.kids.push(k) };
-  const film = { dataset: {}, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
+  const film = { dataset: {} as Record<string, string>, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
   const win = {
     document: { body: {}, querySelector: () => scene, createElement: () => film }, navigator: { connection },
     getComputedStyle: () => ({ display: scene.display }), matchMedia: (q) => ({ matches: q.includes('reduced') ? reduce : wide }),

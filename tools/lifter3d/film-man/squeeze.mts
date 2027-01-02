@@ -136,7 +136,7 @@ export function pack(man: { head: number, parts: Loose }, unseen: string[] = ['w
 export function same(a, b, unseen = ['white', 'dome']) {
   const digest = (list) => { const h = createHash('sha256'); for (const l of list.sort()) h.update(l).update('\n'); return h.digest('hex'); };
   const list = (name, p) => {
-    if (p.L) { let i = 0; return Array.from(p.L, (l, k) => { const at = i; i += l; return [p.D[k], ...[['P', 3], ['R', 1], ['S', 4], ['C', 3]].map(([c, w]) => p[c].subarray(at * w, i * w).join())].join(';'); }); }
+    if (p.L) { let i = 0; return Array.from(p.L, (l, k) => { const at = i; i += l; return [p.D[k], ...([['P', 3], ['R', 1], ['S', 4], ['C', 3]] as const).map(([c, w]) => p[c].subarray(at * w, i * w).join())].join(';'); }); }
     const cols = Object.entries(WIDE).filter(([c]) => p[c] && !(c === 'U' && unseen.includes(name))), at = (i) => cols.map(([c, w]) => `${c}${p[c].subarray(i * w, (i + 1) * w).join()}`).join(' '), out = [];
     for (let t = 0; t < p.I.length; t += 3) { const v = [at(p.I[t]), at(p.I[t + 1]), at(p.I[t + 2])], low = v.indexOf([...v].sort()[0]); out.push([...v.slice(low), ...v.slice(0, low)].join('|')); } return out;
   };

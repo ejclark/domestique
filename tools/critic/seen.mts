@@ -55,7 +55,7 @@ export function moves(frames, w = W, h = H): {part: string, px: number}[] {
   const g = figure(frames[0], w, h);
   if (!g) return [];
   const tall = g.bottom - g.top, size = Math.max(12, Math.round(tall * 0.09)), scale = 1920 / w;
-  return [['head', 0.01], ['knees', 0.68], ['feet', 0.92]].map(([part, from]) => {
+  return ([['head', 0.01], ['knees', 0.68], ['feet', 0.92]] as const).map(([part, from]) => {
     const y = Math.min(h - size, Math.round(g.top + tall * from)), mid = middle(frames[0], y, y + size, g.dark, w);
     if (mid === null) return { part, px: 0 };
     const x = Math.max(0, Math.min(w - size, mid - (size >> 1)));

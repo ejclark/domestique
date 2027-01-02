@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { EXERCISES } from '../../src/strength/library.ts';
 import { stepsOf, threeOf } from '../../src/strength/teach.ts';
 import { teachingFor } from '../../src/strength/teaching/index.ts';
+import { lessonNow, type LessonMoment } from '../../src/strength/lesson-now.ts';
 import { restFoot } from '../../src/strength/live-ui.ts';
 import { weekScreen } from '../../src/strength/week-view.ts';
 import { DAYS, SPLITS } from '../../src/strength/program.ts';
@@ -42,8 +43,8 @@ test('Q: "Do they stay there?" From the lesson to the last ten seconds of the re
 test('Q: "Where do I look?" The steps stand left of the lifter, and the eye goes on from the words to him; he keeps his place all rest long', () => {
   const wide = css('strength-wide');
   assert.match(wide, /\[data-beside="true"\]:not\(\[hidden\]\) \{[^}]*grid-template-areas: "bar bar bar bar" "label steps stage next"/, 'words, then the picture they speak of, then the weight');
-  const main = readFileSync(new URL('../../src/strength/main.ts', import.meta.url), 'utf8');
-  assert.match(main, /const beside = v\.phase === 'rest' && Boolean\(before \|\| film\?\.steps\?\.length\)/, 'from the first second, not when the words come');
+  const rest: LessonMoment = { phase: 'rest', step: { ex: 'curl', reps: 10 }, ex: 'goblet-squat', film: null, t: 0, look: false, setUp: false, before: true, single: false, has: false, line: () => null, lines: () => ({ steps: [], avoid: '' }), under: () => '', teach: () => ({ level: 1, hidden: false }), held: -1, lastReps: Infinity };
+  assert.equal(lessonNow(rest).beside, true, 'from the first second, not when the words come');
   assert.match(css('strength'), /\[data-list="true"\]\[data-wait="true"\] \{ display: none; \}/, 'upright they give the one line up to a question');
 });
 test('Q: "And with my phone on its side?" 328 px high, there is no room for the list: the foot line says the step, or how to hold it, one at a time as before', () => {
