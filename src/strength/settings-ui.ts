@@ -54,7 +54,6 @@ export function wireSettings({ store, onChange, warm = () => true }: {store: imp
     $('count').checked = store.data.count !== false;
     $('warm').checked = warm();
     $('usual-row-sub').textContent = s.usual;
-    $('kit-line').textContent = s.kit;
   }
   return { draw, opened: () => { was = { days: store.data.days, planAt: store.data.planAt }; } };
 }

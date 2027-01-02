@@ -15,9 +15,9 @@ import { tickNode } from '../kit/switch/switch.ts';
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.ts';
 import { buzz } from '../haptics.ts';
 import { holdWakeLock, releaseWakeLock } from '../wake.ts';
-import { BAR_CHECK, EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.ts';
+import { EFFORTS, EXERCISES, RIR, fitKit, nextWeight, prevWeight } from './library.ts';
 import { buildSteps, checksGuess } from './planner.ts';
-import { DAYS, dayFromQuery, isIn, nameNow } from './program.ts';
+import { DAYS, dayFromQuery, isIn, nameNow, withNumbers } from './program.ts';
 import { DID, keepsDays, longDay, nextUp, todayWord } from './week-plan.ts';
 import { liftDay, noonOf } from '../day.ts';
 import { Session } from './session.ts';
@@ -91,6 +91,7 @@ import { drawSummary } from './summary-ui.ts';
 import { tileWeight } from './tile-weight.ts';
 import { liftCard, openSheet, sheetOf, sheetOff, showDemo, wireTechnique, figureClock, standsStill } from './technique-ui.ts';
 import { wireGear } from './gear-ui.ts';
+import { effectOf } from './gear-change.ts';
 import { wireWays } from './rest-ways.ts';
 import { wireBody } from './body-ui.ts';
 import { wireFinish } from './finish/page.ts';
@@ -182,7 +183,7 @@ const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { clim
 /** The day the screen is about, when it isn't today, and the workout taken into today by hand: this page's alone, never saved and never another device's, and gone with a reload, with Undo, with a workout and with time. */
 const HERE: {at: number|null, id: string|null, pulled: string|null, did: number} = { at: null, id: null, pulled: null, did: 0 };
 let looked = HERE;
-const viewWith = (more) => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
+const viewWith = (more) => programView({ ...store.data, kit: store.kit, own: store.data.kit, away: store.away(), lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
 const view = () => viewWith({ pick: looked.id ?? looked.pulled, pulled: looked.pulled });
 /** One of the seven days, pressed. */
 const showDay = (at) => { const row = vm.rows.find((d) => d.at === at); if (!row) return; looked = row.today ? { ...looked, at: null, id: null } : { ...looked, at, id: row.id }; if (placeOf(here()).name === 'lift') go('', { replace: true }); drawPick(); };
@@ -230,7 +231,7 @@ const readGoes = (): Promise<void> => tookIn.then(() => liftRows?.all()).catch((
 const goneToday = (now = Date.now()) => goes.filter((r) => !r.discarded && liftDay(r.at) === liftDay(now)).toSorted((a, b) => a.at - b.at);
 /** The last workout while it is open, now: also when all that is left of it moved to the next one. */
 function openNow(now = Date.now(), rows = goes) {
-  const s = { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, planAt: store.data.planAt ?? store.data.startAt, now };
+  const s = { ...store.data, kit: store.kit, own: store.data.kit, away: store.away(), lifts: store.lifts, sessions: store.sessions, planAt: store.data.planAt ?? store.data.startAt, now };
   const up = keepsDays(s.days) ? nextUp(s) : null;
   return stillOpen(rows, { now, letGo: store.data.letGo, next: up && { ...up, items: dayPlan(up.id, { ...s, now: up.at > now ? noonOf(up.at) : now }).items } });
 }
@@ -332,7 +333,6 @@ function drawPick() {
   body.draw();
   drawBuddyRow();
   drawEdit();
-  drawKit();
 }
 
 /** The day's lifts, or what is left of a workout begun: the pictures are the page, and Start goes on with these. */
@@ -404,7 +404,7 @@ function drawOpen() {
   $('open-sub').textContent = l.sub;
   drawMarks($('open-marks'), open.session);
   drawWhere($('open-pic'), $('open-where'), l.on, store.kit);
-  const more = Boolean(l.on) && Date.now() < closesAt(open.partOf ?? open.session.startedAt ?? Date.now()); // with every set in, or its day over, the way on is to end it
+  const more = Boolean(l.on) && Date.now() < closesAt(open.partOf ?? open.savedAt); // with every set in, or its day over, the way on is to end it. Its day is the one they last lifted on: begun at ten to six and paused at six, it was over by breakfast (Jan 1)
   way($('open-go'), more ? ['Carry on', store.data.buddy && buddy.ears ? 'The microphone listens again' : ''] : null);
   way($('open-done'), l.sets ? ['End workout', keptWord(l.sets)] : null);
   $('open-done').className = more ? '' : 'st-primary';
@@ -620,18 +620,6 @@ function drawEdit() {
   $('edit-body').replaceChildren(el('p', { className: 'st-sub', textContent: 'A lift keeps its numbers on every day it appears. The coach moves them on after each session.' }), ...rows, el('div', { className: 'st-edit-row' }, reset));
 }
 
-function drawKit() {
-  const at = document.activeElement?.dataset?.piece; // drawn anew at each tick: whoever goes through it by key keeps the place
-  $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
-    const note = k === 'pullbar' && store.kit.pullbar && el('small', { className: 'st-sub st-kit-note', textContent: BAR_CHECK });
-    const row = tickNode(['', note ? el('span', {}, label, note) : ` ${label}`], { on: Boolean(store.kit[k]), 'data-piece': k }), input = row.control;
-    input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
-    if (at === k) queueMicrotask(() => input.focus({ preventScroll: true }));
-    return row;
-  }));
-  for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
-}
-
 /** Done without the coach: the day on screen, or one from the week at its own time. */
 function markDone(dayId = vm.today.id, at = Date.now()) {
   const w = dayId === vm.today.id ? vm.workout : viewWith({ pick: dayId }).workout;
@@ -650,15 +638,7 @@ function wirePick() {
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
   enterPicks(document);
-  keepNumbers(); // before what follows listens: it only ever reads a number that can be
-  for (const input of document.querySelectorAll('[data-kit]')) {
-    input.addEventListener('change', () => {
-      const v = Number(input.value);
-      if (!(v > 0)) return drawKit();
-      store.setKit({ [input.dataset.kit]: v });
-      drawPick();
-    });
-  }
+  keepNumbers();
   $('listen').addEventListener('change', (e) => { store.setPrefs({ buddy: e.target.checked }); drawBuddyRow(); });
   $('sends').addEventListener('change', (e) => { buddy.words.set(e.target.checked); drawBuddyRow(); });
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
@@ -1211,15 +1191,54 @@ function swapDo(): {from: string, next: Loose}|string {
   return { from: step.name, next: session.phase === 'rest' ? session.next : session.step };
 }
 
-/** Their pull-up bar is there, or gone (program.ts JOINS). A workout that hasn't begun is laid out again around it. @returns was it */
-function gearDo(on): boolean {
-  const had = Boolean(store.kit.pullbar);
-  store.setKit({ pullbar: on });
-  if (!run || run.demo || run.follows || had === on || run.session.phase !== 'ready' || run.session.log.length || !run.layAgain) return void drawPick(), false;
-  const was = run.workout.items.some((it) => EXERCISES[it.ex].climbs);
-  run.kit.pullbar = on;
-  run.layAgain();
-  return was !== run.workout.items.some((it) => EXERCISES[it.ex].climbs);
+/** What a change of gear would do to the lifts still ahead (gear-change.ts): this workout's, or the plan's. */
+function gearEffect(kit, today) {
+  const s = { ...store.data, lifts: store.lifts, sessions: store.sessions, now: Date.now(), away: null };
+  return today ? effectOf(s, store.kit, kit, { day: run?.dayId ?? vm.today.id }) : effectOf(s, store.data.kit, store.lasting(kit));
+}
+
+/** Their gear changed by voice, or put back (kit: null). A workout that hasn't begun is laid out again around it; in one under way, the lifts still ahead are. */
+function gearDo(kit, today) {
+  if (kit) store.setGear(kit, { today }); else if (!store.undoGear()) return false;
+  if (!run || run.demo || run.follows) return void drawPick(), true;
+  Object.assign(run.kit, store.kit); // the coach and the limits hold the same one
+  if (run.session.phase === 'ready' && !run.session.log.length && run.layAgain) return run.layAgain(), true;
+  if (kit) run.beforeGear = run.workout; else goBackAround();
+  goAround();
+  return true;
+}
+/** From which step on a change of gear counts, and the lifts still wholly ahead there: the one being done stays as it is. */
+function aheadNow() {
+  const { session } = run, ready = session.phase === 'ready', at = ready ? session.i : session.i + 1;
+  return { at, ahead: new Set<string>(session.steps.slice(at).filter((s) => ready || s.ex !== session.step?.ex).map((s) => s.ex)) };
+}
+/** Another lift for one still ahead, or the same with another weight and its reps. */
+function relay(at: number, ex: string, item: Loose) {
+  const { session } = run, did = session.log.filter((r) => r.ex === ex && r.kind === 'work').length;
+  session.swapLift(swapSteps(session.steps, at, ex, item, run.kit), Date.now());
+  run.workout = item.ex !== ex ? swapDay(run.workout, ex, item, did) : { ...run.workout, items: run.workout.items.map((it) => (it.ex === ex ? { ...it, ...item, sets: it.sets } : it)) };
+}
+const otherLoad = (a: Loose, b: Loose) => a.weight !== b.weight || a.reps !== b.reps;
+/** The lifts still ahead that the gear can no longer do, or not at that weight: their stand-ins, or the weight that is there (library.ts fitKit). */
+function goAround() {
+  const { at, ahead } = aheadNow(), items = run.workout.items;
+  const fits = fitKit(run.workout, run.kit, (it) => withNumbers(it, {}, swapWith(run.kit))).items;
+  for (const ex of ahead) {
+    const was = items.find((it) => it.ex === ex), to = fits.find((it) => it.swappedFrom === ex && it.ex !== ex) ?? fits.find((it) => it.ex === ex && it.made);
+    if (to && (to.ex !== ex || otherLoad(to, was))) relay(at, ex, to.ex === ex && store.away() ? { ...to, asIs: true, open: false } : to); // another weight for one day is no news about their number
+  }
+  run.limits.plan(run.workout);
+  keep();
+  draw();
+}
+/** A change of gear taken back: what it moved and is still ahead is the lift it was, at the weight it had. */
+function goBackAround() {
+  const { at, ahead } = aheadNow();
+  for (const was of run.beforeGear?.items ?? []) {
+    const now = run.workout.items.find((it) => it.ex === was.ex || it.swappedFrom === was.ex);
+    if (now && ahead.has(now.ex) && (now.ex !== was.ex || otherLoad(now, was))) relay(at, now.ex, { asIs: false, open: undefined, made: undefined, ...was });
+  }
+  run.beforeGear = null;
 }
 
 /** The rest of a pull-up's sets as slow lowerings (session.ts lowerFrom). */
@@ -1236,7 +1255,7 @@ const SHEETS = ['usual', 'tech', 'position', 'gear', 'settings-panel', 'progress
 const hooks = {
   technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
   turned: () => peek.up() || Boolean(viewNow()) || showing(),
-  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, gear: gearDo, counting,
+  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, gear: { kit: () => store.kit, effect: gearEffect, do: gearDo }, counting,
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
@@ -1550,7 +1569,7 @@ function draw() {
   const slow = film?.rounds && !run.look ? film.moment(run.film.t) : null;
   $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0 && !film.own));
   const up = film?.parts && !run.look ? (slow ? slow.to ?? slow.step : film.part(run.film.t)) : list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit; // which line of the list
-  const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up) : ''; // the walk they asked for says a little more under the line that is on
+  const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up, store.kit) : ''; // the walk they asked for says a little more under the line that is on
   if (up >= 0 && list.length) run.film.last = up;
   const short = v.phase === 'rest' && v.step.ex === lift?.ex && (lastSet()?.reps ?? Infinity) < v.step.reps;
   pairOver($('pair-over'), lesson && list.length && up === AVOID_AT && !run.look && (before || setUp || short || film.own) ? lift.ex : null); // what to avoid: right beside wrong, in his place, before another lift, after a set that fell short, or when they ask
@@ -2160,7 +2179,7 @@ wireLive();
 wireLiftCtl();
 wireTechnique();
 wirePosition();
-wireGear({ canOpen, onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
+wireGear({ store, canOpen, plan: () => ({ s: { ...store.data, lifts: store.lifts, sessions: store.sessions, now: Date.now(), away: null }, today: vm.today.id }), onChange: drawPick, onFirst: () => { store.setPrefs({ gearSeen: true }); drawPick(); } });
 const linked = dayFromQuery(globalThis.location?.search, store.data.days);
 if (linked) {
   const at = new URL(location.href);

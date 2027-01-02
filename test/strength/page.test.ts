@@ -23,7 +23,7 @@ test('the first screen is four ways on, the day, Start and the week, then every 
   const order = ['progress-row', 'body-row', 'gear-row', 'settings-row', 'front-line', 'today-title', 'start', 'day-do', 'day-undo', 'buddy-row', 'day-week', 'plan', 'day-add', 'week-note', 'settings-panel'].map(pos);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   const panel = (id) => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section><!-- /' + id + ' -->'));
-  for (const id of ['days', 'phase', 'short', 'superset', 'count', 'listen', 'watch', 'usual-row', 'kit', 'week-row', 'guess', 'mark', 'show', 'last', 'build-up', 'dropped']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
+  for (const id of ['days', 'phase', 'short', 'superset', 'count', 'listen', 'watch', 'usual-row', 'week-row', 'guess', 'mark', 'show', 'last', 'build-up', 'dropped']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
   for (const id of ['week', 'week-line', 'week-rule', 'week-change']) assert.match(panel('week-panel'), new RegExp(`id="${id}"`), `${id} sits in This week`);
   assert.match(panel('gear'), /id="today-gear"/, 'what to get out stands with the gear');
   assert.equal($('settings-panel').hidden, true, 'closed until tapped');
@@ -43,7 +43,6 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.match(text('plan'), /1B One-arm dumbbell row: /);
   assert.doesNotMatch(text('plan'), /guess/, 'no per-line guess notes');
   assert.match(text('week-sub'), /Day A today/);
-  assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
   assert.equal($('days').children.find((b) => b.control.checked).textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
   assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
@@ -136,7 +135,7 @@ test('Gear: what to get out today, then a sheet of picture cards like the techni
   assert.ok($('gear-cards').children.every((c) => c.className === 'st-tech-card' && /<svg class="st-fig" viewBox="0 0 200 275"/.test(c.innerHTML)), 'the technique sheet\'s card and size');
   assert.equal($('gear-steps').childElementCount, 7);
   assert.match(text('gear-steps'), /Adjustable dumbbells Named: dial \(one on each end\), plates, cradle\. Dials: set both in the cradle/);
-  assert.match(text('gear-meta'), /7 cards/);
+  assert.match(text('gear-meta'), /What each part is called/);
   assert.equal(JSON.parse(storage.get(KEY)).gearSeen, true, 'seen once is remembered on this phone');
   $('gear-close').click();
   assert.equal($('gear').hidden, true);
@@ -281,23 +280,25 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.doesNotMatch(text('front-line'), /in a while/, 'a lift done: no longer away');
 });
 
-test('Equipment: unticking the bench swaps bench lifts; unticking leg curl swaps it, ticking brings it back', () => {
+test('Your gear: unticked, a piece moves nothing until they say for how long; then the lifts swap, and Undo brings them back', () => {
   find($('week'), 'Day A').click();
-  const box = (label) => $('kit-boxes').children.find((l) => l.textContent.includes(label)).children[0];
-  const bench = box('Adjustable bench');
-  bench.checked = false;
-  bench.change();
-  assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your kit\)/);
-  assert.doesNotMatch(text('plan'), /2A Dumbbell bench press/);
-  box('Adjustable bench').checked = true;
-  box('Adjustable bench').change();
-  find($('week'), 'Day B').click();
-  assert.match(text('plan'), /Lying leg curl/, 'the home kit has the leg curl (owner, Dec 19)');
-  const curl = box('leg curl');
-  curl.checked = false;
-  curl.change();
-  assert.match(text('plan'), /leg curl instead if your leg attachment has it/);
-  box('leg curl').checked = true;
-  box('leg curl').change();
-  assert.match(text('plan'), /Lying leg curl/);
+  $('gear-row').click();
+  const piece = (id) => $('gear-list').children.find((li) => li.dataset.piece === id);
+  const press = (host, words) => { const b = find(host, words); assert.ok(b, `no "${words}"`); (b.control ?? b).click(); };
+  const box = piece('bench').children[0].control;
+  box.checked = false;
+  box.change();
+  assert.match(text('gear-diff'), /No bench/);
+  assert.match(text('plan'), /2A Dumbbell bench press/, 'nothing has changed yet');
+  press($('gear-when'), 'Until I change it');
+  assert.match(text('gear-effect'), /Needs the bench.*Bench press.*Floor press/s);
+  press($('gear-do'), 'Do it, until I change it');
+  assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your gear\)/);
+  assert.match(text('gear-stands'), /Saved: No bench/);
+  $('gear-close').click();
+  $('gear-row').click();
+  assert.match(text('gear-stands'), /Last change: no bench/, 'closed and opened again, the way back is still there');
+  press($('gear-undo'), 'Undo');
+  assert.match(text('plan'), /2A Dumbbell bench press/);
+  $('gear-close').click();
 });
