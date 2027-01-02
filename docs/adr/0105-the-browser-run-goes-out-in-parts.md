@@ -50,6 +50,6 @@ machine, each is planned to end at about 250 s, 80 under the limit. Two that dra
 
 ## Update, 2027-01-02: the browser run in six
 Looked at first: what a release waits for. In 22 releases of Jan 2 (middle 261 s, one in ten over 293) the browser parts ended last almost every time; with the tests taking no time at
-all the middle would be 260 s. Speeding up tests alone moves nothing. The seconds in times.json were two days old and up to 55 off. Shared out by the middle of some fifteen green runs, five
-parts would still end at 192 to 204 s of walking; six end at 160 to 176, and the longest walk there is takes 176, so a seventh would gain nothing until that one is cut in two. After it, `questions` and `faults` (189 s each)
-and the tests stand level with the walks: the next second has to come out of all four.
+all the middle would be 260 s. Speeding up tests alone moves nothing. The seconds in times.json were a day old and up to 55 off; they are now the middle of some fifteen green runs. By
+them `shares` plans the longest of five parts at 246 s, of six at 205, of seven at 183, which is the longest walk there is. Six, because on the first run in six the tests (230 s), not the
+walks (129 to 220 s), ended last, with `faults` and `questions` (216 and 189 s) close behind: a seventh has nothing to gain until those are shorter.

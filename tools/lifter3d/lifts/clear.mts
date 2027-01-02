@@ -30,7 +30,7 @@ function off(p, { at, axis }: Held, drums, handle = true) {
   return near;
 }
 /** The closest any of these points of him comes to any of the dumbbells. */
-const nearest = (pts: number[][], bells: Held[], drums) => { let least = Infinity; for (const w of bells) for (const p of pts) least = Math.min(least, off(p, w, drums, false)); return least; };
+const nearest = (pts: number[][], bells: Held[], drums) => { let least = Infinity; for (const w of bells) for (const p of pts) { const d = off(p, w, drums, false); if (d < least) least = d; } return least; /* one point that is no number hides no other */ };
 /** Points on both faces and the rim of every drum. */
 function shell({ at, axis }, drums) {
   const x = unit(Math.abs(axis[1]) < 0.9 ? cross(axis, [0, 1, 0]) : cross(axis, [1, 0, 0])), y = cross(axis, x), out = [];
