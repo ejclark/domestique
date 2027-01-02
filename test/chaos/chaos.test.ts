@@ -26,7 +26,7 @@ test('the bugs we once had are caught when they are put back, and not seen witho
   const well: string[] = [], sick = new Map<string, string[]>(), jobs = [...[0, 1].map((n) => async () => { well.push(...await play(all.filter((_, i) => i % 2 === n), null)); }), ...all.map((p) => async () => { sick.set(p.name, await play([p], p.name)); })];
   await Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism()) }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
   for (const p of all) {
-    assert.ok(sick.get(p.name).includes(p.breaks), `${p.name} went unseen. ${p.was}`);
+    assert.ok(sick.get(p.name)?.includes(p.breaks), `${p.name} went unseen. ${p.was}`);
     assert.ok(!well.includes(p.breaks), `${p.breaks} fires without the bug too`);
   }
 });
