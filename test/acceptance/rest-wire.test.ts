@@ -84,7 +84,7 @@ test('Q: "Why is he bent?" Off the middle of the page the camera still looks str
 test('Q: "Will it stay put?" One layout for the whole rest and for what stands before the first set; a mark never moves a word, and what is asked borrows the steps\' place', () => {
   const sheet = css('lift-rest'), main = readFileSync(new URL('../../src/strength/main.ts', import.meta.url), 'utf8');
   assert.match(sheet, /:is\(\[data-screen="rest"\], \[data-screen="ready"\]\)[^{]*\{[^}]*grid-template-areas/);
-  assert.match(sheet, /--one-layout: 1/); assert.match(main, /&& !single && \$\('live'\)\.dataset\.soon/, 'the last seconds keep the clock where it is');
+  assert.match(sheet, /--one-layout: 1/); assert.match(main, /held \|\| vm\.clock, !oneLayout\(\) && live\.soon === 'true'/, 'the last seconds keep the clock where it is');
   assert.match(sheet, /li\[data-done="true"\]::before \{ content: "✓"; \}/, 'in the number\'s place');
   assert.match(sheet, /\[data-busy="true"\] > \.st-steps-3 li \{ visibility: hidden; \}/, 'their room is kept');
   assert.match(sheet, /\.st-wire \{ display: none; \}/, 'on a phone there is no room for the line');
