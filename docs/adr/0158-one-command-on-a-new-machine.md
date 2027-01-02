@@ -15,9 +15,12 @@ path and an empty home folder. `tools/look/fresh-machine.mts` is the trial, in t
 |---|---|---|
 | Before, no Node | find out which Node, install it, `npm run serve` | the machine's part is under 10 s; a person's search for the version isn't timed |
 | Before, Node there | `npm run serve` | 5 s |
-| mise, not there yet | install mise, `mise run start` | 8 to 16 s |
+| mise, not there yet | install mise, `mise run start` | Linux 7 to 11 s (7 runs), Mac 16 to 33 s (mostly the clone) |
 | mise there | `mise run start` | 8 s, and 0.6 s from the second time on |
 | `./start`, 18 lines of our own that fetch the pinned Node and check its sum | `./start` | 8 s, and 0.6 s from the second time on |
+
+Running is also usable: in that Chrome a lifter with no microphone does the first warm-up set, and it is still there after a refresh; the demo ride runs and its numbers move.
+Not bare: git, curl and Chrome were there already, and a new Mac asks to install git's own tools first. Windows wasn't tried.
 
 ## Options weighed
 - **mise here**: one more program on each machine (88 MB to fetch, 247 MB on the disk, plus 208 MB for Node) to manage one tool. It can't be the only command: it has to be installed first.
