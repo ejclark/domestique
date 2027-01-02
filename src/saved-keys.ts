@@ -88,6 +88,7 @@ const LIST = {
   tour: ['domestique:tour', 'scratch', 'stops of the tour opened (this tab)'],
   updatedTo: ['domestique:updated-to', 'scratch', 'the version this page last tried (this tab)'],
   bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html and strength.html)'],
+  hearAt: ['domestique:hear-at', 'scratch', 'where the phone test was (hear.html), while it runs: the phone may close the page'],
 };
 
 /** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */

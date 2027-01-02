@@ -7,3 +7,5 @@ export const FILES: Record<string, [size: number, sha256: string]> = {
   'ort-wasm-simd-threaded.mjs': [24738, '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3'],
   'ort-wasm-simd-threaded.wasm': [14848852, '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d'],
 };
+/** The same, with the finder of speech (Silero's, MIT): what hear.html needs (ADR 0159). */
+export const EAR: typeof FILES = { ...FILES, 'silero_vad.onnx': [643854, '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6'] };
