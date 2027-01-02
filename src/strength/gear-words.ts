@@ -28,7 +28,7 @@ const FILLER = /\b(?:the|a|an|my|our|your|some|any|that|those|these|new|other|an
 const others = (left, ...verbs) => verbs.reduce((s, r) => s.replace(r, ' '), left).replace(/#+|\d+/g, ' ').replace(FILLER, ' ').split(/\s+/).filter(Boolean).length;
 
 /** Which pieces a line names, the longest name first so that "leg curl" is no curl bar. */
-function piecesIn(t): {id: string, at: number}[] {
+function piecesIn(t: string): {found: {id: string, at: number}[], left: string} {
   const found = [];
   let left = t;
   const names = PIECES.flatMap((p) => p.is.split('|').length && [{ id: p.id, r: new RegExp(`\\b(?:${p.is})\\b`) }]);
@@ -54,11 +54,13 @@ function range(t) {
   return high > low && by > 0 ? Array.from({ length: Math.floor((high - low) / by) + 1 }, (_, k) => low + k * by) : null;
 }
 
+/** What a line says of the gear: which pieces change and for how long, or a piece that we don't know. has: pieces that were there already. */
+export type GearSaid = {changes?: import('./kit.ts').Change[], scope?: 'today'|'always'|null, has?: string[], unknown?: string};
 /**
  * @param kit what they have now
  * @returns null: not about gear
  */
-export function gearIn(text: string, kit: Loose = DEFAULT_KIT): {changes: import('./kit.ts').Change[], scope: 'today'|'always'|null}|{unknown: string}|null {
+export function gearIn(text: string, kit: Loose = DEFAULT_KIT): GearSaid|null {
   let t = digits(normal(text)).replace(/^(?:(?:so|ok|okay|and|yeah|hey|now|well|oh|actually|please|hey coach|coach|today|tonight|this time) )+/, (m) => (/today|tonight|this time/.test(m) ? 'today ' : ''));
   if (!t || t.split(' ').length > 18 || /^(?:today )?(?:how|what|which|where|when|why|do|does|did|can|could|should|is|are|will)\b/.test(t)) return null;
   const said = { today: TODAY.test(t) || IN_USE.test(t), always: ALWAYS.test(t) || GONE_FOR_GOOD.test(t) };
@@ -70,7 +72,7 @@ export function gearIn(text: string, kit: Loose = DEFAULT_KIT): {changes: import
   const { found, left } = piecesIn(t);
   const ids = found.map((f) => f.id);
   const scope = said.today && !said.always ? 'today' : said.always && !said.today ? 'always' : null;
-  const other = Object.entries(NOT_HERE).map(([name, r]) => [name, new RegExp(`\\b(?:${r})\\b`)]).find(([, r]) => r.test(left));
+  const other = Object.entries(NOT_HERE).map(([name, r]) => [name, new RegExp(`\\b(?:${r})\\b`)] as const).find(([, r]) => r.test(left));
   if (others(left, ...(other ? [other[1]] : []), USING, ONLY, GONE, HAVE, IS_GONE, IS_BACK) > 1) return null;
   if (other && !ids.length) return { unknown: other[0] };
 

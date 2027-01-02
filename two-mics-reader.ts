@@ -27,7 +27,7 @@ async function one(store, at, name, [size, sha], more) {
   return b.buffer;
 }
 
-async function load({ files, at }) {
+async function load({ files, at }: { files: Record<string, [number, string]>, at: string }) {
   const store = await caches.open(STORE).catch(() => null), all = Object.values(files).reduce((s, [n]) => s + n, 0), got: Loose = {};
   let n = 0;
   for (const [name, what] of Object.entries(files)) got[name] = await one(store, at, name, what, (x) => { n += x; postMessage({ k: 'loading', got: n, all }); });

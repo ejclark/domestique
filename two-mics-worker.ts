@@ -32,8 +32,8 @@ function pass() {
 /** No byte for this long and the download stops with a word, instead of a bar that stands still. */
 const STALL_MS = 30000;
 /** Their downloader shows a file only once it is stored whole, and gives up when there is no room to store it. This one shows it as it comes, and storing is a bonus. */
-const downloader = (AssetDownloader, onProgress) => new (class extends AssetDownloader {
-  declare late: number; declare onProgress: any;
+const downloader = (AssetDownloader: new (how: object) => { fetchFile(url: string): Promise<Uint8Array>, readWithProgress(r: Response, url: string): Promise<Uint8Array|ArrayBuffer>, finishFile(bytes: number): void }, onProgress) => new (class extends AssetDownloader {
+  declare late: ReturnType<typeof setTimeout>; declare onProgress: any;
   async fetchFile(url) {
     const store = await caches.open(STORE).catch(() => null);
     if (await store?.match(url).catch(() => null)) return super.fetchFile(url);
