@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d95931f",
+    "at": "2027-01-02T04:12:43.681Z",
+    "run": "53246294265",
+    "note": "Work out what a lifting screen teaches before drawing it; Hold the edges of what a screen teaches; Ask the lesson itself when the list stands beside him. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "3141e7d",
     "at": "2027-01-02T04:04:18.339Z",
     "run": "53245388965",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T20:37:54.888Z",
     "run": "53195858836",
     "note": "Ask the browser's store again when it stays silent; Ask a silent store up to six times, not twice; Give the test that signs in from nothing a browser that never saw the app; +3 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "2249ce8",
-    "at": "2027-01-01T10:25:05.873Z",
-    "run": "53125194312",
-    "note": "Stop a check that finds no file to read, in one place. Nothing to rate: docs/test/tooling only."
   }
 ]
