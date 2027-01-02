@@ -60,7 +60,8 @@ export async function listenBy(found: Way[]) {
   throw new Error('no microphone');
 }
 
-const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, CALL = { echoCancellation: true };
+/** As it is, or with what the phone itself plays taken out. */
+const RAW = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, CLEAN = { ...RAW, echoCancellation: true }, CALL = { echoCancellation: true };
 const inputs = async () => (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default');
 /** Opened as a call and closed at once: only then does Chrome tell Android to let go of the microphone it picked, and with it of the headset's call sound (media/audio/android in Chromium). */
 export const letGo = async (id?) => (await navigator.mediaDevices.getUserMedia({ audio: { ...CALL, ...(id && { deviceId: { exact: id } }) } })).getTracks().forEach((t) => t.stop());
@@ -75,7 +76,8 @@ export async function ways(): Promise<{found: Way[], headset: boolean}> {
   if (!list.some((d) => d.label)) { await letGo(); list = await inputs(); } // names show only after a yes
   const of = (d, name, how, audio) => d && { name, how, id: d.deviceId, audio: { ...audio, deviceId: { exact: d.deviceId } } };
   const speaker = list.find((d) => /speakerphone|built-?in|internal/i.test(d.label)), ear = list.find((d) => /earpiece/i.test(d.label)), headset = list.find((d) => /bluetooth|headset|headphone/i.test(d.label) && d !== ear);
-  const found = [of(speaker, 'own', 'speaker', RAW), of(ear, 'own', 'earpiece', RAW), of(headset, 'headset', 'headset', CALL)].filter(Boolean);
+  const own = headset ? RAW : CLEAN; // without a headset the coach comes out of the phone, and as it is the ear hears only him: 0 of 4 lines (ADR 0158)
+  const found = [of(speaker, 'own', 'speaker', own), of(ear, 'own', 'earpiece', own), of(headset, 'headset', 'headset', CALL)].filter(Boolean);
   if (speaker) await letGo(speaker.deviceId); // another page, or an earlier run, may have left the headset in call sound
-  return { headset: Boolean(headset), found: found.length ? found : [{ name: 'own', how: 'default', id: null, audio: RAW }] };
+  return { headset: Boolean(headset), found: found.length ? found : [{ name: 'own', how: 'default', id: null, audio: own }] };
 }
