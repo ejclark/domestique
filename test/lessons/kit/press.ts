@@ -6,7 +6,7 @@ export const how = `src/kit/press/button.ts: action() writes text (a page's HTML
 export const not = /^src\/kit\/press\//;
 
 /** From an opening bracket to the one that closes it, over strings and the ${…} in them. A lone apostrophe, in a comment, ends with its line. */
-function through(t, at) {
+function through(t: string, at: number) {
   let deep = 0;
   for (let i = at; i < t.length; i += 1) {
     const c = t[i];
