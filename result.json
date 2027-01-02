@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mts",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop",
+  "--days",
+  "22",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"js\": \"localStorage.setItem(`domestique:strength:warm-up`,`1`)\"}, {\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"say\": \"skip\", \"wait\": 6}, {\"run\": 60}, {\"say\": \"warm up with ten pounds\", \"wait\": 8, \"pic\": \"warm\"}, {\"say\": \"start with five pounds\", \"wait\": 8}, {\"say\": \"ready\", \"wait\": 4}, {\"run\": 25}, {\"say\": \"done\", \"wait\": 6}, {\"say\": \"what's next\", \"wait\": 6}, {\"say\": \"end workout\", \"wait\": 6}, {\"say\": \"yes\", \"wait\": 8, \"pic\": \"end\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 8
+}
