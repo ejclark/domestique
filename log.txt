@@ -1,0 +1,2 @@
+pass  the phone test, start to verdict  47377 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":48605,"results":[{"name":"the phone test, start to verdict","device":"pixel6","ok":true,"ms":47377}]}
