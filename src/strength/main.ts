@@ -2237,7 +2237,7 @@ function end({ not = false }: {not?: boolean} = {}) {
 /** What next time's weights are worked out with: the gear of every day, also after a day with other dumbbells (ADR 0161). */
 const gearNext = ({ demo, kit }: { demo: boolean, kit: import('./shapes.ts').Kit }) => (demo ? kit : store.data.kit);
 /** The workout with what was told of it late, that it hurt: a page loaded again then says the same weights. */
-const asTold = (workout: Loose, ending: Pending|null) => (ending?.sore ? { ...workout, items: ending.items, sore: true } : workout);
+const asTold = (workout: object, ending: Pending|null) => (ending?.sore ? { ...workout, items: ending.items, sore: true } : workout);
 /** They tell on the finish page that something hurt (buddy-doubt.ts). */
 let lateHurt = () => {};
 /** By lift, how it beat its last time. */
