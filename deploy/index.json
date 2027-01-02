@@ -1,5 +1,11 @@
 [
   {
+    "sha": "58dae00",
+    "at": "2027-01-02T03:01:28.859Z",
+    "run": "53238883466",
+    "note": "Show \"Nothing counted\" on a phone's last page too; Let \"warm up with 12 pounds\" set the warm-up, not the sets; Keep a remark from raising a weight after pain, and hear more warm-ups; +2 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9680408",
     "at": "2027-01-02T02:51:20.987Z",
     "run": "53237989914",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T08:43:02.857Z",
     "run": "53114580581",
     "note": "Ask what a change touches before each commit, and run the suite once. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "37d80b0",
-    "at": "2027-01-01T08:12:00.408Z",
-    "run": "53111208276",
-    "note": "Have Coach review how the code is built, as a one-way ratchet; Read both versions whole, so moved code can't slip past the ratchet. Nothing to rate: docs/test/tooling only."
   }
 ]
