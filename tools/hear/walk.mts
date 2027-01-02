@@ -2,18 +2,20 @@
  * The phone test (hear.html, ADR 0158), walked from Start to its verdict in a browser with a made-up microphone.
  * In the release check (tools/e2e/run.mts) the reader is made up too, and knows each line by its tone. With the real one, by hand: real.mts.
  */
-import { SAY, SENTENCE } from '../../src/hear-lines.ts';
+import { OVER_COACH, SAY, SENTENCE } from '../../src/hear-lines.ts';
 
 export const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'hear'`;
 /** All that the page asks for, and its sentence. */
 export const LINES = [...new Set(SAY), SENTENCE];
-/** A microphone that hears each line soon after it stands on the screen: a tone of its own pitch, or a voice that says it. @param voices line by line, a sound file in base64 */
+/** A microphone that hears each line soon after it stands on the screen: a tone of its own pitch, or a voice that says it. @param voices line by line, a sound file in base64; the coach's own too, and then he is heard over the phone's speaker, half as loud */
 export const mic = (voices: Record<string, string> = {}, hum = false) => `(() => {
   if (!location.protocol.startsWith('http')) return;
   window.asked = []; window.streams = [];
   const LINES = ${JSON.stringify(LINES)}, VOICES = ${JSON.stringify(voices)}, c = new AudioContext(), out = c.createMediaStreamDestination(), bytes = (x) => Uint8Array.from(atob(x), (v) => v.charCodeAt(0)).buffer;
   const sounds = Object.fromEntries(Object.entries(VOICES).map(([k, v]) => [k, c.decodeAudioData(bytes(v))]));
+  const air = c.createBuffer(1, c.sampleRate, c.sampleRate); air.getChannelData(0).forEach((_, i, x) => { x[i] = (Math.random() - 0.5) * 2e-3; }); // a quiet room: nothing at all is a microphone that was taken away
+  const room = new AudioBufferSourceNode(c, { buffer: air, loop: true }); room.connect(out); room.start();
   let on = '';
   if (${hum}) { const h = new OscillatorNode(c, { frequency: 180 }); h.connect(out); h.start(); }
   const say = async (line) => {
@@ -31,7 +33,12 @@ export const mic = (voices: Record<string, string> = {}, hum = false) => `(() =>
     return stream;
   };
   navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'default', label: 'Default' }, { kind: 'audioinput', deviceId: 'a', label: 'Speakerphone' }, { kind: 'audioinput', deviceId: 'c', label: 'Headset earpiece' }, { kind: 'audioinput', deviceId: 'b', label: 'Bluetooth headset' }];
-  speechSynthesis.speak = (u) => setTimeout(() => u.onend?.(), 1500);
+  speechSynthesis.speak = async (u) => {
+    u.onstart?.();
+    const his = Object.keys(sounds).filter((k) => u.text.includes(k) && !LINES.includes(k));
+    for (const k of his) await sounds[k].then((buffer) => new Promise((ok) => { const b = new AudioBufferSourceNode(c, { buffer }); b.onended = ok; b.connect(new GainNode(c, { gain: 0.5 })).connect(out); b.start(); }));
+    setTimeout(() => u.onend?.(), his.length ? 0 : 1500);
+  };
 })()`;
 /** One that only hums, for two-mics.html. */
 export const MIC = mic({}, true);
@@ -86,11 +93,11 @@ export async function walk(p: Loose, url: string, { shot = async () => {} }: {sh
   await shot('4-sentence');
   await p.waitFor(`document.documentElement.dataset.result`, 'the verdict', 60000);
   await shot('5-verdict');
-  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, report: JSON.parse(document.documentElement.dataset.report ?? 'null'), text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth, at: history.state })`);
+  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, report: JSON.parse(document.documentElement.dataset.report ?? 'null'), text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth, at: localStorage.getItem('hear-at') })`);
   must(got.result !== 'stopped', `it stopped: ${got.text}`);
   must(got.open === 0, 'the microphone is still on after the verdict');
   must(!got.over, 'the verdict is wider than the screen');
-  must(got.at === null, 'a finished test still says that the phone closed the page');
+  must(got.at === null && got.report.fell === null, 'a finished test still says that the phone closed the page');
   return got;
 }
 
@@ -100,6 +107,7 @@ export const hearScenario = {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${mic()};${READER}` });
     const got = await walk(p, `${base}hear.html`);
     must(got.report.heard === `${SAY.length}/${SAY.length}` && got.report.sentence[1] === '9/9', `a phone that hears all of it is told: ${got.text} ${JSON.stringify(got.report.lines)}`);
+    must(got.report.alone === SAY.length - OVER_COACH && got.report.over === OVER_COACH && got.report.headset && got.report.spoke && !got.report.wrong, `the report says what was tested: ${JSON.stringify(got.report)}`);
     must(got.asked.every((a) => a.deviceId?.exact === 'a'), 'it opened another microphone than the phone’s own: the default one is the headset’s, and that is call sound');
     must(got.asked.filter((a) => a.echoCancellation === false).length === 1 && got.asked.at(-1).echoCancellation === true, 'it never told Android to let go of the microphone, so the music stays as it is');
     const kept = await p.evaluate(`caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.keys())))).then((all) => all.flat().filter((r) => /\\/voice\\//.test(r.url)).length)`);

@@ -6,8 +6,9 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Cutter, ORDERS, chance, said, spellings, table } from '../hear-worker.ts';
+import { Clock, Cutter, ORDERS, chance, said, spellings, table } from '../hear-worker.ts';
 import { LOOK, features, pieces, verdict } from '../src/hear.ts';
+import type { Seen } from '../src/hear.ts';
 import { parseHeard } from '../src/strength/heard.ts';
 import { bring } from '../tools/hear/fetch.mts';
 
@@ -59,18 +60,32 @@ test('what the reader is fed: 80 bands, a hundred steps a second, each band even
   for (const b of [0, 40, 79]) assert.ok(Math.abs(data.subarray(b * frames, (b + 1) * frames).reduce((a, x) => a + x, 0) / frames) < 1e-3);
 });
 
-test('the verdict: one line for each thing that decides it, and yes only when all hold', () => {
-  const good = { heard: 12, of: 14, secs: [0.5, 0.6, 1.9], before: 58, during: 50, worst: 90, coach: 0 };
-  assert.equal(verdict(good).title, 'Yes, your phone can do it');
-  assert.deepEqual([{ heard: 3 }, { during: 2, before: 2 }, { coach: 2 }].map((x) => verdict({ ...good, ...x }).title), ['Your phone can’t hear you well enough yet', 'It heard you, but the lifter wasn’t smooth', 'It heard you, and the coach too'], 'the headline says what wasn’t good enough');
-  assert.match(verdict({ ...good, during: 2, before: 2 }).rows[2].text, /slow before it listened too/);
-  assert.match(verdict(good).rows[1].text, /^0\.6 seconds.*slowest took 1\.9/);
-  for (const bad of [{ heard: 11 }, { secs: [0.9] }, { secs: [] }, { during: 23 }, { during: 46 }, { worst: 251 }, { coach: 1 }]) {
-    const v = verdict({ ...good, ...bad });
-    assert.equal(v.ok, false);
-    assert.equal(v.rows.filter((r) => !r.ok).length, 1, JSON.stringify(bad));
-  }
-  assert.match(verdict({ ...good, during: 0, why: 'no graphics card for 3D' }).rows[2].text, /didn’t start here \(no graphics card/);
+const film = { ready: true, man: 'film' };
+const GOOD: Seen = { alone: 9, ofAlone: 10, over: 3, ofOver: 4, secs: [0.5, 0.6, 1.9], before: 58, during: 50, worst: 90, first: film, last: film, why: null, fell: null, spoke: true, picked: true, headset: false, wrong: 0 };
+const why = (x: Partial<Seen>) => { const v = verdict({ ...GOOD, ...x }); return [v.title, v.rows.filter((r) => !r.ok).map((r) => [r.name, r.ok])]; };
+test('the verdict is yes only when all of it was tested and held', () => {
+  assert.deepEqual(why({}), ['Yes, your phone can do it', []]);
+  assert.match(verdict(GOOD).rows[1].text, /^0\.6 seconds.*slowest took 1\.9/);
+  for (const bad of [{ alone: 7 }, { secs: [0.9] }, { secs: [] }, { during: 23 }, { during: 46 }, { worst: 251 }, { over: 2 }, { wrong: 1 }, { fell: 'line 3 of 14' }, { last: { ready: false, man: null } }, { last: { ready: true, man: 'drawn' } }]) assert.equal((why(bad)[1]).length, 1, JSON.stringify(bad));
+});
+test('a phone that hears him alone but not over its own loudspeaker is told that, and not that it can’t hear him', () => {
+  assert.deepEqual(why({ over: 0 }), ['It heard you, but not while the coach talks', [['Over the coach', false]]]);
+  assert.equal(why({ alone: 3, over: 0 })[0], 'Your phone can’t hear you well enough yet');
+});
+test('what wasn’t tested is neither a yes nor a no, and it says why', () => {
+  const untested = 'It heard you, but not everything was tested';
+  assert.deepEqual(why({ spoke: false, picked: false }), [untested, [['Over the coach', null], ['The coach’s voice', null]]], 'a phone without a voice');
+  assert.deepEqual(why({ picked: false }), [untested, [['The coach’s voice', null]]], 'the sound turned down');
+  assert.deepEqual(why({ picked: false, headset: true }), ['Yes, your phone can do it', []], 'in a headset it can’t reach the microphone, and that is how he lifts');
+  assert.deepEqual(why({ first: { ready: false, man: null }, last: { ready: false, man: null }, during: 0, why: 'no graphics card for 3D' }), [untested, [['Lifter', null]]]);
+  assert.match(verdict({ ...GOOD, first: { ready: false, man: null }, last: { ready: false, man: null }, why: 'no graphics card for 3D' }).rows[2].text, /didn’t start here \(no graphics card/);
+  assert.match(verdict({ ...GOOD, during: 2, before: 2 }).rows[2].text, /slow before it listened too/);
+});
+
+test('sound that waited while a line was read keeps its own moment, so a phone that falls behind shows it', () => {
+  const c = new Clock(), ms = 32, at = Array.from({ length: 100 }, (_, n) => c.at(n, 1000 + n * ms + (n >= 50 && n < 70 ? (70 - n) * ms : 0))); // twenty looks came all at once
+  assert.ok(Math.abs(at[50] - (1000 + 50 * ms)) < 15, `${at[50] - 1000 - 50 * ms}`);
+  assert.ok(Math.abs(c.when(99) - (1000 + 99 * ms)) < 5);
 });
 
 test('a file that isn’t the one that was tested never reaches the site', async () => {
@@ -91,5 +106,6 @@ test('only a real deploy fetches the files, and nothing of the test is kept on t
   assert.match(read('.github/workflows/deploy.yml'), /HEAR_FILES=1 \.github\/workflows\/build-site\.sh "\$SRC" _site /);
   assert.match(read('.github/workflows/build-site.sh'), /if \[ -n "\$\{HEAR_FILES:-\}" \]/);
   assert.match(read('sw.ts'), /includes\('\/voice\/'\)[^\n]*\) return;/);
-  assert.doesNotMatch(read('src/hear-page.ts'), /localStorage|indexedDB|caches\.|sendBeacon|method: 'POST'/);
+  assert.doesNotMatch(read('src/hear-page.ts'), /indexedDB|caches\.|sendBeacon|method: 'POST'/);
+  assert.deepEqual([...read('src/hear-page.ts').matchAll(/localStorage\.\w+\('([^']+)'/g)].map((m) => m[1]), ['hear-at', 'hear-at', 'hear-at'], 'only where the test is, so that a page the phone closed can say so');
 });

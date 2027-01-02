@@ -105,13 +105,26 @@ export class Cutter {
   }
 }
 
+const LOOK_MS = (1000 * LOOK) / RATE;
+/**
+ * When was this look said? By the count of looks, from the earliest any of them came in: one that waited while a line was read still has its own moment, so a phone that falls behind shows it.
+ * The start gives way by a hair a look, or sound that the phone dropped would count as lateness for good. Our own number.
+ */
+export class Clock {
+  declare from: number;
+  constructor() { this.from = Infinity; }
+  /** @param n which look @param now when it came in, ms @returns when it was over, ms */
+  at(n: number, now: number): number { this.from = Math.min(this.from + 0.2, now - n * LOOK_MS); return this.when(n); }
+  when(n: number): number { return this.from + n * LOOK_MS; }
+}
+
 /** So much sound is kept to cut a line from: the longest line and a bit. */
 const KEEP = 15 * RATE;
-let ort = null, reader = null, finder = null, words = null, cutter = null, state = null, queue: {x: Float32Array, at: number}[] = [], going = false;
-const ring = new Float32Array(KEEP), came: number[] = []; // when each look came in, so that an answer can say how long it took
+let ort = null, reader = null, finder = null, words = null, cutter = null, state = null, queue: Float32Array[] = [], going = false, clock = new Clock(), peak = 0, late = 0, came = 0;
+const ring = new Float32Array(KEEP);
 
 async function load(files: Record<string, ArrayBuffer>) {
-  const url = (name) => URL.createObjectURL(new Blob([files[name]], { type: 'text/javascript' }));
+  const urls = [], url = (name) => { urls.push(URL.createObjectURL(new Blob([files[name]], { type: 'text/javascript' }))); return urls.at(-1); };
   ort = await import(url('ort.wasm.min.mjs'));
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = { mjs: url('ort-wasm-simd-threaded.mjs') };
@@ -121,9 +134,10 @@ async function load(files: Record<string, ArrayBuffer>) {
   finder = await open('silero_vad.onnx');
   words = table(new TextDecoder().decode(files['tokens.txt']));
   await read(new Float32Array(RATE).map(() => Math.random() * 1e-3)); // the first one is always slow
+  urls.forEach((u) => URL.revokeObjectURL(u));
   fresh();
 }
-const fresh = () => { const zero = () => new ort.Tensor('float32', new Float32Array(128), [2, 1, 64]); cutter = new Cutter(); state = { h: zero(), c: zero() }; came.length = 0; queue = []; };
+const fresh = () => { const zero = () => new ort.Tensor('float32', new Float32Array(128), [2, 1, 64]); cutter = new Cutter(); state = { h: zero(), c: zero() }; clock = new Clock(); queue = []; peak = late = came = 0; };
 
 async function read(x: Float32Array) {
   const { data, frames } = features(x);
@@ -137,17 +151,18 @@ async function go() {
   going = true;
   try {
     for (let q; (q = queue.shift());) {
-      const at = cutter.n;
-      for (let i = 0; i < LOOK; i++) ring[(at + i) % KEEP] = q.x[i];
-      came.push(q.at);
-      const r = await finder.run({ x: new ort.Tensor('float32', q.x, [1, LOOK]), ...state });
+      const at = cutter.n, n = at / LOOK, loud = Math.hypot(...q) / Math.sqrt(LOOK);
+      for (let i = 0; i < LOOK; i++) ring[(at + i) % KEEP] = q[i];
+      peak = Math.max(peak, loud);
+      if (n % 32 === 31) { postMessage({ k: 'level', peak, late }); peak = late = 0; } // once a second: does the microphone give sound at all, and does the work keep up?
+      const r = await finder.run({ x: new ort.Tensor('float32', q, [1, LOOK]), ...state });
       state = { h: r.new_h, c: r.new_c };
-      const line = cutter.look(Math.hypot(...q.x) / Math.sqrt(LOOK), r.prob.data[0]);
+      const line = cutter.look(loud, r.prob.data[0]);
       if (!line) continue;
       const x = new Float32Array(line.to - line.from);
       for (let i = 0; i < x.length; i++) x[i] = ring[(line.from + i) % KEEP];
       const t = performance.now(), got = await read(x), now = performance.now();
-      postMessage({ k: 'line', ...got, began: came[Math.floor(line.from / LOOK)], after: now - came[line.loud / LOOK - 1], took: now - t, sec: x.length / RATE });
+      postMessage({ k: 'line', ...got, after: now - clock.when(line.loud / LOOK - 1), took: now - t, sec: x.length / RATE });
     }
   } finally { going = false; }
 }
@@ -156,6 +171,6 @@ globalThis.onmessage = async ({ data: d }) => {
   const fail = (e) => postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) });
   try {
     if (d.k === 'load') { await load(d.files); postMessage({ k: 'ready' }); }
-    else if (d.k === 'sound') { fresh(); d.port.onmessage = ({ data: x }) => { queue.push({ x, at: performance.now() }); go().catch(fail); }; }
+    else if (d.k === 'sound') { fresh(); d.port.onmessage = ({ data: x }) => { const now = performance.now(); late = Math.max(late, now - clock.at(came++, now)); queue.push(x); go().catch(fail); }; }
   } catch (e) { fail(e); }
 };

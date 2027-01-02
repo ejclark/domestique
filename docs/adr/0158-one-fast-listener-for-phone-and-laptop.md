@@ -23,8 +23,9 @@ It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a 
 - **A short line is held against the orders a lifter gives** (`hear-worker.ts`, ORDERS): "ten racks" is "ten reps". Where none fits, and in every line over 3.5 s, what the reader wrote stands.
 - **Two witnesses for where a line begins and ends:** Silero's finder of speech, and a voice louder than the last two seconds. With the finder alone a song with words never ended, and 1 order in 56 came through.
 - **hear.html tries it where it has to live:** beside the 3D lifter, and with the coach talking over the last four of fourteen orders. It shows heard, missed, seconds and how smoothly he moved, and copies a report.
-  The page's place in the browser's list says where it was, so if the phone closes it for want of memory the next opening says so.
-- **The ear works in a worker and has the sound straight from the microphone's own thread.** hear-worker.ts stands outside the bundle as 0140's does; the build puts src/hear.js beside it. The browser's own walk: 14 of 14 lines beside the lifter, 0.3 s each, on a machine that drew him twice a second.
+  Where it was is kept on the phone while the page is in front, in a few words, so if the phone closes it for want of memory the next opening and the report say so.
+- **Not tested is said as that.** A coach who never spoke, or stayed in the headset, a lifter who came late: neither a yes nor a no. Leaving the page, or another app on the microphone, stops the test.
+- **The ear works in a worker and has the sound straight from the microphone's own thread.** hear-worker.ts stands outside the bundle as 0140's does; the build puts src/hear.js beside it. The browser's own walk: 14 of 14 lines beside the lifter, 0.3 s each, on a machine that drew him twice a second, with a coach who made no sound: over a voice from the phone's own speaker nothing has been tried yet.
 - **Nothing in the workout changes.** If it holds on the phone it gets the browser's own clothes (`src/page-ear.ts` shows how), so the coach stays one coach. That is a decision of its own.
 
 ## Rejected
@@ -35,4 +36,4 @@ It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a 
 ## Consequences
 - hear.html's first test is gone, with its words of the moment and its comparison of microphones.
 - Over a song with words nearly one order in four is taken for another one. Before this listens in a workout, it needs the app's own check of who was spoken to.
-- It goes the day it is answered: the page, its worker and its walk. what the worker knows of orders and lines stays if the answer is yes.
+- It goes the day it is answered: the page, its microphone (src/hear-mic.ts), its worker and its walk. What the worker knows of orders and lines stays if the answer is yes.

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PRIMARY } from '../e2e/devices.mts';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mts';
+import { COACH } from '../../src/hear-lines.ts';
 import { LINES, mic, must, walk } from './walk.mts';
 
 const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null), out = opt('--out') ?? mkdtempSync(join(tmpdir(), 'hear-walk-'));
@@ -25,7 +26,7 @@ function voices() {
   const dir = mkdtempSync(join(tmpdir(), 'hear-voice-')), f = join(dir, 'a.wav');
   execFileSync('sudo', ['apt-get', 'update', '-qq']);
   execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils']);
-  return Object.fromEntries(LINES.map((l) => { execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
+  return Object.fromEntries([...LINES, ...COACH].map((l) => { execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
 }
 const browser = await launch(findChrome(), { solid: true });
 try {
@@ -36,6 +37,6 @@ try {
   const sum = { ok: !p.errors.length, errors: p.errors, pageMb: mb, text: got.text, report: got.report };
   writeFileSync(join(out, 'got.json'), JSON.stringify(sum, null, 1));
   console.log(JSON.stringify(sum));
-  must(Number(got.report.heard.split('/')[0]) >= 11, 'a clear computer voice was not heard');
+  must(got.report.alone >= 8, 'a clear computer voice was not heard');
   process.exitCode = p.errors.length ? 1 : 0;
 } finally { await browser.stop(); home?.close(); }

@@ -72,15 +72,50 @@ export const pieces = (text: string): Map<string, number> => new Map(text.split(
 /** One look of the speech finder, samples: 32 ms. */
 export const LOOK = 512;
 
-/** What the test on the phone showed. fps: pictures of the lifter a second, before and while it listened; worst: the longest the page stood still while it listened, ms */
-export function verdict({ heard, of, secs, before, during, worst, coach, why = null }: {why?: string|null, heard: number, of: number, secs: number[], before: number, during: number, worst: number, coach: number}) {
-  const t = [...secs].sort((a, b) => a - b), half = t[t.length >> 1] ?? null, most = t.at(-1) ?? null;
-  const rows = [
-    { ok: heard >= Math.ceil(of * 0.8), name: 'Heard', text: `${heard} of ${of} lines. ${of - heard ? `Missed ${of - heard}.` : 'None missed.'}` },
-    { ok: half !== null && half <= 0.8, name: 'Speed', text: half === null ? 'no line came through.' : `${half.toFixed(1)} seconds after you stop talking. The slowest took ${most.toFixed(1)}.` },
-    { ok: during >= 24 && during >= before * 0.8 && worst <= 250, name: 'Lifter', text: why ? `he didn’t start here (${why}).` : `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`}${before < 24 ? ' He was slow before it listened too, so that isn’t the listener.' : ''}` },
-    { ok: true, name: 'Memory', text: 'the phone kept the page open to the end.' },
-    { ok: coach === 0, name: 'The coach’s voice', text: coach ? `taken for your order ${coach === 1 ? 'once' : `${coach} times`}.` : 'never taken for your order.' },
-  ], ok = rows.every((r) => r.ok), ears = rows[0].ok && rows[1].ok;
-  return { ok, title: ok ? 'Yes, your phone can do it' : !ears ? 'Your phone can’t hear you well enough yet' : rows[2].ok ? 'It heard you, and the coach too' : 'It heard you, but the lifter wasn’t smooth', rows };
+/** What the test on the phone showed, as the page saw it. */
+export interface Seen {
+  /** Orders said with nobody else talking, and over the coach: how many came, of how many. */
+  alone: number, ofAlone: number, over: number, ofOver: number;
+  /** From the last loud moment of a line to its words, s. */
+  secs: number[];
+  /** Pictures of the lifter a second, before and while it listened; worst: the longest the page stood still while it listened, ms. */
+  before: number, during: number, worst: number;
+  /** Was he there before it listened, and is he the same one at the end? why: what the 3D itself says. */
+  first: {ready: boolean, man: string|null}, last: {ready: boolean, man: string|null}, why: string|null;
+  /** What the phone closed the page over on an earlier try, with the page in front. */
+  fell: string|null;
+  /** Did the coach's voice start, did the microphone pick any of it up, has he a headset, and how often an order was made of it? */
+  spoke: boolean, picked: boolean, headset: boolean, wrong: number;
+}
+export type Row = { ok: boolean|null, name: string, text: string };
+const PLAINER = 'he went over to his plainer self once it listened.';
+function lifter({ before, during, worst, first, last, why }: Seen): Row {
+  const row = (ok: boolean|null, text: string) => ({ ok, name: 'Lifter', text });
+  if (!first.ready) return row(null, `he ${last.ready ? 'came too late to compare' : `didn’t start here${why ? ` (${why})` : ''}`}, so this wasn’t tested.`);
+  if (!last.ready) return row(false, `he stopped while it listened${why ? ` (${why})` : ''}.`);
+  const slow = before < 24 ? ' He was slow before it listened too, so that isn’t the listener.' : '', stuck = worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`;
+  const same = first.man === last.man;
+  return row(same && during >= 24 && during >= before * 0.8 && worst <= 250, `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${stuck}${slow}${same ? '' : ` And ${PLAINER}`}`);
+}
+function coach({ spoke, picked, headset, wrong }: Seen): Row {
+  const row = (ok: boolean|null, text: string) => ({ ok, name: 'The coach’s voice', text });
+  if (wrong) return row(false, `something was taken for an order while the coach talked, ${wrong === 1 ? 'once' : `${wrong} times`}.`);
+  if (!spoke) return row(null, 'it never started on this phone, so this wasn’t tested.');
+  if (picked) return row(true, 'the microphone heard it, and took nothing for your order.');
+  return headset ? row(true, 'it stayed in your headset, so it can’t be taken for your order.') : row(null, 'it didn’t reach the microphone, so this wasn’t tested. Is the sound on?');
+}
+/** One row for each thing that decides it. ok null: not tested, and it says why; that is neither a yes nor a no. */
+export function verdict(seen: Seen): {ok: boolean, title: string, rows: Row[]} {
+  const { alone, ofAlone, over, ofOver, secs, fell, headset } = seen, t = [...secs].sort((a, b) => a - b), half = t[t.length >> 1] ?? null;
+  const rows: Row[] = [
+    { ok: alone >= ofAlone * 0.8, name: 'Heard', text: `${alone} of ${ofAlone} lines.` },
+    { ok: half !== null && half <= 0.8, name: 'Speed', text: half === null ? 'no line came through.' : `${half.toFixed(1)} seconds after you stop talking. The slowest took ${t.at(-1).toFixed(1)}.` },
+    lifter(seen),
+    { ok: !seen.spoke ? null : over >= ofOver * 0.75, name: 'Over the coach', text: !seen.spoke ? 'the coach never talked, so this wasn’t tested.' : `${over} of ${ofOver} lines${headset ? ', with your headset on.' : ', with the coach coming out of the phone.'}` },
+    coach(seen),
+    { ok: !fell, name: 'Memory', text: fell ? `the phone kept the page open this time, but closed it on an earlier try, at “${fell}”.` : 'the phone kept the page open to the end.' },
+  ];
+  const NO = ['Your phone can’t hear you well enough yet', 'Your phone hears you, but too slowly', 'It heard you, but the lifter wasn’t smooth', 'It heard you, but not while the coach talks', 'It heard you, and the coach too', 'It works, but the phone closed the page once'];
+  const no = rows.findIndex((r) => r.ok === false), ok = rows.every((r) => r.ok);
+  return { ok, title: ok ? 'Yes, your phone can do it' : no >= 0 ? NO[no] : 'It heard you, but not everything was tested', rows };
 }

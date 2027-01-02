@@ -17,9 +17,9 @@ const READER = 'sherpa-onnx-nemo-ctc-en-conformer-small', ORT = 'onnxruntime-web
 const LAPTOP = ['moonshine.wasm', 'moonshine.mjs', ...'agent-flow asset-downloader embedding-model enums errors events grapheme-to-phonemizer index intent-recognizer mic-transcriber microphone-transcriber module stream stt-worker-host stt-worker-protocol text-to-speech transcriber tts-worker-host tts-worker-protocol types voice-clone'.split(' ').map((f) => `${f}.js`)];
 export const FROM: {url: string, sha256: string, take?: Record<string, string>, as?: string}[] = [
   { url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${READER}.tar.bz2`, sha256: '83dcb462aece5bef4e8072c267419389f0b8d1f91152d8851765f284ff664caa', take: { 'reader.onnx': `${READER}/model.int8.onnx`, 'tokens.txt': `${READER}/tokens.txt` } },
-  { url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx', sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6', as: 'silero_vad.onnx' }, // a file by itself
   { url: `https://registry.npmjs.org/onnxruntime-web/-/${ORT}`, sha256: 'bdccdb9fbb9ab537247c0c734e9b1d2b1b338b4f2a09faa58f0dc1cfa27c312c', take: Object.fromEntries(['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'].map((f) => [f, `package/dist/${f}`])) },
-  { url: `https://registry.npmjs.org/@moonshine-ai/moonshine-wasm/-/moonshine-wasm-0.1.6.tgz`, sha256: '0bd2e7c1cab6ab0e8167ca123b353860a7c0605fafb419a8936e2efa9ad8b3fc', take: Object.fromEntries(LAPTOP.map((f) => [`moonshine/${f}`, `package/dist/${f}`])) }, // last: if it fails, the phone's test has its files
+  { url: `https://registry.npmjs.org/@moonshine-ai/moonshine-wasm/-/moonshine-wasm-0.1.6.tgz`, sha256: '0bd2e7c1cab6ab0e8167ca123b353860a7c0605fafb419a8936e2efa9ad8b3fc', take: Object.fromEntries(LAPTOP.map((f) => [`moonshine/${f}`, `package/dist/${f}`])) },
+  { url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx', sha256: '9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6', as: 'silero_vad.onnx' }, // a file by itself, and last: its name has no version, so the day they change it only the phone test misses it
 ];
 
 export async function bring(out: string, { get = fetch, from = FROM }: {get?: typeof fetch, from?: typeof FROM} = {}) {
