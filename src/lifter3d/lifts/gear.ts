@@ -118,7 +118,7 @@ export const holding = (brace, does) => Object.fromEntries(Object.entries(HELD).
 /** Lets a stage's lifter show swells(): answers a setter. Needs the body bent by the graphics card (its bones' matrices); elsewhere it does nothing. */
 function fleshy(stage, body) {
   if (stage.flesh) return stage.flesh; // several lifts on one stage share it
-  const { lifter } = stage, bones = lifter.meshes.skin.skeleton?.bones, at = body?.rig.at; let now = null; if (!bones || !at) return () => {};
+  const { lifter } = stage, bones = lifter.meshes.skin.skeleton?.bones, at = body?.rig.at; let now: Record<string, [number, number]>|null = null; if (!bones || !at) return () => {};
   const m = new T.Matrix4(), was = lifter.pose;
   lifter.pose = (solved) => { was(solved); for (const [n, [x, z]] of Object.entries(now ?? {})) bones[at[n]].matrixWorld.multiply(m.makeScale(1 + x, 1, 1 + z)); };
   return (stage.flesh = (s) => { now = s; });

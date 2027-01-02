@@ -47,7 +47,7 @@ const TUCK = 0.007, TUCK_LEG = 0.012;
  * @param files from loadMan() @param lifter from makeBody() @param body from loadBody()
  * @param more hairs: share of the strands; lamps: the stage's lights, for the hairs
  */
-export function makeMan(files: Loose, lifter: Loose, body: Loose, { hairs = 1, lamps = [] }: { hairs?: number, lamps?: Loose[] } = {}) {
+export function makeMan(files: Loose, lifter: Loose, body: Loose & Parameters<typeof finer>[1], { hairs = 1, lamps = [] }: { hairs?: number, lamps?: Loose[] } = {}) {
   const { head, parts } = files, { flesh } = lifter, group = new T.Group(), out: Loose = {}, wearing = { value: 0 };
   const solid = (name, material, { shadow = true, made = read(parts[name]) }: { shadow?: boolean; made?: any } = {}) => {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(made.P, 3)); g.setAttribute('normal', new T.BufferAttribute(made.N, 4, true)); g.setIndex(new T.BufferAttribute(made.I, 1));

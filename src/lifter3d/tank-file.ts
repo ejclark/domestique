@@ -35,7 +35,7 @@ const FROM = 1.15;
  */
 export function shares({ pos, who, how, info: { bones } }: { pos: Float32Array, who: Uint8Array, how: Uint8Array, info: { bones: { name: string }[] } }, cloth: Uint16Array, rounds: number = 14): { who: Uint8Array, how: Uint8Array } {
   const name = bones.map((b) => b.name), to = name.map((n, i) => { const m = n.match(ARM); return m ? name.indexOf(`clavicle.${m[2]}`) : n.startsWith('neck') ? name.indexOf('spine01') : i; }), mine = [...new Set(cloth)].filter((i) => pos[i * 3 + 1] > FROM), at = new Map(mine.map((i, k) => [i, k])), used = [...new Set(mine.flatMap((i) => [0, 1, 2, 3].map((k) => to[who[i * 4 + k]])))], slot = new Map(used.map((b, k) => [b, k])), wide = used.length;
-  let W = new Float32Array(mine.length * wide), next = W.slice(); const beside = mine.map(() => new Set());
+  let W = new Float32Array(mine.length * wide), next = W.slice(); const beside = mine.map(() => new Set<number>());
   mine.forEach((i, m) => { for (let k = 0; k < 4; k++) W[m * wide + slot.get(to[who[i * 4 + k]])] += how[i * 4 + k] / 255; });
   for (let t = 0; t < cloth.length; t += 3) for (let k = 0; k < 3; k++) { const a = at.get(cloth[t + k]), b = at.get(cloth[t + ((k + 1) % 3)]); if (a !== undefined && b !== undefined) { beside[a].add(b); beside[b].add(a); } }
   const near = beside.map((s) => [...s]), much = mine.map((i) => Math.min((pos[i * 3 + 1] - FROM) / 0.05, 1) * 0.8); // none at its lower end, where it goes with the skin again

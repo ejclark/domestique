@@ -137,7 +137,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     l.seats.set(key, frameOf(view, step ? (step.near ? pointsOf(l, step, id) : inPicture(pointsOf(l, step, id), room[4])) : stop ? wholeUnder(l, stop, room) : inPicture(l.keep(), room[4]), { width: w, height: h, room })); return l.seats.get(key);
   };
   /** All that has to be in the picture: him, his weight, and what is drawn beside him. */
-  const keptOf = (id, l, front = false) => ((l.kept ??= {})[front] ??= [...l.keep(), ...(hand(l, id)?.keep(front) ?? [])]);
+  const keptOf = (id, l, front = false) => ((l.kept ??= {})[String(front)] ??= [...l.keep(), ...(hand(l, id)?.keep(front) ?? [])]);
   /** Is he seen from the front, from there? */
   const isFront = (l, round) => Math.abs(short(round, frontOf(l))) < 40;
   /** And is he seen from where what is drawn beside him is read: near his side or his front? From between them the row's light hung beside his other arm. */

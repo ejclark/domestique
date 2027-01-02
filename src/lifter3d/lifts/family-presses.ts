@@ -34,7 +34,7 @@ export function pressPath(s, k, { open, dip, lean = 90, out = 7, apart = 0.034, 
     // k runs along the hand's own way, so the weight keeps the clock's speed however the path bends
     const n = 60, way = [0]; for (let i = 1; i <= n; i++) way.push(way[i - 1] + len(sub(at(i / n).hand, at((i - 1) / n).hand)));
     const want = (1 - clamp(k)) * way[n]; let i = 1; while (i < n && way[i] < want) i++;
-    const { elbow, hand } = at((i - 1 + (want - way[i - 1]) / (way[i] - way[i - 1])) / n), put = ([a, u, z]) => add(S, [a, u, z * o]);
+    const { elbow, hand } = at((i - 1 + (want - way[i - 1]) / (way[i] - way[i - 1])) / n), put = ([a, u, z]: number[]) => add(S, [a, u, z * o]);
     return { elbow: put(elbow), wrist: put(hand) };
   };
 }

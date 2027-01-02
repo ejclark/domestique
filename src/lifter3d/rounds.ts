@@ -178,7 +178,7 @@ export function roundsOf(ex: string, { room = Infinity, one = false, say = '', w
   if (!ROUNDS[ex]) return null;
   if (way && !one) { const after = roundsOf(ex, { room: room - WAITS - way - PACE.swing, say }); if (after) return withWay(after, way); }
   const named = partsOf(ex).findIndex((s) => s.say === say), which = named < 0 ? MOST[ex] : named;
-  for (const [rounds, only] of one ? [[1, true]] : [[2, false], [1, false], [1, true]]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [which] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return { ...clockOf(ex, b, { rounds, only }), ...(only && named >= 0 && { says: partsOf(ex).map((s) => s.say), which }) }; }
+  for (const [rounds, only] of (one ? [[1, true]] : [[2, false], [1, false], [1, true]]) as [number, boolean][]) { const steps = ROUNDS[ex].map((_, n) => n), b = beatsOf(ex, only ? [which] : Array.from({ length: rounds }, () => steps).flat(), only); if (b.sec <= room) return { ...clockOf(ex, b, { rounds, only }), ...(only && named >= 0 && { says: partsOf(ex).map((s) => s.say), which }) }; }
   return null;
 }
 
@@ -200,7 +200,7 @@ export function jumpTo(ex: string, n: number, { room = Infinity, from = null }: 
  *   sec: seconds into a plain rep; blades: 0 loose .. 1 set; go: the camera's way; step: the one that is lit, -1 none; u: seconds it has been, whole: of how many; done: how many steps of this round are behind him;
  *   share: how far he has moved in it, there: seconds he has been where he waits
  */
-function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 }): {k: number, back: boolean, sec?: number, blades: number, cam: [number|'set', number|'set'], go: number, step: number, u: number, whole: number, share: number, there: number} {
+function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 }) {
   const all = partsOf(ex), starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
   const bladesAt = (t) => { if (!starts.length) return 1; const s = starts.filter((x) => x - PACE.swing <= t).at(-1); if (s === undefined) return 1; const u = t - s; return u < 0.5 ? 1 - ease((u + (s ? PACE.swing : 0)) / (s ? PACE.swing : 0.5)) : ease((u - 0.8) / 1.1); };
   const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0, drift: 0 };

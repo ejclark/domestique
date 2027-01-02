@@ -8,7 +8,7 @@
 import { add, sub, unit, dot, smooth } from './maths.ts';
 
 /** Metres. deep: how far behind the joint the crease lies; soft: how gently it closes; from, full: over what depth at rest that starts to hold (the sides of the knee stay as they are; side: and its front, wholly); near, far: how far up and down the leg. */
-export const CREASE = { deep: 0.066, soft: 0.02, from: -0.01, full: 0.055, side: 0.012, near: 0.12, far: 0.2, bend: [25, 95] };
+export const CREASE = { deep: 0.066, soft: 0.02, from: -0.01, full: 0.055, side: 0.012, near: 0.12, far: 0.2, bend: [25, 95] as [number, number] };
 
 /** Where the knee is, which way its back points, and how much of the crease to hold, 0..1, for a solved pose. */
 export function creaseOf(solved, side) {

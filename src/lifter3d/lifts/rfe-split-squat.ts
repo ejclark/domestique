@@ -14,7 +14,7 @@ export default {
   bench: { incline: 0, seat: 0 }, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
   wrong: 'His front heel lifts.',
-  pose(at, { push, breath, wrong = 0 }) {
+  pose(at, { push, breath, wrong = 0 }: {push?: number, breath?: number, wrong?: number}) {
     const k = gently(at), f = folded(k, 14, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, push, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
     return { hips: hipsAt([FRONT + x - 0.06 * wrong * k, y], t.pelvis), ...t, blades: riding(breath, { push }),
       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },

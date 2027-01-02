@@ -41,7 +41,7 @@ export function apart(a, b) {
 /** What the app's choice is called, and what it puts on him: `tank` for everybody who hasn't chosen, `bare` for those who would rather see the muscles. */
 export const TOPS = { tank: { top: TANK }, bare: { top: null } };
 /** A whole outfit from a name, or from data that says only what differs from plain. */
-export function outfit(want = 'plain') {
+export function outfit(want: string|object = 'plain') {
   const o = typeof want === 'string' ? OUTFITS[want] ?? TOPS[want] : want, { plain } = OUTFITS;
   if (!o) throw new Error(`no outfit called ${want}: ${Object.keys(OUTFITS).join(', ')}`);
   const shape = o.shoe?.shape ?? 'low'; if (!SHAPES[shape]) throw new Error(`no shoe shape called ${shape}: ${Object.keys(SHAPES).join(', ')}`);

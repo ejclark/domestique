@@ -18,6 +18,10 @@ export const reader = (b) => ([at, n, wide, bytes]) => {
   const all = n * wide; if (bytes === 1) { const out = new Uint8Array(all); return { out, next: (i, c, guess) => (out[i * wide + c] = (guess + b[at + c * n + i]) & 255) }; }
   const out = new Uint16Array(all); return { out, next(i, c, guess) { const k = at + c * n + i, z = b[k] | (b[k + all] << 8); return (out[i * wide + c] = (guess + ((z >>> 1) ^ -(z & 1))) & 65535); } };
 };
+/** Where a column of numbers stands in the file: its first byte, how many rows, how many numbers a row, bytes a number. */
+type Column = number[];
+/** How much there is of a solid part: points, triangles, corners. */
+type Sizes = { n: number, t: number, w: number };
 /** A column with nothing to guess from. */
 const plain = (open, col) => { const { out, next } = open(col); for (let c = 0; c < col[2]; c++) for (let i = 0; i < col[1]; i++) next(i, c, 0); return out; };
 
@@ -27,7 +31,7 @@ const plain = (open, col) => { const { out, next } = open(col); for (let c = 0; 
  * @returns T: corners, three a triangle; V: a corner's point; from: the edge a point was found over and the
  * point behind that; born: where in T a corner came first; over: the corner behind the edge it was found over, or -1
  */
-export function walk({ n, t, w }, steps, back, seams): { T: Uint16Array, V: Uint16Array, from: Int32Array, born: Int32Array, over: Int32Array } {
+export function walk({ n, t, w }: Sizes, steps, back, seams): { T: Uint16Array, V: Uint16Array, from: Int32Array, born: Int32Array, over: Int32Array } {
   const none = (k) => new Int32Array(k).fill(-1), T = new Uint16Array(t * 3), V = new Uint16Array(w), from = none(n * 3), born = none(w), over = none(w), older = none(w), newest = none(n), next = none(n), prev = none(n);
   const G = none(t * 9); // edges still open, as the corners at both ends and the one behind, in the triangle that has it
   let points = 0, corners = 0, at = 0, gates = 0, step = 0, far = 0;
@@ -118,17 +122,17 @@ export function hairs(part, open) {
 }
 
 /** The whole file as numbers. rest: lets the page breathe between two parts. @returns a solid part: I its triangles, and P, N, Q, W, A, U for each point; the hairs: P, R, S, C for each point, L and D for each strand */
-export async function unfold({ v, id, head, parts }, b, rest = null): Promise<{ head: number, parts: Loose }> {
+export async function unfold({ v, id, head, parts }, b: Uint8Array, rest: (() => Promise<unknown>)|null = null): Promise<{ head: number, parts: Loose }> {
   const end = long({ parts }); if (v !== VERSION || b.length !== end + MARK || Array.from(b.subarray(end), (x) => x.toString(16).padStart(2, '0')).join('') !== id) throw new Error('two versions of him');
   const open = reader(b), out: Loose = {};
-  for (const [k, p] of Object.entries(parts)) { if (p.kinds) out[k] = hairs(p, open); else { const path = walk(p, plain(open, p.I), plain(open, p.J), p.K && plain(open, p.K)); await rest?.(); out[k] = solid(p, open, path); } await rest?.(); }
+  for (const [k, p] of Object.entries<Sizes & { kinds?: object[], I: Column, J: Column, K?: Column }>(parts)) { if (p.kinds) out[k] = hairs(p, open); else { const path = walk(p, plain(open, p.I), plain(open, p.J), p.K && plain(open, p.K)); await rest?.(); out[k] = solid(p, open, path); } await rest?.(); }
   return { head, parts: out };
 }
 
 /** Where the points of a part stand, metres. */
 export function points({ lo, step, P }) { const out = new Float32Array(P.length); for (let i = 0; i < P.length; i++) out[i] = lo[i % 3] + P[i] * step; return out; }
 /** The way his skin faces, as three numbers from -1 to 1, and a fourth: how thick hair grows there. */
-export const facing = ({ N }) => Int8Array.from(N, (v) => v - 128);
+export const facing = ({ N }: {N: Uint8Array}) => Int8Array.from(N, (v) => v - 128);
 
 /**
  * The hairs as flat ribbons, one quad between two points, two corners a point. share: how many of the strands, 0..1, taken evenly from all over him.

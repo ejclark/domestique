@@ -35,7 +35,7 @@ export const WAYS = {
  */
 export function outline({ at, axis }, ink, lb) {
   const out = SLOTS.filter((_, i) => stackFor(lb).on[i]), far = Math.max(DIAL.clear + 0.02, ...out.map((s) => s.at + s.thick)), near = out.length ? out[0].at : DIAL.clear, r = out[0]?.r ?? 0.05, p = (x, y) => add(at, add(mul(axis, x), [0, y, 0]));
-  const run = (list, wide) => { const pts = list.slice(1).flatMap((b, i) => { const a = list[i], n = 10; return Array.from({ length: n + (i === list.length - 2) }, (_, j) => a.map((v, k) => mix(v, b[k], j / n))); }); return still(pts, ink, wide, false); };
+  const run = (list, wide) => { const pts = list.slice(1).flatMap((b, i) => { const a = list[i], n = 10; return Array.from({ length: n + Number(i === list.length - 2) }, (_, j) => a.map((v, k) => mix(v, b[k], j / n))); }); return still(pts, ink, wide, false); };
   const plates = (s) => run([p(s * near, r), p(s * far, r), p(s * far, -r), p(s * near, -r), p(s * near, r)], 0.006), knob = (s) => run([p(s * far, 0.02), p(s * DIAL.half, 0.02), p(s * DIAL.half, -0.02), p(s * far, -0.02)], 0.004);
   return [plates(-1), plates(1), knob(-1), knob(1), run([p(-near, 0.016), p(near, 0.016)], 0.004), run([p(-near, -0.016), p(near, -0.016)], 0.004)];
 }
@@ -90,7 +90,7 @@ export async function makeWay(canvas: HTMLCanvasElement, id: string, { width, he
   return {
     way, stage, marks, step,
     /** @param m way.at() or a lesson's at() @param o lined: seconds since the line on the floor began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture; line: false: the line on the floor has done its work, and goes */
-    put(m: Loose, o: {lined?: number, empty?: boolean, mirrored?: boolean} = {}) {
+    put(m: Loose, o: {lined?: number, empty?: boolean, mirrored?: boolean, rep?: boolean, by?: number, line?: boolean} = {}) {
       const { lined = 0, empty = false, mirrored = false, rep = false, by = 0, line: line_ = true } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
       cam = lookFrom(m.sides?.turn ?? 0);

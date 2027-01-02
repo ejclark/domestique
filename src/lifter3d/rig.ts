@@ -176,7 +176,7 @@ export const CROWN = 0.165;
 const COCK = 14;
 const FINGER = [72, 92, 48];
 /** Bending the hip: between which angles of thigh and pelvis (degrees) the seat is drawn in, the outer hip is filled out and the low belly is pushed up, how far each then goes (out, up, forward), metres, and how far the belly tips back, degrees. */
-export const HIP = { seat: [15, 110], push: [60, 122], glute: [0.012, 0.018, 0.016], fold: [0, 0.018, -0.003], side: [0.024, 0.028, 0.022], belly: [0, 0.04, 0.012], tip: 15 };
+export const HIP = { seat: [15, 110] as [number, number], push: [60, 122] as [number, number], glute: [0.012, 0.018, 0.016], fold: [0, 0.018, -0.003], side: [0.024, 0.028, 0.022], belly: [0, 0.04, 0.012], tip: 15 };
 /** How far the shoulder's cap is drawn in and up with the arm overhead, metres. */
 export const IN = [0.075, 0];
 /** How far the round of the shoulder swells (out, up, forward) and the neck's muscle rises (up, out) with the arm overhead, metres. */
