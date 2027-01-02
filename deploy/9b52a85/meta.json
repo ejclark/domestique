@@ -1,0 +1,23 @@
+{
+  "before": "06ac8d9aeb0fe473fa930dc7c6b9fd7fc06b20f0",
+  "after": "9b52a85b604c578eb05e15c3765621c270aeb66e",
+  "paths": 3,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "tools/e2e/lift-day.mts",
+      "tools/e2e/lift-screens.mts",
+      "tools/e2e/times.json"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 14
+  },
+  "skipped": [],
+  "kept": []
+}

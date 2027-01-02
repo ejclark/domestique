@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9b52a85",
+    "at": "2027-01-02T04:59:07.232Z",
+    "run": "53251152221",
+    "note": "Share the browser run out by tonight's times; Keep the list of times in the shape it had; Give the lifting days a machine of their own. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "06ac8d9",
     "at": "2027-01-02T04:46:59.558Z",
     "run": "53249768277",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T23:38:50.298Z",
     "run": "53217389239",
     "note": "Paint the 3D lifter's skin while the page is still coming; Name the early script in the page, and measure the app as released; Say what stands on the page when no easy day is there to pick; +2 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "e50d42b",
-    "at": "2027-01-01T23:35:31.830Z",
-    "run": "53216788966",
-    "note": "Say what the app passes around, and clear 1,500 type complaints. Nothing to rate: no screen or spoken line differs."
   }
 ]
