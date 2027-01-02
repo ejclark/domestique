@@ -636,10 +636,17 @@ export class Buddy {
     const row = this.session.log.at(-1);
     return this.session.phase === 'rest' && row?.unsure ? row : null;
   }
+  /** The set that still wants its yes, in its rest or a moment late. */
+  unsureRow(t = this.now()) { return this.openRow() ?? this.lateRow(t); }
+  /** The same row while they are still getting in for the next set: a yes that comes as the clock says "Starts in 15" is about the set they did (issue 334). */
+  lateRow(t = this.now()) {
+    const { phase, leadIn, setAt, log, step } = this.session, row = log.at(-1);
+    return phase === 'set' && t - setAt < (leadIn ?? this.session.getIn(step)) * 1000 && row?.unsure ? row : null;
+  }
 
   /** What a "yes" does once that question has gone from the screen. null: something else is open, or nothing is. */
   lateYes() {
-    return this.openRow() && !this.limits.open && !this.fewer && this.wantUnit == null ? () => { this.session.vouch(); this.log.sets(this.session.log); } : null;
+    return this.unsureRow() && !this.limits.open && !this.fewer && this.wantUnit == null ? () => { this.session.vouch(); this.log.sets(this.session.log); } : null;
   }
 
   /**
@@ -1068,7 +1075,7 @@ export class Buddy {
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (normal(text).split(' ').length > 4) return false;
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
-    if (this.openRow() && !(this.room && this.busy(t)) && (this.room ? yesNo(text) : parseHeard(text)?.type) === 'yes') return true; // "Last set 10? reps" asks on the screen all rest long
+    if (this.unsureRow(t) && !(this.room && this.busy(t)) && (this.room ? yesNo(text) : parseHeard(text)?.type) === 'yes') return true; // "Last set 10? reps" asks on the screen all rest long
     if (this.doubt === this.session.i && t - this.doubtAt < 2 * ANSWER_MS && this.session.phase === 'set' && parseHeard(text)?.type === 'done') return true; // "Tell me again"
     if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && ((plainAnswer(text, this.limits.open) && !(this.room && /^(is|it|thats|you|we|he|she|they)\b/.test(normal(text)))) || (limitAnswer(text, this.limits.open) === 'no' && (!this.room || yesNo(text) === 'no')))) return true;

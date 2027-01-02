@@ -117,6 +117,20 @@ test('Q: Nobody knows how many I did, and I tap how many I had left. Are ten cal
   assert.deepEqual([g.session.log[0].rir, g.session.log[0].unsure], [4, true]);
 });
 
+test('Q: I say "yes, all of them" a moment late, as the next set is counted in. Does it count for the set I did, and for no later one (issue 334)?', async () => {
+  const late = async (sec: number) => {
+    const g = await unanswered();
+    for (let i = 0; i < 200 && g.session.phase !== 'set'; i++) await g.wait(1);
+    assert.deepEqual([g.session.phase, g.session.log[0].unsure], ['set', true]);
+    await g.wait(sec);
+    await g.say('yes');
+    await g.wait(3);
+    return [g.session.log[0].reps, Boolean(g.session.log[0].unsure), g.session.phase];
+  };
+  assert.deepEqual(await late(1), [10, false, 'set'], 'while they are still getting in');
+  assert.deepEqual(await late(16), [10, true, 'set'], 'with the set under way a yes is nobody\'s answer');
+});
+
 test('Q: I say "no" once the question has gone, and then no number. Do the ten I denied still stand?', async () => {
   const g = await unanswered();
   await g.say('coach, no');
