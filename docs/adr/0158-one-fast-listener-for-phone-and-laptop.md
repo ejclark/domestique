@@ -20,11 +20,11 @@ Tried on the made-up workouts of 0140 (tools/mic/orders.mts), 84 orders a room o
 It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a computer voice's talk it wrote 4 words in 100 wrong and took none for an order. In Chrome on GitHub's machine the page grew by about 450 MB (0140: about 1 GB). A slowed machine isn't a phone, a computer voice isn't a lifter, and counts this small are a lean.
 
 ## Decision
-- **A short line is held against the orders a lifter gives** (`src/hear.ts`, ORDERS): "ten racks" is "ten reps". Where none fits, and in every line over 3.5 s, what the reader wrote stands.
+- **A short line is held against the orders a lifter gives** (`hear-worker.ts`, ORDERS): "ten racks" is "ten reps". Where none fits, and in every line over 3.5 s, what the reader wrote stands.
 - **Two witnesses for where a line begins and ends:** Silero's finder of speech, and a voice louder than the last two seconds. With the finder alone a song with words never ended, and 1 order in 56 came through.
 - **hear.html tries it where it has to live:** beside the 3D lifter, and with the coach talking over the last four of fourteen orders. It shows heard, missed, seconds and how smoothly he moved, and copies a report.
   The page's place in the browser's list says where it was, so if the phone closes it for want of memory the next opening says so.
-- **The ear works in a worker and has the sound straight from the microphone's own thread.** hear-worker.ts stands outside the bundle as 0140's does; the build puts src/hear.js beside it.
+- **The ear works in a worker and has the sound straight from the microphone's own thread.** hear-worker.ts stands outside the bundle as 0140's does; the build puts src/hear.js beside it. The browser's own walk: 14 of 14 lines beside the lifter, 0.3 s each, on a machine that drew him twice a second.
 - **Nothing in the workout changes.** If it holds on the phone it gets the browser's own clothes (`src/page-ear.ts` shows how), so the coach stays one coach. That is a decision of its own.
 
 ## Rejected
@@ -35,4 +35,4 @@ It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a 
 ## Consequences
 - hear.html's first test is gone, with its words of the moment and its comparison of microphones.
 - Over a song with words nearly one order in four is taken for another one. Before this listens in a workout, it needs the app's own check of who was spoken to.
-- It goes the day it is answered: the page, its worker and its walk. src/hear.ts stays if the answer is yes.
+- It goes the day it is answered: the page, its worker and its walk. what the worker knows of orders and lines stays if the answer is yes.

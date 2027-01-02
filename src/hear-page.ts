@@ -152,7 +152,7 @@ async function lines(or: <T>(x: Promise<T>) => Promise<T>) {
     big(over ? 'Say it while the coach talks' : `Say, ${i + 1} of ${SAY.length}`, line);
     const { got, hit } = await or(listen(line, WAIT_MS));
     rows.push({ line, over, hit, got: got.map((d) => d.text) });
-    big(hit ? 'Got it' : 'Missed', hit ? '✓' : '·');
+    big(hit ? `Heard, ${i + 1} of ${SAY.length}` : `Missed, ${i + 1} of ${SAY.length}`, hit ? `✓ ${hit.text}` : got.at(-1)?.text ? `It heard “${got.at(-1).text}”` : 'It heard nothing');
     if (over) await coach;
     await pause(600);
   }
@@ -188,7 +188,7 @@ async function run() {
     const broke = new Promise<never>((_, no) => { ear.fail = no; }), or = <T>(x: Promise<T>): Promise<T> => Promise.race([x, broke]);
     broke.catch(() => {});
     now = await mic(found[0].audio);
-    show(stage, el('h1', { textContent: 'Say each line you see' }), el('p', { textContent: 'Fourteen short ones, in your normal voice. For the last four the coach talks over you.' }));
+    show(stage, el('h1', { textContent: 'Say each line you see' }), el('p', { textContent: 'Fourteen short ones, in your normal voice. For the last four the coach’s voice talks at the same time: just keep going. One longer sentence comes at the end.' }));
     await press('Ready');
     pictures();
     const rows = await lines(or);
@@ -204,12 +204,13 @@ async function run() {
     const hits = rows.filter((r) => r.hit), three = state();
     const v = verdict({ heard: hits.length, of: SAY.length, secs: hits.map((r) => r.hit.after / 1000), before: before.fps, during: three.ready ? during.fps : 0, why: three.ready ? null : three.why || 'not ready in time', worst: during.worst, coach: own.filter((d) => d.order).length });
     const wrote = talk.hit?.text ?? talk.got.map((d) => d.text).join(' ');
-    const report = JSON.stringify({ test: 'phone-ear 1', ok: v.ok, heard: `${hits.length}/${SAY.length}`, lines: rows.map((r) => [r.line, r.over ? 'over coach' : '', r.hit ? Math.round(r.hit.after) : null, r.got.join(' | ')]), readMs: rows.flatMap((r) => (r.hit ? [Math.round(r.hit.took)] : [])), coachAlone: own.map((d) => [d.text, d.order]), sentence: [wrote, `${words(wrote)}/${plain(SENTENCE).split(' ').length}`], before, during, lifter: three, mic: now.name, broughtSec: Math.round(brought / 1000), loadedMs: Math.round(loaded), cores: navigator.hardwareConcurrency, agent: navigator.userAgent });
+    const report = JSON.stringify({ test: 'phone-ear 1', ok: v.ok, heard: `${hits.length}/${SAY.length}`, lines: rows.map((r) => [r.line, r.over ? 'over coach' : '', r.hit ? Math.round(r.hit.after) : null, r.got.join(' | ')]), readMs: rows.flatMap((r) => (r.hit ? [Math.round(r.hit.took)] : [])), coachAlone: own.map((d) => [d.text, d.order]), sentence: [wrote, `${words(wrote)}/${plain(SENTENCE).split(' ').length}`], before, during, lifter: { ready: three.ready, man: three.man, why: three.why, frameMs: three.frameMs, loadMs: three.loadMs, fps: three.fps }, mic: now.name, broughtSec: Math.round(brought / 1000), loadedMs: Math.round(loaded), cores: navigator.hardwareConcurrency, agent: navigator.userAgent });
     const say = el('p', { className: 'small' });
     show(el('h1', { textContent: v.title }),
       el('ul', {}, ...v.rows.map((r) => { const li = el('li', {}, el('b', { textContent: `${r.name}: ` }), r.text); li.dataset.ok = r.ok ? 'yes' : 'no'; return li; })),
       el('p', { textContent: `Your sentence came out as “${wrote || 'nothing'}”.` }),
-      actionNode('Copy the report', { does: 'run', type: 'button', class: 'last' }, async () => { const ok = await navigator.clipboard.writeText(report).then(() => true, () => false); say.textContent = ok ? 'Copied. Paste it to Claude.' : 'It couldn’t be copied. Take a screenshot instead.'; }), say,
+      el('p', { textContent: 'Copy the report and paste it in your chat with Claude: it decides whether the coach gets this listener.' }),
+      actionNode('Copy the report', { does: 'run', type: 'button', class: 'last' }, async () => { const ok = await navigator.clipboard.writeText(report).then(() => true, () => false); say.textContent = ok ? 'Copied. Now paste it in your chat with Claude.' : 'It couldn’t be copied. Take a screenshot instead.'; }), say,
       el('p', { className: 'small', textContent: 'Listener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT. No sound was kept or sent.' }));
     document.documentElement.dataset.report = report;
     result = v.ok ? 'yes' : 'no';
@@ -235,9 +236,9 @@ async function run() {
 }
 
 const fell = history.state?.at;
-show(el('h1', { textContent: 'Can your phone listen for itself?' }),
+show(el('h1', { textContent: 'Can your phone hear you for the coach?' }),
   ...(fell ? [el('p', { className: 'fell', textContent: `Last time the page closed while it was at “${fell}”. If the phone did that by itself, it ran out of memory: tell Claude that line.` })] : []),
   el('p', { textContent: 'Three minutes. You say fourteen short lines while the 3D lifter moves, and it shows what it heard and how fast.' }),
-  el('p', { className: 'small', textContent: 'It downloads 62 MB, so use Wi-Fi. If you lift with a headset, put it on. The sound stays on this phone and isn’t kept.' }),
+  el('p', { className: 'small', textContent: 'It downloads 62 MB, so use Wi-Fi. If you lift with a headset, put it on. It asks for your microphone; the sound stays on this phone and isn’t kept.' }),
   actionNode('Start', { does: 'run', type: 'button', id: 'start', class: 'last' }, run));
 document.documentElement.dataset.ready = 'hear';

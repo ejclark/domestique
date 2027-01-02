@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Cutter, LOOK, ORDERS, chance, features, pieces, said, spellings, table, verdict } from '../src/hear.ts';
+import { Cutter, ORDERS, chance, said, spellings, table } from '../hear-worker.ts';
+import { LOOK, features, pieces, verdict } from '../src/hear.ts';
 import { parseHeard } from '../src/strength/heard.ts';
 import { bring } from '../tools/hear/fetch.mts';
 
@@ -60,7 +61,9 @@ test('what the reader is fed: 80 bands, a hundred steps a second, each band even
 
 test('the verdict: one line for each thing that decides it, and yes only when all hold', () => {
   const good = { heard: 12, of: 14, secs: [0.5, 0.6, 1.9], before: 58, during: 50, worst: 90, coach: 0 };
-  assert.equal(verdict(good).title, 'Yes, this phone can do it');
+  assert.equal(verdict(good).title, 'Yes, your phone can do it');
+  assert.deepEqual([{ heard: 3 }, { during: 2, before: 2 }, { coach: 2 }].map((x) => verdict({ ...good, ...x }).title), ['Your phone can’t hear you well enough yet', 'It heard you, but the lifter wasn’t smooth', 'It heard you, and the coach too'], 'the headline says what wasn’t good enough');
+  assert.match(verdict({ ...good, during: 2, before: 2 }).rows[2].text, /slow before it listened too/);
   assert.match(verdict(good).rows[1].text, /^0\.6 seconds.*slowest took 1\.9/);
   for (const bad of [{ heard: 11 }, { secs: [0.9] }, { secs: [] }, { during: 23 }, { during: 46 }, { worst: 251 }, { coach: 1 }]) {
     const v = verdict({ ...good, ...bad });
