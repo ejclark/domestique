@@ -5,7 +5,8 @@
  */
 import { summarize, sessionLifts } from './summary.ts';
 import { heldToday, nextForWorkout, liftUpdates } from './progression.ts';
-import { forRow, mergeLifts } from './store.ts';
+import { forRow, mergeLifts, staysAsWritten } from './store.ts';
+import { rootOf } from './visits.ts';
 import { liftDetail } from './lift-rows.ts';
 import { changeTime } from '../saved.ts';
 
@@ -68,7 +69,7 @@ export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType
 /** Told on the finish page that something hurt: what comes back by itself is taken back (progression.ts heldToday). @returns as saveSet */
 export function saveHurt(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>): ReturnType<typeof saveSet> {
   Object.assign(p, { ...heldToday({ items: p.items }, { steps: [], log: p.log, sore: true }) });
-  store.edit((d) => { if (d.watched?.at === p.at) Object.assign(d.watched, { items: copy(p.items), sore: true }); }, { again: false });
+  store.edit((d) => { staysAsWritten(d, rootOf(d.sessions.find((s) => s.at === p.at) ?? p)); if (d.watched?.at === p.at) Object.assign(d.watched, { items: copy(p.items), sore: true }); }, { again: false });
   return saveSet(store, p, -1, 0);
 }
 

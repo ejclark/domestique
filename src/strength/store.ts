@@ -12,7 +12,8 @@ import { DEFAULT_KIT } from './library.ts';
 import { DEFAULT_DAYS, SPLITS } from './program.ts';
 import { liftDay } from '../day.ts';
 import { partOf } from './kit.ts';
-import { whole } from './visits.ts';
+import { rootOf, whole } from './visits.ts';
+import { withJoined } from './week-plan.ts';
 import { K } from '../saved-keys.ts';
 
 export const KEY = K.strength;
@@ -35,6 +36,7 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   away: null, // { at, kit }: what is different about the gear on that one day (kit.ts partOf)
   gearWas: null, // { at, kit, away }: what the last change of gear moved, as it was before, for the way back
   letGo: null, // the workout they ended for good with lifts left (visits.ts)
+  asWritten: null, // workouts cut short whose lifts stay where they are (carry.ts): taken back by hand, or something was sore
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
   ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
@@ -61,7 +63,7 @@ function readFrom(storage: KeepsShelf, now: number) {
 }
 
 export class StrengthStore {
-  declare storage: KeepsShelf; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
+  declare storage: KeepsShelf; declare kept: Set<any>; declare unsaved: any[]; declare data: any; declare counted: {of: unknown, length: number, days: number, planAt: number, list: ReturnType<typeof whole>}|undefined;
   /** @param now start date for a fresh program */
   constructor(storage: KeepsShelf, now: number = Date.now()) {
     this.storage = storage;
@@ -209,20 +211,24 @@ export class StrengthStore {
    * finished twice (the page closed between the two) is there once, and moves the weights once. One the phone has no room
    * for isn't kept here at all: the lift is still open, and may go on.
    * @param lifts per-lift numbers for next time @param detail liftDetail() in lift-rows.ts
+   *   asWritten: its lifts aren't moved into another workout
    * @returns whether it is on the phone
    */
-  addSession(sum: Loose, lifts: Loose = {}, detail: Loose = null): boolean {
+  addSession(sum: Loose, lifts: Loose = {}, detail: Loose = null, { asWritten = false }: {asWritten?: boolean} = {}): boolean {
     return this.edit((d) => {
       if (sum.at !== undefined && d.sessions.some((s) => s.at === sum.at)) return;
       mergeLifts(d, lifts);
       if (detail) forRow(d, sum.at, detail);
+      if (asWritten) staysAsWritten(d, rootOf(sum));
       d.sessions = [sum, ...d.sessions].filter((s, i) => i < KEEP || !this.kept.has(s.at));
     }, { again: false });
   }
 
-  /** What the plan and the progress count: a workout in two goes is one (visits.ts). By a workout's own time, look in `data.sessions`. */
+  /** What the plan and the progress count: a workout in two goes is one (visits.ts). Worked out once for every list. By a workout's own time, look in `data.sessions`. */
   get sessions() {
-    return whole(this.data.sessions);
+    const { sessions, days } = this.data, planAt = this.data.planAt ?? this.data.startAt, was = this.counted;
+    if (was?.of !== sessions || was.length !== sessions.length || was.days !== days || was.planAt !== planAt) this.counted = { of: sessions, length: sessions.length, days, planAt, list: withJoined(whole(sessions), { days, planAt }) };
+    return this.counted.list;
   }
 }
 
@@ -234,6 +240,11 @@ export function mergeLifts(data: Loose, updates: Loose) {
     const had = data.lifts[ex] ?? {};
     data.lifts[ex] = { ...had, ...(v.weight && had.start && { start: 0 }), ...(v.weight && had.day && { day: 0 }), ...(v.own && v.weight !== had.weight && { last: 'set' }), ...v };
   }
+}
+
+/** A workout whose lifts stay where they are (carry.ts), or no longer. @param at its first go's time */
+export function staysAsWritten(d: {asWritten?: number[]|null}, at: number, on = true) {
+  d.asWritten = [...(d.asWritten ?? []).filter((x) => x !== at), ...(on ? [at] : [])].slice(-8);
 }
 
 /** What a lift's row needs beyond its summary waits here until the row has it: a page can close in between. Three at most, for a browser that keeps no rows. */

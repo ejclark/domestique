@@ -40,8 +40,8 @@ const DATES = { startAt: num, planAt: num, was: num };
 const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, fixed: nums, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, bandSet: nums, anchor: yes, pullbar: yes } satisfies Record<keyof typeof DEFAULT_KIT, unknown>;
 /** The gear that is different on one day (kit.ts partOf): the same fields, those that differ. */
 const away = (v) => isObject(v) && num(v.at) && isObject(v.kit) && Object.entries(v.kit).every(([k, x]) => Object.hasOwn(KIT, k) && KIT[k](x));
-/** What the first screen shows today beside the program: the workout they ended for good, what the lifter wears, the gear that is missing today, which missed days were answered (never why). */
-const TODAY = { letGo: num, top: word, away, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
+/** What the first screen shows today beside the program: the workout they ended for good, the ones whose lifts stay where they were, what the lifter wears, the gear that is missing today, which missed days were answered (never why). */
+const TODAY = { letGo: num, asWritten: nums, top: word, away, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
 
 /**
  * Every field that lifting saves (store.ts) is copied, or stays on the device for a reason given here. The type checker refuses one that is in neither:
