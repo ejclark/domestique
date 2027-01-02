@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b9f7fe9",
+    "at": "2027-01-02T20:44:00.645Z",
+    "run": "53355445513",
+    "note": "Stop the slowest tests doing the same work twice; Say what happens when an old bug's workout was never played; Say what six machines are planned to take, and skip only the bad point. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "952b356",
     "at": "2027-01-02T20:18:09.496Z",
     "run": "53352357353",
@@ -112,11 +118,5 @@
     "at": "2027-01-02T02:51:20.987Z",
     "run": "53237989914",
     "note": "Keep a weight for today said during the usual-weight question; Let the newest of a named weight and a weight for today count. Look at screens: lift-today."
-  },
-  {
-    "sha": "e85c85f",
-    "at": "2027-01-02T02:28:01.487Z",
-    "run": "53235550999",
-    "note": "Try one fast listener on the phone, beside the 3D lifter; Hear \"ten racks\" as ten reps, and say why the lifter didn't start; Draw the 3D lifter in the phone test's own walk; +7 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

@@ -1,0 +1,33 @@
+{
+  "before": "952b3567c9788f087dc3f511d68805d68ec1909e",
+  "after": "b9f7fe9fb673bc184d3e4c651d0a8b113ac1256e",
+  "paths": 13,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/deploy.yml",
+      "docs/adr/0105-the-browser-run-goes-out-in-parts.md",
+      "docs/lessons/the-slowest-tests-were-not-the-wait.md",
+      "test/chaos/chaos.test.ts",
+      "test/local/awake.test.ts",
+      "test/local/laptop.test.ts",
+      "test/ship/gate.test.ts",
+      "test/strength/address-bar.ts",
+      "test/strength/lifter3d-lifts.test.ts",
+      "tools/e2e/times.json",
+      "tools/home/stand-in.mts",
+      "tools/lifter3d/lifts/clear.mts",
+      "tools/lifter3d/mistakes.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 16
+  },
+  "skipped": [],
+  "kept": []
+}
