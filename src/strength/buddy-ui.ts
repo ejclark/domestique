@@ -272,7 +272,7 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Shelf, voice: R
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     log,
     /** From the Start tap. @param o again: carry on a workout the page closed on @returns false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }: {session: Loose, name: string, kit: Loose, play: Function, onStart: Function, preflight?: string, again?: {brief: Loose|null}|null}): boolean {
+    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }: {session: import('./session.ts').Session, name: string, kit: Loose, play: (events: import('./session.ts').Moment[]) => void, onStart: () => void, preflight?: string, again?: {brief: Loose|null}|null} & Partial<ConstructorParameters<typeof Buddy>[0]>): boolean {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;

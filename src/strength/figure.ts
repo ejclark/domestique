@@ -318,7 +318,7 @@ const KIT_W = 2.6;
  * attach: 'left' | 'right' adds the leg attachment's post and roller pads
  * at that end (for leg extensions and curls).
  */
-export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
+export function bench({ x0, x1, y, incline = 0, hinge, attach = null }: {x0: number, x1: number, y: number, incline?: number, hinge?: number, attach?: string|null}) {
   const p = [];
   const legY = FLOOR - 3;
   for (const x of [x0 + 12, x1 - 12]) {

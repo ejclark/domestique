@@ -35,7 +35,7 @@ export function laptopMark(doc: Document = globalThis.document, loc: Location = 
  */
 export type Turn = {said: string, situation: string, history: {said: string, reply: string}[]};
 export type Answer = {text?: string, error?: string, why?: string, status?: number, usage?: Loose, by?: string, parts?: Loose};
-export function createMind({ storage, mark = laptopMark(), fetchImpl = (...a) => globalThis.fetch(...a) }: {storage: KeepsShelf, mark?: string|null, fetchImpl?: typeof fetch}): {by: 'api'|'laptop', key: () => string|null, ask: (key: string, turn: Turn) => Promise<Answer>} {
+export function createMind({ storage, mark = laptopMark(), fetchImpl = (...a: Parameters<typeof fetch>) => globalThis.fetch(...a) }: {storage: KeepsShelf, mark?: string|null, fetchImpl?: typeof fetch}): {by: 'api'|'laptop', key: () => string|null, ask: (key: string, turn: Turn) => Promise<Answer>} {
   if (!mark) return { by: 'api', key: () => loadClaude(storage), ask: (key, turn) => askClaude(key, buddyRequest(turn), { fetchImpl }) };
   return { by: 'laptop', key: () => mark, ask: (_, turn) => askLaptop(mark, turn, fetchImpl) };
 }

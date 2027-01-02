@@ -12,7 +12,7 @@ import { saidNode, say } from '../kit/say/said.ts';
 const LEAD = /^(ok|okay|hey|coach|now|and|please|can|could|you|i|we|let|me|lets|just|show|see|look|get|give|go|turn|move|have|want|to|at|it|him|that|this|the|lift|a|from) /;
 const TAIL = / (please|again|now|on (that|it|this|him))$/;
 /** Bare "other side" is the other arm, "from the top" is the count, and "closer to failure" is the effort: none of them is here. */
-const VIEWS = [
+const VIEWS: [string, RegExp][] = [
   ['side', /^((pure )?side( on)?( (view|angle|shot))?|(view|angle) from the side)$/],
   ['other', /^(other|opposite|far) side (view|angle)$|^opposite side$/],
   ['front', /^(front( on)?( (view|angle))?|head on|face on)$/],

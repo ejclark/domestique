@@ -36,7 +36,7 @@ export function turned(move) {
   const OWN = { top: 34, bottom: 196 };
   return {
     /** @param at the rep @param u how far round */
-    over(at: number, u: number, when: {sec: number, phase: Function}): {o: number, inner: string, box: (side: number[]) => number[]} {
+    over(at: number, u: number, when: {sec: number, phase: (s: number) => number}): {o: number, inner: string, box: (side: number[]) => number[]} {
       const stand = { round: lerp(SIDE.round, FEET.round, u), lift: lerp(SIDE.lift, FEET.lift, u) };
       const prims = angledView(move, at, { ...when, stand, gate: false }).filter((p) => !(p.k === 'rect' && p.rx === 8 && p.w > PIC - 2));
       const o = Math.min(1, u / TAKES);

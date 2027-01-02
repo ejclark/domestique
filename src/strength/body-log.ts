@@ -24,7 +24,7 @@ const HOWS = ['move', 'load', 'rest'];
 const list = (v) => (Array.isArray(v) ? v : []);
 const inRange = (part, v) => Number.isFinite(v) && v >= TAPE_RANGE[part][0] && v <= TAPE_RANGE[part][1];
 
-export function readBody(storage: KeepsShelf): {hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]} {
+export function readBody(storage: KeepsShelf): {hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, 'move'|'load'|'rest'>}[]; felt?: {at: number, ex: string, where: string|null}[]} {
   let v = null;
   try {
     v = JSON.parse(storage.getItem(K.liftBody) ?? 'null');
@@ -34,7 +34,7 @@ export function readBody(storage: KeepsShelf): {hard: {at: number, n: number}[],
     hard: list(v?.hard).filter((e) => Number.isFinite(e?.at) && HARD.steps.includes(e.n)).sort((a, b) => a.at - b.at),
     energy: list(v?.energy).filter((e) => Number.isFinite(e?.at) && ENERGY.steps.includes(e.n)).sort((a, b) => a.at - b.at),
     tape: list(v?.tape).filter((t) => DAY.test(t?.day)).sort((a, b) => a.day.localeCompare(b.day)),
-    hurt: list(v?.hurt).filter((h) => Number.isFinite(h?.at) && h.where && typeof h.where === 'object' && Object.entries(h.where).every(([a, how]) => AREAS[a] && HOWS.includes(how))).sort((a, b) => a.at - b.at),
+    hurt: list(v?.hurt).filter((h) => Number.isFinite(h?.at) && h.where && typeof h.where === 'object' && Object.entries<string>(h.where).every(([a, how]) => AREAS[a] && HOWS.includes(how))).sort((a, b) => a.at - b.at),
   };
 }
 

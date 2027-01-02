@@ -68,7 +68,7 @@ export class HurtAsk {
    * @param o
    *   sessions, misses: saved workouts and missed days; onDay: the day changed; onClose: answered; go: they also said they are ready
    */
-  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }: {storage: KeepsShelf, workout: Loose, kit: Loose, sessions?: Loose[], misses?: Loose[], now?: number,   onDay?: (workout: Loose) => void, onClose?: (o: {go: boolean}) => void}) {
+  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }: {storage: KeepsShelf, workout: Loose, kit: Loose, sessions?: Loose[], misses?: Loose[], now?: number,   onDay?: (workout: Loose) => void, onClose?: (o: {go: boolean, off?: boolean}) => void}) {
     Object.assign(this, { storage, day: workout, workout, kit, sessions, now, onDay, onClose });
     this.hurts = {}; // area -> 'move' | 'load' | 'rest'
     this.area = null;

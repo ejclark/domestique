@@ -83,7 +83,7 @@ export function goingLines({ session, workout }: {session: Session, workout: Loo
 }
 
 /** What the page says about it. @returns on: the set they would go on with */
-export function openLines(open: ReturnType<typeof loadOpen>, now: number): {title: string, sub: string, sets: number, on: Loose|null} {
+export function openLines(open: ReturnType<typeof loadOpen>, now: number): {title: string, sub: string, sets: number, on: Loose|null; keeps?: string} {
   const { steps, log, i, phase } = open.session;
   const sets = log.filter((l) => l.kind === 'work').length;
   const on = steps[phase === 'rest' ? i + 1 : i] ?? steps[i];

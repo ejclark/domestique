@@ -45,7 +45,7 @@ export class FeltAsk {
    * @param o
    *   at: the workout's start; left: the lifts still to come, as a day's items; onPain: lifts to drop and to make lighter, and what to say after; say: the last word
    */
-  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }: {ex: string, storage: KeepsShelf, at: number, left?: () => Loose[], kit: Loose, sessions?: Loose[], now?: () => number, onPain?: (o: {out: string[], less: Loose[]}) => string, say?: (line: string) => void}) {
+  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }: {ex: string, storage: KeepsShelf, at: number, left?: () => Loose[], kit: Loose, sessions?: Loose[], now?: () => number, onPain?: (o: {out: string[], less: Loose[], held: Loose[]}) => string|void, say?: (line: string) => void}) {
     Object.assign(this, { ex, storage, at, left, kit, sessions, now, onPain, say, pain: null, isOpen: true, since: now(), answered: false });
     this.spots = LESSONS[ex].felt;
   }

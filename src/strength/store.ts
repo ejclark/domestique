@@ -48,7 +48,7 @@ function readFrom(storage: KeepsShelf, now: number) {
     saved = {};
   }
   const fresh = blank(now);
-  const data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
+  const data: Saved & {pick?: unknown, pickAt?: unknown} = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
   if (!SPLITS[data.days]) data.days = DEFAULT_DAYS;
   delete data.pick; delete data.pickAt; // a workout looked at is never kept (main.ts `look`): kept, it stood in for today's all day, on every device (Dec 31)
   return { data, started: Boolean(saved.startAt), said: saved.days };
@@ -113,7 +113,7 @@ export class StrengthStore {
   }
 
   /** Merge per-lift numbers set by hand. When is kept beside them (hand), so that a workout from before then, arriving later, leaves them (settle.ts). */
-  setLifts(updates, now = Date.now()) {
+  setLifts(updates: Record<string, Loose>, now = Date.now()) {
     this.edit((d) => {
       mergeLifts(d, updates);
       byHand(d, Object.keys(updates), now);

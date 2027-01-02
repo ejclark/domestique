@@ -13,7 +13,7 @@ const STEP = { each: 2.5, one: 5, ez: 5, plates: 2.5, band: 0, body: 0 };
 /** One saved workout, as its row is kept (lift-rows.ts). @param did what each lift was done at */
 export function madeUpRow(dayId, at, did: (item: Loose) => {weight: number, reps: number}) {
   const items = DAYS[dayId].items.map((it) => ({ ...it, slot: it.ex }));
-  const log = items.flatMap((it) => Array.from({ length: it.sets }, (_, k) => ({ kind: 'work', ex: it.ex, set: k + 1, rir: 2, ...did(it) })));
+  const log = items.flatMap((it): {kind: string, ex: string, weight: number, reps: number, set?: number, rir?: number}[] => Array.from({ length: it.sets }, (_, k) => ({ kind: 'work', ex: it.ex, set: k + 1, rir: 2, ...did(it) })));
   return { id: at, at, dayId, name: DAYS[dayId].name, coached: true, minutes: 36, setsDone: log.length, setsPlanned: log.length, reps: 0, lifts: [], items, log, end: at + 36 * 60000 };
 }
 

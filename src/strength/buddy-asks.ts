@@ -92,7 +92,7 @@ export const asks = {
    * The open question of a rest. @returns
    *   words: what can be said back; free: no answer is fine
    */
-  openAsk(): {id: string, line: string, words: string[], free?: boolean, buttons: [string, string][]}|null {
+  openAsk(): {id: string, line: string, words: string[], free?: boolean, early?: boolean, buttons: [string, string][]}|null {
     const s = this.session;
     if (s.phase !== 'rest' || this.ending || this.limits.open || this.hurt?.open) return null;
     const row = this.countFor ?? this.lastWork();
@@ -102,14 +102,14 @@ export const asks = {
     }
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
-    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps + Number(s.shorts.has(row)), this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps + Number(s.shorts.has(row)), this.fewer && !this.inAll).map((n): [string, string] => [`n${n}`, String(n)]), ['other', 'Other']] };
     const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
-    if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n): [string, string] => [`n${n}`, String(n)]), ['other', 'Other']] };
     if (back || (this.hurried && s.quick)) return { id: 'all', line: `Last set: all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const k = this.tankOf().at(-1); // of a pair, the one just done first
     if (k == null) return null;
     const both = this.tank.rows.length > 1 || Boolean(this.tank.pair);
-    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left'], buttons: [...(s.log[k].toldReps || s.log[k].open || s.log[k].reps < 3 ? [] : SHORTS), ...[0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)])] };
+    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left'], buttons: [...(s.log[k].toldReps || s.log[k].open || s.log[k].reps < 3 ? [] : SHORTS), ...[0, 1, 2, 3, 4].map((n): [string, string] => [`r${n}`, n === 4 ? '4+' : String(n)])] };
   },
 
   /** The question about the last set once more, big: its line was pressed. @returns false: it has its answer */

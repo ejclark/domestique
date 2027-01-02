@@ -71,7 +71,7 @@ export function frontPart(j, part, side = 'near') {
 }
 
 /** A front-view body as the same groups figure.ts body() returns (both sides bright). */
-export function frontBody(j, { tone = 'body', ...told } = {}) {
+export function frontBody(j, { tone = 'body', ...told }: import('./figure.ts').Told = {}) {
   if (worn()) return worn().front(j, { tone, ...told });
   const c = tone === 'ghost' ? 'ghost' : 'body';
   const cap = (a, b, w) => ({ k: 'cap', a, b, w, c });

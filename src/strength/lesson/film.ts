@@ -10,6 +10,7 @@
  * Nothing is drawn here. The wrong moment is the lift's own Don't card (moves/), blended to and from the rep the way a way in is
  * (getin.ts): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
  */
+import type { Lesson } from './index.ts';
 import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.ts';
 import { partPoint, lerp2 } from '../figure.ts';
 import { GEAR } from '../rig.ts';
@@ -89,7 +90,7 @@ function placeOf(j, risk) {
  * @param lesson index.ts
  * @param o lead: the way in from standing first; from: the way over from the lift just finished, in its place (passage.ts); down: steps of sitting up already done as it begins (put-down.ts); cut: sent away at this second
  */
-export function lessonFilm(lesson: {ex: string, wrong: string|null, right: string, why: string, risk: string|null}, { lead = false, from = null, down = 0, cut = Infinity, way = 'mend' }: {lead?: boolean, from?: string|null, cut?: number, way?: 'mend'|'right'|'contrast'; down?: number } = {}) {
+export function lessonFilm(lesson: Lesson, { lead = false, from = null, down = 0, cut = Infinity, way = 'mend' }: {lead?: boolean, from?: string|null, cut?: number, way?: 'mend'|'right'|'contrast'; down?: number } = {}) {
   const { ex, right, why, risk, look: eye } = lesson;
   const move = moveFor(ex);
   if (!move) return null;
@@ -126,7 +127,7 @@ export function lessonFilm(lesson: {ex: string, wrong: string|null, right: strin
   if (tw !== null) mend();
   else go({ to: cueAt, sec: slow(0, cueAt), tone: 'right', look: Math.max(LOOK_SEC, spoken('right', t) - slow(0, cueAt)), ring: true });
   const whySec = spoken('why', t);
-  const back = slow(was, 1) * (was < 1) + slow(1, 0);
+  const back = slow(was, 1) * Number(was < 1) + slow(1, 0);
   if (was < 1) go({ to: 1, sec: slow(was, 1), tone: 'why' });
   go({ to: 0, sec: slow(was, 0), tone: 'why' });
   if (segs.at(-1)?.b === 0 && whySec > back && t <= cut) { segs.at(-1).t2 += whySec - back; t = segs.at(-1).t2; }
@@ -176,7 +177,8 @@ function home(segs, { bad, tw, slow, cut }) {
   return last.t2;
 }
 
+type How = Parameters<typeof lessonFilm>[1];
 /** The film there is time for: with the way in when it fits, else the lesson alone, else null (the page then makes the rest long enough). */
-export function lessonFor(lesson: Loose, { first, room, from = null, down = 0, way = 'mend' }: {first: boolean, room: number, from?: string|null; down?: number; way?: string }) {
-  return [...(from ? [{ from, down }] : []), ...(first ? [{ lead: true }] : []), {}].map((o) => [o, lessonFilm(lesson, { ...o, way })]).find(([o, f]) => f && (!o.from || f.over) && f.sec <= room - REPS_AFTER_SEC)?.[1] ?? null;
+export function lessonFor(lesson: Lesson, { first, room, from = null, down = 0, way = 'mend' }: {first: boolean, room: number, from?: string|null, down?: number, way?: How['way']}) {
+  return [...(from ? [{ from, down }] : []), ...(first ? [{ lead: true }] : []), {}].map((o: How) => [o, lessonFilm(lesson, { ...o, way })] as const).find(([o, f]) => f && (!o.from || f.over) && f.sec <= room - REPS_AFTER_SEC)?.[1] ?? null;
 }

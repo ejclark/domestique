@@ -8,7 +8,7 @@ import { K } from '../saved-keys.ts';
 let done = null;
 
 /** @param d line, steps: what the end says and its row of sets (finish/scene-end.ts); ending: what a set put right later is worked out from (watch-save.ts) */
-export function keepDone(d: {workout: Loose, log: Loose[], kit: Loose, times: Loose, demo: boolean, kept: boolean, dayId: string|null, rates: boolean, endedAt: number, row: Loose|null, ending: Loose|null, spent?: Loose, line?: string, steps?: Loose[]}) {
+export function keepDone(d: {workout: Loose, log: Loose[], kit: Loose, times: Loose, demo: boolean, kept: boolean, dayId: string|null, rates: boolean, endedAt: number, row: Loose|null, ending: Loose|null, spent?: Loose, not?: boolean, line?: string, steps?: Loose[]}) {
   done = d;
   try { tab.setItem(K.liftDone, JSON.stringify(d)); } catch { /* no room: a refresh shows the first screen */ }
 }

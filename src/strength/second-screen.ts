@@ -54,7 +54,7 @@ export class LiveOut {
   }
 
   /** Looked at a few times a second. @param run the workout on this screen, null: none */
-  tick(run: Loose|null, now: number, gate: boolean = false, waits: string = ''): Promise<void>|null {
+  tick(run: Parameters<typeof snapshotOf>[0]|null, now: number, gate: boolean = false, waits: string = ''): Promise<void>|null {
     if (this.off || this.busy || now < this.after) return null;
     if (!run) return this.begun === null ? null : this.over(now);
     if (this.begun === null) this.onBegun(this.begun = run.session.startedAt ?? now);

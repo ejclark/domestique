@@ -32,7 +32,7 @@ function plates(x, list, dir) {
 }
 
 /** @returns drawn 52 high */
-function gear({ load, weight }, kit): {svg: string, w: number} {
+function gear({ load, weight }: {load?: string, weight?: number}, kit): {svg: string, w: number} {
   const fixed = Boolean(kit.lightdb) && LIGHT_DB.includes(weight);
   if (load === 'each') return { svg: `<g opacity="0.55">${dumbbell(26, 0, fixed)}</g><g stroke="var(--bg)" stroke-width="7" stroke-linejoin="round">${dumbbell(0, 16, fixed)}</g>${dumbbell(0, 16, fixed)}`, w: 104 };
   if (load === 'one') return { svg: dumbbell(0, 8, fixed), w: 78 };

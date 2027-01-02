@@ -39,7 +39,7 @@ const FLOOR_Y = 86;
 const tip = (deg, r, side) => [HINGE[0] + side * Math.cos((deg * Math.PI) / 180) * r, HINGE[1] - Math.sin((deg * Math.PI) / 180) * r];
 
 /** The bench as it should stand, its number at the back pad; where the pad was, faint. Decoration: the line under it says the same. */
-export function benchSvg({ back, seat, was }) {
+export function benchSvg({ back, seat, was }: {back?: number, seat?: number, was?: {back?: number, seat?: number}|null}) {
   const pad = (deg, r, side, c, w = 9) => ({ k: 'line', pts: [tip(deg, 6, side), tip(deg, r, side)], w, c });
   const at = tip(back, back > 70 ? 34 : 44, 1); // the number over the pad, on the side with room
   const prims: Mark[] = [

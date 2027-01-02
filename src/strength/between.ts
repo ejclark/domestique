@@ -83,7 +83,7 @@ const wasHard = (session, paired) => session.log.slice(paired ? -2 : -1).some((r
 /**
  * The move for the rest under way, by the plan alone, or null. @returns after: seconds into the rest it may begin; taught: they have seen its mistake today
  */
-export function moveFor(session: import('./session.ts').Session, sore = []): {id: string, side: 'left'|'right'|null, after: number, taught: boolean}|null {
+export function moveFor(session: import('./session.ts').Session, sore = []): {id: string, side: string|null, after: number, taught: boolean}|null {
   const { step, next, steps, i } = session;
   if (session.phase !== 'rest' || !step || !next || step.kind !== 'work' || next.kind !== 'work' || step.restSec < LEAST_REST) return null;
   if (skipsToday(session) >= SKIPS || kept(session).some((m) => m.i === i)) return null;
@@ -126,7 +126,7 @@ export function tickMove(session, now: number, { busy = false, sore = [] }: { bu
   session.moves = [...kept(session), { ...move, i: session.i, from: at, sec: Math.min(MOVE_SEC, room) }];
   return [{ type: 'move', move: session.moves.at(-1) }];
 }
-const over = (m, did) => { m.did = did; return [{ type: 'move-over', move: m }]; };
+const over = (m, did): {type: 'move-over', move: Loose}[] => { m.did = did; return [{ type: 'move-over', move: m }]; };
 
 /** "Skip": this one stops, the rest goes on as it was. @returns last: no more of them today */
 export function skipMove(session): {type: 'move-over', move: Loose, last: boolean}[] {

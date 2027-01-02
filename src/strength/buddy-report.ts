@@ -29,7 +29,7 @@ export function reportLine(workouts: Loose[]) {
  * @param o sent: what went out by itself (report-out.ts); away: it is in the account, or on its way there, so nobody needs the Copy beside Done; quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
  * @returns redraw after the log changes
  */
-export function mountReport(host: HTMLElement|null, { log, env, sent = () => '', away = () => false, onChange = () => {}, quick = null }: {log: import('./buddy-log.ts').BuddyLog, env: () => Loose, sent?: () => string, away?: () => boolean, onChange?: () => void, quick?: HTMLElement|null}): () => void {
+export function mountReport(host: HTMLElement|null, { log, env, sent = () => '', away = () => false, onChange = () => {}, quick = null }: {log: import('./buddy-log.ts').BuddyLog, env: () => {build: string, userAgent?: string, key?: string|null}, sent?: () => string, away?: () => boolean, onChange?: () => void, quick?: HTMLElement|null}): () => void {
   if (!host) return () => {};
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });

@@ -220,7 +220,7 @@ export function outerGrip(cx, cy, w) {
  * rack upright) with the band's middle looped round it at y. The owner has
  * no door anchor strap (kit-facts.md, confirmed Dec 19).
  */
-export function postAnchor(x, y) {
+export function postAnchor(x: number, y: number) {
   return [
     { k: 'rect', x: x - 5, y: 34, w: 10, h: 148, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 },
     { k: 'rect', x: x - 7, y: y - 4, w: 14, h: 8, rx: 4, c: 'none', stroke: 'kit', sw: 3 },
@@ -271,7 +271,7 @@ export function ezPick(wrist = [135, 135]) {
  * label lines, '' for a gap between labels; a bare string is the grip's
  * second label.
  */
-export function ezClipsPanel(x, y, lines = ['clips on', 'the ends', '', 'hands on the', 'outer bends']) {
+export function ezClipsPanel(x, y, lines: string|string[] = ['clips on', 'the ends', '', 'hands on the', 'outer bends']) {
   if (typeof lines === 'string') lines = ['clips on', 'the ends', '', 'outer bends,', lines];
   const w = 80;
   const cx = x + w / 2;

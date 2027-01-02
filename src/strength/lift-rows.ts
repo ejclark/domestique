@@ -38,7 +38,7 @@ function done(store, at) {
 }
 
 /** One at a time on this page, so a lift finished while the page is still taking in isn't written over. */
-let line = Promise.resolve();
+let line: Promise<unknown> = Promise.resolve();
 const inTurn = <T>(fn: () => Promise<T>): Promise<T> => { const turn = line.then(fn); line = turn; return turn; };
 
 /**

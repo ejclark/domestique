@@ -40,7 +40,7 @@ const KINDS = {
 };
 
 /** When a row last changed. A row from before `changed`, or discarded since by an older page, says so by its id or its discard. */
-export const changedAt = (row: {id: number, changed?: number, discarded?: number}) => Math.max(row.changed ?? (Number(row.id) || 0), row.discarded ?? 0);
+export const changedAt = (row: {id?: number, changed?: number, discarded?: number}) => Math.max(row.changed ?? (Number(row.id) || 0), row.discarded ?? 0);
 /** The time for a new change: now, but always after the last one, also when the phone's clock was set back. */
 export const changeTime = (was: number = 0, now: number = Date.now()) => Math.max(now, was + 1);
 

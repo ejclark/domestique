@@ -105,7 +105,7 @@ export function overShoulder(pose, reach = 54.7) {
  * straight up over the shoulders, 1 the bottom), solved in depth (figure.ts
  * openArm) from the lift's numbers. depth: how far off the far side is drawn.
  * */
-export function pressed(pose: Loose, k: number, how: { open: number, dip: number }, depth = [4, -2]) {
+export function pressed(pose: Loose, k: number, how: { open: number, dip: number, top?: number[] }, depth = [4, -2]) {
   const arms = (nudge) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
   const p = { ...pose, arms: { near: arms([0, 0]), far: arms(depth) } };
   const j = joints(p);

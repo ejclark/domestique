@@ -49,7 +49,7 @@ export const SET_CUES = {
   ],
 };
 
-export function setCueOf({ ex, kind, set, of }: {ex: string, kind: string, set: number, of: number}) {
+export function setCueOf({ ex, kind, set, of }: {ex?: string, kind?: string, set?: number, of?: number}) {
   const all = SET_CUES[ex];
   if (!all || kind !== 'work') return null;
   return set === of && of > 1 ? all.at(-1) : all[(set - 1) % (all.length - 1)];

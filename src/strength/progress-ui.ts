@@ -216,7 +216,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
     $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
     $('tape-day').value = $('tape-day').max = localDay(Date.now());
     say($('tape-kept'), '');
-    for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
+    for (const part of ['arm', 'chest'] as const) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
     globalThis.scrollTo?.(0, 0);
     return drawSheet();
   }
@@ -229,7 +229,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
   }
 
   /** What the address says, shown. */
-  function look(): Promise<void>|undefined {
+  function look(): Promise<void>|void {
     const measure = here() === MEASURE;
     if (!measure && here() !== HASH) return hide();
     const drawn = $('progress-sheet').hidden ? show() : drawSheet(); // up already: the saved rows may only now be in (main.ts)

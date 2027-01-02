@@ -41,7 +41,7 @@ export function shortIn(t: string): {n: number|null}|null {
 const COUNTS = 5;
 
 /** The set ended before its last rep (short-set.ts): beside how many more there were. */
-export const SHORTS = [['s2', '2+ short'], ['s1', '1 short']];
+export const SHORTS: [string, string][] = [['s2', '2+ short'], ['s1', '1 short']];
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
 /** The likely counts of a set, as it is kept now. fewer: it was less than that. */
-export const likely = (reps: number, fewer: boolean = false) => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));
+export const likely = (reps: number, fewer: boolean = false): number[] => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));

@@ -31,7 +31,7 @@ export const BEHIND_LINE = 'Catching up. Buttons work.';
 /**
  * @returns title: '' where nothing is to be said about it
  */
-export function micLook(v: ReturnType<import('./buddy.ts').Buddy['view']> & {behind?: boolean}, now: number): {sign: ''|'you'|'missed'|'noted'|'behind', title: string, moving: boolean} {
+export function micLook(v: ReturnType<import('./buddy.ts').Buddy['view']> & {behind?: boolean}, now: number): {sign: ''|'you'|'missed'|'noted'|'behind', title: string, moving: boolean; whole?: boolean} {
   const moving = Boolean(v.sounding);
   if (v.rest != null && v.coming) return { sign: 'you', title: whole(v.coming), moving: true, whole: true };
   if (v.passed) return { sign: 'missed', title: v.passed === 'theirs' ? LEFT_LINE : OTHERS_LINE, moving };

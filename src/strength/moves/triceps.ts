@@ -18,7 +18,7 @@
  * forearm angle only (forearms about level), not the pad. scale 0.88 keeps
  * the hands overhead clear of the title.
  */
-import { leg, arm, add, rad, joints, blend, dumbbell } from '../figure.ts';
+import { leg, arm, add, rad, joints, blend, dumbbell, type Mark } from '../figure.ts';
 import { triceps as tri, lime, overShoulder, cupped, cupGrip, benchSeat, inFront } from '../figure-presses.ts';
 
 const BENCH = { x0: 40, x1: 180, y: 150, incline: 75, hinge: 110, seat: 10 };
@@ -28,7 +28,7 @@ const seated = (near, bend = -1, more = {}) => ({ face: -1, hip: [100, 137], lea
 /** Front view, top left: elbows flared wide (amber) against elbows pointing forward (ghost). */
 const flare = () => {
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x: 6, y: 46, w: 72, h: 92, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x: 6, y: 46, w: 72, h: 92, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) P.push(cap([42 + s * 8, 92], [42 + s * 6, 66], 6, 'ghost'), cap([42 + s * 6, 66], [42 + s * 2, 82], 5, 'ghost'));
   P.push(cap([42, 92], [42, 114], 18, 'body'), { k: 'circle', at: [42, 80], r: 7, c: 'body' });
   for (const s of [-1, 1]) {

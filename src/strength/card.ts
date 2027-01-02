@@ -125,8 +125,9 @@ export function poseOf(move, id) {
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
 export const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
 
+type Joints = (ReturnType<typeof joints> | ReturnType<typeof frontJoints>) & {view?: string, near: {z?: {elbow: number, wrist: number}}};
 /** Joint positions for a card or rep frame, in the card's view (before any scale). */
-export function jointsOf(move, id) {
+export function jointsOf(move, id): Joints {
   const pose = poseOf(move, id);
   return viewOf(move, id) === 'front' ? frontJoints(pose) : joints(pose);
 }
@@ -303,7 +304,7 @@ function movingFrame(move, id, opts) {
 }
 
 /** A picture as an SVG element string. */
-export function cardSvg(move, id, opts = {}) {
+export function cardSvg(move, id, opts: Loose = {}) {
   const moving = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && !opts.more;
   return moving ? movingFrame(move, id, opts) : drawSvg(move, id, opts);
 }

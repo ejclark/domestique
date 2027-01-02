@@ -64,11 +64,11 @@ function lighter(it, kit) {
  * @returns out and less: lifts dropped and made lighter, by name
  */
 export function dayWith(workout: {items: Loose[]}, hurts: Record<string, 'move'|'load'|'rest'>, kit): {workout: Loose, out: string[], less: string[]} {
-  const [out, less] = [[], []];
+  const out: string[] = [], less: string[] = [];
   const items = workout.items.flatMap((it) => {
     const name = liftName({ ex: it.ex }).toLowerCase();
     const on = Object.entries(hurts);
-    if (on.some(([a, how]) => how !== 'load' && uses(it.ex, a))) return void out.push(name) ?? [];
+    if (on.some(([a, how]) => how !== 'load' && uses(it.ex, a))) { out.push(name); return []; }
     const use = on.some(([a]) => uses(it.ex, a));
     if (!use && !on.some(([a]) => helps(it.ex, a))) return [it];
     const weight = use || on.some(([a, how]) => how !== 'load' && helps(it.ex, a)) ? lighter(it, kit) : it.weight;

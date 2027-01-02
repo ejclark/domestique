@@ -22,7 +22,7 @@ const PART_MS = 3 * 3600_000;
 const KEEP_PARTS = 12;
 const startsNew = (w, i, list) => i === 0 || w.name !== list[i - 1].name || w.at - list[i - 1].at > PART_MS;
 /** Each workout as its parts, oldest first. */
-export const visits = (list: Loose[]): Loose[][] => list.reduce((all, w, i) => { if (startsNew(w, i, list)) all.push([]); all.at(-1).push(w); return all; }, []);
+export const visits = (list: Loose[]): Loose[][] => list.reduce<Loose[][]>((all, w, i) => { if (startsNew(w, i, list)) all.push([]); all.at(-1).push(w); return all; }, []);
 /** The parts of the last `n` workouts. */
 const lastOf = (list, n) => {
   const from = list.map(startsNew).flatMap((starts, i) => (starts ? [i] : []));
@@ -95,10 +95,10 @@ export class BuddyLog {
   }
 
   /** @param detail JSON-able; empty values are left out */
-  add(type: string, detail: Loose = {}) {
+  add(type: string, detail: Record<string, unknown> = {}) {
     const w = this.ensure();
     if (!w) return;
-    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries({ ...detail, ...(this.quiet() && { sent: 'off' }) }).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
+    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries<unknown>({ ...detail, ...(this.quiet() && { sent: 'off' }) }).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
     if (type === 'heard') this.wrote(w, w.lines.at(-1));
     if (w.lines.length > KEEP_LINES) {
       const i = w.lines.findIndex(([, t]) => !THEIRS.has(t));

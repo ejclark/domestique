@@ -8,7 +8,7 @@
  * cues, not trial results (no source in sources.ts covers form). The
  * poses are shared with the dumbbell hip thrust (db-hip-thrust.ts).
  */
-import { bench, leg, arm, add, front, mul, joints, rad } from '../figure.ts';
+import { bench, leg, arm, add, front, mul, joints, rad, type Mark } from '../figure.ts';
 import { tween } from '../tween.ts';
 import { ghostPose, wall, thickPad, ezEndSmall } from '../figure-legs.ts';
 
@@ -30,7 +30,7 @@ export const standing = (hx, hands = null) => {
 };
 /** The bench against the wall, seen from above (top-left x, y): its long side touches the wall. */
 export const benchAbove = (x, y) => {
-  const P = [{ k: 'rect', x, y, w: 74, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: 74, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   P.push({ k: 'text', at: [x + 37, y + 11], s: 'from above', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
   P.push({ k: 'rect', x: x + 6, y: y + 16, w: 62, h: 4, rx: 1, c: 'panel', stroke: 'rule', sw: 1.2 });
   P.push({ k: 'text', at: [x + 37, y + 28], s: 'wall', size: 8, c: 'sub', anchor: 'middle', weight: 800 });
