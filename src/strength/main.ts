@@ -1499,6 +1499,74 @@ function setCaption(c, step, now) {
 let wayFilm = null;
 const wayInFilm = (ex) => (wayFilm?.ex === ex ? wayFilm : (wayFilm = filmOf(ex, { lead: true })));
 
+/** A set while it is lifted: the count, the line under the floor, its one cue, and the button that ends it. */
+function drawSetNow(v, c, now, nextLb) {
+  const lifting = v.phase === 'set' && !run.demo && !run.look;
+  const beat = lifting && c && c.state !== 'own' && c.state !== 'off' ? toBeat(v.step, lastOf(v.step)) : null;
+  $('live').dataset.beat = String(Boolean(moreThanLast(c, beat)));
+  const caption = lifting ? setCaption(c, v.step, now) : '';
+  drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
+  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
+  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, cueWords(v.step, lifting), toGo(c), v.phase === 'set' ? nextLb : null);
+  drawSetDone(v, lifting);
+}
+/** The words under the lifter in a set: its own cue, lit at its moment (drawCueNow), or the last thing that the rest showed. */
+function cueWords(step, lifting: boolean): string {
+  const told = lifting ? stepsNow(step.ex, teach(step.ex)) : [];
+  const own = told.length && shownOn3d(step.ex) ? setCueOf(step) : null;
+  if (own) cueLevel = teach(step.ex).level;
+  else cueLight?.clear();
+  $('live').dataset.cued = String(Boolean(own) && framed());
+  return own ? own.say : told.at(-1) ?? '';
+}
+/** The button that ends a set. On a laptop and a TV the coach's question stands with the words, and the button is only the answer. */
+function drawSetDone(v, lifting: boolean) {
+  const ask = lifting && run.buddy && !framed() ? buddy.view()?.setAsk ?? '' : '';
+  $('done').dataset.asks = String(Boolean(ask)); // two lines on it
+  $('done').textContent = v.phase === 'ready' ? "I'm ready" : ask ? `${ask}\nSet done` : 'Set done'; // asked out loud, and answered here
+}
+
+/** What he has in his hands for a set, and whether it is a moment to draw on him (look-round.ts). */
+function handsNow(v): (step: Loaded) => Hands {
+  const counts = run.count && !run.count.isOff && !run.count.own, c = counts ? run.count.view(Date.now()) : null;
+  const draws = !run.demo && drawsNow({ phase: v.phase, reps: c && c.state !== 'finished' ? c.reps ?? 0 : null, turnedAt, now: Date.now() });
+  return (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)), draws });
+}
+type Loaded = { ex: string, weight: number };
+type Hands = { lb: number, fixed: boolean, draws: boolean };
+/** The figure: the gentle move of this rest, the way down from a press, the film of the lift that is coming, or the set as it is counted. id null: nobody. */
+function drawFigure(id: string|null, { v, c, now, film, lift, inHand }) {
+  const live = $('live').dataset, rest = v.phase === 'rest', m = rest && !run.demo ? moveNow(run.session, now) : null;
+  $('stage').hidden = !id && !m;
+  live.side = String(figureSide(c)); // the other arm is the same picture the other way round
+  live.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
+  live.move = String(Boolean(m));
+  if (m) { pairOver($('pair-over'), null); showDemo(...moveFigure(m, () => (run ? moveNow(run.session, Date.now()) : null))); } // the same man, in the same place
+  else if (id && rest && run.down && Date.now() - run.down.at < downMs(run.down.ex)) showDemo(`${run.down.ex}|down${run.session.i}`, wayDown(run.down, inHand(v.step))); // once, and then the rest
+  else if (id && film) showDemo(`${id}|${run.film.key}`, filmFigure(v, inHand(v.step)), inHand(lift));
+  else showDemo(id, id && moveFor(id) && v.phase === 'set' && run.count && !run.count.isOff ? setFigure(id, v.step) : null, { ...inHand(v.step), mirrored: figureSide(c) === 2 });
+}
+const wayDown = ({ ex, at }: { ex: string, at: number }, hands: Hands) => (now) => ({ t: 0, solid: { ex, ...hands, ...downSolid(ex, (now - at) / 1000) } });
+/** The film of a rest, moved on by the time since the last picture. v: the moment it was asked for; hands: with the lift that the rest walks away from. */
+function filmFigure(v, hands: Hands) {
+  const was = v.step;
+  const solid = (f, t) => {
+    if (f.over?.(t)) return { ex: was.ex, ...hands, k: 0, back: false };
+    if (run.film.idle) return idling(run.film);
+    if (f.solid) return f.solid(t);
+    return t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) };
+  };
+  return (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: solid(f, t) }; };
+}
+/** A set as it is counted: getting in, each rep with the beat, and the weights down at the end as the coach says it. */
+const setFigure = (id: string, step) => (at) => {
+  const c = run?.count?.view(at); if (!c) return { at: 0, ring: [] };
+  const out = c.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
+  if (out) return { t: out.t, solid: downSolid(id, out.t) }; // once their weights are up over them
+  if (isWaiting(c)) return gettingIn(wayInFilm(id), c, (run.count.first - at) / 1000);
+  return { ...figureNow(moveFor(id), c), t: (c.reps ?? 0) * run.count.rep, after: () => drawCueNow(step, c) };
+};
+
 /** What this moment teaches (lesson-now.ts), from the workout as it stands, and what the next moment has to know of it. */
 function lessonHere(v, { lift, film, setUp, before }: { lift: {ex: string}|null, film: Film|null, setUp: boolean, before: boolean }): Lesson {
   const ex = lift?.ex ?? null, t = run.film?.t ?? 0;
@@ -1584,46 +1652,8 @@ function draw() {
   $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.follows ? run.gate : run.buddy && buddy.view()?.gate));
   if (v.phase !== 'rest') $('live').dataset.held = 'false';
-  const lifting = v.phase === 'set' && !run.demo && !run.look;
-  const beat = lifting && c && c.state !== 'own' && c.state !== 'off' ? toBeat(v.step, lastOf(v.step)) : null;
-  $('live').dataset.beat = String(Boolean(moreThanLast(c, beat)));
-  const caption = lifting ? setCaption(c, v.step, now) : '';
-  drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
-  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
-  const own = lifting && stepsNow(v.step.ex, teach(v.step.ex)).length && shownOn3d(v.step.ex) ? setCueOf(v.step) : null; // a cue of its own for each set, lit at its moment (drawCueNow)
-  if (own) cueLevel = teach(v.step.ex).level;
-  $('live').dataset.cued = String(Boolean(own) && framed());
-  if (!own) cueLight?.clear();
-  drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, own ? own.say : lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c), v.phase === 'set' ? nextLb : null); // the last thing the rest showed
-  const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
-  const asksHere = Boolean(setAsk) && !framed(); // on a laptop and a TV the question stands with the words, and the button is only the answer
-  $('done').dataset.asks = String(asksHere); // two lines on it
-  $('done').textContent = v.phase === 'ready' ? "I'm ready" : asksHere ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
-  const c3 = run.count && !run.count.isOff && !run.count.own ? run.count.view(Date.now()) : null, draws = !run.demo && drawsNow({ phase: v.phase, reps: c3 && c3.state !== 'finished' ? c3.reps ?? 0 : null, turnedAt, now: Date.now() });
-  const inHand = (step) => ({ lb: step.weight, fixed: Boolean(fixedLine(step, store.kit)), draws });
-  const figure = (id) => { // the figure, doing what the count says
-    $('stage').hidden = !id;
-    const move = id && moveFor(id);
-    $('live').dataset.side = String(figureSide(c)); // the other arm is the same picture the other way round
-    $('live').dataset.down = String(c?.state === 'finished' && putsDown(id)); // the way down is worth seeing, and its words
-    const m = v.phase === 'rest' && !run.demo ? moveNow(run.session, now) : null;
-    $('live').dataset.move = String(Boolean(m));
-    if (m) { $('stage').hidden = false; pairOver($('pair-over'), null); showDemo(...moveFigure(m, () => (run ? moveNow(run.session, Date.now()) : null))); } // the gentle move of this rest: the same man, in the same place
-    else if (id && run.down && v.phase === 'rest' && Date.now() - run.down.at < downMs(run.down.ex)) { // the way down, once, and then the rest
-      const { ex, at } = run.down;
-      const was = v.step;
-      showDemo(`${ex}|down${run.session.i}`, (now) => { const sec = (now - at) / 1000; return { t: 0, solid: { ex, ...inHand(was), ...downSolid(ex, sec) } }; });
-    } else if (id && film) {
-      const was = v.step; // the lift this rest walks away from
-      showDemo(`${id}|${run.film.key}`, (_, by) => { filmOn(by / 1000); const { film: f, t } = run.film; return { t, after: (in3d) => drawWireNow(v, in3d || f.rounds), card: f.card?.(t) ?? null, asks: f.asks, solid: f.over?.(t) ? { ex: was.ex, ...inHand(was), k: 0, back: false } : run.film.idle ? idling(run.film) : f.solid ? f.solid(t) : t >= f.sec ? { sec: t - f.sec } : { k: f.at(t), back: f.at(t + 0.05) < f.at(t) } }; }, inHand(lift));
-    } else showDemo(id, move && v.phase === 'set' && run.count && !run.count.isOff ? (at) => {
-      const now = run?.count?.view(at);
-      const out = now?.state === 'finished' && run.counted?.v.state === 'finished' ? putDown(id, (at - run.countedAt) / 1000) : null;
-      if (out) return { t: out.t, solid: downSolid(id, out.t) }; // once their weights are up over them: down, as the coach says it
-      if (isWaiting(now)) return gettingIn(wayInFilm(id), now, (run.count.first - at) / 1000);
-      return now ? { ...figureNow(move, now), t: (now.reps ?? 0) * run.count.rep, after: () => drawCueNow(v.step, now) } : { at: 0, ring: [] };
-    } : null, { ...inHand(v.step), mirrored: figureSide(c) === 2 });
-  };
+  drawSetNow(v, c, now, nextLb);
+  const inHand = handsNow(v), figure = (id) => drawFigure(id, { v, c, now, film, lift, inHand });
   if (setUp) {
     // set up first, however long it takes: the first lift, its load and its picture, then "ready" or a tap
     $('left').textContent = `Done by ${clockAt(run.pace.shown)}`;

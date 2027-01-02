@@ -103,7 +103,7 @@ test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far 
 
 test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {
   const main = readFileSync(new URL('../../src/strength/main.ts', import.meta.url), 'utf8');
-  assert.match(main, /const own = lifting && [^;]*shownOn3d\(v\.step\.ex\) \? setCueOf\(v\.step\) : null/);
+  assert.match(main, /const own = told\.length && shownOn3d\(step\.ex\) \? setCueOf\(step\) : null/);
   assert.match(main, /if \(cueSet\.run !== run \|\| cueSet\.key !== key\) cueSet = \{ run, key, on: in3d\(ex\) \}/, 'asked once a set: he may come in the middle of one');
 });
 
