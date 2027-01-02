@@ -1,0 +1,10 @@
+[
+ {
+  "name": "strength.412x785.png",
+  "errors": []
+ },
+ {
+  "name": "strength.laptop.png",
+  "errors": []
+ }
+]
