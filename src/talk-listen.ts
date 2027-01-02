@@ -22,8 +22,6 @@ export const SURE_MS = 200;
 export const STILL_MS = 1200;
 /** Going back over a line, the phone changes a word here and there ("how is", "how's"); less alike than this it is another line. */
 const ALIKE = 0.5;
-/** The one word the coach waits for ("ready", "done") is taken once it has stood still this long, ms: whoever says it says nothing after it. Our own number. */
-const BRIEF_MS = 450;
 /** A word without its marks, as two versions of a line are compared. */
 const plain = (w: string) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 /**
@@ -89,7 +87,7 @@ const TROUBLE = { 'audio-capture': 'no-mic', network: 'offline' };
 
 export class Listener {
   declare tends: any; declare Recognition: any; declare onHeard: any; declare onState: any; declare coachTalking: any;
-  declare onWords: any; declare onSame: any; declare urgent: any; declare brief: any; declare soon: any;
+  declare onWords: any; declare onSame: any; declare urgent: any; declare ends: (text: string) => number|null; declare soon: any;
   declare now: any; declare setTimer: any; declare clearTimer: any; declare lang: any; declare on: boolean;
   declare starts: number; declare wait: number; declare mutes: number; declare renewed: any; declare scraps: any;
   declare good: boolean; declare gaps: any; declare grows: boolean; declare grew: any; declare taken: any;
@@ -102,10 +100,10 @@ export class Listener {
    *   comes in, finished or not, so the coach can stop talking at the rider's first words; when: the last new word, the
    *   phone's word that the line is finished (null: it never said), and now, for the report; openMs: how long the line was open; early: taken before the phone finished it; onSame: a line came in again
    *   and was dropped, so nothing more is on its way; urgent: does this
-   *   say that the rider is unwell?; brief: is this the one word the coach waits for?; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
+   *   say that the rider is unwell?; ends: how long these words have to stand still, ms, to be all of it, where that is less than for any other line; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
    */
-  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, brief = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US', tends = false }: {Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean, when: {grew: number, final: number|null, passed: number, openMs: number, early: boolean}) => void,   coachTalking?: () => boolean, onWords?: (text: string, overCoach: boolean) => void,   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string, tends?: boolean; onSame?: (...a: any[]) => any; urgent?: (...a: any[]) => any; brief?: (...a: any[]) => any; soon?: (...a: any[]) => any }) {
-    Object.assign(this, { tends, Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, brief, soon, now, setTimer, clearTimer, lang });
+  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, ends = () => null, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US', tends = false }: {Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean, when: {grew: number, final: number|null, passed: number, openMs: number, early: boolean}) => void,   coachTalking?: () => boolean, onWords?: (text: string, overCoach: boolean) => void,   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string, tends?: boolean; onSame?: (...a: any[]) => any; urgent?: (...a: any[]) => any; ends?: (text: string) => number|null; soon?: (...a: any[]) => any }) {
+    Object.assign(this, { tends, Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, ends, soon, now, setTimer, clearTimer, lang });
     this.on = false;
     this.starts = 0;
     this.wait = 0;
@@ -115,7 +113,7 @@ export class Listener {
     this.good = false; // it has listened before: a "not allowed" now is no answer to the browser's question
     this.gaps = { n: 0, ms: 0 }; // between one session's end and the next one listening: what is said then is lost
     this.grows = false; // this phone made a longer copy of a line it was sure of
-    this.grew = { text: '', n: 0, at: -Infinity, first: null }; // the line so far, its last new word, and its first
+    this.grew = { text: '', n: 0, at: -Infinity, first: null, changed: -Infinity }; // the line so far, its last new word, its first, and when a letter of it last changed
     this.taken = null; // words of the line still open that have been passed on already
     this.takenEnds = null; // from then on what comes is another line
     this.whole = ''; // the same, as it was heard
@@ -279,7 +277,7 @@ export class Listener {
       if (this.partial) all.push(this.partial);
       if (this.partial && this.grown(this.partial)) {
         this.clearTimer(this.still);
-        this.still = this.setTimer(() => { this.early(); this.close(); }, this.brief(this.partial) ? BRIEF_MS : this.tends && this.lineAge() > LONG_MS ? BREATH_MS : STILL_MS);
+        this.still = this.setTimer(() => { this.early(); this.close(); }, Math.min(this.ends(this.partial) ?? STILL_MS, this.tends && this.lineAge() > LONG_MS ? BREATH_MS : STILL_MS));
       }
       if (!all.length) return void this.onSame(); // only what was passed on already
       if (this.coachTalking()) this.over = true;
@@ -380,7 +378,7 @@ export class Listener {
     const { partial } = this;
     if (!this.on || !partial || !this.soon(partial)) return;
     this.partial = null;
-    const t = this.now(), scrap = partial.split(/\s+/).length <= SCRAP_WORDS && !this.brief(partial);
+    const t = this.now(), scrap = partial.split(/\s+/).length <= SCRAP_WORDS && (this.ends(partial) ?? STILL_MS) >= STILL_MS;
     this.scraps = { n: !scrap ? 0 : t - this.scraps.at < SCRAP_MS ? this.scraps.n + 1 : 1, at: t };
     this.hold(partial, 0, null);
     this.held.early = true;
@@ -395,7 +393,7 @@ export class Listener {
     if (t === this.grew.text) return false;
     const n = t.split(/\s+/).length;
     const more = n !== this.grew.n;
-    this.grew = { text: t, n, at: more ? this.now() : this.grew.at, first: this.grew.first ?? this.now() };
+    this.grew = { text: t, n, at: more ? this.now() : this.grew.at, first: this.grew.first ?? this.now(), changed: this.now() };
     return true;
   }
 
@@ -423,7 +421,14 @@ export class Listener {
     const sure = confidence > 0 && !this.grows;
     this.held = { text, confidence, final, sure };
     this.clearTimer(this.settle);
-    this.settle = this.setTimer(() => this.pass(), sure ? SURE_MS : SETTLE_MS);
+    this.settle = this.setTimer(() => this.pass(), this.settles(text, sure));
+  }
+
+  /** How much longer a finished line waits for a longer copy of itself, ms. An order that the phone is sure of goes at once; unsure, it only has to have stood still. */
+  settles(text: string, sure: boolean): number {
+    const most = sure ? SURE_MS : SETTLE_MS, still = this.ends(text);
+    if (still === null) return most;
+    return sure ? 0 : Math.min(most, Math.max(0, this.grew.changed + still - this.now()));
   }
 
   pass() {
@@ -435,8 +440,8 @@ export class Listener {
     this.over = false;
     this.clearTimer(this.still);
     const t = this.now();
-    const { at, first } = this.grew;
-    this.grew = { text: '', n: 0, at, first: null };
+    const { at, first, changed } = this.grew;
+    this.grew = { text: '', n: 0, at, first: null, changed };
     if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return void this.onSame();
     this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
     if (!h.early) this.whole = '';

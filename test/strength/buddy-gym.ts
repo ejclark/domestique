@@ -21,7 +21,7 @@ export const WORKOUT = { name: 'Day T', items: [
 /** A Claude answer with every field. */
 export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
-export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null, afterGear = undefined, ears = undefined }: { technique?: any; teach?: (...a: any[]) => any; fresh?: (...a: any[]) => any; turned?: (...a: any[]) => any; key?: string; reply?: (...a: any[]) => any; replyMs?: number; workout?: any; superset?: boolean; warmup?: boolean; mic?: boolean; kit?: any; at?: number; history?: any; hurt?: any; room?: boolean; check?: any; afterGear?: any; ears?: any } = {}) {
+export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null, afterGear = undefined, ears = undefined, step = 250 }: { step?: number; technique?: any; teach?: (...a: any[]) => any; fresh?: (...a: any[]) => any; turned?: (...a: any[]) => any; key?: string; reply?: (...a: any[]) => any; replyMs?: number; workout?: any; superset?: boolean; warmup?: boolean; mic?: boolean; kit?: any; at?: number; history?: any; hurt?: any; room?: boolean; check?: any; afterGear?: any; ears?: any } = {}) {
   let t = at;
   const now = () => t;
   const spoken = []; // { at, text, cut }
@@ -54,12 +54,15 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
   log.begin({ name: workout.name, build: 'test' });
   if (mic) b.mic('listening');
   b.intro();
+  let onStep = () => {}; // on a finer clock: a microphone's own timers (tools/rehearse/order-lag.mts)
   const micro = () => new Promise((ok) => setImmediate(ok));
   /** Wind the clock on, a quarter second at a time, as the page does. */
   const wait = async (sec) => {
     for (const end = t + sec * 1000; t < end;) {
-      t += 250;
+      t += step;
+      onStep();
       for (const d of due.splice(0).sort((a, b2) => a.at - b2.at)) { if (d.at <= t) { d.go(); await micro(); } else due.push(d); }
+      if ((t - at) % 250) continue; // the page's own beat
       b.tick();
       if (session.phase !== 'ready') play(session.tick(t));
       limits.tick();
@@ -82,5 +85,5 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
   /** Reps left, tapped, as the page does it. */
   const left = (n) => { const row = session.log[session.pending]; play(session.rir(n, t)); tap(() => limits.follow(row)); };
   const since = (at) => spoken.filter((s) => s.at >= at).map((s) => s.text);
-  return Object.assign(g, { b, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
+  return Object.assign(g, { fine: (ms, each) => { step = ms; onStep = each; }, b, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
 }
