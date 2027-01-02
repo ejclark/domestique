@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/mic/run.mts",
+  "--out",
+  "{out}",
+  "--plan",
+  "[[\"say\",\"done\",3.2],[\"say\",\"ready\",3.2],[\"say\",\"yes\",3.2],[\"say\",\"no\",3.2],[\"say\",\"skip\",3.2],[\"say\",\"stop\",3.2],[\"say\",\"go back\",3.2],[\"say\",\"undo\",3.2],[\"say\",\"pause\",3.2],[\"say\",\"carry on\",3.2],[\"say\",\"what's next\",3.2],[\"say\",\"end workout\",3.2],[\"say\",\"make it fifteen\",3.2],[\"say\",\"make it twenty\",3.2],[\"say\",\"thirty pounds\",3.2],[\"say\",\"I got eight\",3.2],[\"say\",\"hold on\",3.2],[\"say\",\"skip this lift\",3.2],[\"say\",\"five pounds lighter\",3.2],[\"say\",\"take a rep off\",3.2],[\"say\",\"too heavy\",3.2],[\"say\",\"I'm done\",3.2],[\"say\",\"two left\",3.2],[\"say\",\"make it twenty five\",3.2],[\"say\",\"more time\",3.2],[\"say\",\"ten reps\",3.2],[\"say\",\"make it thirty\",3.2],[\"say\",\"twenty pounds\",3.2],[\"say\",\"twenty pounds\",2.6],[\"say\",\"make it thirty\",2.6],[\"say\",\"ten reps\",2.6],[\"say\",\"more time\",2.6],[\"say\",\"make it twenty five\",2.6],[\"say\",\"two left\",2.6],[\"say\",\"I'm done\",2.6],[\"say\",\"too heavy\",2.6],[\"say\",\"take a rep off\",2.6],[\"say\",\"five pounds lighter\",2.6],[\"say\",\"skip this lift\",2.6],[\"say\",\"hold on\",2.6],[\"say\",\"I got eight\",2.6],[\"say\",\"thirty pounds\",2.6],[\"say\",\"make it twenty\",2.6],[\"say\",\"make it fifteen\",2.6],[\"say\",\"end workout\",2.6],[\"say\",\"what's next\",2.6],[\"say\",\"carry on\",2.6],[\"say\",\"pause\",2.6],[\"say\",\"undo\",2.6],[\"say\",\"go back\",2.6],[\"say\",\"stop\",2.6],[\"say\",\"skip\",2.6],[\"say\",\"no\",2.6],[\"say\",\"yes\",2.6],[\"say\",\"ready\",2.6],[\"say\",\"done\",2.6]]",
+  "--music",
+  "0.2"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 241
+}
