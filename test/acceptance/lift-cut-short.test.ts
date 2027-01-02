@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
-import { programView } from '../../src/strength/render.ts';
+import { programView, summaryView } from '../../src/strength/render.ts';
 import { dayPlan } from '../../src/strength/build-up.ts';
 import { sessionLifts } from '../../src/strength/summary.ts';
 import { whole } from '../../src/strength/visits.ts';
@@ -152,4 +152,11 @@ test('in two goes: what the last go left is what is left', () => {
   assert.deepEqual(one.lifts.map((l) => [l.ex, l.done, l.left]), [['db-squat', 2, undefined], ['rdl', 1, 1], ['leg-extension', 0, 2], ['calf-raise', 1, 1]]);
   const [done] = whole([go(at(1, 12), [['rdl', 2]], at(1)), go(at(1), [['rdl', 0, 2]])]);
   assert.deepEqual([done.lifts[0].done, 'left' in done.lifts[0]], [2, false]);
+});
+
+test('the last page says where the rest goes: into the next workout only when it does', () => {
+  const sum = { name: 'Thighs and calves', setsDone: 3, setsPlanned: 10, lifts: [], minutes: 9 };
+  const says = (v: ReturnType<typeof view>) => summaryView(sum, { dayId: 'l4a', due: v.due }).still;
+  assert.equal(says(view(phone([[1, 'bench'], [2, 'incline'], [4, 'thighs', 1]]), at(4, 9))), "What's left goes into Hips and core, on Sunday.");
+  assert.equal(says(view(phone([[0, 'bench'], [1, 'thighs', 1]]), at(1, 9))), 'Thighs and calves is still to do, today or tomorrow.');
 });

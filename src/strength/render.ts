@@ -361,7 +361,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
     ceiling: CEILING_LINE,
     weekly: `Hard sets per muscle a week (aim about 10; a row counts half for biceps): ${MUSCLES.map((m) => `${m.replace('-', ' ')} ${Math.round(weekly[m] ?? 0)}`).join(', ')}.`,
     carry: carried, // the list isn't the usual one, and the way back
-    due: { id: today, when: dueWhen }, // the next workout still to do, and its day in words; '' without a calendar
+    due: { id: today, when: dueWhen, joined: carried?.kind === 'joined' && carried.on }, // the next workout still to do, and its day in words; '' without a calendar
     after: lifted && !dueToday ? `Next: ${DAYS[today].name}${nextWhen}.` : '', // a workout just finished: what is next, and when
     start: `Start ${DAYS[pick].name}${early && !picked && !taken ? ' early' : ''}`,
     markDone: `I did ${DAYS[pick].name} without the coach`,
@@ -436,7 +436,7 @@ const bothSides = (sum) => sum.lifts.reduce((n, l) => n + l.reps.reduce((a, r) =
 const staysOpen = (sum, dayId) => Boolean(sum.setsDone && dayId && !DAYS[dayId]?.outside && !didDay(sum));
 
 /** Where the rest of a workout stopped early goes: its own day again, or into the plan's next one (carry.ts). */
-const stillLine = (sum, dayId, due) => (due?.when && due.id !== dayId ? `What's left goes into ${DAYS[due.id].name}, ${due.when}.` : `The rest of ${sum.name} is still to do${due?.when ? `, ${due.when}` : ''}.`);
+const stillLine = (sum, dayId, due) => (due?.joined ? `What's left goes into ${DAYS[due.id].name}, ${due.when}.` : `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.`);
 
 /** What becomes of the lifts left undone. That the day itself is still to do stands under the title. */
 function leftLine(sum, dayId) {
@@ -454,7 +454,7 @@ export const dayMenu = (sum: {lifts: Loose[]}, beat: Loose = {}) => sum.lifts.ma
  *   beat: by lift, how it beat its last time (last-time.ts beats);
  *   next: the plan's next workout and its day, as the start screen has it now (programView after); due: the one still to do and when (programView due); rest: a workout in goes (visits-ui.ts): the day's tiles over all of them, and its title and line while something is left
  */
-export function summaryView(sum: Loose, { demo = false, kept = true, dayId = null, next = '', due = null, beat = {}, rest = {} }: {demo?: boolean, kept?: boolean, dayId?: string|null, next?: string, due?: {id: string, when: string}|null; beat?: any; rest?: any } = {}) {
+export function summaryView(sum: Loose, { demo = false, kept = true, dayId = null, next = '', due = null, beat = {}, rest = {} }: {demo?: boolean, kept?: boolean, dayId?: string|null, next?: string, due?: {id: string, when: string, joined?: boolean}|null; beat?: any; rest?: any } = {}) {
   return {
     screen: 'summary',
     title: rest.title ? rest.title : !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
