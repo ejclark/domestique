@@ -21,7 +21,7 @@ const LINE = { offline: false, latency: 60, downloadThroughput: 10e6 / 8, upload
 export const middle = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)];
 
 /** One row per size and side: the middle of each number over its loads. */
-export function table(loads: {size: string, side: string}[]) {
+export function table(loads: {size: string, side: string; moved?: boolean}[]) {
   const rows = new Map();
   for (const { size, side, moved, ...n } of loads) rows.set(`${size} ${side}`, [...(rows.get(`${size} ${side}`) ?? []), n]);
   return Object.fromEntries([...rows].map(([k, all]) => [k, Object.fromEntries(Object.keys(all[0]).map((f) => [f, middle(all.map((x) => x[f]))]))]));

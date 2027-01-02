@@ -90,7 +90,7 @@ async function walk(size) {
   await open();
   if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
   for (const step of steps) {
-    const row = { step };
+    const row: { step: typeof step, lost?: number, came?: boolean, there?: number, got?: number, sets?: object[], coach?: number, screen?: number, saved?: number, sec?: number, words?: number, pic?: string, error?: string } = { step };
     try {
       heardAt = await p.evaluate('rehearsal.now()');
       if (step.say) { const lost = await say(step.say); if (lost) row.lost = lost; await run(step.wait ?? 4); }

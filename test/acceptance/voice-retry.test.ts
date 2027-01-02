@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createSpeaker, PRIORITY, RETRY_MS, otherVoice } from '../../src/voice.ts';
 import { voiceErrors, keepVoiceError, VOICE_KEY } from '../../src/voice-errors.ts';
 import { diagnostics } from '../../src/diag.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const LOCAL = { name: 'B', lang: 'en-GB', localService: true, default: false };
 /** An engine whose next tries fail or play as told. */
@@ -52,7 +53,7 @@ test('diagnostics say what kind of error it was, and which voices the phone has,
   const m = new Map(); const storage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
   for (let i = 0; i < 25; i++) keepVoiceError(storage, { error: 'synthesis-failed', tries: 0, last: false }, { hidden: false, mic: true, now: i });
   assert.equal(voiceErrors(storage).length, 20);
-  const blob = diagnostics({ nav: { userAgent: 'x' }, win: { speechSynthesis: { getVoices: () => [LOCAL] } }, storage, version: 'v', log: [], now: 0 });
+  const blob = diagnostics({ nav: madeUp({ userAgent: 'x' }), win: { speechSynthesis: { getVoices: () => [LOCAL] } }, storage, version: 'v', log: [], now: 0 });
   assert.deepEqual(blob.voice.errors.at(-1), { error: 'synthesis-failed', tries: 0, last: false, at: 24, hidden: false, mic: true });
   assert.deepEqual(blob.voice.voices, ['en-GB local']);
   m.set(VOICE_KEY, '{bad'); assert.deepEqual(voiceErrors(storage), []);

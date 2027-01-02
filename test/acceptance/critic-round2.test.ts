@@ -15,6 +15,7 @@ import { Plan, PLANS } from '../../src/plan.ts';
 import { Coach } from '../../src/coach.ts';
 import { answer } from '../../src/talk.ts';
 import { QUESTIONS } from '../../src/talk-starter.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** A record whose last seconds were ridden at these watts. */
 const ridden = (...watts) => { const r = new Ride({ ftp: 200, maxHr: 190, smoothSec: 1 }); watts.forEach((w) => r.add({ watts: w, hr: 140, rpm: 90 })); return r; };
@@ -48,8 +49,8 @@ test('Q: I roll again at 128 W with 112 asked. Must I build? No, I am there', ()
 });
 
 test('Q: "how long is left in this one": which time is this one, and which is still to go?', () => {
-  assert.equal(answer('left', { planLeftMs: 44 * 60000, stepLeftMs: 7 * 60000 }), '7 minutes left in this one. 44 left in all.');
-  assert.equal(answer('left', { planLeftMs: 300000, stepLeftMs: 300000 }), '5 minutes left, and this is the last one.');
+  assert.equal(answer('left', madeUp({ planLeftMs: 44 * 60000, stepLeftMs: 7 * 60000 })), '7 minutes left in this one. 44 left in all.');
+  assert.equal(answer('left', madeUp({ planLeftMs: 300000, stepLeftMs: 300000 })), '5 minutes left, and this is the last one.');
 });
 
 test('Q: can I answer the coach with a yes? One question at a time, not two with "or"', () => {

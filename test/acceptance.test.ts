@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rideSummary, summaryHtml } from '../src/summary.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const ride = (secs, s) => Array.from({ length: secs }, (_, i) => ({ t: i * 1000, ...s }));
 
@@ -435,7 +436,7 @@ test('Q: If I open the app while a new version is still publishing and a file fa
       sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
       setTimeout: (fn, ms) => timers.push({ fn, ms }) && timers.length,
       clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = () => {}; },
-      document: { documentElement: { dataset: {} } },
+      document: { documentElement: { dataset: {} as Record<string, string> } },
       addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
       location: { reload: () => { env.reloads += 1; } },
     };
@@ -920,6 +921,6 @@ test('Q (Eric, Dec 19: "Intervals.icu is setup"): Can I connect my intervals.icu
   const app = readFileSync(new URL('../src/app.ts', import.meta.url), 'utf8') + readFileSync(new URL('../src/icu-ui.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(app, /note\([^)]*\bkey\b/);
   const { icuText } = await import('../src/icu.ts');
-  assert.equal(icuText({ ok: true, ftp: 212, lthr: 172, ftpSince: '2026-11-20', curve: { bests: [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }] } }, 200),
+  assert.equal(icuText(madeUp({ ok: true, ftp: 212, lthr: 172, ftpSince: '2026-11-20', curve: { bests: [{ sec: 1200, w: 215 }, { sec: 3600, w: 195 }] } }), 200),
     'intervals.icu: FTP 212 W since Nov 20 (yours here is 200 W), threshold heart rate 172 bpm. Best 20 min in 6 weeks 215 W, best hour 195 W.');
 });

@@ -80,7 +80,7 @@ export function addedViews(storage: KeepsShelf): string[] {
  * @param dir 1 = next (swipe left), -1 = previous
  * @param has what else is in the line (lineOf)
  * */
-export function neighbor(view: string, dir: 1|-1, has?: {group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'}): string {
+export function neighbor(view: string, dir: 1|-1, has?: {group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'; sensed?: string[]}): string {
   const list = lineOf(view, has);
   const i = Math.max(0, list.indexOf(view));
   return list[Math.min(list.length - 1, Math.max(0, i + dir))];

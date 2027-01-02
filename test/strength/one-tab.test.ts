@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { oneTab } from '../../src/strength/one-tab.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const real = globalThis.BroadcastChannel; let tabs, held, slow;
 /** The browser's line between tabs: a tab hears it once it gets round to it. */
@@ -9,11 +10,11 @@ class Line {
 declare slow: any; constructor() { this.slow = slow; tabs.push(this); } postMessage(data) { for (const t of tabs) if (t !== this && !t.shut) setTimeout(() => t.onmessage?.({ data }), t.slow); } }
 /** The browser's locks: kept by the browser, so it knows at once who holds one. */
 const locks = { request: async (name, fn) => { held.add(name); await fn(); held.delete(name); }, query: async () => ({ held: [...held].map((name) => ({ name })) }) };
-const tab = (late, has) => { slow = late; const t = { on: has, let: 0 }; t.tab = oneTab({ on: () => t.on, letGo: () => { t.on = false; t.let += 1; }, locks }); return t; };
+const tab = (late, has) => { slow = late; const t: { on: typeof has, let: number, tab?: { take: () => void; elsewhere: () => Promise<boolean>; } } = { on: has, let: 0 }; t.tab = oneTab({ on: () => t.on, letGo: () => { t.on = false; t.let += 1; }, locks }); return t; };
 /** What a tab is told, and after how long. */
 async function asked(t) { let said = null, ms = 0; t.tab.elsewhere().then((v) => { said = v; }); for (; said === null && ms < 9000; ms += 50) { mock.timers.tick(50); for (let i = 0; i < 9; i += 1) await null; } return [said, ms]; }
 
-beforeEach(() => { tabs = []; held = new Set(); globalThis.BroadcastChannel = Line; mock.timers.enable({ apis: ['setTimeout'] }); });
+beforeEach(() => { tabs = []; held = new Set(); globalThis.BroadcastChannel = madeUp(Line); mock.timers.enable({ apis: ['setTimeout'] }); });
 afterEach(() => { mock.timers.reset(); globalThis.BroadcastChannel = real; });
 
 test('a tab with the workout that answers late still keeps it: the new one doesn’t start it too', async () => {

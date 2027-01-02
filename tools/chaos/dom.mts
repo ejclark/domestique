@@ -38,7 +38,7 @@ export class El {
   declare dataset: any; declare attrs: any; declare style: any; declare hidden: boolean; declare type: any;
   declare id: any; declare checked: boolean; declare disabled: boolean; declare value: any; declare cls: Set<any>;
   declare classList: any;
-  constructor(tag, attrs = {}) {
+  constructor(tag, attrs: Record<string, string> = {}) {
     this.tagName = tag.toUpperCase();
     this.children = [];
     this.own = '';

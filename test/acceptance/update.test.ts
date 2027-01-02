@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setupUpdateNote, updateStep, buildLine, pageBuild, RETRY_MS, BACK_MS, NEWS_MS } from '../../src/update-note.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 
@@ -33,11 +34,11 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
     isActive: () => s.active,
     isHeld: () => s.held,
     pause: pause ? { isPaused: () => s.paused, canLeave: () => s.canLeave, onReady: (on) => { s.ready = on; }, whole: async () => s.whole, goesOn: (told) => goesOn(told, 1), words: () => ['New', 'tap'], onOffer: () => { s.offers += 1; }, onTake: (by) => { s.taken.push(by); return s.can; } } : null,
-    fetchImpl: async () => {
+    fetchImpl: madeUp(async () => {
       s.asked += 1;
       if (s.down) throw new Error('no signal');
       return { ok: true, json: async () => ({ version: `${s.live} 2026-12-22T16:22Z`, carries: s.carries }) };
-    },
+    }),
     doc,
     win: { addEventListener: (k, f) => { on[k] = f; } },
     storage: { getItem: (k) => s.kept[k] ?? null, setItem: (k, v) => { s.kept[k] = v; } },

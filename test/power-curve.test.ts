@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { curveFromRides, chaseRecord, recentRecords, recentRecordSecs, powerCurveHtml, label, CHASE_MIN_SEC } from '../src/power-curve.ts';
 import { sampleCurveRides, renderCurve } from '../src/curve-ui.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const DAY = 86400000;
 
@@ -45,10 +46,10 @@ test('a ride older than 6 weeks neither counts as recent nor sets the chase', ()
 test('the page fills, or shows its empty note', () => {
   const els = { 'curve-body': { innerHTML: '' }, 'curve-empty': { hidden: false } };
   const doc = { getElementById: (id) => els[id] ?? null };
-  renderCurve([], {}, { doc });
+  renderCurve([], {}, madeUp({ doc }));
   assert.equal(els['curve-body'].innerHTML, '');
   assert.equal(els['curve-empty'].hidden, false);
-  renderCurve(sampleCurveRides(1e12), {}, { doc, now: 1e12, sample: true });
+  renderCurve(sampleCurveRides(1e12), {}, madeUp({ doc, now: 1e12, sample: true }));
   assert.match(els['curve-body'].innerHTML, /pc-curve.*Made-up rides/s);
   assert.equal(els['curve-empty'].hidden, true);
   // the last ride is drawn dashed against the best ever

@@ -15,6 +15,7 @@ import { rowHtml } from '../../src/past-ui.ts';
 import { TalkLog } from '../../src/talk-log.ts';
 import { finishModel, finishHtml, noteHtml, justNow, GRACE_MS } from '../../src/finish.ts';
 import { loadBests, loadSteady } from '../../src/summary.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const store = () => {
   const m = new Map();
@@ -113,7 +114,7 @@ test('1. A save the phone gives up on as it commits is an error, not a silence',
   const db = { transaction: () => { setTimeout(() => tx.onabort?.()); return tx; } };
   const idb = { open: () => { const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
   const late = new Promise((ok) => setTimeout(ok, 200, 'silence'));
-  assert.match(String(await Promise.race([idbRows({ db: 'x', store: 'x' }, idb).put({ id: 1 }).catch((e) => e), late])), /Quota/);
+  assert.match(String(await Promise.race([idbRows({ db: 'x', store: 'x' }, madeUp(idb)).put({ id: 1 }).catch((e) => e), late])), /Quota/);
 });
 
 test('2. A best counts when the ride is kept, not when it is stopped', () => {

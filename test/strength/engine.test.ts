@@ -17,14 +17,15 @@ import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.t
 import { frontJoints, fromAbove } from '../../src/strength/figure-views.ts';
 import { setLook } from '../../src/strength/look.ts';
 import { files } from '../../tools/ci/files.mts';
+import type { Move, Posed } from '../../src/strength/technique.ts';
 
 setLook('flat'); // this file reads the plain drawing's shapes, whichever look the page wears
 
-const live = MOVES.row;
+const live: Move = MOVES.row;
 // a default (top-start) move to test against: the one-arm row's cards in the old order, built from
 // the live file so the fixture survives the row's own move to starts: 'bottom' (no verbs, plain titles)
-const plain = ({ verb, title: t, ...c }) => c;
-const row = live.starts !== 'bottom' ? live : {
+const plain = ({ verb, title: t, ...c }: Posed) => c;
+const row: Move = live.starts !== 'bottom' ? live : {
   ...live, starts: undefined,
   cards: {
     setup: live.cards.setup,
@@ -35,7 +36,7 @@ const row = live.starts !== 'bottom' ? live : {
   },
 };
 // the one-arm row redrawn to start at the bottom: arm long, row up in 1 s, lower in 2 s
-const flip = {
+const flip: Move = {
   ...row,
   id: 'flip-row',
   name: 'Flip row',

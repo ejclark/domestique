@@ -11,7 +11,7 @@
 function legs(heartUrl) {
   const r = window.rehearsal;
   const b = r.ble;
-  const me = window.walkRider = { aim: null, off: 0, band: '', lost: {} };
+  const me = window.walkRider = { aim: null, off: 0, band: '', lost: {} as Record<string, string> };
   let body = null;
   let step = null;
   import(heartUrl).then((m) => { body = m.bodyOf({ hr: 190, power: 200, lthr: 173 }); step = m.heartStep; });

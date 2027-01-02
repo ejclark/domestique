@@ -7,6 +7,7 @@ import { memoryRows, records } from '../../src/saved.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
 import { keepLift } from '../../src/strength/lift-rows.ts';
 import { sync, unpack } from '../../src/home/sync.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 test('an energy rating is there once, the last tap wins, and a second tap takes it off', () => {
   const s = memoryStorage();
@@ -65,7 +66,7 @@ test('nothing of it goes online: the name may not travel, and a whole copy round
     if (o?.body) holds.push({ kind: 'lift', id: path.split('/').at(-1), changed: Number(o.headers['x-changed']), seq: sent.push(await unpack(o.body)) });
     return { json: async () => holds.filter((r) => r.seq > Number(path.split('/').at(-1))) };
   };
-  const r = await sync({ ask, storage: s, person: 1, rows: { ride: null, lift: rows }, busy: () => false });
+  const r = await sync(madeUp({ ask, storage: s, person: 1, rows: { ride: null, lift: rows }, busy: () => false }));
   assert.deepEqual([r.did, r.sent], ['all', 1], 'the lift itself went');
   assert.doesNotMatch(JSON.stringify(sent), /energy|tape|arm|chest|11\.125|33\.625/);
 });

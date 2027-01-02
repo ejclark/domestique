@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { asPlain, asText, beats, marks, measure, pitch } from '../src/how-said.ts';
 import { pageEar } from '../src/page-ear.ts';
 import { cutAt, lay, spell, timer } from '../src/word-times.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const RATE = 16000;
 /** A talk of buzzes: each word so many seconds long, so loud, so high, then so much quiet. */
@@ -67,7 +68,7 @@ test('the page gets a copy of the sound and the times of the words, and the last
   declare readable: any; constructor() { let n = 0; this.readable = { getReader: () => ({ read: async () => ((n += 1) > 4 ? new Promise(() => {}) : { done: false, value: { numberOfFrames: 1600, sampleRate: 16000, copyTo: (x) => x.fill(0.25), close() {} } }) }) }; } };
   try {
     let port = null;
-    const ear = pageEar({ engine: 'x', sound: async () => ({ stop() {} }), heard: (x) => got.push(x.length), tell: (k, d) => told.push([k, d?.sec]), worker: () => (port = { postMessage: (d) => { sent.push(d.k); if (d.k === 'load') setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0); if (d.k === 'end') setTimeout(() => { port.onmessage({ data: { k: 'line', text: 'hi', done: true, at: '1', from: 0, sec: 0.2 } }); port.onmessage({ data: { k: 'ended' } }); }, 0); }, terminate() {} }) });
+    const ear = pageEar({ engine: 'x', sound: async () => madeUp(({ stop() {} })), heard: (x) => got.push(x.length), tell: (k, d) => told.push([k, d?.sec]), worker: () => madeUp((port = { postMessage: (d) => { sent.push(d.k); if (d.k === 'load') setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0); if (d.k === 'end') setTimeout(() => { port.onmessage({ data: { k: 'line', text: 'hi', done: true, at: '1', from: 0, sec: 0.2 } }); port.onmessage({ data: { k: 'ended' } }); }, 0); }, terminate() {} })) });
     new ear.Recognition().start();
     for (let i = 0; i < 100 && got.length < 4; i += 1) await new Promise((ok) => { setTimeout(ok, 2); });
     await ear.end();

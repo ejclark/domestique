@@ -63,7 +63,7 @@ export async function deployShots({ before, after, out, chrome = findChrome(), c
   if (control) Object.assign(kinds, { visual: true, voice: true }); // a self-check: the same commit both sides must keep nothing
   const styled = paths.filter((p) => /\.(css|html)$/.test(p) || p === 'src/theme.ts');
   const themes = control ? ['day', 'night'] : themesFor(paths, styled.length ? git('diff', before, after, '--', ...styled) : '');
-  const meta = { before, after, paths: paths.length, kinds, themes, ms: {}, skipped: [] };
+  const meta = { before, after, paths: paths.length, kinds, themes, ms: {} as Record<string, number>, skipped: [] };
   let pairs = [];
   let voice = null;
   let numbers = null;

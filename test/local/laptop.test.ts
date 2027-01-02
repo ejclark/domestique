@@ -26,6 +26,7 @@ import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn, sound } from '../.
 import { forLaptop } from '../../tools/local/for-laptop.mts';
 import { served } from '../../tools/ts/js.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mts', import.meta.url));
 const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
@@ -56,8 +57,8 @@ test('Q: The API or my laptop answers. Does the coach get the same thing either 
   const sent = [];
   const storage = memoryStorage();
   saveClaude(storage, 'sk-ant-made-up');
-  const api = createMind({ storage, mark: null, fetchImpl: async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; } });
-  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; } });
+  const api = createMind({ storage, mark: null, fetchImpl: madeUp(async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; }) });
+  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: madeUp(async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; }) });
   const [a, b] = [await api.ask(api.key(), TURN), await laptop.ask(laptop.key(), TURN)];
   assert.deepEqual(readBuddy(a.text), readBuddy(b.text));
   assert.match(sent[0].url, /^https:\/\/api\.anthropic\.com\//);
@@ -118,7 +119,7 @@ test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
   assert.equal((await none.ask('hi')).error, 'missing');
   none.close();
   assert.equal(reason('API Error: 529 overloaded'), 'busy');
-  const mind = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) });
+  const mind = createMind(madeUp({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) }));
   assert.match((await mind.ask('m', TURN)).why, /claude auth login/);
   const off = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => { throw new TypeError('no'); } });
   assert.equal((await off.ask('m', TURN)).error, 'offline');

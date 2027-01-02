@@ -29,7 +29,7 @@ const state = (o) => ({ days: 4, phase: 'build', short: false, superset: true, k
 function told(s) {
   const v = programView(s), col = v.weekScreen.columns.find((c) => c.now), t = v.today;
   const say = (st, id) => (id && st !== 'open' ? `${st} ${id}` : 'off');
-  const places = { strip: say(v.seven[0].state, v.seven[0].id) };
+  const places: { strip: string, front?: string, week?: string, todayPage?: string, finish?: string } = { strip: say(v.seven[0].state, v.seven[0].id) };
   if (!v.look) places.front = t.rest ? (t.rest.did ? `done ${places.strip.split(' ')[1]}` : 'off') : `plan ${t.id}`; // what was done is in words there: that something was
   if (v.weekScreen.calendar) places.week = col.kind === 'rest' ? 'off' : say(col.state === 'done' ? 'done' : 'plan', col.id ?? v.seven[0].id);
   const own = SPLITS[s.days].on && v.seven[0].id === EASY && v.seven[0].state === 'plan';

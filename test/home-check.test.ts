@@ -30,7 +30,7 @@ async function device(h, { answer = () => null }: { answer?: (...a: any[]) => an
   let left = Infinity; // answers until this page closes: from then on nothing it does is kept
   for (const [on, fn] of [[storage, 'setItem'], [store.ride, 'put'], [store.lift, 'put']]) { const real = on[fn]; on[fn] = (...x) => (left < 0 ? undefined : real(...x)); }
   let d = null;
-  const get = async (url, o = {}) => {
+  const get = async (url, o: Record<string, string> = {}) => {
     const [method, path] = [o.method ?? 'GET', url.slice(HOME.length)];
     if ((left -= 1) < 0) throw new TypeError('the page is gone');
     asked.push(`${method} ${path.replace(/\d{6,}/, 'N')}`);

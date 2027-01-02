@@ -50,7 +50,7 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const bench = m.supports.find((s) => !s.hang);
     for (const c of cardsOf(m).filter((k) => stepIndex(m, k) === null)) {
       const j = joints(m.cards[c].pose);
-      if (j.hip.out) continue; // the way off: lying short of the roller, knees on the pad (round 6, r9 joint limits)
+      if ('out' in j.hip) continue; // the way off: lying short of the roller, knees on the pad (round 6, r9 joint limits)
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);

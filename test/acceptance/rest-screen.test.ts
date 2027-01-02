@@ -10,15 +10,16 @@ import { mainLesson } from '../../src/strength/lesson/index.ts';
 import { stepsOf } from '../../src/strength/teach.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 let current = null;
-globalThis.speechSynthesis = {
+globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
   speak(u) { current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-};
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
+});
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
   constructor() { super(); recs.push(this); }

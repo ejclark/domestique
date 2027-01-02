@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { startStopButton } from '../../src/ride-bar.ts';
 import { HOLD_MS } from '../../src/kit/hold/end.ts';
 import { LATE_MS } from '../../src/kit/hold/press.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const fakeBtn = () => {
   const on: Loose = {};
@@ -16,14 +17,14 @@ const fakeBtn = () => {
 
 test('Q1 a press captures the pointer, so a drift off the edge keeps the hold', () => {
   const btn = fakeBtn();
-  startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() {} });
+  startStopButton(madeUp(btn), { isRiding: () => true, onStart() {}, onStop() {} });
   btn.fire('pointerdown', { pointerId: 7 });
   assert.equal(btn.captured, 7);
 });
 
 test('Q2 the button refuses text selection, in CSS and in script', () => {
   const btn = fakeBtn();
-  startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() {} });
+  startStopButton(madeUp(btn), { isRiding: () => true, onStart() {}, onStop() {} });
   let prevented = false;
   for (const fn of btn.on.selectstart ?? []) fn({ preventDefault() { prevented = true; } });
   assert.ok(prevented, 'selectstart is not prevented');
@@ -34,7 +35,7 @@ test('Q2 the button refuses text selection, in CSS and in script', () => {
 
 test('Q4 a finger or mouse kept down long past the stop does not start a new ride as it lifts', async () => {
   const btn = fakeBtn(); let riding = true; let starts = 0;
-  startStopButton(btn, { isRiding: () => riding, onStart() { starts += 1; }, onStop() { riding = false; } });
+  startStopButton(madeUp(btn), { isRiding: () => riding, onStart() { starts += 1; }, onStop() { riding = false; } });
   btn.fire('pointerdown', { pointerId: 1 });
   await new Promise((r) => setTimeout(r, HOLD_MS + 1100));
   assert.equal(riding, false);
@@ -46,7 +47,7 @@ test('Q4 a finger or mouse kept down long past the stop does not start a new rid
 
 test('Q3 the hold still ends the ride after HOLD_MS', async () => {
   const btn = fakeBtn(); let stopped = false;
-  startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() { stopped = true; } });
+  startStopButton(madeUp(btn), { isRiding: () => true, onStart() {}, onStop() { stopped = true; } });
   btn.fire('pointerdown', { pointerId: 1 });
   await new Promise((r) => setTimeout(r, HOLD_MS + 50));
   assert.ok(stopped);
@@ -61,7 +62,7 @@ test('a short brush never ends the ride, however busy the page is: the lift is h
   try {
     for (const lifted of [true, false]) {
       const btn = fakeBtn(); let stops = 0; due = [];
-      startStopButton(btn, { isRiding: () => true, onStart() {}, onStop() { stops += 1; } });
+      startStopButton(madeUp(btn), { isRiding: () => true, onStart() {}, onStop() { stops += 1; } });
       btn.fire('pointerdown', { pointerId: 1 });
       t += HOLD_MS + 600; runDue(); // busy the whole time: the timer runs late, and any lift still waits its turn
       assert.equal(stops, 0, 'not yet: a lift may be on its way');
@@ -69,5 +70,5 @@ test('a short brush never ends the ride, however busy the page is: the lift is h
       t += LATE_MS; runDue();
       assert.equal(stops, lifted ? 0 : 1, lifted ? 'it was a brush' : 'the finger is still down: that is a hold');
     }
-  } finally { [globalThis.setTimeout, globalThis.clearTimeout, Date.now] = real; }
+  } finally { [globalThis.setTimeout, globalThis.clearTimeout, Date.now] = madeUp(real); }
 });

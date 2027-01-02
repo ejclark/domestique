@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { CHARTERS } from '../../src/view-charters.ts';
 import { VIEWS } from '../../src/views.ts';
 import { restCard } from '../../src/rest-view.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
 
@@ -63,7 +64,7 @@ test('Q4 (Eric: "a flat data feed, organized by groupings") Data is label and va
   assert.equal(row('Time in power zones', 'Z5 VO2 max'), '3:00');
   // what comes next is on every view, this one too (critics, ADR 0094)
   const step = { name: 'Warm-up', leftMs: 471000, target: '112–150 W', next: { name: 'interval 1', kind: 'work', ms: 180000, target: '212–240 W' } };
-  assert.deepEqual(feedGroups({ live: {}, snap: {}, mode: 'power', step })[0], { title: 'Workout', rows: [['Warm-up', '7:51 left · 112–150 W'], ['Next', 'Interval 1 · 3:00 · 212–240 W']] });
+  assert.deepEqual(feedGroups(madeUp({ live: {}, snap: {}, mode: 'power', step }))[0], { title: 'Workout', rows: [['Warm-up', '7:51 left · 112–150 W'], ['Next', 'Interval 1 · 3:00 · 212–240 W']] });
   assert.notEqual(feedGroups({ live: {}, snap: {}, mode: 'power' })[0].title, 'Workout', 'a free ride has none');
   const none = feedGroups({ live: {}, snap: {}, ftp: 200, maxHr: 190, mode: 'hr', lost: ['power'] });
   assert.equal(none.find((x) => x.title === 'Power').rows[0][1], '--', 'never read: a dash, not 0');

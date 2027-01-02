@@ -254,7 +254,7 @@ const BLOCKS = ['stops', 'worse'];
 /**
  * Did this reader really look? @param raw the answer file @param codes picture name (as the reader knew it) to the hash of its code
  * */
-export function readAnswer(raw: string, codes: Record<string, string>, hash: (picture: string, code: string) => string): {ok: boolean, why: string[], findings: Loose[], before: Loose} {
+export function readAnswer(raw: string, codes: Record<string, string>, hash: (picture: string, code: string) => string): {ok: boolean, why: string[], findings: Loose[], before: Loose, worse?: object[]|null} {
   let a;
   try { a = JSON.parse(raw); } catch { return { ok: false, why: ['the answer is not JSON'], findings: [], before: {}, worse: null }; }
   const why = [];
@@ -294,7 +294,7 @@ export function takeWalk(from: string, dir: string, page: string, now: string) {
 /**
  * Walk the page (or take a walk made elsewhere) and hold it against every reading so far.
  * */
-export async function hold({ root, ledger, page, full = false, walked, dir = null }): Promise<{mode: {kind: string, of?: Loose}, seen: Loose[], sig: Loose, sections: string[], dir: string, now: string, spoken: string|null, kept: Function, showed: Function}> {
+export async function hold({ root, ledger, page, full = false, walked, dir = null }): Promise<{mode: {kind: string, of?: Loose}, seen: Loose[], sig: Loose, sections: string[], dir: string, now: string, spoken: string|null, kept: (id: string) => string|null, showed: Function, text: string}> {
   const s = load(ROOT).screens[page], { rows } = load(ledger);
   const now = fingerprint(root, page, s.also);
   dir ??= home(page, now);
