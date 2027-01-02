@@ -75,7 +75,7 @@ test('every number says where it comes from, and its low and high ends stand on 
 
 /** A rule broken on purpose: the check that must see it, and the lifters to look at. */
 const P = 'src/strength/progression.ts';
-const PLANTS = {
+const PLANTS: Record<string, { edits: [string, string, string][]; also?: [string, string, string][]; check: string; as: string }> = {
   'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (up != null && !tooClose', 'if (false'], [P, 'if (!item.light && up != null', 'if (false']], check: 'not-up', as: 'leaves two' },
   'two steps at a time': { edits: [[P, ': nextWeight(ex, kit, from);', ': nextWeight(ex, kit, nextWeight(ex, kit, from) ?? from);']], check: 'jumped', as: 'ordinary' },
   'a missed range never comes down': { edits: [['src/strength/buddy-plan.ts', 'return Boolean(plan && !row.unsure && row.reps < plan.low);', 'return false;'], [P, 'if (half && lighter < from', 'if (false']], check: 'never-comes-down', as: 'starts too heavy' },

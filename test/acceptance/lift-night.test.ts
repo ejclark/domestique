@@ -83,7 +83,7 @@ test('Q: The page loaded again while I had it paused. What does the coach say, a
   await g.say('pause');
   await g.wait(5);
   const at = g.now();
-  g.b.again(null, false, { gate: false });
+  g.b.again();
   await g.wait(120);
   assert.deepEqual(g.since(at), ['Paused. Say carry on.'], 'not that the rest is still running');
   assert.equal(g.session.phase, 'rest');
@@ -163,7 +163,7 @@ test('Q: I stopped at 3 of 10 and the page loaded again before it could ask. Are
   await g.wait(1);
   g.b.mic('starting');
   g.b.canHear = false;
-  g.b.again(null, false, { gate: false });
+  g.b.again();
   const at = g.now();
   g.b.mic('listening');
   g.b.mic('listening'); // opened twice, asked once

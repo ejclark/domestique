@@ -10,7 +10,8 @@ import { Cdp, findChrome, launch, serve } from './run.mts';
 
 const $ = (id) => `document.getElementById('${id}')`, deaf = (id) => `{ const o = ${$(id)}, n = o.cloneNode(true); o.replaceWith(n); }`, [PREFS, CARDS, RIDERS, WEEK, DINNER, LIFTING] = PLACES.keys();
 /** [what, where, what is done to the page, a word of what has to be said] */
-const FAULTS = [
+type Plant = [what: string, place: number, plant: string, words?: string];
+const FAULTS: Plant[] = [
   ['a number nobody listens to', PREFS, deaf('ftp'), 'by itself'],
   ['a number without limits', PREFS, `${$('wheel-mm')}.dataset.part = 'atom.number '.trim(); document.addEventListener('change', (e) => { if (e.target.id === 'wheel-mm') e.target.value = '99999'; })`, 'it says 99999'],
   ['a switch that says its state', PREFS, `${$('buzz-on')}.addEventListener('change', (e) => { e.target.nextSibling.textContent = e.target.checked ? ' Buzz is on' : ' Buzz is off'; })`, 'words change'],
@@ -25,7 +26,7 @@ const FAULTS = [
   ['the place is lost on a pick', DINNER, `document.getElementById('app').addEventListener('click', () => setTimeout(() => document.activeElement?.blur(), 0))`, 'place is lost'],
   ['a goal that isn\'t kept', LIFTING, `document.getElementById('phase').addEventListener('click', (e) => e.stopImmediatePropagation(), { capture: true })`, 'phase'],
 ];
-const HARMLESS = [
+const HARMLESS: Plant[] = [
   ['another look', DINNER, `document.querySelectorAll('.opt').forEach((o) => { o.style.borderRadius = '2px'; })`],
   ['other words on a switch', PREFS, `${$('buzz-on')}.nextSibling.textContent = ' Shake on a step change'`],
 ];

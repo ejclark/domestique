@@ -18,9 +18,11 @@ const release = (version, files, { page = 'ride.html', later = [], list = true }
   const all = { ...files, [page]: `<link href="b/a.css?v=${version}">${Object.keys(files).join()}` };
   return { version, all, ...(list && { json: JSON.stringify({ version, files: Object.fromEntries(Object.entries(all).map(([f, t]) => [f, hashOf(bytes(t))])), pages: { [page]: later } }) }) };
 };
+/** What the phone of a test goes through. edge: what a machine on the way still has; down: the site answers with this; waits: what the worker asked time for. */
+type Carried = { signal: boolean, asked: string[], loadedAgain: number, claimed: number, on: Loose, now: number, edge: Record<string, ReturnType<typeof release>>, site: ReturnType<typeof release> | null, down?: number, waits?: Promise<unknown>[], ask?: (id: string, name: string) => Promise<string | number> };
 /** A phone: what it has stored outlives its worker. */
 function phone(src = SW) {
-  const stores = new Map(), windows = new Map(), p = { signal: true, asked: [], loadedAgain: 0, claimed: 0, on: {} as Loose, now: Date.now(), edge: {}, site: null };
+  const stores = new Map(), windows = new Map(), p: Carried = { signal: true, asked: [], loadedAgain: 0, claimed: 0, on: {}, now: Date.now(), edge: {}, site: null };
   const key = (r) => new URL(typeof r === 'string' ? r : r.url, HOME).href, plain = (u) => u.split('?')[0];
   const store = (m) => ({ match: async (r, o) => (o?.ignoreSearch ? [...m].find(([k]) => plain(k) === plain(key(r)))?.[1] : m.get(key(r)))?.clone(), put: async (r, res) => { m.set(key(r), res); }, delete: async (r) => m.delete(key(r)), keys: async () => [...m.keys()].map((url) => ({ url })) });
   const caches = { open: async (n) => { if (!stores.has(n)) stores.set(n, new Map()); return store(stores.get(n)); }, keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n), match: async (r, o) => { for (const m of stores.values()) { const x = await store(m).match(r, o); if (x) return x; } } };

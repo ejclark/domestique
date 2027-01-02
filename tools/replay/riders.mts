@@ -135,7 +135,7 @@ export class Rider {
    *   hrShift: bpm the heart runs over its usual line today (heat, fatigue), for a task that needs a hot heart;
    *   from: the second hrShift starts (a heart that runs away mid-ride), 0 for the whole ride
    */
-  constructor(name: keyof PERSONAS, { seed = 7, maxHr = 190, ftp = 200, lthr = null, restHr = 60, driftPct = null, hrShift = 0, from = 0 }: {seed?: number, maxHr?: number, ftp?: number, lthr?: number|null, restHr?: number, driftPct?: number|null, hrShift?: number; from?: number } = {}) {
+  constructor(name: string, { seed = 7, maxHr = 190, ftp = 200, lthr = null, restHr = 60, driftPct = null, hrShift = 0, from = 0 }: {seed?: number, maxHr?: number, ftp?: number, lthr?: number|null, restHr?: number, driftPct?: number|null, hrShift?: number; from?: number } = {}) {
     const p = PERSONAS[name];
     if (!p) throw new Error(`Unknown persona "${name}". Try: ${Object.keys(PERSONAS).join(', ')}`);
     this.name = name;

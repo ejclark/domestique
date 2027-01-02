@@ -80,7 +80,7 @@ test('every plan draws at every moment, in watts and beats; a free ride has no s
   for (const id of Object.keys(PLANS).filter((k) => PLANS[k].steps.length)) {
     const plan = new Plan(PLANS[id].steps);
     for (let i = 0; !plan.done && i < 20000; i += 7) {
-      for (const [mode, anchor] of [['power', 200], ['hr', 190]]) assert.doesNotMatch(stackSvg(stackModel({ plan, mode, anchor }), { h: 300 }), /NaN|undefined|Infinity|null/, id);
+      for (const [mode, anchor] of [['power', 200], ['hr', 190]] as const) assert.doesNotMatch(stackSvg(stackModel({ plan, mode, anchor }), { h: 300 }), /NaN|undefined|Infinity|null/, id);
       plan.tick(7000, true);
     }
   }
@@ -93,7 +93,7 @@ test('a heart-rate ride says it in beats, and a -2 tap moves the target', () => 
 });
 
 /** Overview's own pieces, for one ride. */
-function overview({ keep = () => true, reading = {}, band = { lo: 212, hi: 240 }, ...o } = {}) {
+function overview({ keep = () => true, reading = {}, band = { lo: 212, hi: 240 }, ...o }: { keep?: (c: ReturnType<typeof coreStrip>[number]) => boolean; reading?: object; band?: { lo: number; hi: number } } & Partial<Parameters<typeof overviewStepsSvg>[0]> = {}) {
   const r = new Ride({ ftp: 200, maxHr: 190 });
   for (let i = 0; i < 60; i++) r.add({ watts: 226, hr: 165, rpm: 92, mph: 21, ...reading });
   const [lead, other] = [powerCluster(r, -1, band), hrCluster(r)];

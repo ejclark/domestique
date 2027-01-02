@@ -19,7 +19,7 @@ import { Difficulty, RANGE, RIDE_RAISE_CAP } from '../../src/difficulty.ts';
 import { rng } from './core.mts';
 
 export const PLANS = ['steady', 'vo2', 'threshold'];
-export const MODES = ['power', 'hr'];
+export const MODES = ['power', 'hr'] as const;
 
 /**
  * Rider profiles the sweep rides: the owner's ratio (replay's default, threshold HR known), and a new rider

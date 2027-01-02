@@ -36,7 +36,7 @@ const DAY = 864e5;
 export const STALE_DAYS = 3;
 
 /** Whether a kind's fix is being built: `building` is when it started, and runs out. */
-export const busy = (k, now = new Date()) => Boolean(k.building) && now - new Date(k.building) < STALE_DAYS * DAY;
+export const busy = (k, now = new Date()) => Boolean(k.building) && +now - +new Date(k.building) < STALE_DAYS * DAY;
 
 /** What to build for a kind, from what could have caught its rows. */
 export function fixFor(rows, fixed?) {
@@ -51,7 +51,7 @@ export function fixFor(rows, fixed?) {
  * */
 export function due(rows: Array<{at: string, miss?: string, catch?: string}>, reg: {kinds: Array<{id: string, name: string, fix?: {kind: string, at: string}|null}>; on?: boolean}, now = new Date()) {
   if (reg.on === false) return [];
-  const week = new Date(now - 7 * DAY).toISOString();
+  const week = new Date(+now - 7 * DAY).toISOString();
   return reg.kinds.map((k) => {
     const mine = rows.filter((r) => r.miss === k.id && (!k.fix || r.at > k.fix.at));
     return { id: k.id, name: k.name, since: mine.length, week: mine.filter((r) => r.at >= week).length, building: busy(k, now), fix: fixFor(mine, k.fix) };
@@ -82,7 +82,7 @@ function occasions(rows, id) {
  * */
 export function reminders(rows, reg, now = new Date()): Array<{id: string, ask: string}> {
   if (reg.on === false) return [];
-  return reg.kinds.map((k) => ({ id: k.id, ask: k.ask, at: occasions(rows, k.id).filter((t) => t <= +now && now - t <= REMIND.days * DAY) }))
+  return reg.kinds.map((k) => ({ id: k.id, ask: k.ask, at: occasions(rows, k.id).filter((t) => t <= +now && +now - t <= REMIND.days * DAY) }))
     .filter((k) => k.ask && k.at.length >= REMIND.times)
     .sort((a, b) => b.at.length - a.at.length || b.at.at(-1) - a.at.at(-1))
     .slice(0, REMIND.top).map(({ id, ask }) => ({ id, ask }));
@@ -95,7 +95,7 @@ export function reminders(rows, reg, now = new Date()): Array<{id: string, ask: 
  */
 export function told(rows, briefs: Array<{at: string, kinds: string[]}>, reg, now = new Date()) {
   const share = (marks) => {
-    const done = [...marks.values()].filter((m) => now - m.t >= REMIND.days * DAY);
+    const done = [...marks.values()].filter((m) => +now - m.t >= REMIND.days * DAY);
     return { back: done.filter((m) => occasions(rows, m.id).some((t) => t > m.t && t - m.t <= REMIND.days * DAY)).length, of: done.length };
   };
   const after = new Map(), before = new Map(), first = Math.min(+now, ...briefs.map((b) => +new Date(b.at)));
@@ -116,7 +116,7 @@ export function quiet(rows, reg, now = new Date()) {
   for (const r of rows) if (!known.has(r.miss)) odd[r.miss] = (odd[r.miss] ?? 0) + 1;
   const out = [];
   if (!last) out.push('Nothing logged yet, or the private folder is out of reach: this count says nothing.');
-  if (last && now - new Date(last) > 2 * DAY) out.push(`Nothing logged since ${last.slice(0, 10)}: he went quiet, or nobody wrote it down. Read his newest messages and log them (judge-his-eye/calls.py add) before trusting this count.`);
+  if (last && +now - +new Date(last) > 2 * DAY) out.push(`Nothing logged since ${last.slice(0, 10)}: he went quiet, or nobody wrote it down. Read his newest messages and log them (judge-his-eye/calls.py add) before trusting this count.`);
   if (Object.keys(odd).length) out.push(`Kinds not in metrics/repeats.json: ${Object.entries(odd).map(([k, n]) => `${k} (${n})`).join(', ')}.`);
   return out.join(' ') || null;
 }

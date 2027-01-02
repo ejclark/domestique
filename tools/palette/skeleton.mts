@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const TAU = Math.PI * 2, round = (v) => Math.round(v * 10) / 10;
 /** An svg arc as points (the way the svg standard turns ends into a middle and angles). */
-function arc([x1, y1], rx, ry, turn, large, way, [x2, y2]) {
+function arc([x1, y1]: number[], rx: number, ry: number, turn: number, large: number, way: number, [x2, y2]: number[]) {
   const f = (turn * Math.PI) / 180, [c, s] = [Math.cos(f), Math.sin(f)], dx = (x1 - x2) / 2, dy = (y1 - y2) / 2, px = c * dx + s * dy, py = c * dy - s * dx;
   const grow = Math.max(1, Math.sqrt((px / rx) ** 2 + (py / ry) ** 2)); rx *= grow; ry *= grow;
   const k = (large === way ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * py * py - ry * ry * px * px) / (rx * rx * py * py + ry * ry * px * px))), mx = (k * rx * py) / ry, my = (-k * ry * px) / rx;
@@ -54,12 +54,12 @@ export function fewer(pts, off = 0.12) {
 export function skeleton(svg: string) {
   const out = [];
   for (const [, tag, own] of svg.matchAll(/<(path|line|circle|rect|polyline|polygon)\b([^>]*)/g)) {
-    const g = (k, or = 0) => { const m = new RegExp(`\\s${k}="([^"]*)"`).exec(own); return m ? (k === 'd' || k === 'points' ? m[1] : Number(m[1])) : or; };
+    const g = (k: string, or: string | number = 0) => { const m = new RegExp(`\\s${k}="([^"]*)"`).exec(own); return m ? (k === 'd' || k === 'points' ? m[1] : Number(m[1])) : or; };
     if (tag === 'path') out.push(...strokesOf(g('d')));
     else if (tag === 'line') out.push([[g('x1'), g('y1')], [g('x2'), g('y2')]]);
-    else if (tag === 'circle') { const [x, y, r] = [g('cx'), g('cy'), g('r')]; out.push([[x + r, y], ...arc([x + r, y], r, r, 0, 0, 1, [x - r, y]), ...arc([x - r, y], r, r, 0, 0, 1, [x + r, y])]); }
-    else if (tag === 'rect') { const [x, y, w, h] = [g('x'), g('y'), g('width'), g('height')]; out.push([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]); }
-    else { const n = g('points', '').match(/[-.\d]+/g).map(Number), p = n.flatMap((v, i) => (i % 2 ? [] : [[v, n[i + 1]]])); out.push(tag === 'polygon' ? [...p, p[0]] : p); }
+    else if (tag === 'circle') { const [x, y, r] = [g('cx'), g('cy'), g('r')] as number[]; out.push([[x + r, y], ...arc([x + r, y], r, r, 0, 0, 1, [x - r, y]), ...arc([x - r, y], r, r, 0, 0, 1, [x + r, y])]); }
+    else if (tag === 'rect') { const [x, y, w, h] = [g('x'), g('y'), g('width'), g('height')] as number[]; out.push([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]); }
+    else { const n = (g('points', '') as string).match(/[-.\d]+/g).map(Number), p = n.flatMap((v, i) => (i % 2 ? [] : [[v, n[i + 1]]])); out.push(tag === 'polygon' ? [...p, p[0]] : p); }
   }
   return out.map((s) => fewer(s).map((p) => p.map(round)));
 }

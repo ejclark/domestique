@@ -108,7 +108,7 @@ test('Q: Which activity is my lift? The one recorded while I lifted, not the rid
 
 test('Q: Do the reps come in by themselves, and if not, what does it say? The key goes only to intervals.icu, in the header', async () => {
   const asked = [];
-  const server = (acts, file, status = 200) => async (url, o) => {
+  const server = (acts: object[], file?: { byteLength: number } | null, status = 200) => async (url, o) => {
     asked.push([url, o.headers.Authorization]);
     return { ok: status === 200, status, json: async () => acts, arrayBuffer: async () => file };
   };
@@ -117,7 +117,7 @@ test('Q: Do the reps come in by themselves, and if not, what does it say? The ke
   assert.deepEqual([got.state, got.sets.length], ['found', 1]);
   assert.deepEqual(asked.map(([u]) => u), ['https://intervals.icu/api/v1/athlete/i9/activities?oldest=2026-12-20&newest=2026-12-22', 'https://intervals.icu/api/v1/activity/i1/file']);
   assert.ok(asked.every(([u, a]) => a === `Basic ${btoa('API_KEY:made-up')}` && !u.includes('made-up')));
-  const state = async (...s) => (await readWatch(creds, workout, { fetchFn: madeUp(server(...s)) })).state;
+  const state = async (...s: Parameters<typeof server>) => (await readWatch(creds, workout, { fetchFn: madeUp(server(...s)) })).state;
   assert.equal(await state([]), 'waiting');
   assert.equal(await state([act()], fitBuffer([])), 'no-sets');
   assert.equal(await state([act()], null, 401), 'key');

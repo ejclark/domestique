@@ -155,7 +155,7 @@ test('the page is its own: not linked from the ride app, deployed by build-site.
 
 test('Q: "I have trained for weeks. Why does it call my weights guesses?" Only a lift nobody has seen me do is one', () => {
   const at = (id) => ({ dayId: 'f3a', name: 'Day A', at: BATCH_NOW - 7 * 86400000, coached: true, setsDone: 20, setsPlanned: 20, minutes: 50, lifts: id.map((ex) => ({ ex, done: 3 })) });
-  const see = (sessions) => programView({ days: 3, phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, startAt: BATCH_NOW - 7 * 86400000, now: BATCH_NOW, pick: 'f3a', pickAt: BATCH_NOW, sessions });
+  const see = (sessions) => programView({ days: 3, phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, startAt: BATCH_NOW - 7 * 86400000, now: BATCH_NOW, pick: 'f3a', sessions });
   const all = see([]).workout.items.map((it) => it.ex);
   assert.match(see([]).today.hint, /^The weights are guesses/);
   assert.equal(see([at(all)]).today.hint, '');

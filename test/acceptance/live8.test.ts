@@ -17,6 +17,7 @@ import { correctionText } from '../../src/coach.ts';
 import { effortBandText } from '../../src/coach-ui.ts';
 import { stopNote } from '../../src/ride-bar.ts';
 import { HOLD_MS, holdLabel, holdWords } from '../../src/kit/hold/end.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const main = (screen) => screen.slice(screen.indexOf('[Main panel]'), screen.indexOf('[Effort control]'));
 const line = (screen, k) => screen.split('\n').find((l) => l.startsWith(k)) ?? '';
@@ -132,7 +133,7 @@ test('F-22: in the last 10 s the countdown and the next step are the biggest thi
   const plan = new Plan(PLANS.vo2.steps);
   plan.tick(770000, true);
   const el = { innerHTML: '' };
-  new TraceView(el).update({ live: { watts: 224, hr: 170, rpm: 96 }, coach: { mode: 'power', anchors: { power: 200, hr: 190 }, low: 212, high: 240 }, plan, now: 1000, bars: true });
+  new TraceView(madeUp(el)).update({ live: { watts: 224, hr: 170, rpm: 96 }, coach: { mode: 'power', anchors: { power: 200, hr: 190 }, low: 212, high: 240 }, plan, now: 1000, bars: true });
   const sizes = [...el.innerHTML.matchAll(/<text class="([\w-]+)"[^>]*font-size="([\d.]+)"[^>]*>([^<]*)</g)].map(([, c, s, t]) => ({ c, s: Number(s), t }));
   const biggest = sizes.reduce((a, b) => (b.s > a.s ? b : a));
   assert.deepEqual([biggest.c, biggest.t], ['tr-count', 'Rest in 10 s']);

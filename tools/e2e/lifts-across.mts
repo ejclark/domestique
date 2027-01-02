@@ -5,6 +5,7 @@
  */
 import { createServer } from 'node:http';
 import { writeFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { serveHome } from '../home/stand-in.mts';
 import { createLocal } from '../local/serve.mts';
 import { before } from './home.mts';
@@ -40,7 +41,7 @@ async function publicSite(base) {
     res.end(type.startsWith('text/html') ? body.toString('utf8').replace('<head>', () => `<head><script>${site.script}</script>`) : body);
   });
   await new Promise<void>((ok) => { s.listen(0, '127.0.0.1', ok); });
-  return Object.assign(site, { base: `http://127.0.0.1:${s.address().port}/`, close: () => { s.closeAllConnections(); s.close(); } });
+  return Object.assign(site, { base: `http://127.0.0.1:${(s.address() as AddressInfo).port}/`, close: () => { s.closeAllConnections(); s.close(); } });
 }
 
 /** The window the page just opened, to look at and tap in. */
@@ -70,7 +71,7 @@ export const liftsAcrossScenario = {
     const start = async (o = {}) => {
       for (let left = 5; ; left -= 1) {
         port = 20000 + Math.floor(Math.random() * 10000);
-        local = createLocal({ port, ask: null, keeper: { save: async () => ({}) }, home: { url: h.url, door: `${site.base}devices.html#laptop`, get: (...a) => (net.on ? fetch(...a) : Promise.reject(new TypeError('fetch failed'))) }, ...o });
+        local = createLocal({ port, ask: null, keeper: { save: async () => ({}) }, home: { url: h.url, door: `${site.base}devices.html#laptop`, get: (...a: Parameters<typeof fetch>) => (net.on ? fetch(...a) : Promise.reject(new TypeError('fetch failed'))) }, ...o });
         try { await local.listen(); return `http://localhost:${port}/`; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
       }
     };

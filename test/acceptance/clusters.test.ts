@@ -32,7 +32,7 @@ test('heart rate: near max from 90% of max, a two-minute trace, peak rounded', (
 
 test('an indoor ride with no speed sensor says "no sensor", never a made-up 0', () => {
   const cells = coreStrip(ride(5, () => ({ watts: 180, hr: 140, rpm: 88, mph: null })));
-  const speed = cells.find((c) => c.key === 'mph');
+  const speed: { text: string; missing?: string } = cells.find((c) => c.key === 'mph');
   assert.equal(speed.text, '--');
   assert.equal(speed.missing, 'no sensor');
   assert.match(coreSvg(cells), /no sensor/);

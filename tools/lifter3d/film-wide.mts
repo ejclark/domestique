@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [out, page, call, a, b, w = '960', h = '540', n = '3'] = process.argv.slice(2), fps = 30, frames = Math.round((b - a) * fps), per = Math.ceil(frames / n);
+const [out, page, call, a, b, w = '960', h = '540', n = '3'] = process.argv.slice(2), fps = 30, frames = Math.round((Number(b) - Number(a)) * fps), per = Math.ceil(frames / Number(n));
 const film = fileURLToPath(new URL('film.mts', import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'wide-')), parts = Array.from({ length: +n }, (_, i) => join(dir, `${i}.mp4`));
 const run = (c, args) => new Promise<void>((ok, no) => spawn(c, args, { stdio: 'inherit' }).on('close', (code) => (code ? no(new Error(`${c} ended with ${code}`)) : ok())));
 try {

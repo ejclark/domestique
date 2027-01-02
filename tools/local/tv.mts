@@ -20,7 +20,7 @@ export const LOG = '/mnt/project-files/domestique/quick-picks/private/reactions.
 export const MAX = 3_800_000;
 
 /** One file with the card and everything it names in it. */
-export function pack({ ask, files, opts = {} }: {ask: string, files: string[], opts?: Loose}, read = readFileSync) {
+export function pack({ ask, files, opts = {} }: {ask: string, files: string[], opts?: Loose}, read: (file: string) => string|Buffer = readFileSync) {
   if (!ask?.trim()) throw new Error('it needs a question');
   if (!files.length) throw new Error('it needs a picture, a clip or a page');
   if (files.length > 9) throw new Error('up to nine side by side');
@@ -63,7 +63,7 @@ export function fresh(had, got): {add: Loose[], had: string[]} {
  * have heard it from him. Nobody asked them: that is what it says.
  * @returns the line
  */
-export function caught({ all, of, words, critics, proof, from, at, read = (f) => readFileSync(f, 'utf8') }): Loose {
+export function caught({ all, of, words, critics, proof, from, at, read = (f) => readFileSync(f, 'utf8') }: { all: Loose[]; of: string; words: string; critics?: string; proof?: string; from?: string; at?: string; read?: (file: string) => string }): { type: string; id: string; of: string; at: string; words: string; critics: string; proof?: string; from?: string } {
   const r = all.find((l) => l.type === 'reaction' && l.id === of);
   if (!r) throw new Error(`no reaction is called ${of}`);
   if (!words?.trim() || !r.words?.includes(words)) throw new Error('that is not in what he said: copy his words exactly');

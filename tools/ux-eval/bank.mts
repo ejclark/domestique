@@ -27,10 +27,12 @@ export function bankPath(argv: string[]): string {
   return resolve(p);
 }
 
+/** One task, whatever else its bank says of it. */
+export type Task = Loose & { id: string, persona: string, screen: string, question: string, must: string[][] };
 /**
  * Read and check a bank: it must have a tasks array and a personas map.
  * */
-export function loadBank(path: string = DEFAULT_BANK): {personas: Record<string, string>, tasks: Loose[]} {
+export function loadBank(path: string = DEFAULT_BANK): {personas: Record<string, string>, tasks: Task[]} {
   const bank = JSON.parse(readFileSync(path, 'utf8'));
   if (!Array.isArray(bank.tasks) || !bank.personas || typeof bank.personas !== 'object') throw new Error(`${path}: not a task bank (needs tasks and personas)`);
   return bank;

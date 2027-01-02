@@ -145,8 +145,8 @@ export function batchHead({ mode = null, riders = false, ask = false, seq = 'sta
  * @param o personas: each task once
  *   per listed persona that fits it; mix: one rotated persona per task
  * */
-export function riderPairs(tasks: Loose[], { personas = null, mix = false }: {personas?: string[]|null, mix?: boolean} = {}): Array<[Loose, string|null]> {
-  if (personas) return tasks.flatMap((t) => personas.filter((p) => fits(p, t.persona)).map((p) => [t, p]));
+export function riderPairs<T extends { persona: string }>(tasks: T[], { personas = null, mix = false }: {personas?: string[]|null, mix?: boolean} = {}): Array<[T, string|null]> {
+  if (personas) return tasks.flatMap((t) => personas.filter((p) => fits(p, t.persona)).map((p): [T, string] => [t, p]));
   if (mix) return mixFor(tasks).map((p, i) => [tasks[i], p]);
   return tasks.map((t) => [t, null]);
 }

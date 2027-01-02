@@ -74,7 +74,7 @@ test('Q: What do I press? Resume, and pedaling does it too, where that is true',
 
 const anchors = { power: 200, hr: 190 };
 /** Everything a view is drawn from, the legs still turning at these watts. */
-function at({ watts, hr = 165, mode = 'power', held = true, ease = null, rest = false }) {
+function at({ watts, hr = 165, mode = 'power', held = true, ease = null, rest = false }: { watts: number; hr?: number; mode?: 'hr' | 'power'; held?: boolean; ease?: string | null; rest?: boolean }) {
   const plan = new Plan(PLANS.vo2.steps);
   const sec = rest ? 800 : 690;
   for (let i = 0; i < sec; i++) plan.tick(S, true);
@@ -101,7 +101,7 @@ const views = (a) => {
 };
 
 test('Q: It says "On target" and I am standing still? Paused, no view asks anything of me, whatever the legs do', () => {
-  const states = { 'on target': { watts: 225 }, 'far under': { watts: 60 }, over: { watts: 300 }, 'by heart rate': { watts: 200, hr: 150, mode: 'hr' }, 'in a rest': { watts: 180, rest: true }, 'near max': { watts: 225, hr: 186, ease: 'ease to 150 W' } };
+  const states: Record<string, Parameters<typeof at>[0]> = { 'on target': { watts: 225 }, 'far under': { watts: 60 }, over: { watts: 300 }, 'by heart rate': { watts: 200, hr: 150, mode: 'hr' }, 'in a rest': { watts: 180, rest: true }, 'near max': { watts: 225, hr: 186, ease: 'ease to 150 W' } };
   for (const [state, x] of Object.entries(states)) {
     for (const [view, svg] of Object.entries(views(at(x)))) assert.doesNotMatch(svg.replace(/<path[^>]*>/g, ''), ORDERS, `${view}, ${state}`);
     const riding = Object.values(views(at({ ...x, held: false })));

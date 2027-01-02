@@ -168,7 +168,7 @@ test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for
   assert.equal(await maySpeak(madeUp(g(['onerror', { error: 'not-allowed' }])), 40), false);
   assert.equal(await maySpeak(madeUp(g(['onerror', { error: 'synthesis-failed' }])), 40), true);
   assert.equal(await maySpeak(madeUp(g(null)), 40), false);
-  assert.equal(await maySpeak({}), true);
+  assert.equal(await maySpeak(madeUp({})), true);
 });
 
 test('the base address is the list for everyone; only an address that names a part of the ride page goes on to it', () => {

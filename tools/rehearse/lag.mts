@@ -18,8 +18,10 @@ const WORD = 350;
 const CLASS = ['everybody up out of the saddle', 'and hold it right there for me', 'three more breaths and recover'];
 const REPLY_TEXT = 'You are doing well so hold it there.';
 
-/** @param {{pause?: number, class?: boolean, twice?: boolean}} [o] @returns one try */
-async function once({ ask, pause = 0, then = '', others = false, twice = false }: 'phone'|'claude', final, ms): Promise<Loose> {
+/** What the rider asks, and how. then: what is said after the pause; others: a class talks on; twice: the phone sends the line twice. */
+type Asked = { ask: string; pause?: number; then?: string; others?: boolean; twice?: boolean };
+/** @returns one try */
+async function once({ ask, pause = 0, then = '', others = false, twice = false }: Asked, final: number, ms: number): Promise<Loose> {
   const r = wired({ ms, reply: (q) => (/ease off/.test(q.messages.at(-1).content.split('\nHeard: ').at(-1)) ? REPLY_TEXT : 'SKIP') }); // the class isn't for the coach
   const say = async (text) => {
     const w = text.split(' ');
@@ -69,7 +71,7 @@ export const CASES = {
 const mid = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 /** Every case over every delay. */
-export async function sweep(): Promise<Loose[]> {
+export async function sweep(): Promise<{name: string, mid: number, worst: number, whole: number, over: number, calls: number}[]> {
   return Promise.all(Object.entries(CASES).map(async ([name, c]) => {
     const runs = [];
     for (const f of FINAL) for (const ms of REPLY) runs.push(await once(c, f, ms));

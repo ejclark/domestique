@@ -73,7 +73,7 @@ function unbundled(page, files, read) {
 /** Size limits that a person chose, and the files each is about. now(): the number as the check that holds it has it. */
 const HELD = { lifter3d: { about: /^src\/lifter3d\/(man|body)\//, now: async () => (await import('../lifter3d/phone.mts')).SOON.kb, where: 'SOON.kb in tools/lifter3d/phone.mts' } };
 /** A limit may only stand at a number whose files were tried first: how much was left in them is written beside it. */
-export async function limits(rows, { held = HELD, set = kept() }: { held?: any; set?: any } = {}): Promise<string[]> {
+export async function limits(rows, { held = HELD, set = kept() }: { held?: Record<string, { about: RegExp; now: () => Promise<number>|number; where: string }>; set?: any } = {}): Promise<string[]> {
   const wrong = [];
   for (const [name, { about, now, where }] of Object.entries(held)) {
     const kb = await now(), k = set[name], left = leftIn(rows, about), raise = `node tools/weight/check.mts --raise ${name}`;

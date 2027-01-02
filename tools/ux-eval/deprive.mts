@@ -100,10 +100,14 @@ export const ANCHORS = { power: 'power', hr: 'hr', cadence: 'cadence', time: 'ti
 /** Back-compat name: the VO2 base. */
 export const BASE = BASE_VO2;
 
+/** What one rider picked at one moment: signals in order, how many of them make a glance, how well the anchor fits (1-7). */
+type Picked = { ladder?: string[], glance?: number, fit?: number };
+type Ranked = { id: string, score: number, asked: number, glance: number };
+
 /** The signal menu, labels only (values would bias the pick). */
 export function catalog({ workout = 'vo2', anchor = 'power' }: { workout?: string; anchor?: string } = {}) {
   const sc = SCENARIOS[workout];
-  return Object.entries(sc.signals).filter(([id]) => id !== ANCHORS[anchor]).map(([id, s]) => `${id}: ${s.label}`).join('\n');
+  return Object.entries<{ label: string }>(sc.signals).filter(([id]) => id !== ANCHORS[anchor]).map(([id, s]) => `${id}: ${s.label}`).join('\n');
 }
 
 /** The screen at a moment with the given signals added to power. */
@@ -124,15 +128,17 @@ export function show(moment, ids = [], { workout = 'vo2', anchor = 'power' }: { 
   return lines.join('\n');
 }
 
+/** How each signal did, by its id. */
+type Bag = Record<string, { id: string, score: number, asked: number, glance: number }>;
 /**
  * Borda-rank ladders: an item at position i of a ladder n long scores n - i;
  * glance share is the share of ladders that put it inside their glance cut.
  * Wishes are kept apart so missing features surface.
  */
 export function tally(answers) {
-  const per: Loose = {};
-  const all: Loose = {};
-  const add = (bag, id, score, inGlance) => {
+  const per: Record<string, Bag> = {};
+  const all: Bag = {};
+  const add = (bag: Bag, id, score, inGlance) => {
     const e = (bag[id] ??= { id, score: 0, asked: 0, glance: 0 });
     e.score += score; e.asked += 1; if (inGlance) e.glance += 1;
   };
@@ -140,7 +146,7 @@ export function tally(answers) {
   const anchors: Loose = {};
   const flat = answers.flatMap((a) => (Array.isArray(a.riders) ? a.riders : [a]));
   for (const a of flat) {
-    for (const [moment, r] of Object.entries(a.moments ?? {})) {
+    for (const [moment, r] of Object.entries<Picked>(a.moments ?? {})) {
       const lad = r.ladder ?? [];
       ladders += 1;
       const pre = moment.includes('/') ? moment.split('/').slice(0, 2).join('/') : null;
@@ -156,7 +162,7 @@ export function tally(answers) {
       });
     }
   }
-  const rank = (bag) => Object.values(bag).sort((x, y) => y.score - x.score || y.glance - x.glance);
+  const rank = (bag: Record<string, Ranked>) => Object.values(bag).sort((x, y) => y.score - x.score || y.glance - x.glance);
   return {
     ladders,
     overall: rank(all),

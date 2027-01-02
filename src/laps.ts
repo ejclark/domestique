@@ -44,7 +44,7 @@ export class Laps {
   }
 
   /** @param was kept by keep(), maybe by another version of this app: one that doesn't fit is left */
-  back(was?: ReturnType<Laps['keep']>|null) {
+  back(was?: {done?: unknown[], raw?: unknown[], cur?: {ms: number}, from?: number}|null) {
     if (![was?.done, was?.raw].every(Array.isArray) || was.done.length !== was.raw.length || !Number.isFinite(was.cur?.ms)) return;
     Object.assign(this, { done: was.done, raw: was.raw, cur: { ...blank(), ...was.cur }, from: was.from || 0 });
   }

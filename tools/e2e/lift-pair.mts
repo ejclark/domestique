@@ -111,6 +111,7 @@ export const liftPairWideScenario = {
 };
 
 /** By itself, with pictures. Not awaited at the top: run.mts reads this file too. */
+declare namespace pictures { let on: boolean; }
 async function pictures() {
   pictures.on = true;
   const { Cdp, findChrome, launch, serve } = await import('./run.mts');

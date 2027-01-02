@@ -9,6 +9,11 @@
  *   ask: 'heavier' | { make: lb } | { used: lb } | { fix: lb } (the reps and weight buttons) | 'tap' (the heavier button)
  * Only the last day is judged, unless a day says `quiet: true`, which must hold there too.
  */
+/** What they did in a set, or what they ask for; by lift, a weight each. */
+type Asked = 'heavier' | 'tap' | { make?: number; used?: number; fix?: number };
+type Lbs = Record<string, number>;
+type Day = { on: number; day: string; full?: boolean; quiet?: boolean; sets?: Record<string, { reps?: number; left?: number; ask?: Asked }[]>; first?: Record<string, Asked>; edit?: Lbs; lifts?: Lbs; guess?: Lbs; said?: Lbs };
+
 const easy = { on: -2, day: 'easy' };
 const monday = { on: 0, day: 'u4a' };
 /** A made-up lifter's settled numbers, for days when nothing is a guess. */
@@ -40,7 +45,7 @@ export const SPEAK = [
   { name: 'told no, does it anyway', days: [...lastWeek, { ...monday, lifts: known, first: { row: { make: 35 } }, sets: { row: [{ reps: 6, left: 0, ask: { used: 35 } }] } }], why: 'jump', times: 2 },
 ];
 
-export const QUIET = [
+export const QUIET: { name: string; days: Day[]; opens?: Lbs; gets?: Lbs }[] = [
   // the number was only ever our guess: a warning would scold them for our mistake
   { name: 'our guess is 20, they say 40 before a set of it', days: [{ ...monday, first: { row: { make: 40 } } }], gets: { row: 40 } },
   { name: 'the same, after an easy day that held it light', days: [easy, { ...monday, first: { row: { make: 40 } } }], gets: { row: 40 } },

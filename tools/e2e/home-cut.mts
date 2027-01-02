@@ -6,6 +6,7 @@
  */
 import { createServer } from 'node:http';
 import { rmSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { serveHome } from '../home/stand-in.mts';
 import { liveCheckout } from './from-live.mts';
 import { before } from './home.mts';
@@ -23,7 +24,7 @@ const SIGNED = `Boolean(localStorage.getItem('domestique:home-sign-in'))`;
  */
 async function relay(to) {
   const r = {
-    to, seen: [], held: [], hold: () => false, down: false, lose: false,
+    to, seen: [], held: [], hold: (() => false) as (what: string) => boolean, down: false, lose: false,
     count: (re) => r.seen.filter((s) => re.test(s)).length,
     go: () => { r.hold = () => false; for (const ok of r.held.splice(0)) ok(); },
   };
@@ -34,14 +35,14 @@ async function relay(to) {
     const body = [];
     for await (const c of req) body.push(c);
     if (r.hold(what)) await new Promise((ok) => r.held.push(ok));
-    const headers = Object.fromEntries(['authorization', 'content-type', 'x-changed', 'x-gone'].filter((h) => req.headers[h]).map((h) => [h, req.headers[h]]));
+    const headers = Object.fromEntries(['authorization', 'content-type', 'x-changed', 'x-gone'].filter((h) => req.headers[h]).map((h) => [h, req.headers[h] as string]));
     const a = await fetch(new URL(req.url, r.to), { method: req.method, headers, ...(body.length && { body: Buffer.concat(body) }) }).catch(() => null);
     if (!a || r.lose) return req.socket.destroy();
     const got = Buffer.from(await a.arrayBuffer());
     res.writeHead(a.status, Object.fromEntries([...a.headers].filter(([k]) => !/^(content-length|transfer-encoding|connection|keep-alive|date)$/.test(k)))).end(got);
   });
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
-  return Object.assign(r, { url: `http://127.0.0.1:${server.address().port}/`, close: () => { server.closeAllConnections(); server.close(); } });
+  return Object.assign(r, { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, close: () => { server.closeAllConnections(); server.close(); } });
 }
 const until = async (ok, what, ms = 15000) => {
   for (const t0 = Date.now(); !ok(); await new Promise((r) => setTimeout(r, 100))) if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}`);

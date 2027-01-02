@@ -26,6 +26,7 @@
  */
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, normalize, sep } from 'node:path';
@@ -114,10 +115,10 @@ export function serveCheckout(root: string): Promise<{url: string, close: () => 
     res.writeHead(200, { 'Content-Type': TYPES[extname(file).replace('ts', 'js')] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(served(file));
   });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, close: () => server.close() })));
 }
 
-function launch(chrome) {
+function launch(chrome): Promise<{ws: string, stop: () => Promise<void>}> {
   const profile = mkdtempSync(join(tmpdir(), 'domestique-ds-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--font-render-hinting=none', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -277,13 +278,14 @@ async function waitIn(t, expression): Promise<boolean> {
 const vote = (yum) => Object.fromEntries(['santafe', 'honeychicken', 'pizza', 'fajitas', 'wraps', 'meatballs', 'salmon', 'mac', 'minestrone', 'potatoes'].map((id) => [id, yum.includes(id) ? 2 : id === 'potatoes' ? 0 : 1]));
 export const DINNER_PLAYED = { v: 1, step: 'result', players: [{ name: '', votes: vote(['fajitas', 'pizza']), never: ['olives'], meat: 'any', sec: 48 }, { name: '', votes: vote(['fajitas', 'salmon']), never: [], meat: 'any', sec: 52 }] };
 
+type Shots = Record<string, Buffer|null>;
 /** The jobs for one checkout and theme; each returns {screen: png|null} (+ numbers). */
 const JOBS = {
   async ride(t, base) {
     await t.go(`${base}ride.html`);
     await t.booted();
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, at: AT.focus }))})`);
-    const out = { focus: await t.shot() };
+    const out: Shots & { numbers?: Record<string, string> } = { focus: await t.shot() };
     await t.evaluate(`window.__px.advance(${(AT.rest - AT.focus) * 1000}).then(() => window.__px.advance(400, 16))`);
     out.rest = await t.shot();
     await t.evaluate(`(async () => { const b = document.getElementById('start');
@@ -324,7 +326,7 @@ const JOBS = {
     await pill('dial');
     const dial = await t.shot();
     await pill('all');
-    const out = { workout: await t.shot(), track, dial };
+    const out: Shots = { workout: await t.shot(), track, dial };
     await pill('overview');
     // with Quick choices on (its switch is in Settings since ADR 0068, on the Lab stop before that): the list the beaker
     // opens, then a quick choice in its spot; a commit from before the beaker (ADR 0064) has neither
@@ -356,7 +358,7 @@ const JOBS = {
     await t.booted();
     await t.evaluate(`window.__px.ride(${JSON.stringify(rideSpec({ ...RIDE, plan: 'steady', mode: 'hr', at: AT.focus }))})`);
     await t.evaluate(`(() => { document.querySelector('[data-view-pill="overview"]')?.click(); return window.__px.advance(2500, 100); })()`);
-    const out = { free: await t.shot() };
+    const out: Shots = { free: await t.shot() };
     await t.evaluate(`(() => { const log = JSON.parse(localStorage.getItem('ride-coach:current-log'));
       localStorage.setItem('ride-coach:talk-log', JSON.stringify([{ kind: 'ride', at: Date.parse(log.startedAt), build: 'x', openMic: true, dropped: 0, lines: [[1000, 'heard', { text: 'lap' }]] }])); })()`);
     await t.go(`${base}ride.html?again`);
@@ -439,7 +441,7 @@ export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.star
  * coached by heart rate, who has paired only a strap, so the pedals stay
  * "Not connected" rather than paired and asleep.
  * */
-export function strapStorage(theme: string) {
+export function strapStorage(theme: 'day'|'night') {
   const seed = seedStorage({ ...RIDE, plan: 'steady', mode: 'hr', profile: 'new' }, theme);
   delete seed['ride-coach:device:power'];
   return seed;
@@ -462,13 +464,13 @@ export function storageFor(job, theme) {
  * @returns label -> "screen|theme" -> shot
  */
 export async function shootCheckouts({ roots, screens, themes, chrome, concurrency = 4 }: {roots: Record<string, string>, screens: string[], themes: string[], chrome: string, concurrency?: number}): Promise<Record<string, Record<string, {png: Buffer|null, error?: string}> & {numbers?: Loose}>> {
-  const servers = Object.fromEntries(await Promise.all(Object.entries(roots).map(async ([k, root]) => [k, await serveCheckout(root)])));
+  const servers = Object.fromEntries(await Promise.all(Object.entries(roots).map(async ([k, root]) => [k, await serveCheckout(root)] as const)));
   const browser = await launch(chrome);
   const cdp = await connect(browser.ws);
   const jobs = [...new Set(screens.map((s) => JOB_OF[s]))];
   const work = [];
   for (const label of Object.keys(roots)) for (const theme of themes) for (const job of jobs) work.push({ label, theme, job });
-  const out = Object.fromEntries(Object.keys(roots).map((k) => [k, {}]));
+  const out: Awaited<ReturnType<typeof shootCheckouts>> = Object.fromEntries(Object.keys(roots).map((k) => [k, {}]));
   let i = 0;
   try {
     await Promise.all(Array.from({ length: Math.min(concurrency, work.length) }, async () => {
@@ -477,7 +479,7 @@ export async function shootCheckouts({ roots, screens, themes, chrome, concurren
         const t = await tab(cdp, theme, storageFor(job, theme));
         try {
           const r = await JOBS[job](t, servers[label].url);
-          for (const [screen, png] of Object.entries(r)) {
+          for (const [screen, png] of Object.entries<Buffer|null>(r)) {
             if (screen === 'numbers') out[label].numbers = png;
             else if (screens.includes(screen)) out[label][`${screen}|${theme}`] = { png };
           }

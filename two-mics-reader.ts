@@ -43,7 +43,7 @@ async function load({ files, at }: { files: Record<string, [number, string]>, at
 async function read({ id, data, frames }) {
   const { logprobs: l } = await session.run({ audio_signal: new ort.Tensor('float32', data, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.of(BigInt(frames)), [1]) });
   const lp = Float32Array.from(l.data);
-  postMessage({ k: 'read', id, lp, size: l.dims[2] }, [lp.buffer]);
+  postMessage({ k: 'read', id, lp, size: l.dims[2] }, { transfer: [lp.buffer] });
 }
 
 onmessage = async ({ data: d }) => {

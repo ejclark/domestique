@@ -12,8 +12,8 @@ import { DEFAULT_KIT } from '../../src/strength/library.ts';
 
 const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20, guess: true }, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 15, guess: true }] };
 /** Into the first set, by voice. */
-async function started(o = {}) {
-  const g = gym({ workout: BENCH, ...o });
+async function started(o: Parameters<typeof gym>[0] = {}) {
+  const g: ReturnType<typeof gym> & { call?: (t: string) => Promise<void> } = gym({ workout: BENCH, ...o });
   g.call = (t) => g.say(o.room ? `coach ${t}` : t);
   await g.wait(16);
   await g.call('ready');

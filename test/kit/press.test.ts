@@ -46,7 +46,7 @@ test('as an element it is the same button, and one press is one call', () => {
 });
 
 test('a lie is refused: each of these could be written when the button took any attribute', () => {
-  const lies = {
+  const lies: Record<string, [string, Record<string, unknown>]> = {
     'nothing said of what it does': ['Forget these', {}],
     'a word nobody knows': ['Forget these', { does: 'forget' }],
     'a word that every object has': ['Forget these', { does: 'toString' }],
@@ -61,7 +61,7 @@ test('a lie is refused: each of these could be written when the button took any 
     'a picture': ['<svg></svg>', { does: 'open' }],
     'no words': [' ', { does: 'open' }],
   };
-  for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => action(words, is), /^Error: atom\.action: /, what);
+  for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => action(words, is as Press), /^Error: atom\.action: /, what);
   assert.throws(() => action('Forget these', undefined as never), 'no values at all');
   assert.equal(action('Go', { does: 'run', class: 'a" aria-pressed="true' }), `<button class="a&quot; aria-pressed=&quot;true"${END('run')}>Go</button>`, 'a quote ends no value');
 });

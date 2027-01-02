@@ -14,7 +14,7 @@
  * Exits 0 with a "skipped" line when the secrets aren't set, 1 when a
  * contract check fails.
  */
-import { readIcu, authHeader, viaStrava } from '../../src/icu.ts';
+import { readIcu, authHeader, viaStrava, type rideCounts } from '../../src/icu.ts';
 import { readinessView } from '../../src/readiness.ts';
 import { setsInFile } from '../../src/strength/watch-icu.ts';
 import { comebackOffer } from '../../src/comeback.ts';
@@ -86,7 +86,7 @@ const checks = [
 // The repo is public, so its run logs are too: print no personal numbers (no watts, heart rates,
 // dates or ride names), only pass/fail, counts by source and field names.
 const yes = (b) => (b ? 'yes' : 'no');
-const r = app.rides ?? {};
+const r: Partial<ReturnType<typeof rideCounts>> = app.rides ?? {};
 console.log(`## intervals.icu contract check, ${new Date(now).toISOString()}\n`);
 console.log('| Check | Result |\n|---|---|');
 for (const [name, pass] of checks) console.log(`| ${name} | ${pass ? 'pass' : 'FAIL'} |`);

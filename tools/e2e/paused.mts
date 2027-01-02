@@ -87,7 +87,7 @@ export const pausedScenario = {
       check(!over, `${v}: ${over} lies over the sign`);
       const order = words.split(' | ').find((w) => ORDERS.test(w));
       check(!order, `${v}: paused, it says "${order}"`);
-      for (const [name, a] of Object.entries(riding[v].reach)) {
+      for (const [name, a] of Object.entries<{ x: number, y: number, w: number, h: number }>(riding[v].reach)) {
         if (name === 'pause') continue;
         const b = reach[name];
         check(b, `${v}: "${name}" can't be reached while paused`);

@@ -20,7 +20,7 @@ execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'es
 await bring(join(dir, 'voice'));
 writeFileSync(join(dir, 'voice/moonshine/package.json'), '{"type":"module"}');
 const { Transcriber } = await import(pathToFileURL(join(dir, 'voice/moonshine/index.js')).href);
-const seed = Number(opt('--seed') ?? 1), all = talks(dir, seed);
+const seed = Number(opt('--seed') ?? 1), all: { voice: string; sound: Float32Array; truth?: object[]; said?: string }[] = talks(dir, seed);
 const t = await Transcriber.load({ language: 'en', modelArch: 4, options: {} });
 const lineOf = (l) => ({ text: l.text, start: l.startTime, sec: l.duration });
 /** Real people reading, about half a minute each: 38 of them; silences and leaned-on words are put in later (planted in said-talks.mts). */

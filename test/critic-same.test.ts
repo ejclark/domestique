@@ -99,8 +99,8 @@ test('planted, one at a time: other words, a page that throws, a walk that never
   assert.deepEqual((await same({ root: r.root, walkOf: async () => { throw new Error('no Chrome found'); }, say: quiet })).owes, ['lift.html'], 'nobody looked is a no');
   let n = 0;
   let k = 0;
-  assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { k += 1; if (k === 1) throw Object.assign(new Error('the page threw'), { page: true }); return walkOf(o); }, say: quiet })).owes, ['lift.html'], 'a page that throws now and then is broken: the next walk clears nothing');
-  assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { n += 1; if (n === 1) throw new Error('slow machine'); return walkOf(o); }, say: quiet })).owes, [], 'one odd walk is asked again');
+  assert.deepEqual((await same({ root: r.root, walkOf: async (o: Parameters<typeof walkOf>[0]) => { k += 1; if (k === 1) throw Object.assign(new Error('the page threw'), { page: true }); return walkOf(o); }, say: quiet })).owes, ['lift.html'], 'a page that throws now and then is broken: the next walk clears nothing');
+  assert.deepEqual((await same({ root: r.root, walkOf: async (o: Parameters<typeof walkOf>[0]) => { n += 1; if (n === 1) throw new Error('slow machine'); return walkOf(o); }, say: quiet })).owes, [], 'one odd walk is asked again');
   r.done();
 });
 
@@ -174,7 +174,7 @@ test('before a reader is called for, the walk is asked for again, by itself: a w
   assert.match(ask, /said\.startsWith\(AGAIN\)\) \{[^\n]*return main\(argv, nth \+ 1\)/);
   const { WALKS } = await import('../tools/critic/critic.mts');
   const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
-  for (const [page, s] of Object.entries(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
+  for (const [page, s] of Object.entries<{ judged: string, walk: string }>(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
 });
 
 test('a reading and a free row of another page or version share an old number: the points and answers are the reading\'s, and it can be stood on', () => {

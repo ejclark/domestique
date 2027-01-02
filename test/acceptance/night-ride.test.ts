@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { FILM, TURNS, afterTurn, mayMove, move } from '../../src/night-ride.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const at = (f) => new URL(`../../${f}`, import.meta.url), read = (f) => readFileSync(at(f), 'utf8');
 const html = read('ride.html'), css = read('night-ride.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -45,13 +46,13 @@ test('I asked for less motion, save data or ride far from a mast: I get the stil
 /** A page just big enough for move(): what the scene shows, and what became of the film. */
 function page({ shown = true, reduce = false, wide = true, connection }: { shown?: boolean; reduce?: boolean; wide?: boolean; connection?: any } = {}) {
   const heard: Loose = {}, did = [], watch = [], scene = { display: shown ? 'block' : 'none', kids: [], append: (k) => scene.kids.push(k) };
-  const film = { dataset: {} as Record<string, string>, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
-  const win = {
+  const film: { dataset: Record<string, string>; src?: string; muted?: boolean; addEventListener(n: string, f: () => void): void; play(): Promise<void>; pause(): void; removeAttribute(a: string): void; load(): void; remove(): void } = { dataset: {}, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
+  const win: Window = madeUp({
     document: { body: {}, querySelector: () => scene, createElement: () => film }, navigator: { connection },
     getComputedStyle: () => ({ display: scene.display }), matchMedia: (q) => ({ matches: q.includes('reduced') ? reduce : wide }),
     MutationObserver: class {
   declare f: any; declare on: boolean; constructor(f) { this.f = f; watch.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } },
-  };
+  });
   return { win, scene, film, heard, did, change: () => watch.forEach((w) => w.on && w.f()) };
 }
 

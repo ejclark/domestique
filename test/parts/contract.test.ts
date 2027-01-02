@@ -32,7 +32,7 @@ test('a part is handed only the data it declares, and reads all of it in some st
     const seen = new Set();
     for (const s of Object.keys(STATES)) {
       const data = Object.fromEntries(Object.entries(view(STATES[s], p.reads)).map(([g, o]) => [g, new Proxy(o, { get: (t, k) => { seen.add(`${g}.${String(k)}`); return t[k]; } })]));
-      for (const v of Object.values(p.variants)) v.render(data, { atom: () => '' }, {});
+      for (const v of Object.values<{ render: (...a: object[]) => string }>(p.variants)) v.render(data, { atom: () => '' }, {});
     }
     assert.deepEqual([...seen].sort(), [...p.reads].sort(), p.id);
   }

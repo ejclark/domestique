@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { zoneBarsSvg } from '../../src/zone-bars.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const base = { ftp: 220, maxHr: 190 };
 const y = (svg, m) => Number(svg.match(new RegExp(`class="tr-num" data-m="${m}"[^>]* y="([\\d.]+)"`))?.[1]);
@@ -48,7 +49,7 @@ test('Q: Ten seconds before the step changes, am I on target now, and what comes
   assert.doesNotMatch(zoneBarsSvg({ ...base, live: { watts: 245 }, band: { power: [230, 255] }, lead: 'power' }).svg, /tr-next/);
   // the live view passes the seconds left in the step
   const el = { innerHTML: '' };
-  const view = new TraceView(el);
+  const view = new TraceView(madeUp(el));
   const plan = { done: false, idx: 0, steps: [{ kind: 'work', ms: 180000, target: [1.05, 1.15] }, { kind: 'rest', ms: 120000, target: [0.4, 0.55] }], left: () => 8000 };
   view.update({ live: { watts: 240, hr: 165, rpm: 90 }, coach: { mode: 'power', anchors: { power: 220, hr: 190 }, low: 231, high: 253 }, plan, now: 1000, bars: true });
   assert.match(el.innerHTML, /class="tr-count"[^>]*>Rest in 8 s</);

@@ -30,7 +30,7 @@ test('the coverage check catches a token added with no job, and a declaration le
 });
 
 test('every token has a plain job sentence and a known kind; every pair names a declared surface and a real need', () => {
-  for (const [name, t] of Object.entries(TOKENS)) {
+  for (const [name, t] of Object.entries<{ kind: string; job: string; on?: { on: string; need: number; as: string; themes?: string[]; known?: object }[] }>(TOKENS)) {
     assert.ok(KINDS[t.kind], `--${name}: kind "${t.kind}" is not one of ${Object.keys(KINDS).join(', ')}`);
     assert.ok(typeof t.job === 'string' && t.job.trim().length >= 20 && /[.]$/.test(t.job.trim()), `--${name}: job must be a sentence`);
     for (const p of t.on ?? []) {

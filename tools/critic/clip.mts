@@ -99,8 +99,10 @@ export function mayShow(sha, all): string[] {
   return row.stops.filter((s) => !answered.has(s.n)).map((s) => `${s.n}. ${s.what}`);
 }
 
+/** A file as the ledger has it, judged. */
+type Judged = { sha: string, file: string, path?: string, version?: number };
 /** What passed when fewer questions were asked, newest first: only files whose every point was settled. */
-export const olderPasses = (all, version = VERSION) => [...new Map(all.filter((r) => r.findings).map((r) => [r.sha, r])).values()].filter((r) => (r.version ?? 1) < version && !mayShow(r.sha, all).length);
+export const olderPasses = (all, version = VERSION) => [...new Map<string, Judged>(all.filter((r) => r.findings).map((r) => [r.sha, r])).values()].filter((r) => (r.version ?? 1) < version && !mayShow(r.sha, all).length);
 
 function prepareOne(file, o, seen) {
   const { dir, sha, r, broken } = seen;
@@ -137,7 +139,7 @@ function recordOne(file) {
 async function main(argv) {
   const opt = (k, d?) => { const i = argv.indexOf(k); return i < 0 ? d : argv.splice(i, 2)[1]; };
   const asks = []; for (let q = opt('--ask'); q !== undefined; q = opt('--ask')) asks.push(q);
-  const o = { role: opt('--role', 'page'), topic: opt('--topic', ''), about: opt('--about'), real: opt('--real', '') };
+  const o: { role: string, topic: string, about?: string, real: string, lit?: string } = { role: opt('--role', 'page'), topic: opt('--topic', ''), about: opt('--about'), real: opt('--real', '') };
   const facts = (name) => { const p = join(process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real', `${name}.txt`); return existsSync(p) ? readFileSync(p, 'utf8').trim() : ''; };
   const lifts = opt('--lift', '').split(',').filter(Boolean); // what is known about them, about the gear at hand and about a real body goes along by itself
   o.real = [o.real, ...lifts.map(facts), ...(lifts.length ? [facts('gear'), facts('body'), o.role === 'lesson' && facts('lesson')] : [])].filter(Boolean).join(' ');

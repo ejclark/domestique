@@ -18,10 +18,11 @@ export function partOf(text: string): {n: number, of: number} {
   return { n: Number(m[1]), of: Number(m[2]) };
 }
 
-/** Every scenario in exactly one share, and two with the same word under `apart` never in one while another has neither: each alone would fill a machine. @template {{name: string, alone?: boolean, apart?: string}} S @returns each in the list's own order */
-export function shares(list: S[], of: number, times = seconds): S[][] {
+type Timed = { name: string, alone?: boolean, apart?: string };
+/** Every scenario in exactly one share, and two with the same word under `apart` never in one while another has neither: each alone would fill a machine. @returns each in the list's own order */
+export function shares<S extends Timed>(list: S[], of: number, times = seconds): (S & Timed)[][] {
   const cost = (s) => times[s.name] ?? UNTIMED;
-  const parts = Array.from({ length: of }, () => ({ sum: 0, longest: 0, alone: 0, has: new Set() }));
+  const parts = Array.from({ length: of }, () => ({ sum: 0, longest: 0, alone: 0, has: new Set<S>() }));
   /** When a part is done with this one too: the ones side by side take their sum over the four, but never less than the longest of them, and only then come those that run by themselves. */
   const end = (p, s) => (s.alone ? Math.max(p.longest, p.sum / BESIDE) + p.alone + cost(s) : Math.max(p.longest, cost(s), (p.sum + cost(s)) / BESIDE) + p.alone);
   for (const s of list.toSorted((a, b) => Number(Boolean(b.alone)) - Number(Boolean(a.alone)) || cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {

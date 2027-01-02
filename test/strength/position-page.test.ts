@@ -8,8 +8,8 @@ import { madeUp } from '../../tools/types/made-up.mts';
 
 globalThis.fetch = madeUp(async () => ({ ok: false }));
 /** The browser's own ears, by hand: every one that listens now hears hears(text). */
-const ears = new Set();
-globalThis.SpeechRecognition = class { declare onend: () => void; declare onstart: () => void; start() { ears.add(this); setTimeout(() => this.onstart?.(), 0); } abort() { ears.delete(this); this.onend?.(); } stop() { this.abort(); } };
+const ears = new Set<{ onresult?: (e: object) => void }>();
+globalThis.SpeechRecognition = class { declare onresult: (e: object) => void; declare onend: () => void; declare onstart: () => void; start() { ears.add(this); setTimeout(() => this.onstart?.(), 0); } abort() { ears.delete(this); this.onend?.(); } stop() { this.abort(); } };
 const hears = (text, isFinal = true) => { for (const e of ears) e.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: 0.9 }], { isFinal })] }); };
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const $ = (id) => byId[id], pass = (ms) => mock.timers.tick(ms), said = () => $('position-say').textContent;

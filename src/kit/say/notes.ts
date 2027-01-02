@@ -67,7 +67,7 @@ function guard(box: HTMLElement, next: HTMLElement, slipped: () => boolean) {
  * @param o body: says data-riding and data-paused
  * @returns set: this note is to be shown, or (null) is over; the same one with new words is set again. asked: it answers what he just pressed, or the coach is saying it, so it comes at once
  */
-export function notes(box: HTMLElement, { clock = Date.now, later = setTimeout, tell = hear, body = document.body }: {clock?: () => number, later?: typeof setTimeout, tell?: typeof hear, body?: HTMLElement} = {}): {set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null} {
+export function notes(box: HTMLElement, { clock = Date.now, later = setTimeout, tell = hear, body = document.body }: {clock?: () => number, later?: (go: () => void, ms: number) => unknown, tell?: typeof hear, body?: HTMLElement} = {}): {set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null} {
   const on = new Map<string, {node: HTMLElement, said: string}>();
   const waiting = () => KEYS.filter((k) => on.has(k) && fits(k, body.dataset.riding === 'true', body.dataset.paused === 'true'));
   let at = null, since = -Infinity, picked = false, told = '', slipped = -Infinity;

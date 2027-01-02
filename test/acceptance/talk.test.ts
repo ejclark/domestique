@@ -19,7 +19,7 @@ import { madeUp } from '../../tools/types/made-up.mts';
 const FAKE_KEY = 'sk-ant-fake-not-a-real-key-0000'; // made up; no real key ever goes in a test
 
 /** A steady free ride: 182 W on an FTP of 200, heart rate 151 of 190. */
-const steady = (over = {}) => talkFacts({
+const steady = (over: Partial<Parameters<typeof talkFacts>[0]> & { hot?: object } = {}) => talkFacts({
   live: { watts: 182, hr: 151, rpm: 88, ...over.live }, watts5: over.watts5 ?? null, ftp: over.ftp ?? 200, maxHr: 190,
   reserve: new Reserve(200), snap: { elapsedMs: 12 * 60000, avgWatts: 170, avgHr: 140 }, coach: { mode: 'power', low: 155, high: 180, hot: over.hot ?? null },
   plan: over.plan ?? null, lost: over.lost ?? [], paused: over.paused ?? false,

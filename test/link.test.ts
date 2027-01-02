@@ -12,13 +12,13 @@ const sdp = (setup, port) => [
 
 /** Just enough of RTCPeerConnection to walk the steps; records what it was given. */
 class FakePeer {
-  declare cfg: any; declare iceGatheringState: string; declare channel: any; declare localDescription: any; declare remote: any;
+  declare cfg: any; declare iceGatheringState: RTCIceGatheringState; declare channel: any; declare localDescription: any; declare remote: any;
   declare closed: boolean;
   static made = [];
   constructor(cfg) { this.cfg = cfg; this.iceGatheringState = 'complete'; FakePeer.made.push(this); }
   createDataChannel(label, opts) { this.channel = { label, opts, readyState: 'connecting', sent: [], send(t) { this.sent.push(t); }, close() {} }; return this.channel; }
-  async createOffer() { return { type: 'offer', sdp: sdp('actpass', 5000) }; }
-  async createAnswer() { return { type: 'answer', sdp: sdp('active', 6000) }; }
+  async createOffer() { return { type: 'offer' as const, sdp: sdp('actpass', 5000) }; }
+  async createAnswer() { return { type: 'answer' as const, sdp: sdp('active', 6000) }; }
   async setLocalDescription(d) { this.localDescription = d; }
   async setRemoteDescription(d) { this.remote = d; }
   close() { this.closed = true; }

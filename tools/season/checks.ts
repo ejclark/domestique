@@ -91,7 +91,7 @@ export const CHECKS: {id: string, app?: boolean, says: string, find: (s: Loose, 
       const half = { u4a: 'u', u4b: 'u', l4a: 'l', l4b: 'l' };
       const did = s.calendar.filter((c) => half[c.did]);
       const close = did.filter((c, i) => i && c.day - did[i - 1].day === 1 && half[c.did] === half[did[i - 1].did]);
-      const weeks = Object.values(Object.groupBy(did.filter((c) => c.state === 'plan'), (c) => Math.floor(c.day / 7))).filter((w) => w.length > DAYS_A_WEEK);
+      const weeks = Object.values(Object.groupBy(did.filter((c) => c.state === 'plan'), (c: { day: number }) => Math.floor(c.day / 7))).filter((w) => w.length > DAYS_A_WEEK);
       return [...close.map((c) => ({ day: c.day, what: 'together' })), ...weeks.map((w) => ({ day: w[0].day, what: 'more than four' }))];
     } },
   { id: 'called-stalled', says: 'at the end of a week the progress screen had a main lift no higher than its first time that had got at least 8% stronger',

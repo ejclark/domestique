@@ -207,5 +207,5 @@ test('is the lifter alive to the eye, and does anything vanish: a still head is 
   assert.ok(!names([0, 2, 4, 6, 4, 2, 0].map((a) => man(a >> 1, a))).includes('nothing comes or goes'));
   assert.ok(names([man(0, 0), man(0, 2), man(0, 4), man(0, 4, true), man(0, 4), man(0, 2), man(0, 0)]).includes('nothing comes or goes'));
   assert.equal(Object.keys(EYES).length, 7);
-  assert.match(eyePrompt({ ways: Object.keys(EYES), most: 14, files: ['a.png'], dir: '/x', out: '/x/o.json' }), /a\.png/);
+  assert.match(eyePrompt({ ways: Object.values(EYES), most: 14, files: ['a.png'], dir: '/x', out: '/x/o.json' }), /a\.png/);
 });

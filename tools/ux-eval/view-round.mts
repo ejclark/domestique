@@ -31,8 +31,9 @@ const HABITS = ['skims: the biggest thing first, then gives up', 'reads carefull
 /** One line of the coach's voice, as heard. */
 const heardLine = (h) => (h?.length ? `Just heard: ${h.map((x) => `"${x.text}" (${x.ago} s ago)`).join(' ')}` : 'Heard nothing in the last 20 seconds.');
 
+type Key = { must: string[][], mustNot?: string[] };
 /** Grade one answer against its key. */
-export function passes(task: {must: string[][], mustNot?: string[]}, answer: string) {
+export function passes(task: Key, answer: string) {
   const has = (re) => new RegExp(re, 'i').test(answer);
   return task.must.every((g) => g.some(has)) && !(task.mustNot ?? []).some(has);
 }
@@ -40,7 +41,7 @@ export function passes(task: {must: string[][], mustNot?: string[]}, answer: str
 /**
  * Task success and ease over a panel's replies.
  * */
-export function gradeRound(tasks: Loose[], riders: Array<Array<{id: string, answer: string, ease: number}>>) {
+export function gradeRound(tasks: (Loose & Key)[], riders: Array<Array<{id: string, answer: string, ease: number}>>) {
   const rows = tasks.map((t) => {
     const got = riders.map((r) => r.find((x) => x.id === t.id)).filter(Boolean);
     return { id: t.id, kind: t.kind, asked: t.question, key: t.key, pass: got.filter((a) => passes(t, a.answer)).length, n: got.length, ease: got.reduce((s, a) => s + a.ease, 0) / Math.max(1, got.length), answers: got.map((a) => ({ ok: passes(t, a.answer), ease: a.ease, answer: a.answer })) };

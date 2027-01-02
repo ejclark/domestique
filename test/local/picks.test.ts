@@ -53,7 +53,7 @@ test('the map can be drawn from what is there, and data it could not draw is ref
 });
 
 test('no page here puts another inside it by its address: the laptop would leave that blank', () => {
-  const pages = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html'));
+  const pages = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith('.html'));
   for (const f of pages) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /<iframe[^>]*\ssrc=/, `${f}: fetch the page and set srcdoc, as round-3/index.html does`);
 });
 

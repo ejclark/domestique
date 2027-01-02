@@ -29,7 +29,7 @@ const vo2Work = () => {
 // the watch line says so plainly, with the action, whatever is coached; never "All clear".
 test('ho-11: near-max heart rate on a steady ride surfaces plainly, power coached or heart rate coached', () => {
   const live = { hr: 186, watts: 155, rpm: 88, leftPct: 50 };
-  for (const [mode, zone] of [['power', 'in'], ['hr', 'above']]) {
+  for (const [mode, zone] of [['power', 'in'], ['hr', 'above']] as const) {
     const items = watchItems({ live, snap, mode, zone, phase: 'rolling', anchors, step: null });
     assert.equal(items[0].key, 'near-max', mode);
     assert.equal(items[0].tone, 'warn'); // amber: act now (brand)

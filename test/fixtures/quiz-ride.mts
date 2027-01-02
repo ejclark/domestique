@@ -27,8 +27,7 @@ export function ride({ plan = 'threshold', reply = () => null, watts = null, sto
   const r = { spoken, calls, trace, shows, said, storage, log, paused: false, plan: p, elapsed: 0, watts: 100 };
   const director = new Director({ speak: (text) => spoken.push({ at: t - t0, text, part: p?.current()?.kind, rep: p?.current()?.rep, left: p?.left() }), chime: () => {}, now: () => t });
   const facts = () => {
-    const step = p && !p.done ? p.current() : null;
-    return talkFacts({ live: { watts: r.watts, hr: Math.round(hr), rpm: 88 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: r.elapsed, avgWatts: null }, coach: { mode: 'power', low: 100, high: 400, hot: hot(r) }, plan: p && !p.done ? p : null, paused: r.paused, step });
+    return talkFacts({ live: { watts: r.watts, hr: Math.round(hr), rpm: 88 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: r.elapsed, avgWatts: null }, coach: { mode: 'power', low: 100, high: 400, hot: hot(r) }, plan: p && !p.done ? p : null, paused: r.paused });
   };
   const checks = features && new Checks({ storage, list: features, trace: (type, d) => { trace.push([type, d]); log.add(type, d); } }); // wired as talk-ui.ts does
   const talk = new Talk({ checks, director, facts, storage, getKey: () => 'k', now: () => t, ask: async (k, q) => { calls.push(q); return { text: 'SKIP', usage: {} }; }, trace: (type, d = {}) => { trace.push([type, d]); log.add(type, d); checks?.seen(`talk:${type}`, d, t); }, show: (...a) => shows.push(a), setTimer: (fn, ms) => timers.push([t + ms, fn]), clearTimer: () => {} });

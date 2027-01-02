@@ -24,8 +24,10 @@ export function samesOf(id) {
   return out;
 }
 /** Every picture of a lift that has to be drawn, solved on this body. */
-export async function momentsOf(id, body, { cards = null }: { cards?: any } = {}) {
-  const move = moveFor(id), lift = dialCup(onLegPiece((await loadLifts([id]))[id])), mine = WAYS[id] ?? {}, show = perform(lift, body, { brace: false }), out: Loose = {}, own = { gear: lift.gear ?? [], bench: lift.bench ?? null };
+/** One step: him, what he holds and lies on, and how far into the rep he is. empty: there is no picture of it. */
+export type Moment = { solved: ReturnType<ReturnType<typeof perform>['by']>, gear: Loose[], bench: Loose|null, k: number, stands?: string[], view?: string, empty?: boolean };
+export async function momentsOf(id, body, { cards = null }: { cards?: string[]|null } = {}) {
+  const move = moveFor(id), lift = dialCup(onLegPiece((await loadLifts([id]))[id])), mine = WAYS[id] ?? {}, show = perform(lift, body, { brace: false }), out: Record<string, Moment> = {}, own = { gear: lift.gear ?? [], bench: lift.bench ?? null };
   const solved = (m) => { const p = m.rest ? settleOn(body, m.rest)(m.pose).solved : (settleOn(body, [])(m.pose)).solved, s = capped(body.rig, p), done = m.hands ? m.hands(body.rig, s) : s; return { ...done, feet: { L: m.pose.legs.L.foot, R: m.pose.legs.R.foot } }; };
   const [start, far, back] = repCards(move);
   for (const card of cardsOf(move)) {

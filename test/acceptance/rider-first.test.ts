@@ -87,7 +87,7 @@ test('a step that waited a long time is said as it stands now; a choice as it wa
 });
 
 test('a class that never pauses holds cues back for a while, not all ride', async () => {
-  const r = wired(); for (let i = 0; i < CLASS_MS / 2000 + 2; i++) r.talk.words('everybody up now') || await r.wait(1900);
+  const r = wired(); for (let i = 0; i < CLASS_MS / 2000 + 2; i++) (r.talk.words('everybody up now') as undefined) || await r.wait(1900);
   r.talk.words('everybody up now'); assert.equal(r.talk.riderTalking(), false);
 });
 

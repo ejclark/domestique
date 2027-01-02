@@ -29,7 +29,7 @@ export const NOTE = `(() => {
   Object.defineProperty(document.getElementById('demo-fig'), 'filmed', { get: () => kept, set(v) { kept = v; all.push([performance.now(), v.id, v.t]); } });
 })()`;
 /** Page code: watch for this long. The page's own work, plus a stall every two seconds. @returns the pictures drawn: [ms, figure, its seconds], and where the watching began */
-const WATCH = (ms): {seen: number[][], from: number} => `new Promise((ok) => {
+const WATCH = (ms: number): string => `new Promise((ok) => {
   const from = window.films.length; const t0 = performance.now(); let next = 2000;
   const look = () => {
     const now = performance.now() - t0;

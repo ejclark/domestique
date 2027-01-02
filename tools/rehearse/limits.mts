@@ -61,7 +61,7 @@ async function oneSet({ left, more = 0 }) {
   await r.run(500);
   if (!$('ask').checkVisibility()) return;
   for (let n = 0; n < more; n++) document.querySelector('[data-adj="weight"][data-by="1"]').click();
-  $('rir-row').children[left].click();
+  ($('rir-row').children[left] as HTMLElement).click();
   await r.run(900);
 }
 

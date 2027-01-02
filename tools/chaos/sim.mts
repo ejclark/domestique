@@ -132,7 +132,7 @@ export class Sim { declare sleptAt: number; declare wake: number;
     }
   }
 
-  async run(): Promise<{seed: number|string, plan: Loose, faults: Loose[], broke: Loose[], minutes: number, sets: number, over: boolean}> {
+  async run(): Promise<{seed: number|string, plan: Loose, faults: Loose[], struck: number, broke: Loose[], odd: ReturnType<Watch['odd']>, minutes: number, sets: number, over: boolean}> {
     const { world, lifter } = this;
     const t0 = world.t;
     lifter.tab = await world.open();
