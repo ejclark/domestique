@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { chaos, known, words } from '../../tools/chaos/run.mts';
 import { PLANTS } from '../../tools/chaos/plants.mts';
 import { FAULTS, rollFaults, sayFault } from '../../tools/chaos/faults.mts';
@@ -20,11 +21,14 @@ const root = (file) => new URL(`../../src/${file}`, import.meta.url);
 test('the bugs we once had are caught when they are put back, and not seen without them', { timeout: 120000 }, async () => {
   const lost = Object.values(PLANTS).flatMap((p) => p.edits.filter((e) => !readFileSync(root(e.file), 'utf8').includes(e.from)).map((e) => `${p.name}: "${e.from}" is no longer in src/${e.file}`));
   assert.deepEqual(lost, [], `your change is most likely fine: an old bug is put back by swapping a piece of code, and that piece was reworded.\nPut its new words in tools/chaos/plants.mts:\n${lost.join('\n')}`);
-  await Promise.all(Object.values(PLANTS).map(async (p) => {
-    const [sick, well] = await Promise.all([p.name, null].map((plant) => chaos({ cases: [{ ...p.case, until: p.breaks }], plant, jobs: 1, shrinkEach: 0 })));
-    assert.ok(ids(sick).includes(p.breaks), `${p.name} went unseen. ${p.was}`);
-    assert.ok(!ids(well).includes(p.breaks), `${p.breaks} fires without the bug too`);
-  }));
+  const all = Object.values(PLANTS), play = (list: typeof all, plant: string|null) => chaos({ cases: list.map((p) => ({ ...p.case, until: p.breaks })), plant, jobs: 1, shrinkEach: 0 }).then(ids);
+  // the workouts without a bug go two to a worker, and there are never more workers than cores: all at once they ran out of time on a busy machine
+  const well: string[] = [], sick = new Map<string, string[]>(), jobs = [...[0, 1].map((n) => async () => { well.push(...await play(all.filter((_, i) => i % 2 === n), null)); }), ...all.map((p) => async () => { sick.set(p.name, await play([p], p.name)); })];
+  await Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism()) }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
+  for (const p of all) {
+    assert.ok(sick.get(p.name).includes(p.breaks), `${p.name} went unseen. ${p.was}`);
+    assert.ok(!well.includes(p.breaks), `${p.breaks} fires without the bug too`);
+  }
 });
 
 test('no rule is broken in a fixed set of workouts where things go wrong and two where nothing does', { timeout: 240000 }, async () => {

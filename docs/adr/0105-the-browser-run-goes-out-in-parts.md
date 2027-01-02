@@ -1,4 +1,4 @@
-# 0105 The gate goes out in parts, a machine each: the browser run in five, the tests in three
+# 0105 The gate goes out in parts, a machine each: the browser run in six, the tests in three
 
 - Status: accepted
 - Date: 2026-12-26
@@ -47,3 +47,9 @@ planned to end by 240 s on a usual evening and by 285 on a slow one, less than a
 In four, of 67 parts that night five took over 300 s of their 330, up to 323, with nothing wrong, and one was cut off. Looked at first: the same four
 machines, shared out by the seconds of that night. All four would be planned to end at 315, so no sharing makes the room. In five, on the same standard
 machine, each is planned to end at about 250 s, 80 under the limit. Two that draw the 3D lifter in software stand on two machines (`apart`, parts.mts).
+
+## Update, 2027-01-02: the browser run in six
+Looked at first: what a release waits for. In 22 releases of Jan 2 (middle 261 s, one in ten over 293) the browser parts ended last almost every time; with the tests taking no time at
+all the middle would be 260 s. Speeding up tests alone moves nothing. The seconds in times.json were two days old and up to 55 off. Shared out by the middle of some fifteen green runs, five
+parts would still end at 192 to 204 s of walking; six end at 160 to 176, and the longest walk there is takes 176, so a seventh would gain nothing until that one is cut in two. After it, `questions` and `faults` (189 s each)
+and the tests stand level with the walks: the next second has to come out of all four.

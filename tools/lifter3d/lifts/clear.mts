@@ -22,12 +22,15 @@ export const SIZES = {
 };
 /** One held by its end in both hands is a fixed one, as big as it is drawn. */
 const whole = ({ r = 0.082, size = 1 }) => [[r * size, 0.066 * size, 0.146 * size]];
+type Held = { at: number[], axis: number[] };
 /** How far a point is from a dumbbell lying at { at, axis }; under 0 it is inside. The handle between the hands counts for another dumbbell, not for his skin. */
-function off(p, { at, axis }, drums, handle = true) {
-  const v = sub(p, at), a = dot(v, axis), z = Math.abs(a), h = len(sub(v, mul(axis, a))); let near = handle ? Math.hypot(Math.max(h - 0.017, 0), Math.max(z - 0.21, 0)) || Math.max(h - 0.017, z - 0.21) : Infinity;
+function off(p, { at, axis }: Held, drums, handle = true) {
+  const x0 = p[0] - at[0], y0 = p[1] - at[1], z0 = p[2] - at[2], a = x0 * axis[0] + y0 * axis[1] + z0 * axis[2], z = Math.abs(a), h = Math.hypot(x0 - axis[0] * a, y0 - axis[1] * a, z0 - axis[2] * a); let near = handle ? Math.hypot(Math.max(h - 0.017, 0), Math.max(z - 0.21, 0)) || Math.max(h - 0.017, z - 0.21) : Infinity;
   for (const [r, from, to] of drums) { const x = h - r, y = Math.max(from - z, z - to); near = Math.min(near, x > 0 || y > 0 ? Math.hypot(Math.max(x, 0), Math.max(y, 0)) : Math.max(x, y)); }
   return near;
 }
+/** The closest any of these points of him comes to any of the dumbbells. */
+const nearest = (pts: number[][], bells: Held[], drums) => { let least = Infinity; for (const w of bells) for (const p of pts) least = Math.min(least, off(p, w, drums, false)); return least; };
 /** Points on both faces and the rim of every drum. */
 function shell({ at, axis }, drums) {
   const x = unit(Math.abs(axis[1]) < 0.9 ? cross(axis, [0, 1, 0]) : cross(axis, [1, 0, 0])), y = cross(axis, x), out = [];
@@ -44,6 +47,7 @@ export function closest(lift, { wrong = false, sizes = Object.keys(SIZES), steps
   const keep = (what, by, at, size) => { if (!out[what] || by < out[what].by) out[what] = { by, at, size }; };
   if (bells.length) for (let n = 0; n < steps; n++) {
     const m = show.at((show.total * n) / steps), W = bells.map((g) => { const w = whereIs(g, m.solved, m.k); return { at: w.at, axis: unit(w.axis) }; }), own = bells[0].at && !bells[0].lies ? whole(bells[0]) : null;
+    const his = Object.entries(skins).map(([name, skin]) => [name, skin.at(m.solved)] as const); // the same whatever size the dumbbells are
     for (const size of sizes) {
       const drums = own ?? SIZES[size], S = W.map((w) => shell(w, drums));
       if (W.length === 2) keep('the two dumbbells', Math.min(...[[0, 1], [1, 0]].flatMap(([a, b]) => S[a].map((p) => off(p, W[b], drums)))), m.k, size);
@@ -51,7 +55,7 @@ export function closest(lift, { wrong = false, sizes = Object.keys(SIZES), steps
         const v = sub(p, pad.from), a = dot(v, pad.along), h = dot(v, pad.up); // the pad as a box
         const d = [Math.max(-a, a - pad.long), Math.max(h, -h - BENCH.thick), Math.abs(p[2]) - BENCH.wide / 2], over = d.map((x) => Math.max(x, 0)); keep('a dumbbell and the bench', len(over) || Math.max(...d), m.k, size);
       }
-      for (const [name, skin] of Object.entries(skins)) { const pts = skin.at(m.solved); for (const w of W) for (const p of pts) keep(`a dumbbell and his ${name}`, off(p, w, drums, false), m.k, size); }
+      for (const [name, pts] of his) keep(`a dumbbell and his ${name}`, nearest(pts, W, drums), m.k, size);
     }
   }
   return out;

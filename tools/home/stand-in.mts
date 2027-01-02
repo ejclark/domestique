@@ -31,9 +31,13 @@ export function d1() {
   return { prepare, batch: (all) => Promise.all(all.map((s) => s.run())), db };
 }
 
+/** The made-up Google's pair of keys, made once a process: making one takes up to half a second, and a test that wants a stranger's makes its own. */
+let pair: ReturnType<typeof rsa> | undefined;
+const rsa = () => generateKeyPairSync('rsa', { modulusLength: 2048 });
+
 /** A made-up Google: its public keys, and cards for made-up people. */
 export function madeUpGoogle() {
-  const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const { publicKey, privateKey } = pair ??= rsa();
   const part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const card = (email, { key = privateKey, kid = 'k1', alg = 'RS256', ...claims } = {}) => {
     const said = `${part({ alg, kid })}.${part({ iss: 'https://accounts.google.com', aud: CLIENT, sub: `g-${email}`, email, email_verified: true, exp: Math.floor(Date.now() / 1000) + 600, ...claims })}`;
