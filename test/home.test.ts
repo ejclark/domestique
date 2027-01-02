@@ -16,6 +16,7 @@ import { rideCame } from '../src/home/arrive.ts';
 import { settleLift } from '../src/strength/settle.ts';
 import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.ts';
 import { leave, pageHtml, roundLine, TAP_MS } from '../src/home/page.ts';
+import { whereFor } from '../src/home/where.ts';
 import { takeCard } from '../src/home/signin.ts';
 import { loadBests } from '../src/summary.ts';
 import { home } from '../tools/home/stand-in.mts';
@@ -519,4 +520,13 @@ test('"Is all my data in there?" It says synced where all he sets goes; the lapt
   const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
   assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
   assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
+});
+
+test('"It offered me Google on my own copy, and Google said no." A copy on his own machine says where signing in works instead', () => {
+  for (const host of ['127.0.0.1:8000', 'localhost:8000', 'localhost']) {
+    const out = pageHtml({ where: whereFor(host, undefined), me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '' });
+    assert.match(out, /can’t sign in on this copy.*href="https:\/\/ejclark\.github\.io\/domestique\/devices\.html"/s, host);
+    assert.doesNotMatch(out, /dv-google/, host);
+  }
+  assert.match(pageHtml({ where: whereFor('ejclark.github.io', undefined), me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '' }), /dv-google/);
 });

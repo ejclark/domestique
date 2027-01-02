@@ -2,7 +2,7 @@
 /**
  * Does one command take a machine without Node from a clean clone to an app a person can use? Runs on GitHub's machine, Linux or a Mac:
  *   node tools/look/ask.mts run tools/look/fresh-machine.mts --out "{out}" [--machine mac]
- * A home folder of its own and only the system's own programs on the path; the clone is fetched, mise comes from its official npm package, and
+ * A home folder of its own and only the system's own programs on the path; the clone is fetched, mise is installed (Homebrew on a Mac, its official npm package on Linux), and
  * `mise run start` does the rest. Then a real Chrome does one real thing in Lifting (a set, still there after a refresh) and one in a demo ride.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -30,7 +30,8 @@ function step(name: string, script: string) {
 step('what it has', 'for x in node npm mise git curl; do echo "$x: $(command -v $x || echo none)"; done; uname -sm');
 step('1 clone', `git clone -q --filter=blob:none https://github.com/ejclark/domestique.git && cd domestique && git checkout -q ${sha}`);
 const arch = `${process.platform}-${process.arch}`;
-step('2 get mise', `mkdir -p ~/.local/mise && curl -fsSL https://registry.npmjs.org/@jdxcode/mise-${arch}/-/mise-${arch}-${MISE}.tgz | tar xz -C ~/.local/mise --strip-components=1`);
+// a Mac gets it as the README says; elsewhere it comes from its official npm package
+step('2 get mise', process.platform === 'darwin' ? 'mkdir -p ~/.local/mise/bin && /opt/homebrew/bin/brew install --quiet mise >&2 && ln -s /opt/homebrew/bin/mise ~/.local/mise/bin/mise && mise --version' : `mkdir -p ~/.local/mise && curl -fsSL https://registry.npmjs.org/@jdxcode/mise-${arch}/-/mise-${arch}-${MISE}.tgz | tar xz -C ~/.local/mise --strip-components=1`);
 
 const began = Date.now();
 const app = spawn('/bin/bash', ['-c', 'cd domestique && exec mise run start'], { env, cwd: home, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
@@ -101,8 +102,9 @@ await walk('sign-in', async (p, look) => {
   await p.go(SITE);
   await p.waitFor(`document.querySelector('[data-home] a')`, 'the way to sign in');
   await p.tap('[data-home] a');
-  await pause(6000); await look('1-after-the-press');
-  return 'see what it says';
+  await pause(4000); await look('1-after-the-press');
+  if (!(await p.evaluate(`/can’t sign in on this copy/.test(document.body.innerText) && !document.getElementById('dv-google')`))) throw new Error('it does not say where signing in works');
+  return 'it says that Google signs nobody in here, and where to';
 });
 
 await walk('own-ride', async (p, look) => {
