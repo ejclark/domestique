@@ -39,7 +39,8 @@ let up = false;
 while (!up && Date.now() - began < 120_000) { up = await fetch(SITE).then((r) => r.ok, () => false); await pause(100); }
 console.log(`3 mise run start, until the page answers: ${up ? `${((Date.now() - began) / 1000).toFixed(1)} s` : 'never'}`);
 
-const browser = await launch(findChrome()) as { ws: string, stop: () => Promise<void> };
+const MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const browser = await launch(process.platform === 'darwin' ? MAC : findChrome()) as { ws: string, stop: () => Promise<void> };
 const cdp = await Cdp.open(browser.ws) as Cdp;
 type Page = Awaited<ReturnType<Cdp['page']>>;
 let bad = !up;
