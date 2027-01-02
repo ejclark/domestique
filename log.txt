@@ -1,0 +1,34 @@
+what it has: 0.0 s
+  node: none
+npm: none
+mise: none
+git: /usr/bin/git
+curl: /usr/bin/curl
+Linux x86_64
+1 clone: 6.7 s
+2 get mise: 1.2 s
+  | mise by @jdx – installing 1 tool
+  | mise node@24.24.0 v24.24.0
+  | mise node@24.24.0 11.21.3
+  | mise ✓ node@24.24.0  2.3s  node-v24.24.0-linux-x64.tar.gz
+  | mise ████████████████ 1/1 · installed 1 tool in 2.3s
+  | [start] $ node tools/ts/serve.mts
+  | Domestique is at http://127.0.0.1:8000/
+Open it in Chrome, and leave this window open. Control and C stops it.
+3 mise run start, until the page answers: 2.8 s
+[lifting, 1-front-door] / Domestique Sign in By invite Pick an app, or see them work together It started with a bike coach. Now there are more. Bike coach Talks to you while you ride Ride New here? Try a 2-minute demo No bike needed. Turn your sound on. Lifting Dinner Today See an example day Build dev Night sky: ESO/S. Brunier, changed, CC BY 4.0. Dinner: jeffreyw, changed, CC BY 2.0
+[lifting, 2-first-screen] /strength.html Lifting Progress Body Gear Plan Tonight Day A Starter plan. Sign in › Tonight · Day A · about 49 min Start Day A Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Fri Day A Sat Rest Sun Rest Mon Day B Tue Rest Wed Day C Thu Rest 1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s after each pair 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each hand Split squat − 10 lb each 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 52.5 lb + 3 × 10 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb dumbbell One-arm row − 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 4
+[lifting, 3-started] /strength.html Mic blocked. Allow it for this page in Chrome. Back End workout Anything hurting, not just tired? Tap your answer No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle
+[lifting, 4-after-a-set] /strength.html Mic blocked. Allow it for this page in Chrome. Back End workout Arm swings, Slow squats, Band pull-aparts Two-minute warm-up first? Go Skip
+[lifting, 5-after-a-refresh] /strength.html Lifting Progress Body Gear Plan Tonight Day A Starter plan. Sign in › Tonight · Day A · about 49 min Start Day A Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Fri Day A Sat Rest Sun Rest Mon Day B Tue Rest Wed Day C Thu Rest 1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s after each pair 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each hand Split squat − 10 lb each 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 52.5 lb + 3 × 10 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb dumbbell One-arm row − 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 4
+FAIL lifting: sets written down: 0, after a refresh 0; pressed No
+[lifting, failed] /strength.html Lifting Progress Body Gear Plan Tonight Day A Starter plan. Sign in › Tonight · Day A · about 49 min Start Day A Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Fri Day A Sat Rest Sun Rest Mon Day B Tue Rest Wed Day C Thu Rest 1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s after each pair 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each hand Split squat − 10 lb each 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 52.5 lb + 3 × 10 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb dumbbell One-arm row − 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 4
+  lifting, not right: 404 http://127.0.0.1:8000/favicon.ico
+[ride, 1-riding] /ride.html DIAL Practice ride. The big number is how hard you push. The bright arc is where to be. Warm-up · time left 0:08 Z1 Z2 Z3 Z4 Z5 Z6 Z7 112 150 130 On target · Z2 NEXT · IN 0:08 Interval 1 35 s at 212–240 W 102 bpm 84 rpm 0:12 SIM Pause Pause to finish
+[ride, 2-riding-on] /ride.html DIAL Practice ride. The big number is how hard you push. The bright arc is where to be. Interval 1 of 3 · time left 0:31 Z1 Z2 Z3 Z4 Z5 Z6 Z7 212 240 223 On target · Z5 NEXT · IN 0:31 Rest 30 s under 110 W 122 bpm 97 rpm 0:24 SIM Pause Pause to finish
+PASS ride: the demo ride runs and its numbers move
+[sign-in, 1-after-the-press] /devices.html?from=index.html All apps You’re not signed in Nothing is being copied. This device has 0 rides and 0 lifts. Sign in to copy them online Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device. Sign in with Google Copied: finished rides (time, power, heart rate, cadence, speed) and finished lifts, with your email so it knows you. Copied too: your lifting plan, days, weights and equipment, and your FTP, heart rate limits and body weight. Passed on while it lasts: a workout you have open, so your other screens can show it. It is taken off when it ends. What hurts, how you
+PASS sign-in: see what it says
+  sign-in, not right: 403 https://accounts.google.com/gsi/button?theme=outline&size=large&text=signin_with&width=190&is_fedcm_supported=true&ux_mode=popup&fedcm_button=false&client_id=732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com&iframe_id=gsi_265477_443796&cas=1dv7ZjtMoTJYHPMy%2Ftp8zWPp0TUEMjdtqAghXdmO5bU
+[own-ride, 1-set-up] /ride.html No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone. Bike coach Menu PREFLIGHT No sensors? See a demo Coach's voice Optional, add a key Heart rate strap Unavailable Needs Chrome on Android. The demo works on any phone Power pedals Unavailable FTP 200 W and max heart rate 190 are guesses Set them WORKOUT Change Steady Any length one steady effort Hold 133–151 bpm Tap to change what you hold START WITHOUT SENSORS clock and voice cues only, not saved No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.
+PASS own-ride: see what it says
