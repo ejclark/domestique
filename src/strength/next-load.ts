@@ -114,14 +114,20 @@ export function putOn(session, ex, lb, kit, { tap = false }: { tap?: boolean } =
     .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })); // limits.ts cameFrom
 }
 
-/** The workout is laid out anew before its first set ("What do you usually lift?" is answered): a weight they said meanwhile stays, and what was heard beside it. @param answered a lift they just named in the answer itself goes by that */
-export function keepTheirs(session, was: {ex: string, kind: string, weight: number, told?: boolean, stays?: boolean, doubt?: boolean}[], answered: Record<string, number>, kit) {
-  for (const s of new Map(was.filter((x) => x.kind === 'work' && x.told && !(x.ex in answered)).map((x) => [x.ex, x] as const)).values()) {
+/** What a weight was put on the steps with, by hand or by word, and what was heard beside it (session.ts stays, doubt). */
+type Theirs = {ex: string, kind: string, weight: number, told?: boolean, stays?: boolean, doubt?: boolean};
+/** The workout is laid out anew before its first set ("What do you usually lift?" is answered): a weight they said meanwhile stays, with what was heard beside it. On a day something hurts a heavier one doesn't. */
+export function keepTheirs(session, was: Theirs[], kit) {
+  for (const s of new Map(was.filter((x) => x.kind === 'work' && x.told).map((x) => [x.ex, x] as const)).values()) {
+    const now = session.steps.find((x) => x.ex === s.ex && x.kind === 'work');
+    if (!now || (session.sore && s.weight > now.weight)) continue;
     putOn(session, s.ex, s.weight, kit);
     if (s.stays) session.stays(s.ex);
     if (s.doubt) session.doubt(s.ex);
   }
 }
+/** They name what they usually lift, by word or by pick: the newest counts, so a weight said for it before that is over. One said after it is theirs again. */
+export const nameAgain = (session, lifts: string[]) => { session.steps = session.steps.map((s) => (lifts.includes(s.ex) ? { ...s, told: false } : s)); };
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */
 function aimAt(row, step, weight, kit = null) {

@@ -1,6 +1,6 @@
 /** The page with a made-up mic and voice, and a clock of its own: talk to it, and read what it says. Import it before main.ts. Made-up numbers. */
 import { mock } from 'node:test';
-import { byId, storage } from './page-dom.ts';
+import { byId, readyWhenTaught, storage } from './page-dom.ts';
 import { KEY } from '../../src/strength/store.ts';
 
 export const said: string[] = [];
@@ -46,3 +46,9 @@ export async function toTheEnd() {
 }
 /** The bench as it is saved: its weight, and how that came about. */
 export const bench = () => { const { weight, last } = JSON.parse(storage.get(KEY)).lifts['db-bench']; return [weight, last]; };
+/** Start, by voice, to the question what they usually lift. */
+export async function toUsual() {
+  $('start').click(); await advance(1000);
+  readyWhenTaught(mock); await advance(12000);
+  await say('nothing hurts'); await advance(12000);
+}

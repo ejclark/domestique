@@ -30,7 +30,7 @@ export const maybeHurt = (text: string): boolean => { const t = told(text); retu
  * Words that say nothing of a body, each alone and together (but see SLY): what an order for a weight, a set and the talk around it are made of. A word that isn't
  * here, and the line says something more. Kept out on purpose: good, right, out, off, went, feel, not, cant, why, does, should, hit, cut, and every other word for a thing that can happen to a body.
  */
-const SAFE = new Set(`a about actually add after afternoon again ahead alexa all already alright am and another app are asked at away baby bars be because before begin bench between bit books
+const SAFE = new Set(`a about actually add after afternoon again ahead alexa all already alright am and another anyway app are asked at away baby bars be because before begin bench between bit books
 both break breakfast breaks brother bud but bye call calling camera can carry cause change checked cheers clean clock cmon coach coffee come complete completed continue
 cool could couldve count counted crushers curl curls dad daughter day days deadlift deadlifts decrease dial did didnt dinner do dog done down drink drop dumbbell
 dumbbells each early easy eight eighteen eighty eleven end enough evening every exercise exercises faster fifteen fifties fifty finish finished fire first five fives
