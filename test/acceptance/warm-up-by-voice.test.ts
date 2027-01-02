@@ -147,3 +147,63 @@ test('Q: It asks how many I got, and I tell it. Does my own count still win?', a
   await g.wait(8);
   assert.deepEqual([g.session.log.at(-1).reps, g.session.next.weight], [18, 30]);
 });
+
+test('Q: I am dizzy, or something hurts, and I could have done more. Does anything get heavier? Never', async () => {
+  for (const lines of [['I got dizzy I could have done six more'], ['there was a twinge in my back I could have done six more'], ['my elbow is bugging me I could have done six more'], ['my back hurts', 'that was quick I could have done six more']]) {
+    const g = await rested();
+    for (const l of lines) { await g.say(l); await g.wait(8); }
+    assert.equal(g.session.next.weight, 25, lines.join(' / '));
+    assert.equal(g.session.log.at(-1).more, undefined, lines.join(' / '));
+  }
+  const g = await before();
+  await g.say('my shoulder hurts'); await g.wait(8);
+  await g.say('warm up with 17.5 pounds'); await g.wait(8);
+  assert.equal(loads(g)[0], 10);
+});
+
+test('Q: I say my count and what was left in one go. Are both kept?', async () => {
+  for (const [line, reps, rir] of [['I got 8 reps but I could have done two more', 8, 2], ['10 reps but I could have done two more', 10, 2], ['did 9 reps could have done three more', 9, 3]] as const) {
+    const g = await rested();
+    await g.say(line); await g.wait(8);
+    assert.deepEqual([g.session.log.at(-1).reps, g.session.log.at(-1).rir], [reps, rir], line);
+  }
+  const g = await rested();
+  await g.say('I only got 10 I could have done at least six more'); await g.wait(8);
+  assert.equal(g.session.log.at(-1).more, undefined);
+});
+
+test('somebody else, another day, a question: no weight goes up', async () => {
+  for (const line of ['my buddy could have done six more', 'my wife thinks I could have done six more', 'do you think I could have done six more', 'I wonder whether I could have done six more', 'on Monday I could have done six more', 'with less weight I could have done six more', 'honestly I could have done 11']) {
+    const g = await rested();
+    await g.say(line); await g.wait(8);
+    assert.deepEqual([g.session.next.weight, g.session.log.at(-1).reps], [25, 12], line);
+  }
+});
+
+test('Q: However I say it, does a weight for the warm-up ever land on my sets?', async () => {
+  for (const line of ['I would like to warm up with 12.5 pounds', 'I want 12.5 pounds for the warm up', 'let me use 12.5 pounds for the warm up', 'my warm up should be 12.5 pounds', 'drop the warm up to 12.5 pounds', 'I want a 12.5 pound warm up', 'I need 12.5 pounds to warm up', 'start the warm up with 12.5 pounds', 'change the second warm up to 17.5 pounds', 'start with 15 next time', '10 pounds on the warm up']) {
+    const g = await before();
+    await g.say(line); await g.wait(8);
+    if (line === 'start with 15 next time') assert.deepEqual(loads(g).slice(0, 2), [7.5, 10], line);
+    else assert.deepEqual(loads(g), line.includes('second') ? [10, 17.5, 20, 20] : line.startsWith('10') ? [10, 15, 20, 20] : [12.5, 15, 20, 20], line);
+  }
+});
+
+test('Q: I put my warm-up right, with the pounds said. Do my sets stay?', async () => {
+  for (const line of ['no 12.5 pounds', 'I mean 12.5 pounds', 'sorry I mean 12.5 pounds']) {
+    const g = await before();
+    await g.say('warm up with 15 pounds'); await g.wait(6);
+    await g.say(line); await g.wait(8);
+    assert.deepEqual(loads(g), [12.5, 15, 20, 20], line);
+  }
+});
+
+test('Q: My warm-ups are done, and a later lift has one of its own. Is that one left alone?', async () => {
+  const g = gym({ key: null, warmup: true, workout: { name: 'W', items: [DAY.items[0], { ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20, warm: 8 }] } });
+  await g.wait(20);
+  for (let k = 0; k < 2; k += 1) { await g.say('ready'); await g.wait(40); await g.say('done'); await g.wait(12); }
+  const from = g.now(), was = g.session.steps.map((s) => s.weight);
+  await g.say('warm up with 5 pounds'); await g.wait(8);
+  assert.deepEqual(g.session.steps.map((s) => s.weight), was);
+  assert.match(g.since(from).join(' '), /The warm-up is done\. Your sets stay at 20/);
+});
