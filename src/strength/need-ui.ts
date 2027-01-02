@@ -8,7 +8,7 @@ const LOADS = { dials: 'one', fixed: 'one', bar: 'ez', band: 'band' };
 const SAID = { dials: 'Adjustable dumbbells', fixed: 'Fixed dumbbells' };
 
 /** What stands beside the picture: the weights, or the word that tells one piece from another. */
-const shown = (p: Piece): string[] => (p.weights.length ? p.weights.map(String) : p.id === 'band' ? [p.name.replace(/ bands?$/, '')] : p.id === 'other' ? [p.name] : []);
+const shown = (p: Piece): string[] => [...(p.id === 'band' ? [p.name.replace(/ bands?$/, '')] : p.id === 'other' ? [p.name] : []), ...p.weights.map(String)];
 
 /** One piece. */
 function piece(p: Piece, kit: Kit) {

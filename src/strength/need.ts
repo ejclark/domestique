@@ -6,7 +6,7 @@ import { BANDS, type DEFAULT_KIT, EXERCISES, isFixed } from './library.ts';
 
 export type Piece = {id: 'bench'|'dials'|'fixed'|'bar'|'band'|'other', name: string, weights: number[]};
 export type Kit = Partial<typeof DEFAULT_KIT>;
-type Step = {ex: string, kind: string, load: string, weight: number};
+type Step = {ex: string, load: string, weight: number};
 
 /** What is set up before the first set, by the name on it. */
 const STANDS = { bench: 'Bench', pullupbar: 'Pull-up bar', preacher: 'Preacher pad', legext: 'Leg attachment', legcurl: 'Leg attachment', anchor: 'Door anchor' };
@@ -15,6 +15,7 @@ const STANDS = { bench: 'Bench', pullupbar: 'Pull-up bar', preacher: 'Preacher p
 function inHand(s: Step, kit: Kit): [Piece['id'], string]|null {
   if (s.load === 'band') return ['band', word(BANDS[s.weight] ?? 'band')];
   if (s.load === 'ez') return ['bar', 'EZ bar'];
+  if (s.load === 'plates') return ['other', 'Leg attachment']; // the plates on its pegs, in all
   if (!['each', 'one'].includes(s.load) || !s.weight) return null;
   return isFixed(kit, s.weight) ? ['fixed', 'Fixed'] : ['dials', 'Dials'];
 }

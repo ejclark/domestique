@@ -32,7 +32,7 @@ test('Q: A band caught me off guard halfway. Does every day with a band say so u
 test('Q: Does it leave anything out? Every weight and every piece of every day is on it', () => {
   for (const { days } of Object.values(SPLITS)) for (const id of days) {
     const steps = stepsOf(id), list = needs(steps, DEFAULT_KIT), weights = new Set(list.flatMap((p) => p.weights));
-    for (const s of steps) if (['each', 'one', 'ez'].includes(s.load) && s.weight) assert.ok(weights.has(s.weight), `${id}: ${s.ex} ${s.weight}`);
+    for (const s of steps) if (['each', 'one', 'ez', 'plates'].includes(s.load) && s.weight) assert.ok(weights.has(s.weight), `${id}: ${s.ex} ${s.weight}`);
     for (const s of steps) if (EXERCISES[s.ex].kit.includes('bench')) assert.equal(list[0].id, 'bench', id);
   }
 });
