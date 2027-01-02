@@ -50,7 +50,7 @@ export function putDown(ex, sec): {way: number, down: number, t: number, svg: st
   const s = Math.max(0, sec) / STEP_S;
   const i = Math.min(n, Math.floor(s));
   const way = Math.max(0, n - i - (i < n ? ease(s - i) : 0));
-  return { way, down: n - way, t: sec, svg: waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }) };
+  return { way, down: n - way, t: sec, get svg() { return waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }); } }; // drawn only for who asks: the 3D lifter asks for the rest 60 times a second
 }
 
 /** The presses the 3D lifter sits up from, and the seconds he takes (../lifter3d/way-in/lie-back.ts DOWN). */
