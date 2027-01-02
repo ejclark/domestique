@@ -1,0 +1,526 @@
+{
+ "own": [
+  [
+   "(idle) :0",
+   1280.5
+  ],
+  [
+   "(program) :0",
+   1196.8
+  ],
+  [
+   "paint src/lifter3d/muscles.js:291",
+   1018.6
+  ],
+  [
+   "toSvg src/strength/card.js:274",
+   433.4
+  ],
+  [
+   "getBoundingClientRect :0",
+   221.9
+  ],
+  [
+   "smooth src/strength/anatomy.js:15",
+   183
+  ],
+  [
+   "solve src/lifter3d/rig.js:96",
+   145.6
+  ],
+  [
+   "waySvg src/strength/getin.js:282",
+   116.3
+  ],
+  [
+   "(garbage collector) :0",
+   105.2
+  ],
+  [
+   "au src/lifter3d/vendor/three.js:4371",
+   101.8
+  ],
+  [
+   "updateMatrixWorld src/lifter3d/vendor/three.js:2",
+   93.8
+  ],
+  [
+   "slerp src/lifter3d/maths.js:29",
+   78.8
+  ],
+  [
+   "bindVertexArray :0",
+   67.3
+  ],
+  [
+   "r src/lifter3d/vendor/three.js:4371",
+   61.3
+  ],
+  [
+   "texSubImage2D :0",
+   54.3
+  ],
+  [
+   "o src/lifter3d/vendor/three.js:4038",
+   51.8
+  ],
+  [
+   "hang src/lifter3d/rig.js:100",
+   45.3
+  ],
+  [
+   "pose src/lifter3d/lifter.js:198",
+   45.3
+  ],
+  [
+   "multiplyMatrices src/lifter3d/vendor/three.js:2",
+   42
+  ],
+  [
+   "samePose src/strength/getin.js:47",
+   40.7
+  ],
+  [
+   "clockAt src/strength/words.js:185",
+   39.7
+  ],
+  [
+   "renderBufferDirect src/lifter3d/vendor/three.js:4371",
+   38.4
+  ],
+  [
+   "headParts src/strength/anatomy.js:118",
+   38.1
+  ],
+  [
+   "setValue src/lifter3d/vendor/three.js:4269",
+   35.8
+  ],
+  [
+   "oo src/lifter3d/vendor/three.js:4371",
+   31.5
+  ],
+  [
+   "add src/strength/figure.js:79",
+   27.6
+  ],
+  [
+   "uniformMatrix4fv :0",
+   26.7
+  ],
+  [
+   "upload src/lifter3d/vendor/three.js:4269",
+   26.1
+  ],
+  [
+   "brush src/strength/ink-brush.js:10",
+   25.1
+  ],
+  [
+   "paceOf src/strength/count.js:61",
+   23.5
+  ],
+  [
+   "put src/lifter3d/rig.js:98",
+   23.3
+  ],
+  [
+   "paint src/strength/in3d.js:177",
+   22.4
+  ],
+  [
+   "draw src/lifter3d/stage.js:97",
+   22.3
+  ],
+  [
+   "requestAnimationFrame :0",
+   22.1
+  ],
+  [
+   "ou src/lifter3d/vendor/three.js:4371",
+   20.9
+  ],
+  [
+   "d src/lifter3d/vendor/three.js:4038",
+   20.9
+  ],
+  [
+   "Vi src/lifter3d/vendor/three.js:4269",
+   20.5
+  ],
+  [
+   "_ src/lifter3d/vendor/three.js:4320",
+   20.1
+  ],
+  [
+   "compose src/lifter3d/vendor/three.js:2",
+   19.9
+  ],
+  [
+   "bt src/lifter3d/vendor/three.js:4347",
+   19.2
+  ]
+ ],
+ "whole": [
+  [
+   "(root) :0",
+   6920.9
+  ],
+  [
+   "frame src/strength/technique-ui.js:165",
+   4160.5
+  ],
+  [
+   "paint src/strength/in3d.js:177",
+   3037.4
+  ],
+  [
+   "draw src/lifter3d/live.js:242",
+   2773
+  ],
+  [
+   "show src/lifter3d/live.js:192",
+   2753.8
+  ],
+  [
+   "draw src/lifter3d/stage.js:97",
+   2309.7
+  ],
+  [
+   "(idle) :0",
+   1280.5
+  ],
+  [
+   "(program) :0",
+   1196.8
+  ],
+  [
+   "pose src/lifter3d/lifter.js:198",
+   1122.7
+  ],
+  [
+   "render src/lifter3d/vendor/three.js:4371",
+   1096.7
+  ],
+  [
+   "(no name) src/strength/main.js:1590",
+   1084.1
+  ],
+  [
+   "putDown src/strength/put-down.js:47",
+   1077.4
+  ],
+  [
+   "waySvg src/strength/getin.js:282",
+   1030.7
+  ],
+  [
+   "paint src/lifter3d/muscles.js:291",
+   1018.6
+  ],
+  [
+   "renderBufferDirect src/lifter3d/vendor/three.js:4371",
+   794
+  ],
+  [
+   "Hl src/lifter3d/vendor/three.js:4371",
+   605.5
+  ],
+  [
+   "ks src/lifter3d/vendor/three.js:4371",
+   601.9
+  ],
+  [
+   "Xl src/lifter3d/vendor/three.js:4371",
+   597.3
+  ],
+  [
+   "au src/lifter3d/vendor/three.js:4371",
+   554.9
+  ],
+  [
+   "wayScene src/strength/getin.js:234",
+   480.9
+  ],
+  [
+   "toSvg src/strength/card.js:274",
+   433.6
+  ],
+  [
+   "down src/lifter3d/way-in/lie-back.js:151",
+   420.1
+  ],
+  [
+   "at src/lifter3d/way-in/lie-back.js:149",
+   417.9
+  ],
+  [
+   "moment src/lifter3d/way-in/lie-back.js:138",
+   416.8
+  ],
+  [
+   "body src/strength/figure.js:254",
+   381.6
+  ],
+  [
+   "side src/strength/figure-ink.js:82",
+   380.4
+  ],
+  [
+   "solve src/lifter3d/rig.js:96",
+   379.8
+  ],
+  [
+   "render src/lifter3d/vendor/three.js:4347",
+   264.1
+  ],
+  [
+   "held src/lifter3d/way-in/lie-back.js:99",
+   250.8
+  ],
+  [
+   "headband src/strength/ink-cloth.js:18",
+   239.9
+  ],
+  [
+   "T src/lifter3d/vendor/three.js:4347",
+   237.1
+  ],
+  [
+   "headParts src/strength/anatomy.js:118",
+   224
+  ],
+  [
+   "getBoundingClientRect :0",
+   221.9
+  ],
+  [
+   "tail src/strength/ink-cloth.js:23",
+   203.7
+  ],
+  [
+   "smooth src/strength/anatomy.js:15",
+   183
+  ],
+  [
+   "upload src/lifter3d/vendor/three.js:4269",
+   180.8
+  ],
+  [
+   "loop src/strength/main.js:1301",
+   175.8
+  ],
+  [
+   "o src/lifter3d/vendor/three.js:4038",
+   158.9
+  ],
+  [
+   "setValue src/lifter3d/vendor/three.js:4269",
+   138.2
+  ],
+  [
+   "draw src/strength/main.js:1852",
+   117.5
+  ],
+  [
+   "set src/lifter3d/way-in/lie-back.js:125",
+   114.4
+  ],
+  [
+   "updateMatrixWorld src/lifter3d/vendor/three.js:2",
+   110.3
+  ],
+  [
+   "(garbage collector) :0",
+   105.2
+  ],
+  [
+   "gt src/lifter3d/vendor/three.js:4347",
+   90.7
+  ],
+  [
+   "oo src/lifter3d/vendor/three.js:4371",
+   85.8
+  ],
+  [
+   "Wm src/lifter3d/vendor/three.js:4269",
+   85.1
+  ],
+  [
+   "st src/lifter3d/vendor/three.js:4347",
+   79.9
+  ],
+  [
+   "slerp src/lifter3d/maths.js:29",
+   78.8
+  ],
+  [
+   "s src/lifter3d/vendor/three.js:4371",
+   75.5
+  ],
+  [
+   "wayFrame src/strength/getin.js:269",
+   74.2
+  ],
+  [
+   "wayIn src/strength/getin.js:54",
+   70
+  ],
+  [
+   "bindVertexArray :0",
+   67.3
+  ],
+  [
+   "r src/lifter3d/vendor/three.js:4371",
+   65.1
+  ],
+  [
+   "texSubImage2D :0",
+   54.3
+  ],
+  [
+   "lt src/lifter3d/vendor/three.js:4347",
+   54.3
+  ],
+  [
+   "a src/lifter3d/vendor/three.js:4223",
+   53.8
+  ],
+  [
+   "legInk src/strength/figure-ink.js:45",
+   52.9
+  ],
+  [
+   "Hi src/lifter3d/vendor/three.js:4371",
+   49.1
+  ],
+  [
+   "(no name) src/strength/getin.js:62",
+   46.6
+  ],
+  [
+   "armInk src/strength/figure-ink.js:37",
+   46.6
+  ],
+  [
+   "Um src/lifter3d/vendor/three.js:4269",
+   45.4
+  ],
+  [
+   "hang src/lifter3d/rig.js:100",
+   45.3
+  ],
+  [
+   "drawClockRow src/strength/main.js:1697",
+   42.1
+  ],
+  [
+   "multiplyMatrices src/lifter3d/vendor/three.js:2",
+   42
+  ],
+  [
+   "samePose src/strength/getin.js:47",
+   40.7
+  ],
+  [
+   "clockAt src/strength/words.js:185",
+   39.7
+  ],
+  [
+   "bt src/lifter3d/vendor/three.js:4347",
+   36.5
+  ],
+  [
+   "c src/lifter3d/vendor/three.js:4038",
+   35.7
+  ],
+  [
+   "brush src/strength/ink-brush.js:10",
+   34.9
+  ],
+  [
+   "torso src/strength/figure-ink.js:63",
+   34.8
+  ],
+  [
+   "legParts src/strength/anatomy.js:58",
+   32.9
+  ],
+  [
+   "paceOf src/strength/count.js:61",
+   28.4
+  ],
+  [
+   "effort src/lifter3d/effort.js:55",
+   28.3
+  ],
+  [
+   "add src/strength/figure.js:79",
+   27.6
+  ],
+  [
+   "uniformMatrix4fv :0",
+   26.7
+  ],
+  [
+   "armParts src/strength/anatomy.js:87",
+   26.3
+  ],
+  [
+   "Vi src/lifter3d/vendor/three.js:4269",
+   26
+  ],
+  [
+   "limb src/strength/anatomy.js:42",
+   25.8
+  ],
+  [
+   "paceTick src/strength/main.js:830",
+   25.2
+  ],
+  [
+   "raf src/strength/technique-ui.js:34",
+   24.5
+  ],
+  [
+   "(no name) src/strength/getin.js:276",
+   24.4
+  ],
+  [
+   "align src/lifter3d/maths.js:53",
+   24.3
+  ],
+  [
+   "upright src/lifter3d/dial-bell.js:49",
+   24.1
+  ],
+  [
+   "put src/lifter3d/rig.js:98",
+   23.3
+  ],
+  [
+   "thingAt src/strength/getin.js:213",
+   23.2
+  ],
+  [
+   "(no name) src/strength/pace.js:43",
+   23.2
+  ],
+  [
+   "reach src/lifter3d/rig.js:77",
+   22.4
+  ],
+  [
+   "(no name) src/lifter3d/effort.js:58",
+   22.4
+  ],
+  [
+   "requestAnimationFrame :0",
+   22.1
+  ],
+  [
+   "Pm src/lifter3d/vendor/three.js:4269",
+   21.5
+  ]
+ ]
+}
