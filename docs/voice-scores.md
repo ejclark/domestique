@@ -6,7 +6,7 @@ seed 7, full-length plans, FTP 200 W, max HR 190. One row per plan and
 mode, pooled over the seven riders. Reproduce a row with
 
 ```sh
-node tools/replay/run.mjs --all --md --plan vo2 --mode hr
+node tools/replay/run.mts --all --md --plan vo2 --mode hr
 ```
 
 Columns: **nudges** spoken; **worked** = share of nudges after which the

@@ -12,7 +12,7 @@ gauges. The clock above the same gauge kept the fault for a week, and a test of 
 
 ## Decision
 - **A lesson is a file in `test/lessons/`** with three things: `look(code)`, which finds the fault; `caught`, the fault as he saw it; `fine`,
-  work it must let pass. `test/lessons.test.js` runs all of them in the check every release already waits for.
+  work it must let pass. `test/lessons.test.ts` runs all of them in the check every release already waits for.
 - **It proves itself both ways or it fails.** A lesson that misses his own catch, or calls right work wrong, can't land.
 - **The runner picks the files, never the lesson:** all pages, sheets and scripts. So a new lesson fails old work in the same change that
   brings it, and that change can't land until every place is mended. That is the bar going up.

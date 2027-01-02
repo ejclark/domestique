@@ -46,7 +46,7 @@ body:has(#live > .st-steps-3:is([data-tone="wrong"], [data-tone="right"], [data-
 }
 .st-lift #live[data-screen="checkin"] > #rest-ctl { display: none; } /* the last set is done: no rest to change */
 
-/* Practice the position (strength.html#position-split-squat, src/strength/position-ui.js): one screen, read from the floor two meters away. The lifter has most
+/* Practice the position (strength.html#position-split-squat, src/strength/position-ui.ts): one screen, read from the floor two meters away. The lifter has most
    of it; beside him, or under him on an upright phone, one big line, a smaller one, and the buttons. In the lifting page's own fixed frame (strength-wide.css). */
 .st-pos { position: fixed; inset: 0; z-index: 6; box-sizing: border-box; background: var(--bg); overflow: hidden; }
 .st-pos:not([hidden]) { display: grid; grid-template: "bar" auto "fig" minmax(0, 1fr) "words" auto "ctl" auto / minmax(0, 1fr); gap: 8px; padding: max(10px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }

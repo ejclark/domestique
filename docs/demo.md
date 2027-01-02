@@ -2,7 +2,7 @@
 
 A 2-minute guided ride for someone holding the phone for the first time.
 No sensors, any phone (iPhone Safari included). It runs the real coach,
-voice and after-ride summary on a scripted rider (src/show.js), and saves
+voice and after-ride summary on a scripted rider (src/show.ts), and saves
 nothing to history.
 
 ## Run it in 3 steps
@@ -18,7 +18,7 @@ nothing to history.
      itself on the real after-ride summary.
 
 The show coaches by power and puts the rider's own coaching mode back
-afterwards. Its heart rate rides on the phone's own numbers (src/heart-model.js:
+afterwards. Its heart rate rides on the phone's own numbers (src/heart-model.ts:
 threshold heart rate at FTP, about 25 s behind power, never past max), so it
 tops out just past threshold at the end of the second interval and never
 shows a near-max line.

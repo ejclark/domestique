@@ -1,6 +1,6 @@
 /* A set and a rest on a phone held upright, with the gym buddy on: the buttons stand beside the microphone, in the strip that is there anyway. They come and go with
-   it (hands-free.js), and nothing above them makes room: the lifter, the numbers and the line of words keep their places and their sizes whatever the microphone says.
-   Turning the microphone on or off once moved half the screen. Measured by tools/e2e/lift-mic.mjs. */
+   it (hands-free.ts), and nothing above them makes room: the lifter, the numbers and the line of words keep their places and their sizes whatever the microphone says.
+   Turning the microphone on or off once moved half the screen. Measured by tools/e2e/lift-mic.mts. */
 @media (orientation: portrait) and (max-width: 599px) {
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]):not([hidden]) { position: relative; overflow: visible; }
   .st-lift main:has(> .st-buddy:not([hidden]) ~ #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { overflow: clip; }
@@ -26,7 +26,7 @@
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-buttons="true"]:not([data-fix="true"]):has(> .st-ask:not([hidden])) :is(.st-foot, .st-steps-3) { visibility: hidden; }
 
   /* What is wrong with the microphone: in a set beside the number, where nothing else stands; in a rest on the line under the lift's name, in place of what was (lift-phone-rest.css).
-     Long enough to read, once a workout, and then the microphone's own color says it (troubleTold, buddy-ui.js) */
+     Long enough to read, once a workout, and then the microphone's own color says it (troubleTold, buddy-ui.ts) */
   .st-lift main:has(> .st-buddy[data-state="trouble"]):has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) { position: relative; }
   .st-lift main:has(> #live:is([data-screen="set"], [data-screen="rest"]):not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { position: absolute; z-index: 2; }
   .st-lift main:has(> #live[data-screen="set"]:not([hidden])) > .st-buddy[data-state="trouble"] > .st-buddy-text { top: 124px; right: 16px; width: 168px; text-align: right; }

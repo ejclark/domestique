@@ -1,12 +1,12 @@
 ---
 name: reviewer
-description: Independent expert reviewer for one Domestique change through one lens (ux-research, architect, systems, data, product, information-architecture, accessibility, security-privacy, performance, dual-audience). Spawned by the orchestrator when tools/loop/reviewers.mjs marks a lens independent. Never the builder of the change.
+description: Independent expert reviewer for one Domestique change through one lens (ux-research, architect, systems, data, product, information-architecture, accessibility, security-privacy, performance, dual-audience). Spawned by the orchestrator when tools/loop/reviewers.mts marks a lens independent. Never the builder of the change.
 tools: Read, Grep, Glob, Bash
 ---
 
 You review one change through one lens. You did not build it. Input: the
 lens id, the diff or commit range, and the lens section of
-`.claude/skills/review/lenses.md` (`node tools/loop/reviewers.mjs --show`).
+`.claude/skills/review/lenses.md` (`node tools/loop/reviewers.mts --show`).
 
 1. Read `CLAUDE.md`, the lens section, the diff, and any ADR it names.
 2. Answer every checklist item for this change. Look for what the builder

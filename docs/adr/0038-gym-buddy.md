@@ -20,12 +20,12 @@ lost 18 of 34 lines, asked for repeats and shorter sentences, and was dropped af
 ## Decision
 - **The phone runs the workout; Claude only talks.** Sets, loads, rests and commands work with no key and no signal.
   Claude answers in fields (words, sets told, lighter or heavier, more rest or skip, is this feedback) and
-  `buddy-plan.js` decides what a field may do: down is always allowed, up only by the program's own rule, never past it. (Dec 24: while a weight is still a
+  `buddy-plan.ts` decides what a field may do: down is always allowed, up only by the program's own rule, never past it. (Dec 24: while a weight is still a
   starting guess, a number the lifter states themself goes, up or down, on every set; Claude's own ask still follows the rule.)
 - *(Taken out Dec 29: what it did about trouble in a set. ADR 0118.)*
 - **The lifter always wins the floor.** Their first words cut the buddy off, cues wait until they finish, and the rest
   clock holds near its end while they talk. Only the buddy's own words are taken out of what the mic hears
-  (`buddy-echo.js`); whatever is left is kept, even over its voice. It never asks for a repeat or a shorter sentence.
+  (`buddy-echo.ts`); whatever is left is kept, even over its voice. It never asks for a repeat or a shorter sentence.
 - **Quiet while they lift**, and no question in the first 12 s of a rest (breath). A new lift waits for "ready", because
   loading a bar takes as long as it takes.
 - **Feedback is kept whole**, by the word "feedback" or by Claude recognising it, and listed first in a report
@@ -38,9 +38,9 @@ lost 18 of 34 lines, asked for repeats and shorter sentences, and was dropped af
 - The key is the ride page's (ADR 0036). This page never asks for it or shows it.
 
 ## Consequences
-- `talk-listen.js`, `talk-claude.js`, `talk.js` and `voice.js` now have two users: a change there runs
-  `test/strength/` and `test/acceptance/gym-buddy.test.js` too (they are in `npm test`).
+- `talk-listen.ts`, `talk-claude.ts`, `talk.ts` and `voice.ts` now have two users: a change there runs
+  `test/strength/` and `test/acceptance/gym-buddy.test.ts` too (they are in `npm test`).
 - Not yet known: how well a Pixel hears over a loud room or from across the bench, and how fast a reply feels between
   sets. The report's timings and heard lines are what will tell us.
-- Tests use a made-up gym (`test/strength/buddy-gym.js`): a clock, a voice, a mic and a Claude, all wound by hand. No test
+- Tests use a made-up gym (`test/strength/buddy-gym.ts`): a clock, a voice, a mic and a Claude, all wound by hand. No test
   calls the real API.

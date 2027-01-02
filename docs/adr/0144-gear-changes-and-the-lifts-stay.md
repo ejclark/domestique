@@ -10,19 +10,19 @@ needed adjustable dumbbells, so a rack of fixed pairs meant push-ups; a saved we
 says before a change what it does to a plan under way, and one makes a new workout at every change.
 
 ## Decision
-1. **One record** (`kit`), with the weights in it (`dbWeights`, `fixed`, `plates`, `bandSet`, `ezBar`). `kit.js` names the pieces for the screen, the voice and
+1. **One record** (`kit`), with the weights in it (`dbWeights`, `fixed`, `plates`, `bandSet`, `ezBar`). `kit.ts` names the pieces for the screen, the voice and
    the cards that teach the parts. A tap, a typed line and a spoken one all become the same `Change`.
 2. **The lift stays wherever a weight they have does its work** (`fitLoad`): theirs, or the nearest one below down to 60% of it, with the reps that make up for it, 20
    at most. Never a heavier one to make it fit. Only then a stand-in: its own list, then any lift for the same muscle, none twice in a day. Nothing left: the lift is left out and named.
 3. **A stand-in has numbers of its own**, as every lift does, and climbs with them.
-4. **Shown first**: which lifts go, what comes in, why, and how many stay, worked out by laying the week out twice (`gear-change.js`). It counts on a press or a yes.
+4. **Shown first**: which lifts go, what comes in, why, and how many stay, worked out by laying the week out twice (`gear-change.ts`). It counts on a press or a yes.
    A change that moves no lift needs no yes by voice.
 5. **Just today, or until I change it** is asked unless they said so (a bench lent out for a week is the second: "from now on" read as sold, a fresh reader, Dec 31). Today's exception (`away`) is kept beside the gear and is over by itself the next day; a weight
    used because theirs was away changes nothing about their number (`asIs`).
 6. **One way back**: the gear before the last change is kept until the next.
 7. **No places yet** (a hotel, a gym). "Just today" covers them; a list with a name is `away` with one, when somebody needs the same one twice.
 
-## What it does to a season (`tools/season/gear.mjs`, 14 made-up lifters, nine weeks)
+## What it does to a season (`tools/season/gear.mts`, 14 made-up lifters, nine weeks)
 | | Before | Now |
 |---|---|---|
 | Bench gone from week 4: lifts started from a guess | 32 | 4 |
@@ -35,4 +35,4 @@ It shows that the rules hold, not that anybody gets stronger. The 60% and the 20
 ## Consequences
 - New gear with a lift of its own is still a line in `JOINS` (ADR 0138). A piece no lift uses gets a straight answer.
 - The bands are medium and heavy only, and the drawings are of one maker's dumbbells and bench.
-- What is kept for one more field: `sets-fit.js`, or it stays on the phone.
+- What is kept for one more field: `sets-fit.ts`, or it stays on the phone.

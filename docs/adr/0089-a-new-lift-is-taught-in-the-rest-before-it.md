@@ -24,5 +24,5 @@ pictures and words could repeat the steps, but in about 9 of 15 cases changed wh
 ## Limits
 - The readers are simulated people reading still frames, not lifters. The first real test is a real workout.
 - It can't see anyone. It says what to do and where they felt it, never that a rep was good.
-- A lift gets a lesson only once readers have passed it: `ON` in `index.js`, fifteen lifts so far. The curl shows only the right way, since its drawn lean is too small to tell from it; the leg extension waits for a drawing whose legs move together. Lifts drawn from the front, or whose mistake looks the same from the side, show only the right way.
+- A lift gets a lesson only once readers have passed it: `ON` in `index.ts`, fifteen lifts so far. The curl shows only the right way, since its drawn lean is too small to tell from it; the leg extension waits for a drawing whose legs move together. Lifts drawn from the front, or whose mistake looks the same from the side, show only the right way.
 - Two workouts, four weeks, 12, 14 and 20 seconds are our own numbers.

@@ -1,4 +1,4 @@
-/* Interval bars at the top of a workout's summary (src/rep-bars.js): lime = on target, amber = off it, cyan = the target */
+/* Interval bars at the top of a workout's summary (src/rep-bars.ts): lime = on target, amber = off it, cyan = the target */
 .rb { margin: 4px 0 12px; }
 .rb svg { display: block; width: 100%; height: auto; max-width: 420px; font-family: var(--font-num, var(--font-text)); }
 .rb-band { fill: color-mix(in srgb, var(--mark-cyan) 22%, transparent); }

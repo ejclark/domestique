@@ -1,12 +1,12 @@
 {
-  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mjs reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review. `pathsAdded` and `independentAdded` apply only to files the change adds (a new page is structural; editing one is routine). `areaIgnore` areas (tests, docs, ledgers) don't count toward `crossAreas`. dual-audience, performance, systems and product trigger only on their own files (Dec 20 process audit: across 57 reviews they raised nothing on the broad triggers); see lenses.md.",
+  "about": "Expert review lenses (ADR 0017). tools/loop/reviewers.mts reads this: a lens is pulled in when a changed path matches one of its `paths` regexes, or an added line matches one of its `content` regexes. Its checklist is the `## <id>` section of lenses.md. `independent` lists paths where a fresh reviewer who didn't build the change must walk it (the orchestrator spawns agent `reviewer`); elsewhere the pusher walks the checklist itself. `crossAreas` pulls the lens in when a change spans that many top-level areas. Findings go to metrics/findings.jsonl with reviewer: <id>, source: review. `pathsAdded` and `independentAdded` apply only to files the change adds (a new page is structural; editing one is routine). `areaIgnore` areas (tests, docs, ledgers) don't count toward `crossAreas`. dual-audience, performance, systems and product trigger only on their own files (Dec 20 process audit: across 57 reviews they raised nothing on the broad triggers); see lenses.md.",
   "lenses": [
     {
       "id": "ux-research",
       "name": "UX researcher",
       "independent": [
         "^test/ux/",
-        "^tools/ux-eval/(render|score|screens|personas|bank)\\.mjs$",
+        "^tools/ux-eval/(render|score|screens|personas|bank)\\.m[jt]s$",
         "^metrics/bar\\.json$",
         "^docs/ux-keys",
         "^\\.claude/agents/(blind-rider|judge)"
@@ -33,9 +33,9 @@
       "paths": [
         "^docs/adr/",
         "^package\\.json$",
-        "^src/app\\.js$",
+        "^src/app\\.[jt]s$",
         "^index\\.html$",
-        "^sw\\.js$",
+        "^sw\\.[jt]s$",
         "^CLAUDE\\.md$",
         "^\\.claude(-plugin)?/",
         "^\\.gitattributes$"
@@ -59,7 +59,7 @@
         "^\\.github/workflows/",
         "^tools/(ci|smoke|rollback)/",
         "^tools/rollback\\.sh$",
-        "^sw\\.js$",
+        "^sw\\.[jt]s$",
         "^metrics/ci\\.",
         "^\\.gitattributes$"
       ],
@@ -71,7 +71,7 @@
       "independent": [],
       "why": "state, schemas, ledgers, parsers and hot loops",
       "paths": [
-        "^src/[^/]*(state|store|log|parse|fit|history|records|metrics)[^/]*\\.js$",
+        "^src/[^/]*(state|store|log|parse|fit|history|records|metrics)[^/]*\\.[jt]s$",
         "^metrics/README\\.md$",
         "^test/ux/tasks\\.json$",
         "^tools/loop/",
@@ -101,7 +101,7 @@
     },
     { "id": "information-architecture", "name": "Information architect",
       "why": "what is on a screen: does each thing belong there, say what it does, and can someone find it",
-      "paths": ["^src/(lab-state|experiments|view-charters|start-pages)\\.js$", "^src/apps/list\\.js$"],
+      "paths": ["^src/(lab-state|experiments|view-charters|start-pages)\\.[jt]s$", "^src/apps/list\\.[jt]s$"],
       "content": ["<button\\b", "\\baction\\(", "<h[1-3]\\b", "<summary\\b", "role=\"switch\""],
       "pathsAdded": ["^[^/]+\\.html$"], "independentAdded": ["^[^/]+\\.html$"], "independent": [] },
     {
@@ -113,7 +113,7 @@
         "\\.css$",
         "\\.html$",
         "^icons/",
-        "^src/[^/]*(ui|view|screen|render|chart|gauge|card|story|focus|hero|summary|part|theme|icon|voice|coach|cue|haptics)[^/]*\\.js$"
+        "^src/[^/]*(ui|view|screen|render|chart|gauge|card|story|focus|hero|summary|part|theme|icon|voice|coach|cue|haptics)[^/]*\\.[jt]s$"
       ],
       "content": []
     },
@@ -123,11 +123,11 @@
       "independent": [
         "^test/fixtures/",
         "^\\.github/",
-        "^src/(icu|diag)[^/]*\\.js$"
+        "^src/(icu|diag)[^/]*\\.[jt]s$"
       ],
       "why": "keys, personal data, the public repo, anything that leaves the phone",
       "paths": [
-        "^src/(icu|diag|link|feedback|share)[^/]*\\.js$",
+        "^src/(icu|diag|link|feedback|share)[^/]*\\.[jt]s$",
         "^\\.github/",
         "^test/fixtures/",
         "^tools/icu-contract/",
@@ -144,12 +144,12 @@
       "id": "performance",
       "name": "Performance engineer",
       "independent": [],
-      "why": "how fast it starts and moves on a phone, and what that costs the battery; what it weighs is tools/weight/check.mjs",
+      "why": "how fast it starts and moves on a phone, and what that costs the battery; what it weighs is tools/weight/check.mts",
       "paths": [
-        "^sw\\.js$",
-        "^src/(app|ble-parse|coach|director|gauge|chart|fx|zone-bars)\\.js$",
-        "^src/lifter3d/[^/]+\\.js$",
-        "^src/strength/(in3d|main|live-ui)\\.js$"
+        "^sw\\.[jt]s$",
+        "^src/(app|ble-parse|coach|director|gauge|chart|fx|zone-bars)\\.[jt]s$",
+        "^src/lifter3d/[^/]+\\.[jt]s$",
+        "^src/strength/(in3d|main|live-ui)\\.[jt]s$"
       ],
       "content": []
     },
@@ -161,8 +161,8 @@
       "paths": [
         "^docs/adr/",
         "^metrics/README\\.md$",
-        "^tools/info\\.mjs$",
-        "^tools/loop/(next|loops|sparks)\\.mjs$",
+        "^tools/info\\.m[jt]s$",
+        "^tools/loop/(next|loops|sparks)\\.m[jt]s$",
         "^pulse\\.(html|js)$"
       ],
       "content": []

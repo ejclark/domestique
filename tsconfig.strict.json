@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": true },
+  "include": ["tools/ts/*.mts", "tools/types/*.mts", "types/*.d.ts"]
+}

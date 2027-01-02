@@ -377,7 +377,7 @@ const tv = Object.freeze({
   state: () => { const s = deck.state(); return { on: deck.on(), ask: items.get(deck.on())?.card.ask ?? null, held: s.held, next: deck.coming(), here: [...items.keys()], mock, unsaved: said.filter((x) => !x.kept).length, ...(document.hidden && { hidden: 'another tab is in front of this one' }) }; },
 });
 
-/** Files put in the page's own box, from the same hand: one made by tools/local/tv.mjs holds a whole card; any other is a picture by its name. */
+/** Files put in the page's own box, from the same hand: one made by tools/local/tv.mts holds a whole card; any other is a picture by its name. */
 $('hand').addEventListener('change', async (e) => {
   const files = [...e.target.files];
   e.target.value = '';

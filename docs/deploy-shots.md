@@ -22,7 +22,7 @@ It is ready about 1-2 minutes after the deploy goes live (workflow
 |---|---|---|
 | `NOTE.md` | always | one line: what changed and what to look at; the range; where on each screen |
 | `CHECKS.txt` | always | the screen checks on every screen (ADR 0069); lines marked `NEW` are faults this release brought |
-| `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 412 × 915 at DPR 2.625 (the Pixel 6, `tools/e2e/devices.mjs`); only screens that visibly differ (≥40 pixels changed by 64+ in a channel that a sub-pixel shift of the same picture can't explain, or a size change; the rest is render noise, checked by the `control` run: `fetch.sh control`); a screen only one side has is kept alone |
+| `before-<screen>-<theme>.png`, `after-…` | the app's screens, sheets or `src/` changed | 412 × 915 at DPR 2.625 (the Pixel 6, `tools/e2e/devices.mts`); only screens that visibly differ (≥40 pixels changed by 64+ in a channel that a sub-pixel shift of the same picture can't explain, or a size change; the rest is render noise, checked by the `control` run: `fetch.sh control`); a screen only one side has is kept alone |
 | `voice-diff.md` | coach, director, cue, voice, workout, plan, difficulty or bookends changed | spoken lines that differ, with ride time, over 16 simulated rides |
 | `numbers.md` | the after-ride numbers changed | two columns, before and after |
 | `meta.json` | always | range, kinds, per-screen pixel counts, timings, anything skipped |
@@ -39,14 +39,14 @@ Experiments open (`lab`), and mid-ride with Quick choices on, the list the beake
 opens (`lab-list`) and a choice over Pause (`lab-choice`); a commit without one of
 these leaves that shot out. A ride with no workout on Overview, coached
 by heart rate (`free`), and that ride with the page loaded again before Save (`reopened`). A workout on the lifting page, state by
-state at the height Chrome leaves (`lift-*`, `lift.mjs`).
+state at the height Chrome leaves (`lift-*`, `lift.mts`).
 Day theme; night too when the change touches night styling. Nothing visible
 or audible changed: `NOTE.md` alone says "Nothing to rate".
 
 Before is the commit the previous push deploy shipped (else the parent);
 both are served locally from git worktrees with this checkout's harness
 (and its copy of any app file the harness imports, such as
-`src/heart-model.js`, when the old checkout predates it).
+`src/heart-model.ts`, when the old checkout predates it).
 
 Repeatable by design (P-225): once the page boots, the harness parks its
 virtual clock at a fixed instant (`__px.hold()`: load + 30 s, every boot
@@ -59,7 +59,7 @@ Synthetic data only (seeded rides, mock fixtures, fresh Chrome profile);
 the repo is public. Audio clips and GIFs are not made yet.
 
 Run by hand: Actions → deploy-shots → Run workflow (after, before), or
-locally `node tools/deploy-shots/run.mjs --before <sha> --after <sha> --out dir`
+locally `node tools/deploy-shots/run.mts --before <sha> --after <sha> --out dir`
 (screens need Chrome). Code: `tools/deploy-shots/`; tests:
-`test/deploy-shots.test.js`. Published to `deploy/<sha>/` on the
+`test/deploy-shots.test.ts`. Published to `deploy/<sha>/` on the
 `pixel-shots` branch (last 20 kept, beside pixel-eval's files).

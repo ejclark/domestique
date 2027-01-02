@@ -9,7 +9,7 @@ A pull-up bar breaks both. It is a piece most people don't have, so a plan with 
 has no weight to raise, while the lifter's own weight is a number this app never asks for.
 
 ## Decision
-1. **A piece of gear joins a day** (`JOINS` in `src/strength/program.js`): one line says which piece, which day, what goes in first, which lift steps
+1. **A piece of gear joins a day** (`JOINS` in `src/strength/program.ts`): one line says which piece, which day, what goes in first, which lift steps
    aside for it, and which one gets fewer sets. Without the piece the day is laid out exactly as before, item for item. The next piece of gear is
    another line. There is no turning of gear by weeks, and none is planned here.
 2. **`climbs: 'reps'`** on a lift: when every set lands with about two left, each set gets one rep more next time; a set that falls short gets one

@@ -14,15 +14,15 @@ and up to 0.7 of a processor core, and on a slow virtual Mac it fell behind. Non
 
 ## Decision
 - **`two-mics.html`: both hear the same line at the same moment.** Ten short orders in quiet, ten others over music, then 15 seconds of music alone. Each is judged by what the lifting page would do
-  (`src/strength/heard.js`). Each half has its own answer, from the lines that only one of them got; "clearly" takes more than chance gives once in twenty tries, anything less is "by a little" or the same.
+  (`src/strength/heard.ts`). Each half has its own answer, from the lines that only one of them got; "clearly" takes more than chance gives once in twenty tries, anything less is "by a little" or the same.
   A second try adds to the first. The new one is told the app's own words to expect, none of the lines.
 - **What it can't even out:** Chrome opens the microphone its own way, the new one with the browser's usual echo and noise cleaning. That is how each would run in the app, so that is what is compared.
-- **The engine wears the browser's own clothes** (`src/page-ear.js`), so `src/talk-listen.js` serves both. `tools/mic` uses the same file: what was measured is what he tries.
-- **Two headers for one page.** The engine's threads need a page that is cross-origin isolated, and GitHub Pages can't send those headers. `two-mics-sw.js` adds them, registered for addresses that begin with
+- **The engine wears the browser's own clothes** (`src/page-ear.ts`), so `src/talk-listen.ts` serves both. `tools/mic` uses the same file: what was measured is what he tries.
+- **Two headers for one page.** The engine's threads need a page that is cross-origin isolated, and GitHub Pages can't send those headers. `two-mics-sw.ts` adds them, registered for addresses that begin with
   `two-mics` only: the page, its worker and the engine's files, which start workers too (a worker is served by the helper of its own address, not by its page's).
-  The app's own `sw.js` isn't changed and goes on serving every other page.
-- **The engine's program (14 MB, MIT) joins the site while a deploy is built** (`tools/hear/fetch.mjs`, checksum pinned). The model comes from its makers on his press, with its size on the button, and the page can delete it.
-- **Its worker is a file beside `sw.js`, outside the bundle** (0131): with a second worker in it the bundler gave seven unchanged pieces new names in every build, so each release would have been fetched anew for nothing.
+  The app's own `sw.ts` isn't changed and goes on serving every other page.
+- **The engine's program (14 MB, MIT) joins the site while a deploy is built** (`tools/hear/fetch.mts`, checksum pinned). The model comes from its makers on his press, with its size on the button, and the page can delete it.
+- **Its worker is a file beside `sw.ts`, outside the bundle** (0131): with a second worker in it the bundler gave seven unchanged pieces new names in every build, so each release would have been fetched anew for nothing.
 - **A phone is told no** before anything is downloaded: it hasn't the memory. A download that breaks off or stands still says so, and the first test stays where it is.
 - **Nothing is recorded.** Chrome's own goes to Google as in every workout; the other one stays on the laptop.
 - **He gets there by its address,** or by one line on the first hearing test; it is on no menu.
@@ -34,6 +34,6 @@ and up to 0.7 of a processor core, and on a slow virtual Mac it fell behind. Non
 - A native app: a decision of its own, to be talked over first, and not needed to answer this.
 
 ## Consequences
-- While this page is open in a tab, `sw.js` can't tell which release another page's worker belongs to (`versionFor`) and asks the network; without signal the 3D lifter's paint is then done on the page itself.
-- A change of `sw.js` clears stores it doesn't know, the model among them: it is downloaded once more, and the button says so.
+- While this page is open in a tab, `sw.ts` can't tell which release another page's worker belongs to (`versionFor`) and asks the network; without signal the 3D lifter's paint is then done on the page itself.
+- A change of `sw.ts` clears stores it doesn't know, the model among them: it is downloaded once more, and the button says so.
 - Each deploy fetches 4 MB and uploads 14 MB more, until the page goes.

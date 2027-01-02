@@ -9,15 +9,15 @@ brief (graders, rubrics, sample sizes, drift, pass^k, agent evals): project
 folder `evals/research-brief.md`.
 
 ```sh
-node tools/evals/run.mjs                  # every suite, ~4 min (voice sweep: 84 rides)
-node tools/evals/run.mjs --suite agents   # voice | readiness | difficulty | agents | closes
-node tools/evals/run.mjs --gherkin        # the cases as Given / When / Then
-node tools/evals/run.mjs --record         # append to metrics/evals.jsonl (loop board: coach, agents)
-node tools/evals/judge.mjs --render --out <dir>   # model judge for spoken lines (parked, see the registry)
-node tools/evals/judge.mjs --score <dir>/lines.json a.json b.json
+node tools/evals/run.mts                  # every suite, ~4 min (voice sweep: 84 rides)
+node tools/evals/run.mts --suite agents   # voice | readiness | difficulty | agents | closes
+node tools/evals/run.mts --gherkin        # the cases as Given / When / Then
+node tools/evals/run.mts --record         # append to metrics/evals.jsonl (loop board: coach, agents)
+node tools/evals/judge.mts --render --out <dir>   # model judge for spoken lines (parked, see the registry)
+node tools/evals/judge.mts --score <dir>/lines.json a.json b.json
 ```
 
-**On every push:** `test/evals-gate.test.js` runs a fast slice (about 4 s)
+**On every push:** `test/evals-gate.test.ts` runs a fast slice (about 4 s)
 inside `npm test`, so the shared push and CI both run it: every plan x mode x
 persona on the quick plan, plus edge riders with no threshold heart rate on
 the full first threshold block. It was proven by planting E-1 twice; both
@@ -26,10 +26,10 @@ can't catch its own bug is decoration.
 
 **Bug museum:** every problem marked fixed in `metrics/findings.jsonl` needs a
 test that names its id (`F-n` in the title or a comment). `node
-tools/evals/museum.mjs` lists coverage and any gap; `test/evals.test.js`
+tools/evals/museum.mts` lists coverage and any gap; `test/evals.test.ts`
 fails the push when a fix has no named test. A problem no code can check
 (a process miss) says so with a row `{"id": "F-n", "guard": "none: why"}`
-and is listed apart. It checks that a test names the problem; `node tools/evals/plant.mjs`
+and is listed apart. It checks that a test names the problem; `node tools/evals/plant.mts`
 checks the test still fails when the bug comes back: each plant in
 `tools/evals/plants.json` puts one fixed finding's bug back in a scratch copy
 and runs the tests that name it (suite `plants`, case M-1, about 1 minute).
@@ -90,11 +90,11 @@ That part rests on software-testing research and practitioners, so it is the lea
 | R-3 | regression | headline and glance name the same call; no NaN or undefined | property | 300 histories |
 | R-4 | regression | under 14 HRV readings: no call, and it says why | property | 50 thin histories |
 | D-1 | regression | level in 85-105%, raise at most 2% a ride, easing never blocked, kept raise needs 2 strong | property | 500 random rides |
-| J (judge.mjs, parked) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
+| J (judge.mts, parked) | capability | spoken lines: act, number, unit, brief, calm | two model judges, Cohen's kappa | 40 distinct lines |
 | C-1 | regression | a sheet or dialog closed by Done/Close, backdrop, Escape or Back records exactly that reason, once, with ms open | code over the fake DOM | 7 wired paths |
 | C-4 | regression | each way a voice line leaves records its reason (finished, replaced, stale, skipped, timeout, error, cleared) | code, scripted speaker | 8 paths |
 | C-5 | regression | every line said leaves once, with a valid reason; spoken lines identical with recording on, off or throwing | code, seeded speaker | 200 scripts |
-| L-1 | regression | in a room with others, a TV and its own voice, the lifting coach takes his lines and leaves the rest (ADR 0100) | code, scripted lifter: `tools/rehearse/room.mjs`, 24 workouts in `npm test`, 160 by hand; pain, stuck and stop words by themselves: `tools/rehearse/danger.mjs`; plain questions: `tools/rehearse/questions.mjs` | 4 rooms, speakers on or off |
+| L-1 | regression | in a room with others, a TV and its own voice, the lifting coach takes his lines and leaves the rest (ADR 0100) | code, scripted lifter: `tools/rehearse/room.mts`, 24 workouts in `npm test`, 160 by hand; pain, stuck and stop words by themselves: `tools/rehearse/danger.mjs`; plain questions: `tools/rehearse/questions.mts` | 4 rooms, speakers on or off |
 
 Keys aren't written from the rule they check (that would be circular).
 Readiness and difficulty use relations and properties; the voice uses the
@@ -102,7 +102,7 @@ line-vs-screen check; the judge uses a rubric.
 
 ## Close reasons: why things go away
 Every sheet, dialog and voice line that goes away records one reason
-(`src/close-reasons.js`, the mechanic absorbed from Base UI and Radix
+(`src/close-reasons.ts`, the mechanic absorbed from Base UI and Radix
 open-change events). A record is `{ what, reason, at, ms }`: the surface,
 the reason, when (epoch ms) and how long it was open; never text or rider
 numbers. The phone keeps the last 200 (`localStorage` `ride-coach:closes`);
@@ -132,17 +132,17 @@ Surfaces: `adjust` (the Adjust sheet), `link-sheet` (group ride),
 nudge), `voice.p1` (status). Reading it: many `backdrop` closes on Adjust
 say riders reach past Done; a high `skipped` or `stale` share on `voice.p1`
 says status lines arrive when the voice is busy. Not wired yet (hotspot
-`src/app.js`): the Resume panel (Resume ride, Discard) and the warning line.
+`src/app.ts`): the Resume panel (Resume ride, Discard) and the warning line.
 Adjust's two known gaps (no Escape, no place given back: C-2 and C-3) closed
-with ADR 0146; a real browser asks for both now (`tools/e2e/opens.mjs`).
+with ADR 0146; a real browser asks for both now (`tools/e2e/opens.mts`).
 
 ## Rules for working with evals
 - **Read the failures before the rate.** The first V-2 run failed 3 power-mode
   rides where near max overruling a power band is the design; the grader was
   wrong, not the coach. A-4 inherits kit-check's guess that any
-  `src/*state*.js` is ride state.
+  `src/*state*.ts` is ride state.
 - **A finding from a sweep becomes a test.** E-1 is pinned in
-  `test/acceptance/evals.test.js` so `npm test` holds it on every push.
+  `test/acceptance/evals.test.ts` so `npm test` holds it on every push.
 - **Judges agree with each other more than with people.** Two runs of the
   same model agreeing (kappa near 1) is consistency, not correctness. Judge
   rates count once the owner has labelled a sample and the judge matches his
@@ -175,14 +175,14 @@ with ADR 0146; a real browser asks for both now (`tools/e2e/opens.mjs`).
   readouts, so its rate is not trusted yet.
 
 ## Workout arc (suite `arc`, cases W-1..W-6)
-`node tools/evals/run.mjs --suite arc` (about 1 minute) rides 16 whole
+`node tools/evals/run.mts --suite arc` (about 1 minute) rides 16 whole
 structured workouts (vo2 and threshold, power and heart rate, four riders)
 and asks what the moment-by-moment tasks can't: is the last interval called
 the last, is a heart-rate ride graded in beats, does each heart-rate rest say
 how fast the beats came down, does a miss come with what to do next (and not
 the same sentence three times), does the closing line carry one number from
 the ride, and is a long interval ever spoken inside. First run (Dec 20, main
-8104a0e): mean 30%; with `src/arc.js` 98%. The builder wrote both the checks
+8104a0e): mean 30%; with `src/arc.ts` 98%. The builder wrote both the checks
 and the fix, so the number is a claim until blind listeners agree: the first
 two (a rider, a coach, order swapped) preferred the new voice 3 of 3 each and
 rated wanting it 2 → 5 and 2 → 4 of 7 (`/mnt/project-files/domestique/arc/`).

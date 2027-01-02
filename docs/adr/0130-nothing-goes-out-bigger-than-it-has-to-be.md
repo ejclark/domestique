@@ -12,14 +12,14 @@ Read off the live site that night: GitHub Pages sends gzip, never brotli, and no
 own notes; up to eleven scripts a page were fetched, and run, twice, because folders below `src/` asked for them without the build's stamp.
 
 ## Decision
-- **Every sent file is packed again in the release check** (`tools/weight/check.mjs`, run by `test/ship/weight.test.js` on the folder a release
-  builds). `rules.mjs` has one rule a kind: scripts, styles and data without notes; pictures with better rows, own tables, no hidden notes; films
+- **Every sent file is packed again in the release check** (`tools/weight/check.mts`, run by `test/ship/weight.test.ts` on the folder a release
+  builds). `rules.mts` has one rule a kind: scripts, styles and data without notes; pictures with better rows, own tables, no hidden notes; films
   without sound tracks and empty room; shapes walked triangle by triangle, each point guessed from the ones beside it. More than 5% and 8 KB
   to win in a file, or 24 KB in all files of a kind, stops the release, with the file and the command that fixes it.
 - **A kind of file with no rule stops the release too**, and so do numbers (`.bin`, 40 KB and up) that no rule can open.
-- **A size limit is raised with the answer beside it**: `check.mjs --raise <name>` writes `limits.json`, and refuses while the files could be packed better.
+- **A size limit is raised with the answer beside it**: `check.mts --raise <name>` writes `limits.json`, and refuses while the files could be packed better.
 - **Waste we know of and can't take out yet** stands in `limits.json` by the file's very bytes, with why, 130 KB in all at the most: a changed or new file is never covered.
-- **The build slims** (`slim.mjs`, called by `build-site.sh`): our notes go out of pages, styles and data. Scripts are the bundler's (0131).
+- **The build slims** (`slim.mts`, called by `build-site.sh`): our notes go out of pages, styles and data. Scripts are the bundler's (0131).
 - **The performance lens** no longer wakes for pictures, fonts and the build, which the check does better, and does wake for the 3D lifter and the workout
   screen: it is there for how fast things run, which the check can't see.
 

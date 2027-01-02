@@ -10,8 +10,8 @@ The owner wants to lift with the coach from his laptop and a TV, bring changes i
 The hosted app stays on API keys. The trap he was warned of: a coach that leans on what only a laptop can do has no way back to a hosted app.
 
 ## Decision
-- **One plug** (`src/strength/mind.js`). In goes a turn: what was said, the workout as lines, the talk so far. Out comes the text `readBuddy()` checks, or an error. The API and the laptop fill the same plug;
-  the prompt and the answer's fields are one copy (`buddy-claude.js`). Commands, pain and the clock never go through it.
+- **One plug** (`src/strength/mind.ts`). In goes a turn: what was said, the workout as lines, the talk so far. Out comes the text `readBuddy()` checks, or an error. The API and the laptop fill the same plug;
+  the prompt and the answer's fields are one copy (`buddy-claude.ts`). Commands, pain and the clock never go through it.
 - **The laptop answers only when the page is marked by its own server.** The public page has no mark and no code that looks for one elsewhere.
 - **Claude Code gets words and gives words.** No tools, plugins, settings, memory or saved sessions, and an empty folder. The page can't send a prompt, a model or a setting.
 - **His own `claude`, signed in by himself.** Nothing here asks for, reads or stores a login, and API keys are taken out of what it inherits: with `claude -p` a key in the shell is used before the plan.
