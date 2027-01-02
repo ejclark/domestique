@@ -1,0 +1,2 @@
+FAIL  from the live version, mid-workout  20640 ms  on the new version: he paused the workout, and it goes on without him; 2 did not load, first 404 http://127.0.0.1:36143/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":28289,"results":[{"name":"from the live version, mid-workout","device":"pixel6","ok":false,"ms":20640,"why":"on the new version: he paused the workout, and it goes on without him; 2 did not load, first 404 http://127.0.0.1:36143/favicon.ico","errors":[]}]}
