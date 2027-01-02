@@ -5,6 +5,8 @@
  */
 import { gearIn } from './gear-words.ts';
 import { changed, changeWords, pieceOf } from './kit.ts';
+import type { Change } from './kit.ts';
+import type { GearSaid } from './gear-words.ts';
 import { changesPlan, sayEffect } from './gear-change.ts';
 import { parseHeard } from './heard.ts';
 import { normal } from '../talk.ts';
@@ -22,10 +24,10 @@ export const gearCommands = {
   /** What was said, as a command: while a change of gear is asked about, "just today" answers that. */
   parsed(mine: string) { return this.gearOpen && saysWhen(mine) ? { type: 'gearwhen' } : parseHeard(mine); },
   /** @returns handled */
-  gearSaid(cmd: {undo?: boolean, changes?: Loose[]}, text: string): boolean {
+  gearSaid(cmd: {undo?: boolean, changes?: Change[]}, text: string): boolean {
     if (!this.gear) return false;
     if (cmd.undo) return this.reply(this.gear.do(null) ? W.GEAR_BACK : 'Nothing to undo yet.'), true;
-    const g = gearIn(text, this.gear.kit()) ?? (cmd.changes && { changes: cmd.changes, scope: 'always' });
+    const g: GearSaid|null = gearIn(text, this.gear.kit()) ?? (cmd.changes && { changes: cmd.changes, scope: 'always' });
     if (!g) return false;
     if (g.unknown) return this.reply(W.gearUnknown(g.unknown)), true;
     if (!g.changes.length) return this.reply(W.GEAR_SAME), true;

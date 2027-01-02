@@ -46,3 +46,7 @@ type ListsShelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | '
 type Asks<Read extends keyof Response = 'ok' | 'status' | 'json'> = (url: string | URL | Request, how?: RequestInit) => Promise<Pick<Response, Read>>;
 /** A line to be spoken, as much of it as a made-up voice in a test keeps: what it says, and whom it tells when it starts and ends. */
 type Spoken = { text: string; onstart?: () => void; onend?: () => void; onerror?: (e?: object) => void; rate?: number; volume?: number; voice?: object; lang?: string };
+/** What a service worker is told: that it may take its time, and what a page asks for. The files that run as one read these off `self`. */
+type Lasts = Event & { waitUntil(done: Promise<unknown>): void };
+type Asked = Lasts & { request: Request; respondWith(answer: Response | Promise<Response>): void };
+interface WindowEventMap { install: Lasts; activate: Lasts; fetch: Asked }

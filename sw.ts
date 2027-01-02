@@ -92,7 +92,7 @@ const pathOf = (url) => decodeURIComponent(url.pathname.slice(new URL(self.regis
 /** A page is opened. */
 async function open(e, path) {
   const id = e.resultingClientId;
-  for (const cache of ['no-cache', 'reload']) {
+  for (const cache of ['no-cache', 'reload'] as const) {
     let res;
     try { res = await fetch(e.request, { cache }); } catch { return offline(e, path, id); }
     if (res.status >= 500) return offline(e, path, id, res);

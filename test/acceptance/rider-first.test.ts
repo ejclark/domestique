@@ -15,6 +15,7 @@ import { SYSTEM, OPEN_MIC } from '../../src/talk-claude.ts';
 import { freshLine } from '../../src/talk-ui.ts';
 import { createSpeaker, AFTER_CANCEL_MS } from '../../src/voice.ts';
 import { store, facts, wired } from '../fixtures/wired.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const LONG = 'That is a lovely start, so ease into the warm-up and let your heart rate come to you slowly over the next few minutes.';
 const ignored = (r) => r.lines('heard').filter((h) => h.act === 'ignore');
@@ -79,9 +80,9 @@ test('a correction does not cut in on the rider; a step waits until they have fi
 
 test('a step that waited a long time is said as it stands now; a choice as it was', () => {
   const f = { ...facts(), step: { name: 'Interval 1' } };
-  assert.equal(freshLine({ text: 'Go in 10 seconds.', kind: 'step', ageMs: 2000 }, f), 'Go in 10 seconds.');
-  assert.match(freshLine({ text: 'Go in 10 seconds.', kind: 'step', ageMs: 9000 }, f), /^Interval 1: 90 to 130 watts\. You are at 96/);
-  assert.equal(freshLine({ text: 'Keep going or rest?', kind: 'choice', ageMs: 9000 }, f), 'Keep going or rest?');
+  assert.equal(freshLine({ text: 'Go in 10 seconds.', kind: 'step', ageMs: 2000 }, madeUp(f)), 'Go in 10 seconds.');
+  assert.match(freshLine({ text: 'Go in 10 seconds.', kind: 'step', ageMs: 9000 }, madeUp(f)), /^Interval 1: 90 to 130 watts\. You are at 96/);
+  assert.equal(freshLine({ text: 'Keep going or rest?', kind: 'choice', ageMs: 9000 }, madeUp(f)), 'Keep going or rest?');
   assert.equal(freshLine({ text: 'Lap 2.', kind: 'step', ageMs: 9000 }, facts()), 'Lap 2.'); assert.equal(freshLine({ text: 'Lap 2.', kind: 'step', ageMs: 40000 }, null), null);
 });
 
