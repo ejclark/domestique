@@ -34,6 +34,7 @@ import { normal } from '../talk.ts';
 import { viewIn } from './look-round.ts';
 import { poundsBy, repsBy } from './by-steps.ts';
 import { shortIn } from './short-set.ts';
+import { warmIn } from './warm-weight.ts';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -158,9 +159,12 @@ const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stop
 
 /** "I did it with one": how many dumbbells, no reps and no weight. */
 export const HOW_MANY_BELLS = /^(i )?did (it|that|them|those) with (a|one|two)( dumbbells?| of them)?$/;
+/** "I could have done 18": what was in them, never what they did. */
+export const WOULD_HAVE = /(?:\b(?:but|and|though) )?(?:\bi )?(?:(?:probably|maybe|definitely|easily) )?\b(?:could|would|should|might)(?: have|ve) (?:\w+ ){0,3}?(?:done|gotten|got|gone|made|hit|managed)\b.*$/;
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
-  if (PLAN.test(t.replace(BEFORE, ''))) return null;
+  t = t.replace(WOULD_HAVE, '').trim(); // "got 8, but I could have done two more" is 8
+  if (!t || PLAN.test(t.replace(BEFORE, ''))) return null;
   const c = countOf(t);
   for (const r of REPS_DONE) {
     const n = Number(c.match(r)?.[1] ?? 0);
@@ -280,7 +284,7 @@ function parseLine(text: string): {type: string, n?: number, reps?: number, rir?
   const lb = words <= 11 ? poundsBy(digits(t)) : null;
   if (lb) return { type: 'poundsby', by: lb };
   if (HOW_MANY_BELLS.test(t)) return null;
-  const w = words <= 14 ? weightIn(t) : null;
+  const w = words <= 14 ? warmIn(digits(t)) ?? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
   const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left
@@ -371,6 +375,20 @@ export function moreLeft(text: string): {n: number, named: boolean, range: boole
   const [a, b] = [Number(m[1]), m[2] ? Number(m[2]) : null];
   if (a > MOST_MORE) return null; // "fifteen" may be a weight: asked
   return { n: b === null ? a : a > 4 && b > a ? Math.floor((a + b) / 2) : Math.min(a, b), named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t), range: b !== null };
+}
+
+/** In a remark: "that was quick, I could have done at least six more". */
+const LATE = new RegExp(`(?:(?:^|\\bi )(?:(?:probably|maybe|definitely|easily) )?(?:could have|couldve)|\\bi had|\\bid) (?:(?:done|gotten|got|gone|had|managed|did) )?(?:${FILL} )*(\\d{1,2})( more| left)?(?: (?:reps?|in me|in the tank|easy|easily|i think|probably|at least|for sure))*$`);
+/** Before it: somebody else, another day, another weight, a question, or a count of its own. */
+const NOT_LATE = /\b(if|he|she|they|you (?:could|had)|last|yesterday|thinks|do you|did you|wonder|wish|whether|when|with|in|on|says?|said|told|used to|\d+)\b/;
+/** Right before it: "I don't think I could have". */
+const DOUBTED = /\b(not|no|dont|didnt|doubt|never)(?: \w+){0,2} $/;
+/** How many more they had in them, told at the end of a remark. @param did the reps of that set: a number with no "more" is that only where it is far under it: half, our own number */
+export function moreInRemark(text: string, did: number): number|null {
+  const t = zeros(digits(normal(String(text ?? '').replace(/\+/g, ' plus ')))).replace(/\b(\d) plus (\d)\b/, (_, a, b) => String(Number(a) + Number(b)));
+  const found = t.match(LATE), head = t.slice(0, found?.index ?? 0), m = found && !NOT_LATE.test(head) && !DOUBTED.test(head) ? found : null, n = Number(m?.[1]);
+  const more = Boolean(m && (m[2] || /\banother\b/.test(m[0]) || /\bin (me|the tank)$/.test(t)));
+  return m && n <= MOST_MORE && (more || (n <= did / 2 && /\bcould/.test(m[0]))) ? n : null;
 }
 
 const zeros = (t) => t.replace(/\b(zero|none|nothing)\b/g, '0');

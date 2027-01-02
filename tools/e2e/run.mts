@@ -98,7 +98,7 @@ import { liftsAcrossScenario } from './lifts-across.mts';
 import { returnScenario } from './return.mts';
 import { bigScreenScenario } from './big-screen.mts';
 import { liftFrameScenario } from './lift-frame.mts';
-import { liftMicScenarios, liftStopScenario } from './lift-mic.mts';
+import { liftMicScenarios, liftNothingScenario, liftStopScenario } from './lift-mic.mts';
 import { liftBehindScenario } from './lift-behind.mts';
 import { liftEndScenario } from './lift-end.mts';
 import { liftMotionScenario } from './lift-motion.mts';
@@ -1027,6 +1027,7 @@ export const SCENARIOS = [
   ...liftMicScenarios,
   liftBehindScenario,
   liftStopScenario,
+  liftNothingScenario,
   liftEndScenario,
   liftMotionScenario,
   ...oneSkinScenarios,
