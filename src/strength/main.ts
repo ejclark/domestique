@@ -95,8 +95,9 @@ import { wireWays } from './rest-ways.ts';
 import { wireBody } from './body-ui.ts';
 import { wireFinish } from './finish/page.ts';
 import { openEnd, closeEnd } from './finish/scene-end.ts';
+import { unspoken } from './finish/sets.ts';
 import { goodbye, resultLine } from './finish/line.ts';
-import { nextWorkout, plainName } from './finish/view.ts';
+import { nextWorkout } from './finish/view.ts';
 import { framed, standsTall, upright } from './frame.ts';
 import { wireProgress } from './progress-ui.ts';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.ts';
@@ -159,7 +160,7 @@ const settings = wireSettings({ store, onChange: () => drawPick(), warm: () => w
 wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); drawPick(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row'], canOpen, onChange: () => drawPick() });
 
-const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), open: $('sum-open'), hard: $('hard'), next: $('sum-next'), not: $('sum-not'), notSaid: $('sum-not-said') }, log: buddy.log, onNot: (on) => {
+const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { climb: $('sum-climb'), menu: $('sum-menu'), open: $('sum-open'), hard: $('hard'), next: $('sum-next'), not: $('sum-not'), notSaid: $('sum-not-said') }, log: buddy.log, onNot: (on) => {
   $('summary').dataset.not = String(on);
   $('sum-more').hidden = on; // next time's weights, lift by lift
   const d = loadDone();
@@ -2047,7 +2048,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   const bye = () => { const o = left(); return o ? restWords(o, Date.now()).say : goodbye(nextWorkout({ ...store.data, sessions: store.sessions }, Date.now())); }, upNext = !demo && sum.setsDone ? bye() : '';
   const first = [counted && sum.setsDone > 0 ? STOP_LINE : '', upNext ? '' : finishLine(sum)].filter(Boolean).join(' '); // the watch is still recording: that first. What was done stands on the screen, so it is said only when nothing is next
   const rates = !demo && kept && sum.setsDone > 0;
-  if (run.buddy) buddy.finished(first, rates ? { hurt: () => lateHurt(), not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet } : null, upNext ? bye : null); // how hard it was, then the goodbye; it stays on a little for what should change next time
+  if (run.buddy) buddy.finished(first, rates ? { hurt: () => lateHurt(), not: finish.not, rate: finish.rate, rated: finish.rated, open: finish.openSet, fix: finish.fixSet, log: finish.log, look: finish.look } : null, upNext ? bye : null); // how hard it was, then the goodbye; it stays on a little for what should change next time
   else speaker.say([first, upNext].filter(Boolean).join(' '), PRIORITY.step);
   buddy.drawReport();
   run = null;
@@ -2065,6 +2066,12 @@ function end({ not = false }: {not?: boolean} = {}) {
 let lateHurt = () => {};
 /** By lift, how it beat its last time. */
 const beatsOf = (against) => Object.fromEntries(against.filter((a) => a.beat).map((a) => [a.ex, a.beat]));
+
+/** What a count put right did to a lift's weight next time. @returns next: that weight, null where it stayed */
+function newWeight<T extends object>(ex: string, does: () => T|null): T & {next: number|null}|null {
+  const was = store.lifts[ex]?.weight, done = does(), now = store.lifts[ex]?.weight;
+  return done && { ...done, next: now > 0 && now !== was ? now : null };
+}
 
 /** The workout just finished: as it ends, and again after a refresh, from what this tab kept of it (done-again.ts). It is saved already. */
 /* d.steps and d.line: an older version kept neither, and a workout ended in it is still shown whole. */
@@ -2096,8 +2103,8 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   $('pick').hidden = true;
   $('summary').hidden = false;
   const ending = d.ending ?? null;
-  /** A set that never got its count, put right on this page: the weights for next time follow it, and a refresh shows it so. */
-  const fix = (i, reps) => shown(saveSet(store, ending, i, reps));
+  /** A set put right on this page, one that never got its count or one that got the wrong one: the weights for next time follow it, and a refresh shows it so. */
+  const fix = (i, reps) => newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps)));
   lateHurt = () => void (ending && !ending.sore && shown(saveHurt(store, ending)));
   const shown = (done: ReturnType<typeof saveSet>) => {
     if (!done) return null;
@@ -2107,8 +2114,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     drawDone();
     return { row: done.lift, saved: done.lift && keepLift(store, liftRows, done.lift) };
   };
-  const sets = d.log.flatMap((r, i) => (r.unsure && ending ? [{ i, lift: plainName(r.ex), set: r.set, reps: r.reps, near: Boolean(r.byCount || r.cut) }] : []));
-  finish.show(rates ? { at: sum.at, endedAt: d.endedAt, name: sum.name, row, saved, sets, fix, hears: Boolean(buddy.hears()), not, wasNot: Boolean(d.not), rest: words?.next } : null);
+  finish.show(rates ? { at: sum.at, endedAt: d.endedAt, name: sum.name, row, saved, ...(ending && { sets: unspoken(d.log), fix, log: () => d.log }), hears: Boolean(buddy.hears()), not, wasNot: Boolean(d.not), rest: words?.next } : null);
 }
 
 /* ---------- voice health ---------- */

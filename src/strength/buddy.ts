@@ -14,6 +14,7 @@ import { MIN_CONFIDENCE, normal, isDialogue } from '../talk.ts';
 import { costUsd, WHY, KEEP } from '../talk-claude.ts';
 import { OUT_OF_SIGHT, GOES_UNDER, GET_DOWN, UP_LINE, UNDER_LINE, FOLLOW_LINE, COUNT_IN_LINE, LONGER_LINE } from './out-of-sight.ts';
 import { putsDown, DOWN_FIRST, DOWN_SAY, DOWN_MS, STUCK_SAY } from './put-down.ts';
+import { fixIn, whichIn } from './fix-set.ts';
 import { lastWords, parseHeard, eachLeft, liftOnly, askedBack, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
 import { NAME_MS, afterName } from './buddy-name.ts';
 import { HALF, room, roomLine } from './room.ts';
@@ -154,7 +155,7 @@ export class Buddy {
   declare saidOpen: boolean; declare onLine: any; declare saidFollow: boolean; declare saidStop: boolean;
   declare askedAll: boolean; declare quickBy: any; declare talkFrom: any; declare lineSeen: any; declare soundAt: any;
   declare passed: any; declare askedWhy: any; declare token: any; declare askedFrom: any; declare repliedAt: any;
-  declare wrapAt: any; declare how: any; declare leaving: boolean;
+  declare wrapAt: any; declare how: any; declare whichSet: {reps: number, rows: {i: number, set: number}[]}|null; declare fixed: {i: number, was: number}|null; declare leaving: boolean;
   declare warmInTwo: (text: string) => {type: string, weight: number, warm: true}|null; declare leftByTheWay: (text: string, did: number) => {n: number, named: true, range: false, remark: true}|null;
   /**
    * @param o
@@ -1523,8 +1524,8 @@ export class Buddy {
    * @param line what has to be said before anything else @param how where "how hard was it" and the reps of a set nobody answered for go (finish/page.ts); null: it isn't asked
    * @param bye the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
-    this.how = how;
+  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => {next: number|null}|null, log?: () => {kind: string, ex: string, name?: string, set: number, reps: number}[], look?: (ex: string) => void, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
+    Object.assign(this, { how, whichSet: null, fixed: null });
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
     if (this.lastKept) this.queue = this.queue.filter((q) => q.kind !== 'reply' || q.line() !== this.lastKept); // it is in the wrap-up: not twice
@@ -1539,6 +1540,35 @@ export class Buddy {
     return bye?.() || W.GOOD_WORK;
   }
 
+  /**
+   * After the workout: a count that was written down wrong ("the second set of rows was eight"), any set's (fix-set.ts). It says back what it kept, and what
+   * that does to next time; "go back" takes it back. @returns handled
+   */
+  fixes(text): boolean {
+    const log = this.how.log?.() ?? [], { whichSet, fixed } = this, put = (i, reps) => {
+      const row = log[i], was = row.reps, done = this.how.fix(i, reps);
+      this.whichSet = null;
+      this.fixed = done ? { i, was } : null;
+      this.reply(done ? `${W.shortName(row).replace(/^./, (c) => c.toUpperCase())}, set ${row.set}: ${reps} rep${reps === 1 ? '' : 's'}.${done.next ? ` Next time ${done.next} pounds.` : ''}` : 'It isn\'t saved, there is no room.');
+      return true;
+    };
+    if (whichSet) { // "Which set?" was asked
+      const i = whichIn(text, whichSet.rows);
+      if (i !== null) return put(i, whichSet.reps);
+      this.whichSet = null;
+    }
+    if (fixed && ['back', 'undo'].includes(parseHeard(text)?.type)) return put(fixed.i, fixed.was);
+    const fix = fixIn(text, log);
+    if (!fix) return false;
+    if ('i' in fix) return put(fix.i, fix.reps);
+    if ('ex' in fix) {
+      this.whichSet = { reps: fix.reps, rows: log.flatMap((r, i) => (r.kind === 'work' && r.ex === fix.ex ? [{ i, set: r.set }] : [])) };
+      this.how.look?.(fix.ex);
+    }
+    this.reply('ex' in fix ? 'Which set?' : 'Which one? Say it like, second set of rows was eight.');
+    return true;
+  }
+
   /** After the workout: how hard it was, then "nope" ends it. @returns handled */
   wrapAnswer(text): boolean {
     const not = this.how?.not ? notCountedIn(text) : null;
@@ -1546,6 +1576,7 @@ export class Buddy {
       this.how.not(not).then((ok) => this.reply(`${!ok ? WORDS.fault : not ? WORDS.kept : WORDS.back} ${ok && not && this.bye ? this.goodbye() : W.WRAP_LINE}`)); // how hard it was isn't asked of one that doesn't count: what comes next is said
       return true;
     }
+    if (this.how?.fix && this.fixes(text)) return true; // first: it names the set, where "I got eight" is about the one that is asked for
     const said = parseHeard(text), open = this.how?.open?.();
     if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
       this.reply(this.how.fix(open.i, said.reps) ? `${said.reps} reps.` : 'It isn\'t saved, there is no room.');

@@ -24,8 +24,8 @@ function redo(d, p, rows, extra?) {
   const log = p.log.map((r, i) => {
     const row = rows.find((x) => x.i === i);
     if (!row) return r;
-    const { unsure, ...rest } = r; // somebody has looked at it
-    return { ...rest, reps: row.reps };
+    const { unsure, byCount, ...rest } = r; // somebody has looked at it
+    return { ...rest, reps: row.reps, ...(row.told && { toldReps: true }) };
   });
   const workout = { name: p.name, items: p.items, sore: p.sore, earlier: p.earlier };
   const kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
@@ -52,7 +52,7 @@ function redo(d, p, rows, extra?) {
 export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number): {sum: Loose, lift: Loose|null}|null {
   let done = null;
   const ok = store.edit((d) => {
-    done = redo(d, p, [{ i, reps }]);
+    done = redo(d, p, [{ i, reps, told: true }]);
     const after = Object.fromEntries(Object.keys(p.after).map((ex) => [ex, done.kept.includes(ex) ? p.after[ex] : copy(d.lifts[ex]) ?? null]));
     if (d.watched?.at === p.at) Object.assign(d.watched, { log: copy(done.log), after });
     done.after = after;

@@ -101,6 +101,7 @@ import { liftFrameScenario } from './lift-frame.mts';
 import { liftMicScenarios, liftNothingScenario, liftStopScenario } from './lift-mic.mts';
 import { liftBehindScenario } from './lift-behind.mts';
 import { liftEndScenario } from './lift-end.mts';
+import { liftFixCountScenario } from './lift-fix-count.mts';
 import { liftMotionScenario } from './lift-motion.mts';
 import { oneSkinScenarios } from './one-skin.mts';
 import { liftPlacesScenario } from './lift-places.mts';
@@ -1029,6 +1030,7 @@ export const SCENARIOS = [
   liftStopScenario,
   liftNothingScenario,
   liftEndScenario,
+  liftFixCountScenario,
   liftMotionScenario,
   ...oneSkinScenarios,
   lifterPhoneScenario,

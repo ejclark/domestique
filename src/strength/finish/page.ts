@@ -1,15 +1,13 @@
 /**
  * The end of a workout on the page: the climb, "How hard was it, 1 to 10?" and the way on. The workout is saved before any of it
  * shows, and the way on is the same button with or without an answer. By tap here, by voice through the coach (buddy.ts), and
- * both write the same answer. A set that ended too soon and never got its count is asked about first ("Bench press, set 1: 10?"). The answers stay on this phone (body-log.ts).
+ * both write the same answer. The counts that were never told or went in wrong are put right here too (sets.ts). The answers stay on this phone (body-log.ts).
  */
 import { HARD, rateHard, readBody } from '../body-log.ts';
 import { finishView, nextWorkout } from './view.ts';
 import { climbSvg } from './scene.ts';
-import { likely } from '../short-set.ts';
-import { sayThis } from '../ask-ui.ts';
+import { wireSets, type Sets } from './sets.ts';
 import { WORDS, setNotCounted } from '../not-counted.ts';
-import { actionNode } from '../../kit/press/button.ts';
 import { saidNode, say, drawn } from '../../kit/say/said.ts';
 
 /** Later than this after the last set the answer is a guess (our own rule). */
@@ -33,8 +31,12 @@ const figure = () => new URL('../day-body/front.webp', import.meta.url).href;
 /**
  * @param o log: what was said (buddy-log.ts); onNot: it doesn't count now, or does again
  */
-export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} }: {storage: Storage, rows: ReturnType<typeof import('../../saved.ts').records>, store: import('../store.ts').StrengthStore,   hosts: {climb: HTMLElement, hard: HTMLElement, next: HTMLElement, not: HTMLElement, notSaid: HTMLElement}, log?: Loose, onNot?: (on: boolean) => void}) {
+export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} }: {storage: Storage, rows: ReturnType<typeof import('../../saved.ts').records>, store: import('../store.ts').StrengthStore,   hosts: {climb: HTMLElement, menu?: HTMLElement, open: HTMLElement, hard: HTMLElement, next: HTMLElement, not: HTMLElement, notSaid: HTMLElement}, log?: Loose, onNot?: (on: boolean) => void}) {
   let shown = null, frame = 0;
+  const sets = wireSets({ host: hosts.open, menu: hosts.menu, settle: SETTLE_MS, onFixed: ({ row, saved }) => {
+    const mine = shown;
+    if (row) Promise.resolve(saved).catch(() => {}).then(() => drawClimb({ ...mine.w, row }, mine, (d) => { cancelAnimationFrame(frame); draw(d); }));
+  } });
 
   /** The drawing in both its shapes; the page's width says which one is seen. */
   function draw(d, t?) {
@@ -82,36 +84,6 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     drawn(hard);
   }
 
-  /** The first set nobody has spoken for. */
-  const openSet = (): {i: number, lift: string, set: number, reps: number, near: boolean}|null => (shown?.not ? null : shown?.sets[0] ?? null);
-
-  /** How many it was, from a tap or from the coach. @returns false: it couldn't be saved */
-  function fixSet(i, reps): boolean {
-    const mine = shown, done = mine?.fix(i, reps);
-    if (!done) return drawOpen('Not saved: this device has no room for it.'), false;
-    Object.assign(mine, { sets: mine.sets.filter((s) => s.i !== i), list: null, since: Date.now() });
-    drawOpen();
-    if (done.row) Promise.resolve(done.saved).catch(() => {}).then(() => drawClimb({ ...mine.w, row: done.row }, mine, (d) => { cancelAnimationFrame(frame); draw(d); }));
-    return true;
-  }
-
-  function drawOpen(fault = '') {
-    const { open } = hosts, set = openSet();
-    open.hidden = !set;
-    if (!set) return void open.replaceChildren();
-    const { near, reps } = set, more = shown.sets.length - 1; // near: the number is what the count had got to, not the plan's
-    const list = shown.list ?? (near ? likely(reps) : likely(reps, true));
-    const tap = (text, does, go, word = true) => actionNode(text, { does, type: 'button', 'data-word': word }, () => { if (Date.now() - shown.since >= SETTLE_MS) go(); });
-    const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
-    open.replaceChildren(
-      el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} rep${reps === 1 ? '' : 's'}?` }),
-      el('p', { className: 'st-open-say', textContent: fault || [!shown.hears ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`]), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
-      el('div', { className: 'st-open-row' },
-        ...(list[0] > 1 ? [tap('Fewer', 'open', move(likely(list[0], true)))] : []),
-        ...list.map((n) => tap(String(n), 'save', () => fixSet(set.i, n), false)),
-        list.includes(reps) || near || shown.list ? tap('More', 'open', move(likely(list.at(-1) + 2))) : tap(`All ${reps}`, 'save', () => fixSet(set.i, reps))));
-  }
-
   /** The one button for a lift that isn't to count, and what it did. Nothing asks for it. */
   function drawNot(said = '') {
     hosts.not.hidden = !shown || !rows;
@@ -128,7 +100,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
   /** Everything the page says about it as a workout, gone or back. */
   function drawAs(said?) {
     drawNot(said);
-    drawOpen();
+    sets.show(shown.not ? null : shown.w);
     drawHard();
     drawNext();
     if (shown.not) hosts.climb.hidden = true;
@@ -167,21 +139,24 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     /** Is the workout on the page one that doesn't count? */
     isNot: () => Boolean(shown?.not),
     rate,
-    openSet,
-    fixSet,
+    openSet: sets.openSet,
+    fixSet: sets.fixSet,
+    look: sets.look,
+    /** The workout's sets as they are kept now. */
+    log: sets.log,
     /** Is it answered, by voice or by tap, or is it not asked: the page is gone, or the workout isn't to count? */
     rated: () => !shown?.asks || shown.not || Boolean(shown.n),
     /**
      * @param w the workout just ended; null: a made-up one, or nothing done.
      *   not: it was ended as one not to count; wasNot: it was that when this tab last showed it
-     *   sets: those that never got their count; fix(i, reps): saves one, { row, saved } or null; hears: somebody listens, so it can be said; rest: the next lifts of what is still open
+     *   sets, log, fix: sets.ts; hears: somebody listens, so it can be said; rest: the next lifts of what is still open
      */
-    async show(w: {at: number, endedAt: number, name: string, row: Loose|null, saved: Promise<unknown>, sets?: Loose[], fix?: Function, hears?: boolean, not?: boolean, wasNot?: boolean, rest?: string}|null) {
-      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: readBody(storage).hard.find((e) => e.at === w.at)?.n ?? null, since: Date.now(), sets: w.sets ?? [], fix: w.fix, hears: Boolean(w.hears), list: null, w, not: Boolean(w.not || w.wasNot) };
+    async show(w: {at: number, endedAt: number, name: string, row: Loose|null, saved: Promise<unknown>, not?: boolean, wasNot?: boolean, rest?: string} & Sets|null) {
+      shown = w && { at: w.at, asks: Date.now() - w.endedAt < FRESH_MS, n: readBody(storage).hard.find((e) => e.at === w.at)?.n ?? null, since: Date.now(), hears: Boolean(w.hears), w, not: Boolean(w.not || w.wasNot) };
       const mine = shown, { climb, next } = hosts;
       climb.hidden = true;
       climb.innerHTML = '';
-      drawOpen();
+      sets.show(mine && !mine.not ? w : null);
       drawHard();
       next.textContent = '';
       drawNot();
