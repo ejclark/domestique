@@ -48,10 +48,15 @@ function missedOf(goes: Saved[], plan: Item[]): Item[] {
     return left > 0 ? [{ ...it, sets: left }] : [];
   });
 }
+/** How much two lifts work the same muscle: a main one of both 1, a main one of the one that only helps in the other half, as sets are counted (program.ts weeklySets). */
+function overlap(a: string, b: string): number {
+  const [x, y] = [EXERCISES[a], EXERCISES[b]];
+  return sameMuscle(a, b) ? 1 : x.muscles.some((m) => y.also.includes(m)) || y.muscles.some((m) => x.also.includes(m)) ? 0.5 : 0;
+}
 /** What tires a lift before it is its turn: one for the same muscle right before or after it, or a small one for that muscle anywhere before a big one. */
 function tired(items: Item[]): number {
   const big = (it: Item) => EXERCISES[it.ex].kind === 'compound';
-  return items.reduce((n, it, k) => n + Number(k > 0 && sameMuscle(items[k - 1].ex, it.ex)) + items.slice(0, k).filter((x) => big(it) && !big(x) && sameMuscle(x.ex, it.ex)).length, 0);
+  return items.reduce((n, it, k) => n + (k > 0 ? overlap(items[k - 1].ex, it.ex) : 0) + items.slice(0, k).filter((x) => big(it) && !big(x)).reduce((m, x) => m + overlap(x.ex, it.ex), 0), 0);
 }
 /**
  * The lifts that came over, each in the place where the fewest lifts are tired before their turn; of two such places the earlier one for a big lift, the later one

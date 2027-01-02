@@ -198,8 +198,9 @@ test('three sets in, late in the week: the two lifts he missed come in and the o
 
 /** Lifts tired before their turn: a neighbour for the same muscle, or a small lift for it anywhere before a big one. */
 const tiredIn = (list: string[]) => {
-  const same = (a: string, b: string) => EXERCISES[a].muscles.some((m) => EXERCISES[b].muscles.includes(m)), small = (ex: string) => EXERCISES[ex].kind === 'isolation';
-  return list.flatMap((ex, k) => [k > 0 && same(list[k - 1], ex), ...list.slice(0, k).map((x) => small(x) && !small(ex) && same(x, ex))]).filter(Boolean).length;
+  const main = (a: string, b: string) => EXERCISES[a].muscles.some((m) => EXERCISES[b].muscles.includes(m)), helps = (a: string, b: string) => EXERCISES[a].muscles.some((m) => EXERCISES[b].also.includes(m));
+  const same = (a: string, b: string) => (main(a, b) ? 1 : helps(a, b) || helps(b, a) ? 0.5 : 0), small = (ex: string) => EXERCISES[ex].kind === 'isolation';
+  return list.flatMap((ex, k) => [k > 0 ? same(list[k - 1], ex) : 0, ...list.slice(0, k).map((x) => (small(x) && !small(ex) ? same(x, ex) : 0))]).reduce((a, n) => a + n, 0);
 };
 
 test('"Shouldn\'t the muscle groups have a larger effect on sequencing?": a lift that comes over goes where its muscles are fresh, not last', () => {
@@ -208,6 +209,8 @@ test('"Shouldn\'t the muscle groups have a larger effect on sequencing?": a lift
   const row = carryOver('u4b', plan(pulls), { days: 4, kit: pulls, sessions: cut('u4a', pulls, ['row']), now: at(6) });
   const order = row.workout.items.map((it) => it.ex);
   assert.ok(row.carried && order.indexOf('row') < order.indexOf('lateral-raise'), order.join());
+  const press = carryOver('u4b', plan(KIT), { days: 4, kit: KIT, sessions: cut('u4a', KIT, ['close-press']), now: at(6) }).workout.items.map((it) => it.ex);
+  assert.ok(Math.abs(press.indexOf('close-press') - press.indexOf('incline-press')) > 1 && press.indexOf('close-press') < press.indexOf('triceps'), `two presses are never side by side: ${press.join()}`);
   let moved = 0;
   for (const kit of [KIT, pulls, { ...KIT, legcurl: true }]) for (const [from, to] of [['l4a', 'l4b'], ['l4b', 'l4a'], ['u4a', 'u4b'], ['u4b', 'u4a']]) for (const a of plan(kit)(from).items) for (const b of plan(kit)(from).items) {
     const { workout, carried } = carryOver(to, plan(kit), { days: 4, kit, sessions: cut(from, kit, [a.ex, b.ex]), now: at(6) });
