@@ -1,0 +1,662 @@
+{
+ "part": "open",
+ "page": "strength.html",
+ "cpu": 3.3,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1646,
+   "mid": 1646,
+   "high": 1646
+  },
+  "first time: first words": {
+   "n": 1,
+   "low": 836,
+   "mid": 836,
+   "high": 836
+  },
+  "first time: largest drawn": {
+   "n": 1,
+   "low": 2956,
+   "mid": 2956,
+   "high": 2956
+  },
+  "first time: Start can be pressed": {
+   "n": 1,
+   "low": 2814,
+   "mid": 2814,
+   "high": 2814
+  },
+  "first time: busy before that": {
+   "n": 1,
+   "low": 1170,
+   "mid": 1170,
+   "high": 1170
+  },
+  "first time: longest standstill": {
+   "n": 1,
+   "low": 749,
+   "mid": 749,
+   "high": 749
+  },
+  "first time: KB": {
+   "n": 1,
+   "low": 1420,
+   "mid": 1420,
+   "high": 1420
+  },
+  "first time: files asked for": {
+   "n": 1,
+   "low": 395,
+   "mid": 395,
+   "high": 395
+  },
+  "second time: first words": {
+   "n": 1,
+   "low": 432,
+   "mid": 432,
+   "high": 432
+  },
+  "second time: largest drawn": {
+   "n": 1,
+   "low": 1696,
+   "mid": 1696,
+   "high": 1696
+  },
+  "second time: Start can be pressed": {
+   "n": 1,
+   "low": 1729,
+   "mid": 1729,
+   "high": 1729
+  },
+  "second time: busy before that": {
+   "n": 1,
+   "low": 315,
+   "mid": 315,
+   "high": 315
+  },
+  "second time: longest standstill": {
+   "n": 1,
+   "low": 140,
+   "mid": 140,
+   "high": 140
+  },
+  "second time: KB": {
+   "n": 1,
+   "low": 1306,
+   "mid": 1306,
+   "high": 1306
+  },
+  "second time: files asked for": {
+   "n": 1,
+   "low": 381,
+   "mid": 381,
+   "high": 381
+  },
+  "again, watched: first words": {
+   "n": 1,
+   "low": 420,
+   "mid": 420,
+   "high": 420
+  },
+  "again, watched: largest drawn": {
+   "n": 1,
+   "low": 1976,
+   "mid": 1976,
+   "high": 1976
+  },
+  "again, watched: Start can be pressed": {
+   "n": 1,
+   "low": 1940,
+   "mid": 1940,
+   "high": 1940
+  },
+  "again, watched: busy before that": {
+   "n": 1,
+   "low": 538,
+   "mid": 538,
+   "high": 538
+  },
+  "again, watched: longest standstill": {
+   "n": 1,
+   "low": 315,
+   "mid": 315,
+   "high": 315
+  },
+  "again, watched: KB": {
+   "n": 1,
+   "low": 1363,
+   "mid": 1363,
+   "high": 1363
+  },
+  "again, watched: files asked for": {
+   "n": 1,
+   "low": 388,
+   "mid": 388,
+   "high": 388
+  },
+  "again: first words": {
+   "n": 3,
+   "low": 332,
+   "mid": 360,
+   "high": 368
+  },
+  "again: largest drawn": {
+   "n": 3,
+   "low": 1808,
+   "mid": 1852,
+   "high": 1860
+  },
+  "again: Start can be pressed": {
+   "n": 3,
+   "low": 1773,
+   "mid": 1805,
+   "high": 1819
+  },
+  "again: busy before that": {
+   "n": 3,
+   "low": 347,
+   "mid": 364,
+   "high": 415
+  },
+  "again: longest standstill": {
+   "n": 3,
+   "low": 268,
+   "mid": 280,
+   "high": 282
+  },
+  "again: KB": {
+   "n": 3,
+   "low": 1368,
+   "mid": 1368,
+   "high": 1368
+  },
+  "again: files asked for": {
+   "n": 3,
+   "low": 389,
+   "mid": 389,
+   "high": 389
+  },
+  "again, files not by way of the worker, filling: first words": {
+   "n": 1,
+   "low": 356,
+   "mid": 356,
+   "high": 356
+  },
+  "again, files not by way of the worker, filling: largest drawn": {
+   "n": 1,
+   "low": 1864,
+   "mid": 1864,
+   "high": 1864
+  },
+  "again, files not by way of the worker, filling: Start can be pressed": {
+   "n": 1,
+   "low": 1796,
+   "mid": 1796,
+   "high": 1796
+  },
+  "again, files not by way of the worker, filling: busy before that": {
+   "n": 1,
+   "low": 363,
+   "mid": 363,
+   "high": 363
+  },
+  "again, files not by way of the worker, filling: longest standstill": {
+   "n": 1,
+   "low": 281,
+   "mid": 281,
+   "high": 281
+  },
+  "again, files not by way of the worker, filling: KB": {
+   "n": 1,
+   "low": 1420,
+   "mid": 1420,
+   "high": 1420
+  },
+  "again, files not by way of the worker, filling: files asked for": {
+   "n": 1,
+   "low": 394,
+   "mid": 394,
+   "high": 394
+  },
+  "again, files not by way of the worker: first words": {
+   "n": 1,
+   "low": 360,
+   "mid": 360,
+   "high": 360
+  },
+  "again, files not by way of the worker: largest drawn": {
+   "n": 1,
+   "low": 1900,
+   "mid": 1900,
+   "high": 1900
+  },
+  "again, files not by way of the worker: Start can be pressed": {
+   "n": 1,
+   "low": 1854,
+   "mid": 1854,
+   "high": 1854
+  },
+  "again, files not by way of the worker: busy before that": {
+   "n": 1,
+   "low": 353,
+   "mid": 353,
+   "high": 353
+  },
+  "again, files not by way of the worker: longest standstill": {
+   "n": 1,
+   "low": 275,
+   "mid": 275,
+   "high": 275
+  },
+  "again, files not by way of the worker: KB": {
+   "n": 1,
+   "low": 1416,
+   "mid": 1416,
+   "high": 1416
+  },
+  "again, files not by way of the worker: files asked for": {
+   "n": 1,
+   "low": 393,
+   "mid": 393,
+   "high": 393
+  },
+  "front door: first words": {
+   "n": 1,
+   "low": 252,
+   "mid": 252,
+   "high": 252
+  },
+  "tile to first words": {
+   "n": 1,
+   "low": 371,
+   "mid": 371,
+   "high": 371
+  },
+  "tile to Start": {
+   "n": 1,
+   "low": 1419,
+   "mid": 1419,
+   "high": 1419
+  },
+  "again, one bar of signal: first words": {
+   "n": 1,
+   "low": 5556,
+   "mid": 5556,
+   "high": 5556
+  },
+  "again, one bar of signal: largest drawn": {
+   "n": 1,
+   "low": 21572,
+   "mid": 21572,
+   "high": 21572
+  },
+  "again, one bar of signal: Start can be pressed": {
+   "n": 1,
+   "low": 35076,
+   "mid": 35076,
+   "high": 35076
+  },
+  "again, one bar of signal: busy before that": {
+   "n": 1,
+   "low": 365,
+   "mid": 365,
+   "high": 365
+  },
+  "again, one bar of signal: longest standstill": {
+   "n": 1,
+   "low": 291,
+   "mid": 291,
+   "high": 291
+  },
+  "again, one bar of signal: KB": {
+   "n": 1,
+   "low": 1358,
+   "mid": 1358,
+   "high": 1358
+  },
+  "again, one bar of signal: files asked for": {
+   "n": 1,
+   "low": 388,
+   "mid": 388,
+   "high": 388
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1646
+  },
+  {
+   "side": "",
+   "what": "first time: first words",
+   "v": 836
+  },
+  {
+   "side": "",
+   "what": "first time: largest drawn",
+   "v": 2956
+  },
+  {
+   "side": "",
+   "what": "first time: Start can be pressed",
+   "v": 2814
+  },
+  {
+   "side": "",
+   "what": "first time: busy before that",
+   "v": 1170
+  },
+  {
+   "side": "",
+   "what": "first time: longest standstill",
+   "v": 749
+  },
+  {
+   "side": "",
+   "what": "first time: KB",
+   "v": 1420
+  },
+  {
+   "side": "",
+   "what": "first time: files asked for",
+   "v": 395
+  },
+  {
+   "side": "",
+   "what": "second time: first words",
+   "v": 432
+  },
+  {
+   "side": "",
+   "what": "second time: largest drawn",
+   "v": 1696
+  },
+  {
+   "side": "",
+   "what": "second time: Start can be pressed",
+   "v": 1729
+  },
+  {
+   "side": "",
+   "what": "second time: busy before that",
+   "v": 315
+  },
+  {
+   "side": "",
+   "what": "second time: longest standstill",
+   "v": 140
+  },
+  {
+   "side": "",
+   "what": "second time: KB",
+   "v": 1306
+  },
+  {
+   "side": "",
+   "what": "second time: files asked for",
+   "v": 381
+  },
+  {
+   "side": "",
+   "what": "again, watched: first words",
+   "v": 420
+  },
+  {
+   "side": "",
+   "what": "again, watched: largest drawn",
+   "v": 1976
+  },
+  {
+   "side": "",
+   "what": "again, watched: Start can be pressed",
+   "v": 1940
+  },
+  {
+   "side": "",
+   "what": "again, watched: busy before that",
+   "v": 538
+  },
+  {
+   "side": "",
+   "what": "again, watched: longest standstill",
+   "v": 315
+  },
+  {
+   "side": "",
+   "what": "again, watched: KB",
+   "v": 1363
+  },
+  {
+   "side": "",
+   "what": "again, watched: files asked for",
+   "v": 388
+  },
+  {
+   "side": "",
+   "what": "again: first words",
+   "v": 332
+  },
+  {
+   "side": "",
+   "what": "again: largest drawn",
+   "v": 1852
+  },
+  {
+   "side": "",
+   "what": "again: Start can be pressed",
+   "v": 1805
+  },
+  {
+   "side": "",
+   "what": "again: busy before that",
+   "v": 364
+  },
+  {
+   "side": "",
+   "what": "again: longest standstill",
+   "v": 280
+  },
+  {
+   "side": "",
+   "what": "again: KB",
+   "v": 1368
+  },
+  {
+   "side": "",
+   "what": "again: files asked for",
+   "v": 389
+  },
+  {
+   "side": "",
+   "what": "again: first words",
+   "v": 368
+  },
+  {
+   "side": "",
+   "what": "again: largest drawn",
+   "v": 1860
+  },
+  {
+   "side": "",
+   "what": "again: Start can be pressed",
+   "v": 1819
+  },
+  {
+   "side": "",
+   "what": "again: busy before that",
+   "v": 415
+  },
+  {
+   "side": "",
+   "what": "again: longest standstill",
+   "v": 282
+  },
+  {
+   "side": "",
+   "what": "again: KB",
+   "v": 1368
+  },
+  {
+   "side": "",
+   "what": "again: files asked for",
+   "v": 389
+  },
+  {
+   "side": "",
+   "what": "again: first words",
+   "v": 360
+  },
+  {
+   "side": "",
+   "what": "again: largest drawn",
+   "v": 1808
+  },
+  {
+   "side": "",
+   "what": "again: Start can be pressed",
+   "v": 1773
+  },
+  {
+   "side": "",
+   "what": "again: busy before that",
+   "v": 347
+  },
+  {
+   "side": "",
+   "what": "again: longest standstill",
+   "v": 268
+  },
+  {
+   "side": "",
+   "what": "again: KB",
+   "v": 1368
+  },
+  {
+   "side": "",
+   "what": "again: files asked for",
+   "v": 389
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: first words",
+   "v": 356
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: largest drawn",
+   "v": 1864
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: Start can be pressed",
+   "v": 1796
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: busy before that",
+   "v": 363
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: longest standstill",
+   "v": 281
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: KB",
+   "v": 1420
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker, filling: files asked for",
+   "v": 394
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: first words",
+   "v": 360
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: largest drawn",
+   "v": 1900
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: Start can be pressed",
+   "v": 1854
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: busy before that",
+   "v": 353
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: longest standstill",
+   "v": 275
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: KB",
+   "v": 1416
+  },
+  {
+   "side": "",
+   "what": "again, files not by way of the worker: files asked for",
+   "v": 393
+  },
+  {
+   "side": "",
+   "what": "front door: first words",
+   "v": 252
+  },
+  {
+   "side": "",
+   "what": "tile to first words",
+   "v": 371
+  },
+  {
+   "side": "",
+   "what": "tile to Start",
+   "v": 1419
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: first words",
+   "v": 5556
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: largest drawn",
+   "v": 21572
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: Start can be pressed",
+   "v": 35076
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: busy before that",
+   "v": 365
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: longest standstill",
+   "v": 291
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: KB",
+   "v": 1358
+  },
+  {
+   "side": "",
+   "what": "again, one bar of signal: files asked for",
+   "v": 388
+  }
+ ]
+}

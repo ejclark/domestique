@@ -1,0 +1,526 @@
+{
+ "own": [
+  [
+   "(idle) :0",
+   1920.1
+  ],
+  [
+   "(program) :0",
+   1131
+  ],
+  [
+   "dayLabel src/format.js:13",
+   24.9
+  ],
+  [
+   "samePose src/strength/getin.js:47",
+   22
+  ],
+  [
+   "(garbage collector) :0",
+   16.2
+  ],
+  [
+   "noCard src/strength/in3d.js:115",
+   15.6
+  ],
+  [
+   "(no name) src/lift-loop.js:105",
+   11.8
+  ],
+  [
+   "(no name) src/strength/main.js:1",
+   10.8
+  ],
+  [
+   "ik src/strength/figure.js:99",
+   9.7
+  ],
+  [
+   "liftTile src/strength/lift-tile.js:73",
+   8.3
+  ],
+  [
+   "requestAnimationFrame :0",
+   7.6
+  ],
+  [
+   "limb src/strength/figure.js:174",
+   7.5
+  ],
+  [
+   "tween src/strength/tween.js:118",
+   7.2
+  ],
+  [
+   "programView src/strength/render.js:247",
+   6.9
+  ],
+  [
+   "(no name) :1",
+   5.5
+  ],
+  [
+   "notesOf src/strength/ask-lift.js:70",
+   5.4
+  ],
+  [
+   "workStep src/strength/planner.js:34",
+   5.4
+  ],
+  [
+   "repPic src/strength/rep-box.js:35",
+   5.2
+  ],
+  [
+   "buildSteps src/strength/planner.js:122",
+   5
+  ],
+  [
+   "node src/kit/write.js:27",
+   4.8
+  ],
+  [
+   "getInSec src/strength/count.js:35",
+   4.6
+  ],
+  [
+   "joints src/strength/figure.js:168",
+   3.9
+  ],
+  [
+   "hangs src/strength/figure-legs.js:66",
+   3.4
+  ],
+  [
+   "dirOf src/strength/figure.js:87",
+   3.3
+  ],
+  [
+   "createElement :0",
+   3.1
+  ],
+  [
+   "(no name) src/strength/plain-talk.js:1",
+   3
+  ],
+  [
+   "len src/strength/figure.js:82",
+   3
+  ],
+  [
+   "mul src/strength/figure.js:81",
+   2.7
+  ],
+  [
+   "drawPick src/strength/main.js:314",
+   2.7
+  ],
+  [
+   "sized src/strength/render.js:275",
+   2.6
+  ],
+  [
+   "footOff src/strength/figure.js:141",
+   2.6
+  ],
+  [
+   "weightsFor src/strength/library.js:172",
+   2.6
+  ],
+  [
+   "(no name) src/lift-loop.js:66",
+   2.5
+  ],
+  [
+   "teachLevel src/strength/teach.js:88",
+   2.4
+  ],
+  [
+   "(no name) src/strength/library.js:288",
+   2.4
+  ],
+  [
+   "show src/strength/front.js:95",
+   2.4
+  ],
+  [
+   "turnsDials src/strength/planner.js:90",
+   2.4
+  ],
+  [
+   "(no name) src/strength/moves/leg-extension.js:1",
+   2.4
+  ],
+  [
+   "seen src/strength/build-up.js:51",
+   2.3
+  ],
+  [
+   "sideSums src/strength/library.js:156",
+   2.3
+  ]
+ ],
+ "whole": [
+  [
+   "(root) :0",
+   3479.2
+  ],
+  [
+   "(idle) :0",
+   1920.1
+  ],
+  [
+   "(program) :0",
+   1131
+  ],
+  [
+   "drawPick src/strength/main.js:314",
+   218.1
+  ],
+  [
+   "(no name) src/strength/main.js:1",
+   188.1
+  ],
+  [
+   "viewWith src/strength/main.js:191",
+   96.3
+  ],
+  [
+   "view src/strength/main.js:192",
+   96.3
+  ],
+  [
+   "programView src/strength/render.js:247",
+   93.5
+  ],
+  [
+   "(no name) src/strength/main.js:229",
+   65.1
+  ],
+  [
+   "hangs src/strength/figure-legs.js:66",
+   45.4
+  ],
+  [
+   "planMin src/strength/pace.js:64",
+   43
+  ],
+  [
+   "tween src/strength/tween.js:118",
+   42.6
+  ],
+  [
+   "parts src/strength/pace.js:41",
+   42
+  ],
+  [
+   "planSec src/strength/pace.js:58",
+   42
+  ],
+  [
+   "drawToday src/strength/main.js:299",
+   41.9
+  ],
+  [
+   "(no name) src/strength/pace.js:43",
+   41.8
+  ],
+  [
+   "paceOf src/strength/count.js:61",
+   39.3
+  ],
+  [
+   "getInSec src/strength/count.js:35",
+   38.1
+  ],
+  [
+   "drawFront src/strength/main.js:363",
+   37.4
+  ],
+  [
+   "minutesOf src/strength/render.js:271",
+   36.2
+  ],
+  [
+   "joints src/strength/figure.js:168",
+   35.1
+  ],
+  [
+   "wayIn src/strength/getin.js:54",
+   33.5
+  ],
+  [
+   "setSec src/strength/pace.js:35",
+   32
+  ],
+  [
+   "(no name) src/strength/render.js:318",
+   29.7
+  ],
+  [
+   "(no name) src/strength/render.js:316",
+   29
+  ],
+  [
+   "daysMin src/strength/render.js:316",
+   29
+  ],
+  [
+   "(no name) src/strength/main.js:369",
+   26.9
+  ],
+  [
+   "(no name) src/strength/main.js:368",
+   26.9
+  ],
+  [
+   "limb src/strength/figure.js:174",
+   26
+  ],
+  [
+   "(no name) src/strength/getin.js:62",
+   25.5
+  ],
+  [
+   "dayLabel src/format.js:13",
+   24.9
+  ],
+  [
+   "liftTile src/strength/lift-tile.js:73",
+   24.6
+  ],
+  [
+   "liftCard src/strength/technique-ui.js:42",
+   24.6
+  ],
+  [
+   "dayPlan src/strength/build-up.js:86",
+   24.4
+  ],
+  [
+   "samePose src/strength/getin.js:47",
+   22
+  ],
+  [
+   "draw src/strength/body-ui.js:34",
+   20.5
+  ],
+  [
+   "bodyView src/strength/areas.js:77",
+   19.8
+  ],
+  [
+   "read src/strength/body-ui.js:31",
+   19.8
+  ],
+  [
+   "prepare src/strength/in3d.js:164",
+   18
+  ],
+  [
+   "(garbage collector) :0",
+   16.2
+  ],
+  [
+   "loadAll src/strength/in3d.js:155",
+   16.1
+  ],
+  [
+   "(no name) src/strength/moves/calf-raise.js:1",
+   16
+  ],
+  [
+   "noCard src/strength/in3d.js:115",
+   15.6
+  ],
+  [
+   "resolveDay src/strength/program.js:258",
+   15.1
+  ],
+  [
+   "buildSteps src/strength/planner.js:122",
+   15.1
+  ],
+  [
+   "ik src/strength/figure.js:99",
+   14
+  ],
+  [
+   "(no name) src/strength/moves/leg-curl.js:1",
+   13.3
+  ],
+  [
+   "(no name) src/lift-loop.js:105",
+   11.8
+  ],
+  [
+   "(no name) src/strength/moves/dead-bug.js:1",
+   11.5
+  ],
+  [
+   "setupBuddy src/strength/buddy-ui.js:106",
+   11.3
+  ],
+  [
+   "(no name) src/strength/library.js:288",
+   10.8
+  ],
+  [
+   "fitKit src/strength/library.js:285",
+   10.8
+  ],
+  [
+   "timed src/strength/areas.js:88",
+   10.7
+  ],
+  [
+   "look :7",
+   10.2
+  ],
+  [
+   "fits src/strength/program.js:349",
+   9.3
+  ],
+  [
+   "fitMinutes src/strength/program.js:346",
+   9.3
+  ],
+  [
+   "getInRest src/strength/session.js:58",
+   8.7
+  ],
+  [
+   "restOf src/strength/pace.js:37",
+   8.7
+  ],
+  [
+   "weekScreen src/strength/week-view.js:68",
+   8.4
+  ],
+  [
+   "node src/kit/write.js:27",
+   8.1
+  ],
+  [
+   "(no name) src/strength/pace.js:37",
+   7.9
+  ],
+  [
+   "draw src/strength/front.js:132",
+   7.8
+  ],
+  [
+   "columns src/strength/week-view.js:36",
+   7.7
+  ],
+  [
+   "requestAnimationFrame :0",
+   7.6
+  ],
+  [
+   "(no name) src/strength/buddy-ui.js:116",
+   7.4
+  ],
+  [
+   "weightWays src/strength/lift-tile.js:46",
+   7.4
+  ],
+  [
+   "chooseNode src/kit/pick/pick.js:43",
+   7.1
+  ],
+  [
+   "card src/strength/week-view.js:42",
+   7
+  ],
+  [
+   "take src/strength/week-view.js:49",
+   7
+  ],
+  [
+   "(no name) src/kit/write.js:36",
+   6.9
+  ],
+  [
+   "written src/strength/render.js:266",
+   6.8
+  ],
+  [
+   "mountReport src/strength/buddy-report.js:32",
+   6.6
+  ],
+  [
+   "workStep src/strength/planner.js:34",
+   6.4
+  ],
+  [
+   "weightsFor src/strength/library.js:172",
+   6.4
+  ],
+  [
+   "supersetSaves src/strength/pace.js:67",
+   6.3
+  ],
+  [
+   "repPic src/strength/rep-box.js:35",
+   6.1
+  ],
+  [
+   "(no name) src/strength/areas.js:90",
+   5.8
+  ],
+  [
+   "(no name) src/strength/moves/leg-extension.js:1",
+   5.7
+  ],
+  [
+   "(no name) :1",
+   5.5
+  ],
+  [
+   "notesOf src/strength/ask-lift.js:70",
+   5.4
+  ],
+  [
+   "(no name) src/strength/week-view.js:64",
+   5.4
+  ],
+  [
+   "cardOf src/strength/card.js:51",
+   5.4
+  ],
+  [
+   "hasKit src/strength/library.js:153",
+   5
+  ],
+  [
+   "(no name) src/strength/areas.js:91",
+   4.9
+  ],
+  [
+   "(no name) src/strength/moves/reverse-crunch.js:1",
+   4.8
+  ],
+  [
+   "(no name) src/strength/render.js:222",
+   4.6
+  ],
+  [
+   "extrasOf src/strength/render.js:220",
+   4.6
+  ],
+  [
+   "(no name) src/strength/moves/rdl.js:1",
+   4.5
+  ],
+  [
+   "sized src/strength/render.js:275",
+   4.4
+  ],
+  [
+   "swing src/strength/tween.js:80",
+   4.4
+  ]
+ ]
+}
