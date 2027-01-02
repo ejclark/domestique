@@ -162,3 +162,29 @@ test('Q: A change that moves no lift needs no yes; a piece no lift uses gets a s
   assert.match(await c.say('no'), /stays as it was/);
   assert.equal(c.kit().bench, true);
 });
+
+const fresh = () => new StrengthStore(memoryStorage() as unknown as Storage, NOW);
+test('Q: No bench today, and then the 60s came, for good. Is the bench still mine tomorrow?', () => {
+  const store = fresh(), tomorrow = NOW + 864e5;
+  store.setGear({ ...store.kitAt(NOW), bench: false }, { today: true, now: NOW });
+  store.setGear({ ...store.kitAt(NOW), fixed: [8, 15, 60] }, { now: NOW });
+  assert.deepEqual([store.kitAt(NOW).bench, store.kitAt(tomorrow).bench, store.kitAt(tomorrow).fixed], [false, true, [8, 15, 60]]);
+  store.undoGear(NOW);
+  assert.deepEqual([store.kitAt(NOW).bench, store.kitAt(NOW).fixed], [false, [8, 15]], 'and undo takes back the 60s alone');
+});
+
+test('Q: I undo the 60s on my phone, after the laptop told it of a pull-up bar. Does the bar go with them?', () => {
+  const store = fresh();
+  store.setGear({ ...store.kitAt(NOW), fixed: [8, 15, 60] }, { now: NOW });
+  store.setKit({ pullbar: true }); // as a copy from another device writes it
+  store.undoGear(NOW);
+  assert.deepEqual([store.data.kit.pullbar, store.data.kit.fixed], [true, [8, 15]]);
+});
+
+test('Q: "Put the gear back", said the day after. Does yesterday’s missing bench come back to haunt today?', () => {
+  const store = fresh(), tomorrow = NOW + 864e5;
+  store.setGear({ ...store.kitAt(NOW), bench: false }, { today: true, now: NOW });
+  store.setGear({ ...store.kitAt(NOW), bands: false }, { today: true, now: NOW });
+  assert.equal(store.undoGear(tomorrow), false, 'a change for one day is over with it');
+  assert.deepEqual([store.kitAt(tomorrow).bench, store.kitAt(tomorrow).bands], [true, true]);
+});

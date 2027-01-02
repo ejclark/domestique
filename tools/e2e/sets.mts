@@ -23,6 +23,7 @@ export const PLACES = [
   ['your usual week', 'today.html#week', { '[data-kind="lift"][data-day="1"]': 'true', '[data-kind="lift"][data-day="2"]': 'false', '[data-kind="ride"][data-day="2"]': 'true', '#wk-lift-at': '07:30' }, '', `#week-form [type="submit"]`],
   ['dinner', 'dinner.html', { '#x-mushrooms': 'true', '#m-some': 'true', '#m-any': 'false' }],
   ['lifting\'s settings', 'strength.html#settings', { '[name="days"][value="4"]': 'true', '[name="phase"][value="lean"]': 'true', '#short': 'true' }, '', '', { 'domestique:strength:v2': JSON.stringify({ days: 4, phase: 'lean', short: true }) }],
+  ['your gear', 'strength.html#gear', { 'input[data-key="bench"]': 'true', 'input[data-key="preacher"]': 'false' }, '', `[name="gear-when"][value="always"] then #gear-do button:last-child`],
 ];
 /** In-page. A box is told by its id or its own marks, so that a screen drawn anew still has it. */
 const EYES = `(() => {
@@ -85,6 +86,8 @@ async function tap({ p, no }: Walk, k: string) {
 }
 const type = async (p, k, v) => { await ask(p, 'to', k); await p.evaluate(`document.activeElement.select?.()`); await p.send('Input.insertText', { text: v }); await press(p, 'Enter'); await p.evaluate(`document.activeElement?.blur?.()`); await wait(30); };
 
+/** Kept when he presses Connect; a line that is answered; a question that is over once it is answered. */
+const ANSWERED = /^#(icu-athlete|gear-words)$|gear-when/;
 /** One place: it shows what was saved before, every box gets something else, and loaded anew it says the same again. */
 async function onePlace(w: Walk, [where, at, before, further, save, kept]) {
   const { p, no } = w;
@@ -94,9 +97,9 @@ async function onePlace(w: Walk, [where, at, before, further, save, kept]) {
   const here = await ask(p, 'list'), set: Record<string, string> = {}, groups = new Set<string>(); no(here.length, 'nothing to type in, set or pick is on the screen');
   for (const b of here) await oneBox({ ...w, where, at, further, groups, set }, b);
   p.doing = `${where}, loaded anew`; await ask(p, 'at'); const left = await ask(p, 'all'); for (const [k, v] of Object.entries(set)) if (k in left) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
-  if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
+  for (const b of save ? save.split(' then ') : []) { await p.evaluate(`document.querySelector(${JSON.stringify(b)}).click()`); await wait(300); }
   await go(w, where, at, further); const again = await ask(p, 'all');
-  for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
+  for (const [k, v] of Object.entries(left)) if (!ANSWERED.test(k)) no(
     again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
 }
 const kindOf = (b: Box) => (['checkbox', 'radio', 'time'].includes(b.type) ? b.type : b.tag === 'select' ? 'select' : b.part === 'number' ? 'number' : 'text');

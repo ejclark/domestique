@@ -19,8 +19,6 @@ const $ = (id) => document.getElementById(id);
 const FIELD = { dumbbells: 'dbWeights', lightdb: 'fixed', plates: 'plates', bands: 'bandSet' };
 /** What to call one more of them, in its box. */
 const ASK = { dumbbells: 'Another setting, lb', lightdb: 'Another pair, lb', plates: 'Another pair of plates, lb', ezbar: 'What the bar weighs, lb' };
-/** So long the last change is still named at the top, with its way back. Closed and opened again, it was gone (Dec 31). */
-const BACK_MS = 14 * 864e5;
 export const NOT_A_CHANGE = 'I didn’t get a change of gear from that. Try “no bench today” or “I got 60 lb dumbbells”.';
 /** A plain press; `key` is what it is found by after the screen is drawn anew. */
 function button(look: string, words: string, does: 'open'|'save'|'undo'|'discard', onPress: () => void, { key = words, ...is }: Loose = {}) {
@@ -115,7 +113,7 @@ class GearSheet {
   /** What it would do, and the press that does it. */
   foot() {
     const { s, today } = this.plan(), from = this.store.kit, { next, when } = this, diff = `${changeWords(from, next).join('. ')}.`;
-    const both = { today: effectOf(s, from, next, { day: today }), always: effectOf(s, this.store.data.kit, next) }, e = when && both[when];
+    const both = { today: effectOf(s, from, next, { day: today }), always: effectOf(s, this.store.data.kit, this.store.lasting(next)) }, e = when && both[when];
     const faces = optionNodes({ name: 'gear-when', now: when }, [['today', 'Just today'], ['always', 'Until I change it']].map(([value, name]) => ({ value, 'data-key': value, words: [el('b', { textContent: name }), el('span', { textContent: counted(both[value]) })] })));
     faces.forEach((f, k) => f.control.addEventListener('click', () => { this.when = ['today', 'always'][k]; this.draw(); }));
     $('gear-diff').textContent = diff;
@@ -125,9 +123,9 @@ class GearSheet {
     hear(`${diff} ${e ? headline(e) : 'For how long?'}`);
   }
   save() {
-    const today = this.when === 'today';
+    const today = this.when === 'today', said = changeWords(this.store.kit, this.next).join('. ');
     this.store.setGear(this.next, { today });
-    this.drop(`Saved${today ? ' for today' : ''}: ${changeWords(this.store.data.gearWas.kit, this.next).join('. ')}.${today ? TOMORROW : ''}`);
+    this.drop(`Saved${today ? ' for today' : ''}: ${said}.${today ? TOMORROW : ''}`);
     this.onChange();
     this.draw();
     globalThis.scrollTo?.(0, 0);
@@ -135,8 +133,7 @@ class GearSheet {
   undo() { this.store.undoGear(); this.note = 'Put back as it was.'; this.onChange(); this.draw(); }
   /** What stands now, or what was just done, with the way back. */
   line() {
-    const { store, note } = this, was = store.data.gearWas;
-    const last = was && Date.now() - was.at < BACK_MS ? changeWords(was.kit, store.data.kit).join('. ') : '';
+    const { store, note } = this, was = store.gearBack(), last = was ? changeWords({ ...store.data.kit, ...was.kit }, store.data.kit).join('. ') : '';
     const stands = store.away() ? `${justToday(store.data.kit, store.kit)}.${TOMORROW}` : last && `Last change: ${last[0].toLowerCase()}${last.slice(1)}.`;
     const back = was && !this.next && (note ? note.startsWith('Saved') : stands);
     say($('gear-stands'), note || stands || 'Your plan uses what is ticked.');

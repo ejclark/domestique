@@ -1183,7 +1183,7 @@ function swapDo(): {from: string, next: Loose}|string {
 /** What a change of gear would do to the lifts still ahead (gear-change.ts): this workout's, or the plan's. */
 function gearEffect(kit, today) {
   const s = { ...store.data, lifts: store.lifts, sessions: store.sessions, now: Date.now(), away: null };
-  return today ? effectOf(s, store.kit, kit, { day: run?.dayId ?? vm.today.id }) : effectOf(s, store.data.kit, kit);
+  return today ? effectOf(s, store.kit, kit, { day: run?.dayId ?? vm.today.id }) : effectOf(s, store.data.kit, store.lasting(kit));
 }
 
 /** Their gear changed by voice, or put back (kit: null). A workout that hasn't begun is laid out again around it; in one under way, the lifts still ahead are. */
@@ -1191,25 +1191,43 @@ function gearDo(kit, today) {
   if (kit) store.setGear(kit, { today }); else if (!store.undoGear()) return false;
   if (!run || run.demo || run.follows) return void drawPick(), true;
   Object.assign(run.kit, store.kit); // the coach and the limits hold the same one
-  if (run.session.phase === 'ready' && !run.session.log.length && run.layAgain) run.layAgain();
-  else goAround();
+  if (run.session.phase === 'ready' && !run.session.log.length && run.layAgain) return run.layAgain(), true;
+  if (kit) run.beforeGear = run.workout; else goBackAround();
+  goAround();
   return true;
 }
+/** From which step on a change of gear counts, and the lifts still wholly ahead there: the one being done stays as it is. */
+function aheadNow() {
+  const { session } = run, ready = session.phase === 'ready', at = ready ? session.i : session.i + 1;
+  return { at, ahead: new Set<string>(session.steps.slice(at).filter((s) => ready || s.ex !== session.step?.ex).map((s) => s.ex)) };
+}
+/** Another lift for one still ahead, or the same with another weight and its reps. */
+function relay(at: number, ex: string, item: Loose) {
+  const { session } = run, did = session.log.filter((r) => r.ex === ex && r.kind === 'work').length;
+  session.swapLift(swapSteps(session.steps, at, ex, item, run.kit), Date.now());
+  run.workout = item.ex !== ex ? swapDay(run.workout, ex, item, did) : { ...run.workout, items: run.workout.items.map((it) => (it.ex === ex ? { ...it, ...item, sets: it.sets } : it)) };
+}
+const otherLoad = (a: Loose, b: Loose) => a.weight !== b.weight || a.reps !== b.reps;
 /** The lifts still ahead that the gear can no longer do, or not at that weight: their stand-ins, or the weight that is there (library.ts fitKit). */
 function goAround() {
-  const { session, kit } = run, at = session.phase === 'ready' ? session.i : session.i + 1, now = Date.now();
-  const ahead = new Set(session.steps.slice(at).filter((s) => s.ex !== session.step?.ex || session.phase === 'ready').map((s) => s.ex));
-  const fits = fitKit(run.workout, kit, (it) => withNumbers(it, {}, swapWith(kit))).items;
+  const { at, ahead } = aheadNow(), items = run.workout.items;
+  const fits = fitKit(run.workout, run.kit, (it) => withNumbers(it, {}, swapWith(run.kit))).items;
   for (const ex of ahead) {
-    const item = fits.find((it) => it.swappedFrom === ex && it.ex !== ex), same = fits.find((it) => it.ex === ex && it.made);
-    if (same) session.setWeight(ex, same.weight, () => null, { now });
-    if (!item) continue;
-    session.swapLift(swapSteps(session.steps, at, ex, item, kit), now);
-    run.workout = swapDay(run.workout, ex, item, session.log.filter((r) => r.ex === ex && r.kind === 'work').length);
+    const was = items.find((it) => it.ex === ex), to = fits.find((it) => it.swappedFrom === ex && it.ex !== ex) ?? fits.find((it) => it.ex === ex && it.made);
+    if (to && (to.ex !== ex || otherLoad(to, was))) relay(at, ex, to.ex === ex && store.away() ? { ...to, asIs: true, open: false } : to); // another weight for one day is no news about their number
   }
   run.limits.plan(run.workout);
   keep();
   draw();
+}
+/** A change of gear taken back: what it moved and is still ahead is the lift it was, at the weight it had. */
+function goBackAround() {
+  const { at, ahead } = aheadNow();
+  for (const was of run.beforeGear?.items ?? []) {
+    const now = run.workout.items.find((it) => it.ex === was.ex || it.swappedFrom === was.ex);
+    if (now && ahead.has(now.ex) && (now.ex !== was.ex || otherLoad(now, was))) relay(at, now.ex, { asIs: false, open: undefined, made: undefined, ...was });
+  }
+  run.beforeGear = null;
 }
 
 /** The rest of a pull-up's sets as slow lowerings (session.ts lowerFrom). */
