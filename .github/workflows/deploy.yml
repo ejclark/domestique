@@ -142,6 +142,7 @@ jobs:
         run: timeout 420 node tools/critic/same.mts ${{ github.event.pull_request.draft && '--draft' || '' }}
 
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
+  # Six since Jan 2: in 22 releases these were what the rest waited for, nearly every time.
   # `needs.e2e` is a success only when every part was
   e2e:
     needs: same
@@ -149,7 +150,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
@@ -291,7 +292,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
-          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 13 ]
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 14 ]
       - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.questions.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
