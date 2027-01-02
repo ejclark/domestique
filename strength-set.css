@@ -199,14 +199,14 @@
 .st-end::before { content: '“'; }
 .st-end::after { content: '”'; }
 .st-ends[data-hears="false"] > .st-end::before, .st-ends[data-hears="false"] > .st-end::after { opacity: 0; }
-.st-lift #live > .st-ends > .st-end-done { background: var(--go); color: var(--on-go); border-color: transparent; }
+.st-lift #live > .st-ends > :is(.st-end-done, .st-end-side) { background: var(--go); color: var(--on-go); border-color: transparent; }
 #live[data-ends]:not([data-ends=""]) > :is(.st-set-cue, .st-steps-3, .st-peek) { visibility: hidden; } /* the set is over: how to do it is for the next one */
 
 .st-lift #live#live[data-screen="set"][data-ends~="done"] > .st-done { display: none; } /* it stands up here, big, and never twice */
 
 /* Past the number it is as reached as at it: green, as garage.css has it */
-#live#live[data-count="follow"][data-ends~="done"] > .st-target .st-n { color: var(--done); }
-#live#live[data-count="follow"][data-ends~="done"] > .st-set-line::after { background: var(--done); }
+#live#live[data-count="follow"]:is([data-ends="done"], [data-ends="side"]) > .st-target .st-n { color: var(--done); }
+#live#live[data-count="follow"]:is([data-ends="done"], [data-ends="side"]) > .st-set-line::after { background: var(--done); }
 
 /* A phone held upright: both across the foot of the floor, and the short line over them */
 @media (orientation: portrait) and (max-width: 599px) {
@@ -222,7 +222,7 @@
   .st-lift #live > .st-ends > .st-end { min-height: 52px; }
   .st-lift #live#live[data-screen="set"][data-ends]:not([data-ends=""]) > .st-set-say { grid-area: 2 / 3 / -2 / 4; align-self: end; margin: 0 0 24px; font-size: var(--say); line-height: 1.2; }
 }
-@media (orientation: landscape), (min-width: 600px) { #live[data-ends="on"] > .st-ends { grid-area: 2 / 3 / -2 / 4; margin: 0 0 24px; } } /* between two arms the seconds have the foot line */
+@media (orientation: landscape), (min-width: 600px) { #live[data-ends="on"] > .st-ends { grid-area: 2 / 3 / -2 / 4; margin: 0 0 24px; } .st-lift #live[data-ends="on"] > .st-ends > .st-end { padding: 0 8px; } } /* between two arms the seconds have the foot line */
 /* A laptop and a TV: where the words of a set always are, on the left, and nothing of him moves for them */
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   .st-ends { grid-area: say; align-self: start; justify-self: start; margin: 100px 0 0; }
