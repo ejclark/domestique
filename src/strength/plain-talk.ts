@@ -7,7 +7,7 @@
  * anything else. Without it ("done", "go ahead") they could be for anyone in the room, and room.ts decides.
  */
 import { normal } from '../talk.ts';
-import { parseHeard, numbersIn, HOW_MANY_BELLS } from './heard.ts';
+import { WOULD_HAVE, parseHeard, numbersIn, HOW_MANY_BELLS } from './heard.ts';
 
 const set = (words) => new Set(words.split(/\s+/).filter(Boolean));
 /** Around anything: starts, stops and politeness. */
@@ -155,7 +155,7 @@ export function plainTalk(text: string, at: 'ready'|'set'|'rest'|'checkin'|'paus
     if (few && !LEFT.test(t) && !DID.test(t)) return n > 1 && HEDGED.test(t.replace(/\b(a couple|couple)\b/g, 'two')) ? { type: 'number', n: c, plain: false } : null;
     if (/\b(to go|(up|down|add|by) (\d+|\w+))\b/.test(t.replace(/\bended up\b/g, 'ended')) || (c > 5 && /^(\w+ )?(\w+ )?(more|extra)$/.test(t))) return null; // "one more to go", "go up five", "ten more"
     if (c !== null && LEFT.test(t) && !outside(t, LEFT_AROUND).length && c <= 50) return { type: 'log', rir: Math.min(4, c), plain: /\b(left|in me|in the tank|reserve|reps?|failed|failure|squeezed|could)\b/.test(t) };
-    if (c !== null && n > 1 && Number.isInteger(c) && c >= 1 && c <= 50 && !outside(t.replace(/\bended up\b/g, 'ended'), COUNT_AROUND).length) return { type: 'log', reps: c, plain: /\breps?\b/.test(t) };
+    if (c !== null && n > 1 && !WOULD_HAVE.test(t) && Number.isInteger(c) && c >= 1 && c <= 50 && !outside(t.replace(/\bended up\b/g, 'ended'), COUNT_AROUND).length) return { type: 'log', reps: c, plain: /\breps?\b/.test(t) };
   }
   return null;
 }

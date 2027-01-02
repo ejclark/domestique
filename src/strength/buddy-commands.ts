@@ -17,6 +17,7 @@ import { tried } from './step-back.ts';
 import { MORE_SEC, moreSec } from './rest-flow.ts';
 import { waitsFor } from './due-word.ts';
 import { wantsIn } from './wants.ts';
+import { ofWarm, putWarm, startsIn, warmAhead } from './warm-weight.ts';
 
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
@@ -106,7 +107,7 @@ export const commands = {
     }
     if (this.mends(cmd, t)) cmd = { type: 'log', rir: cmd.rir ?? cmd.n, fix: true };
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
-    else if (cmd.fix && cmd.n != null && s.phase !== 'set') cmd = this.putRight(cmd);
+    else if (this.takesBack(cmd)) cmd = this.putRight(cmd);
     if (['number', 'unclear'].includes(cmd.type) && cmd.n >= 5 && t - this.whichAt < WHICH_MS && this.whichWhat !== 'reps') cmd = { type: 'weight', weight: cmd.n }; // "say the pounds you want"
     if (t - this.whichAt < WHICH_MS && this.whichWhat === 'reps' && ['log', 'number'].includes(cmd.type) && cmd.rir == null) cmd = { type: 'aim', reps: cmd.reps ?? cmd.n };
     if (cmd.was && (!this.hadIt(this.atHand().ex, cmd.weight) || this.lastWork()?.reps === cmd.weight)) cmd = { type: 'unclear', n: cmd.weight }; // "ten was fine": reps, unless ten was the weight
@@ -304,14 +305,8 @@ export const commands = {
         if (line) this.reply(line);
         return Boolean(line);
       }
-      case 'weight': {
-        // "20 pounds" right after the buddy said it is most likely the speaker, heard back
-        if (cmd.bare && unit == null && this.echo.lately(text)) return true;
-        this.lastSaid = 'weight';
-        if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
-        this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
-        return true;
-      }
+      case 'weight':
+        return this.newWeight(cmd, text, unit);
       case 'timeleft': {
         const left = Math.ceil(s.view(t).toGoSec);
         if (s.phase !== 'rest' || !(left > 0)) return false;
@@ -460,9 +455,26 @@ export const commands = {
     return phase === 'rest' && log.at(-1)?.kind === 'warmup' && log.at(-1).ex === next?.ex ? next : null;
   },
 
+  /** Is it a number they put right? In a set only the warm-up's weight, while that one is under way. */
+  takesBack(cmd): boolean {
+    const { phase, step } = this.session;
+    return Boolean(cmd.fix) && cmd.n != null && (phase !== 'set' || (this.lastSaid === 'warm' && step.kind === 'warmup' && cmd.n >= 5));
+  },
+
+  /** A weight, asked for in any words: the warm-up's or the sets'. @param unit the number "pounds or reps?" was asked about */
+  newWeight(cmd, text: string, unit: number|null): boolean {
+    // "20 pounds" right after the buddy said it is most likely the speaker, heard back
+    if (cmd.bare && unit == null && this.echo.lately(text)) return true;
+    if (this.forWarm(cmd, text)) return this.reply(this.warmAt(cmd.weight, /\b(second|last|other)\b/.test(normal(text)))), true;
+    this.lastSaid = 'weight';
+    if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
+    this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
+    return true;
+  },
+
   /** "I mean ten": the same kind of number as the one it takes back. */
   putRight(cmd) {
-    if (this.lastSaid === 'weight') return { ...cmd, type: 'weight', weight: cmd.n };
+    if (this.lastSaid === 'weight' || this.lastSaid === 'warm') return { ...cmd, type: 'weight', weight: cmd.n, warm: this.lastSaid === 'warm' };
     if (this.lastSaid === 'used') return { ...cmd, type: 'used', weight: cmd.n };
     if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n, fix: true };
     return this.lastSaid ? { type: 'log', reps: cmd.n } : cmd;
@@ -510,7 +522,7 @@ export const commands = {
       const told = Object.fromEntries(Object.entries(said).map(([ex, w]) => [ex, atOrBelow(EXERCISES[ex], this.kit, w)]));
       this.usual = { ...this.usual, ...told };
       this.usualAt = this.now();
-      this.check.onUsual(this.usual);
+      this.check.onUsual(this.usual, told);
       if (this.checking && !all) this.reply(`${W.toldLine(told)} ${W.MORE_LINE}`);
       else this.usualDone(W.toldLine(told));
       return true;
@@ -638,17 +650,19 @@ export const commands = {
     return true;
   },
 
-  /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param more over 4 */
-  hadMore(more: number) {
+  /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param more over 4 @param remark told by the way: the count is said with it, as it stays */
+  hadMore(more: number, remark: boolean = false) {
     const k = this.owedRow() ?? this.session.log.findLastIndex((r) => r.kind === 'work'); // of a pair, the one the question names
     this.session.fix(k, { rir: 4 });
     this.toldNow(k);
     const row = this.session.log[k];
     row.more = more;
+    if (remark) this.wantReps = false; // it had asked how many they got: the count is what they went on from
+    const kept = remark ? `${row.reps} reps, and ${more} more in you. ` : '';
     this.tank = this.leftRows().length ? { at: this.now(), rows: this.leftRows(), quiet: true, pair: true } : null;
     this.log.sets(this.session.log);
     const comes = this.session.steps.slice(this.session.i + 1).some((x) => x.ex === row.ex && x.kind === 'work');
-    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${more} more. Heavier next time.`);
+    this.reply(kept + ((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${remark ? '' : `${more} more. `}Heavier next time.`));
   },
 
   /** Say a limit's question, if there is one. @returns there was */
@@ -771,6 +785,44 @@ export const commands = {
       if (limit) return limit;
     }
     return set(to);
+  },
+
+  /** Is this weight the warm-up's? It says so, it puts right the one they just gave it, or it is what they start with. */
+  forWarm(cmd: {weight: number, lift?: string, warm?: boolean, fix?: boolean, bare?: boolean}, text: string): boolean {
+    return Boolean(cmd.warm || (cmd.fix && cmd.bare && this.lastSaid === 'warm')) || ofWarm(normal(text)) || this.startsLighter(cmd, text);
+  },
+
+  /** "Start with 12", and a warm-up comes first: lighter than the sets it is that one's weight, and the sets stay (Jan 1: it took them down). */
+  startsLighter(cmd: {weight: number, lift?: string}, text: string): boolean {
+    const s = this.session, next = s.phase === 'ready' ? s.step : s.phase === 'rest' ? s.next : null, ahead = warmAhead(s);
+    return startsIn(normal(text)) && next?.kind === 'warmup' && Boolean(ahead) && cmd.weight < ahead.sets.weight && !s.sore && !fromNowOn(text) && !/\bnext (time|week)\b/.test(normal(text)) && (!cmd.lift || EXERCISES[next.ex].name.toLowerCase().includes(cmd.lift));
+  },
+
+  /** "Warm up with", a breath, "12 pounds": one order in two lines, and no story. "Start with" the same. @returns null: it isn't */
+  warmInTwo(text: string): {type: string, weight: number, warm: true}|null {
+    const { text: before, end } = this.talked;
+    if (!before || this.session.phase === 'set' || this.saidFrom - end > PASSING_MS || !/\b(warm ?up|start|starting)\b/.test(normal(before))) return null;
+    const both = `${before} ${text}`, cmd = parseHeard(both);
+    if (!cmd || !('weight' in cmd) || !('warm' in cmd || this.startsLighter(cmd as {weight: number}, both))) return null;
+    this.turn = null;
+    return { type: 'weight', weight: Number(cmd.weight), warm: true };
+  },
+
+  /** "Warm up with 12": that, and the sets stay as they were. @returns what to say */
+  warmAt(want: number, last: boolean = false): string {
+    const s = this.session, ahead = warmAhead(s, last), sets = ahead?.sets ?? this.atHand().step;
+    this.lastSaid = 'warm';
+    if (!sets || ['body', 'band'].includes(sets.load)) return 'No weight to warm up with on this one.';
+    const load = (weight: number) => W.loadSay({ load: sets.load, weight }, this.kit);
+    if (!ahead) return `The warm-up is done. Your sets stay at ${load(sets.weight)}.`;
+    const stands = s.steps[ahead.at].weight;
+    if (s.sore && want > stands) return `Something hurt, so the warm-up stays at ${load(stands)}.`;
+    const lb = putWarm(s, want, this.kit, last), on = sets.ex === this.atHand().ex ? 'Warm up' : `${W.liftName(sets)}: warm up`;
+    if (lb === null) return `That's more than your sets, ${load(sets.weight)}. The warm-up stays at ${load(stands)}.`;
+    const next = s.phase === 'rest' ? s.next : s.step;
+    this.loads[next.ex] = next.weight;
+    this.log.add('weight', { lift: sets.name, warm: true, asked: want, to: lb });
+    return `${on} with ${load(lb)}.${lb === want ? '' : ` Your gear has no ${want}.`} Your sets stay at ${sets.weight}.`;
   },
 
   /** Has this lift stood at this weight, by the plan, by their word or by a set? A warm-up's doesn't count. */
