@@ -32,7 +32,7 @@ const TWINS = {
 const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };
 const plainest = (l) => SHORTER[l.id] ?? (moveFor(l.id)?.short ?? l.name.replace(/ \(.*\)$/, '')).replace(/^Dumbbell (.)/, (_, c) => c.toUpperCase());
 /** What a lift is called on its tile: the name the workout's own screens use. The gear is in the drawing beside it. @param day all of the day's */
-export function tileName(l: {id: string, name: string}, day: {id: string, name: string}[] = [l]) {
+export function tileName(l: {id?: string, name?: string}, day: {id?: string, name?: string}[] = [l]) {
   const name = plainest(l);
   return TWINS[l.id] && day.some((o) => o.id !== l.id && plainest(o) === name) ? TWINS[l.id] : name;
 }

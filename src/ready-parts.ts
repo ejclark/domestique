@@ -46,7 +46,7 @@ export function recoveryData(days: Parameters<typeof hrvState>[0], now: number) 
  * verdict yet (too few HRV readings) it draws nothing and the lines stay.
  * @param box mount point @param lines the text list it replaces
  */
-export function mountReady(box: {innerHTML: string}, lines: {hidden: boolean}, days: Parameters<typeof recoveryData>[0], now: number, picks: Loose = {}) {
+export function mountReady(box: {innerHTML: string}, lines: HTMLElement|{hidden: boolean}, days: Parameters<typeof recoveryData>[0], now: number, picks: Loose = {}) {
   const d = recoveryData(days, now);
   const g = d.recovery.verdict ? readinessView(days, now)?.glance : null;
   if (!g) {

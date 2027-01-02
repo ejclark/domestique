@@ -102,7 +102,7 @@ export const wantsUpdate = (text: string) => UPDATE.test(strip(normal(text)));
 /** Said once a version, over the pause. What to say stands in the middle: the end of a line can come back through the microphone. */
 export const READY_SAID = 'A newer version is ready. Say update, or tap it, and you come back to this spot.';
 /** On the button. @param hears is the microphone on? */
-export const readyShown = (hears: boolean) => ['New version ready', `Tap${hears ? ' or say “update”' : ' to put it in'}. You come back here, still paused.`];
+export const readyShown = (hears: boolean): [string, string] => ['New version ready', `Tap${hears ? ' or say “update”' : ' to put it in'}. You come back here, still paused.`];
 /** The ride couldn't be written down, so the page stays as it is. */
 export const NO_ROOM = ['Can’t update during this ride', 'This phone has no room to keep it safe. Finish it first.'];
 /** Back on the new version, in the same place on the screen. */

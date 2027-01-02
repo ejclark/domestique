@@ -27,6 +27,7 @@ import { headband, wake } from './ink-cloth.ts';
 import { hand } from './ink-hands.ts';
 import { placeCloseup } from './ink-closeups.ts';
 import { frontInk, facing } from './ink-front.ts';
+import type { Told } from './figure.ts';
 
 /** A limb's shapes as one body: near limbs with one night edge round the whole, far ones and ghosts plain. No joint has an edge of its own. */
 const whole = (parts, tone) => (tone === 'body' ? solid(parts, tone) : parts.map((p) => path(p, tone)));
@@ -78,7 +79,7 @@ function torso(j) {
 }
 
 /** The figure from the side, in figure.ts body()'s groups. told: grip, bar, band, load ({ near, far }), motion ({ sec, at(sec) }). */
-function side(j, { tone = 'body', ...told } = {}) {
+function side(j, { tone = 'body', ...told }: Told = {}) {
   if (told.facing) return frontInk(facing(j), { tone, ...told });
   if (tone === 'ghost') {
     const H = headParts(j);

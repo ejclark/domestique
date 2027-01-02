@@ -174,7 +174,7 @@ function stats(samples) {
  * @param ride
  *   samples once a second; 'lap' events close a lap (their ms is the lap's moving time); movingMs is the ride's
  * */
-export function rideToFit({ samples, events = [], movingMs = null }: {samples: {t: number, watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}[],   events?: {t: number, type: string, ms?: number}[], movingMs?: number|null}): Uint8Array {
+export function rideToFit({ samples, events = [], movingMs = null }: {samples: {t: number, watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}[],   events?: {t: number, type: string, ms?: number}[], movingMs?: number|null}): Uint8Array<ArrayBuffer> {
   if (!samples.length) throw new Error('No samples to export');
   const w = new FitWriter();
   const start = samples[0].t;

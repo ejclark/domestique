@@ -33,7 +33,7 @@ import { watchItems, spotlightSpeech, speechMemory } from '../../src/spotlight.t
 
 const START = Date.UTC(2026, 0, 1, 12);
 
-export type ReplayOptions = { persona?: string; log?: {samples: Loose[]}; source?: {next: Function, hear: Function}; plan?: keyof PLANS; mode?: 'hr'|'power'; opts?: Loose; quick?: boolean; ftp?: number; maxHr?: number; lthr?: number|null; heart?: {driftPct?: number, hrShift?: number}; cueSec?: number; seconds?: number; seed?: number };
+export type ReplayOptions = { persona?: string; log?: {samples: Loose[]}; source?: {next: Function, hear: Function}; plan?: keyof PLANS; mode?: 'hr'|'power'; opts?: Loose; quick?: boolean; ftp?: number; maxHr?: number; lthr?: number|null; heart?: {driftPct?: number, hrShift?: number, from?: number}; cueSec?: number; seconds?: number; seed?: number };
 
 /**
  * Ride once and return what was said and how it scored.
@@ -161,7 +161,7 @@ export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, nu
   const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
   const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b|\bEase to about (\d+) (watts|beats)\b/.exec(text);
   const above = /\bPush above (\d+) (watts|beats)\b/.exec(text);
-  const band = b ? [Number(b[1]), Number(b[2])] : null;
+  const band: [number, number]|null = b ? [Number(b[1]), Number(b[2])] : null;
   const unit = (b?.[3] ?? under?.[2] ?? under?.[4] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
   return { dir: dir ?? (above ? 'up' : under?.[3] ? 'down' : null), band, ceiling: under ? Number(under[1] ?? under[3]) : null, floor: above ? Number(above[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
 }

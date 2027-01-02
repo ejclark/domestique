@@ -40,7 +40,7 @@ export const floorDbs = (at = DB_FLOOR, { scale = 1 }: { scale?: number } = {}) 
 export function cradlesToFeet(x = 146, at = DB_FLOOR) {
   const P = [];
   const y = FLOOR - 20;
-  for (const [dx, dy, c] of [[7, -5, 'far'], [0, 0, 'kit']]) {
+  for (const [dx, dy, c] of [[7, -5, 'far'], [0, 0, 'kit']] as [number, number, string][]) {
     const x0 = x + dx;
     const y0 = y + dy;
     P.push(...gear([{ k: 'rect', x: x0, y: y0, w: 44, h: 20, rx: 4, c: 'panel', stroke: c, sw: 2.2 },

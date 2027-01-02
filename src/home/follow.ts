@@ -37,7 +37,7 @@ export const homeLine = (mark: {at?: number|null, unsure?: boolean}, now = Date.
  * @param me signedIn() @param round this page's last news and when: how a round ended (sync's `did`), or 'kept', a save not copied yet
  * @param {{off?: boolean, was?: boolean, sets?: string}} [o] off: copying is switched off; was: someone was signed in here before; sets: setsNews()
  * */
-export function homeWay(where: {home: string|null, door?: string, place?: string}, me: Loose|null, mark: {at?: number|null, only?: number, unsure?: number}, round: {did: string, at: number}|null = null, now = Date.now(), { off = false, was = false, sets = '' }: { off?: boolean; was?: boolean; sets?: string } = {}): {state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null {
+export function homeWay(where: {home: string|null, door?: string, place?: string}, me: Loose|null, mark: {at?: number|null, only?: number, unsure?: number}, round: {did: string, at?: number}|null = null, now = Date.now(), { off = false, was = false, sets = '' }: { off?: boolean; was?: boolean; sets?: string } = {}): {state: 'out'|'going'|'copied'|'waits', title: string, note: string}|null {
   if (!where.home) return null;
   if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'Signed in';
@@ -57,7 +57,7 @@ const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', w
 export const wayHtml = ({ state, title, note }: {state: string, title: string, note: string}, from?: string) => `<a href="${wayTo(from)}" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
 
 /** Something was saved here: until the next look nobody may call it copied, also after this page closes. */
-export function doubt(storage: Storage) {
+export function doubt(storage: KeepsShelf) {
   const me = signedIn(storage);
   if (!me) return;
   const mark = markOf(storage, me.person);
@@ -95,7 +95,7 @@ const setsState = (storage, me, where = WHERE): ''|'ask'|'going' => (me && sets 
  * @param o
  *   both: the numbers too; came: something from another device is in place, told as it happens
  */
-export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}): Promise<{did: string, sent: number, got: number, why?: string, sets?: Loose|null}> {
+export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: KeepsShelf, person: number, rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}): Promise<{did: string, sent: number, got: number, why?: string, sets?: Loose|null}> {
   const [{ rideCame }, { settleLift, settleLifts, unlisted }, { syncSets, settled, inWeights, setsWaiting }] = await Promise.all([import('./arrive.ts'), import('../strength/settle.ts'), loadSets()]);
   let some = false;
   const lifts = new Map<number, {id?: number, discarded?: number}>((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set
@@ -156,7 +156,7 @@ export function copyNow({ doc = document, storage = phone, where = WHERE }: { do
     const me = signedIn(storage);
     if (!where.home || !me || storage.getItem(K.homeOff)) return { did: 'nothing' };
     if (busyNow(doc, storage)) return { did: 'stopped', sent: 0, got: 0 };
-    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).filter((k) => k !== 'set').map((k) => [k, records(k)]));
+    const rows = Object.fromEntries((where.kinds ?? ['ride', 'lift']).filter((k) => k !== 'set').map((k) => [k, records(k)])) as Parameters<typeof oneRound>[0]['rows'];
     if (where.door) rows.lift &&= (await import('./another.ts')).tagged(rows.lift, me.person);
     const busy = () => doc.body?.dataset.riding === 'true' || busyNowCheap(doc, storage) || Boolean(storage.getItem(K.homeOff)) || signedIn(storage)?.token !== me.token;
     return alone(async () => {

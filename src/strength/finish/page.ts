@@ -33,7 +33,7 @@ const figure = () => new URL('../day-body/front.webp', import.meta.url).href;
 /**
  * @param o log: what was said (buddy-log.ts); onNot: it doesn't count now, or does again
  */
-export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} }: {storage: Storage, rows: ReturnType<typeof import('../../saved.ts').records>, store: import('../store.ts').StrengthStore,   hosts: {climb: HTMLElement, hard: HTMLElement, next: HTMLElement, not: HTMLElement, notSaid: HTMLElement}, log?: Loose, onNot?: (on: boolean) => void}) {
+export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} }: {storage: Shelf, rows: ReturnType<typeof import('../../saved.ts').records>, store: import('../store.ts').StrengthStore,   hosts: {climb: HTMLElement, hard: HTMLElement, next: HTMLElement, not: HTMLElement, notSaid: HTMLElement; open?: HTMLElement}, log?: import('../buddy-log.ts').BuddyLog, onNot?: (on: boolean) => void}) {
   let shown = null, frame = 0;
 
   /** The drawing in both its shapes; the page's width says which one is seen. */

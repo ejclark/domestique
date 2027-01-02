@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { factFor, FACTS, SOURCE } from '../src/facts.ts';
 import { SOURCES } from '../src/sources.ts';
 
-const base = { on: true, kind: 'rest', inStepMs: 10000, nextWorkZone: 4, freeZone: null, freeZoneMs: 0, said: new Set() };
+const base = { on: true, kind: 'rest', inStepMs: 10000, nextWorkZone: 4, freeZone: null, freeZoneMs: 0, said: new Set<number>() };
 
 test('in a rest, the next interval zone is explained once', () => {
   assert.match(factFor(base).text, /^Coming up, zone 5: VO2 max/);

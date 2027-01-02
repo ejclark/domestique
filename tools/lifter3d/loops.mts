@@ -45,7 +45,7 @@ const KEPT = { ...FILMS, ...STILLS }, filmOf = (key) => KEPT[key] ?? TRIALS[key]
 export function roundOf(lift, angles = null) { const { tempo: { down, up }, starts } = moveFor(lift); return { sec: angles ? +anglesOf({ down, up, hold: HOLD }, angles).sec.toFixed(4) : down + up + 2 * HOLD, from: angles ? -BEFORE : (starts === 'bottom' ? up : down) + HOLD / 2 - 0.05 }; }
 /** What a film shows, as a short name: another name, another film. */
 export async function nameOf(keys, outfit = 'tank') {
-  const poses = await names([...new Set(keys.map((k) => KEPT[k].lift))], outfit);
+  const poses = await names([...new Set<string>(keys.map((k) => KEPT[k].lift))], outfit);
   return Object.fromEntries(keys.map((k) => { const f = KEPT[k]; if (f.of || f.bare) return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles ?? FILMS[f.of].angles), STANDS, f.at ?? null, f.of ?? [f.fps, f.crf], OPENS[f.lift] ?? null, SIZE])).digest('hex').slice(0, 12)]; return [k, createHash('sha256').update(JSON.stringify([poses[f.lift], roundOf(f.lift, f.angles), f.angles ? [f.angles, STANDS] : f.view ?? null, f.plain ? SPOTS[f.lift]?.main : [OPENS[f.lift], LIGHT, f.angles ? LIGHTS[f.lift] : LIGHTS[f.lift]?.[f.view ?? 'side'], f.at ?? null], SIZE, FPS, 'the floor runs on'])).digest('hex').slice(0, 12)]; }));
 }
 const MADE = join(DIR, 'shows.json');

@@ -13,7 +13,7 @@ const plain = (s) => s.replace(/[^\w-]/g, '\\$&');
 const NEAR = 120;
 
 export function namesIn(files: {file: string, text: string}[]): {has: (name: string) => boolean, styles: (holder: string, tag: string) => boolean, writes: (holder: string, tag: string) => boolean} {
-  const names = new Set(), made = new Set(), add = (s) => { for (const w of s.match(WORD) ?? []) names.add(w); };
+  const names = new Set(), made = new Set<string>(), add = (s) => { for (const w of s.match(WORD) ?? []) names.add(w); };
   for (const { file, text } of files) {
     const sheet = file.endsWith('.css') ? text : file.endsWith('.html') ? [...text.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map((m) => m[1]).join('\n') : ''; // a page's own script says .length and .filter too
     for (const m of sheet.matchAll(/[.#](-?[A-Za-z_][\w-]*)/g)) names.add(m[1]);

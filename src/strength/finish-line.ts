@@ -47,7 +47,7 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
  * @returns for each week, how many; and the day of the very first one, on the line or before it */
 function byWeek(sessions, line): {weeks: number[], first: string|null} {
   const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
-  const done = [...new Map(did.map((s) => [`${localDay(liftDay(s.at))} ${s.dayId}`, { d: localDay(liftDay(s.at)), id: s.dayId }])).values()];
+  const done = [...new Map<string, {d: string, id: string}>(did.map((s) => [`${localDay(liftDay(s.at))} ${s.dayId}`, { d: localDay(liftDay(s.at)), id: s.dayId }])).values()];
   const first = done.map((w) => w.d).sort()[0] ?? null;
   const weeks = Array(line.weeks).fill(0);
   for (const { d, id } of done) {
@@ -72,6 +72,9 @@ function owedByWeek(weeks, first, line) {
 /** What to say while the goal can still be reached. */
 const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '') + (spare ? `You can miss ${spare}${missed > 0 ? ' more' : ''} and still reach ${goal}.` : `Every one left counts to reach ${goal}.`);
 
+/** Workouts against the plan, as counted. */
+type Count = {done: number, planned: number, goal: number, weeks: number[], owed: number[], now: number, missed: number, started?: boolean, most?: number, spare?: number, state: 'early'|'yes'|'no'|'late', text: string, plan?: string};
+
 /**
  * Workouts against the plan. A week is judged once it is over, so a workout moved to another day of its week costs nothing.
  * @param days days a week the lifter's own plan has: fewer than the line's, and it says where that ends
@@ -79,14 +82,14 @@ const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '
  *   now: the week under way, 0 for the first; -1 before it, line.weeks once it is over; late: nothing missed, but begun too late for the goal;
  *   most: the most it can still end on; spare: how many of those the goal can do without, below 0 when it is out of reach
  */
-export function workoutsView(sessions, now, line = LINE, days: number = line.perWeek): {done: number, planned: number, goal: number, weeks: number[], owed: number[], now: number, missed: number, most?: number, spare?: number, state: 'early'|'yes'|'no'|'late', text: string, plan?: string} {
+export function workoutsView(sessions, now, line = LINE, days: number = line.perWeek): Count {
   const { weeks, first } = byWeek(sessions, line);
   const { began, owed } = owedByWeek(weeks, first, line);
   const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, localDay(liftDay(now))) / 7)));
   const planned = line.weeks * line.perWeek;
   const done = weeks.reduce((a, n) => a + n, 0);
   const missed = Math.max(0, weeks.slice(0, Math.max(0, nowWeek)).reduce((a, n, i) => a + owed[i] - n, 0)); // of the weeks that are over
-  const v = { done, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
+  const v: Omit<Count, 'state'|'text'> = { done, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
   if (nowWeek < 0) return { ...v, state: 'early', text: `The count starts ${dayWords(line.from)}.` };
   const today = localDay(liftDay(now));
   const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => localDay(liftDay(s.at)) === today && s.dayId && s.dayId !== BONUS && didDay(s)) ? 1 : 0); // of this week, today too while it is open
@@ -113,7 +116,7 @@ export function workoutsView(sessions, now, line = LINE, days: number = line.per
 /** The main lifts of a split: the big, loaded ones, in the order of its days. */
 export function mainLifts(days) {
   const all = SPLITS[days].days.flatMap((id) => DAYS[id].items.map((it) => it.ex));
-  return [...new Set(all)].filter((ex) => EXERCISES[ex].kind === 'compound' && !['body', 'band'].includes(EXERCISES[ex].load));
+  return [...new Set<string>(all)].filter((ex) => EXERCISES[ex].kind === 'compound' && !['body', 'band'].includes(EXERCISES[ex].load));
 }
 
 /** The heaviest working set of a lift in one saved workout that made its rep range; the heaviest of all when none did. */
@@ -222,7 +225,7 @@ export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.lengt
 /** Working sets of the last seven days for the muscles that lead, a set that works one indirectly as half (indirect-half). */
 export function setsView(rows, now) {
   const done = rows.filter((r) => !r.discarded && r.log?.length && r.at <= now && now - r.at < 7 * DAY_MS)
-    .map((r) => ({ items: [...new Set(r.log.map((l) => l.ex))].filter((ex) => EXERCISES[ex]).map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }));
+    .map((r) => ({ items: [...new Set<string>(r.log.map((l) => l.ex))].filter((ex) => EXERCISES[ex]).map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }));
   const all = weeklySets(done);
   return LEAD.map((m) => ({ muscle: m, sets: all[m] ?? 0 }));
 }
@@ -257,7 +260,7 @@ function verdict(workouts, lifts, over, line, any) {
  * @param o
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
-export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }: {rows: Loose[], sessions: Loose[], days: number, body: {tape: Loose[], energy: Loose[]}, now: number, line?: typeof LINE, keeps?: boolean}) {
+export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }: {rows: Loose[], sessions: Loose[], days: number, body: {tape: Loose[], energy: Loose[]; hard?: Loose[]}, now: number, line?: typeof LINE, keeps?: boolean}) {
   const out = new Set(rows.filter((r) => r.discarded).map((r) => r.at));
   const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()].filter((s) => !out.has(s.at)));
   line ??= lineFor(all);

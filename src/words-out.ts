@@ -66,13 +66,13 @@ export function join(own: TalkPart, other: TalkPart) {
 }
 
 export class WordsOut {
-  declare log: any; declare kind: any; declare storage: any; declare safe: any; declare at: any; declare build: any;
+  declare log: any; declare kind: any; declare storage: Shelf; declare safe: any; declare at: any; declare build: any;
   declare fetchImpl: any; declare now: any; declare setTimer: any; declare after: any; declare turnedAway: any;
   declare going: Set<any>;
   /**
    * @param o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
    */
-  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (url, o) => globalThis.fetch(url, o), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }: {log: {all: () => TalkPart[], open: TalkPart|null, change: (what: () => void) => void, refresh?: () => void, wrote?: TalkLog['wrote'], wiped?: TalkLog['wiped'], holds?: TalkLog['holds']}, kind: 'lift'|'ride', storage: ReadsShelf, at?: {home: string|null, door?: string},   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function; safe?: any }) {
+  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (url, o) => globalThis.fetch(url, o), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }: {log: {all: () => TalkPart[], open: TalkPart|null, change: (what: () => void) => void, refresh?: () => void, wrote?: TalkLog['wrote'], wiped?: TalkLog['wiped'], holds?: TalkLog['holds']}, kind: 'lift'|'ride', storage: Shelf, at?: {home: string|null, door?: string},   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function; safe?: any }) {
     Object.assign(this, { log, kind, storage, safe, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
     this.going = new Set();
     log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };

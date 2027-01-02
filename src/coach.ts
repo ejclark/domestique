@@ -84,7 +84,7 @@ export class Coach {
   declare trail: any; declare longTrail: any; declare watts: number; declare totals: any; declare mode: any;
   declare low: number; declare high: number; declare rpm: number|null;
   /** Set from outside: coach-ui.ts loadCoach, and the settings (and when each was set). */
-  declare anchors: Anchors; declare anchorsAt?: {[K in keyof Anchors]?: number|null};
+  declare anchors: Anchors; declare bands?: Partial<Record<'hr'|'power', [number, number]>>; /** the numbers as this page read them (coach-ui.ts) */ declare read?: {anchors: Anchors, at: Coach['anchorsAt']}; declare anchorsAt?: {[K in keyof Anchors]?: number|null};
   constructor({ mode = 'hr', low, high, opts = {} }: {mode?: 'hr'|'power', low?: number, high?: number, opts?: Loose} = {}) {
     this.opts = { ...DEFAULTS, ...opts };
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word

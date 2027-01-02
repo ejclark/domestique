@@ -24,7 +24,7 @@ export function drawWarm(warm: import('./warm-up.ts').WarmUp, showDemo: (id: str
 /**
  * The gentle move of a rest, for showDemo: its three arguments. k is for the pictures that stand in for him (how-pics.ts). One side is the other seen in a mirror; which one he does by himself is told with the pose (MOVES side).
  * */
-export function moveFigure(m: {id: string, side: 'left'|'right'|null, i: number, taught: boolean}, now: () => {t: number}|null) {
+export function moveFigure(m: {id: string, side: 'left'|'right'|null, i: number, taught: boolean; sec?: number}, now: () => {t: number}|null): [string, () => object, {lb: null, mirrored: boolean}] {
   const own = MOVES[m.id].side === 'R' ? 'right' : 'left';
   return [`${m.id}|move${m.i}`, () => { const t = now()?.t ?? m.sec; const how = { taught: m.taught, sec: m.sec }; return { t, solid: { move: { t, ...how }, k: moveAt(m.id, t, how).near } }; }, { lb: null, mirrored: Boolean(m.side) && m.side !== own }];
 }

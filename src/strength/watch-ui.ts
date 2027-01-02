@@ -41,7 +41,7 @@ const button = (words, does: import('../kit/press/button.ts').Does, onTap, class
 /**
  * @param o hosts: the summary's place and the start screen's; onSaved: the numbers moved
  */
-export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, now = () => Date.now() }: {storage: Storage, store: import('./store.ts').StrengthStore, hosts: HTMLElement[], onSaved: (r: ReturnType<typeof saveReps>) => void,   read?: typeof readWatch, now?: () => number}) {
+export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, now = () => Date.now() }: {storage: KeepsShelf, store: import('./store.ts').StrengthStore, hosts: HTMLElement[], onSaved: (r: ReturnType<typeof saveReps>) => void,   read?: typeof readWatch, now?: () => number}) {
   let state = 'waiting';
   let found = null; // matchSets(), with the reps as tapped
   let saved = ''; // the line after Save

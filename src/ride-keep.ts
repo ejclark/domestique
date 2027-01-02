@@ -100,7 +100,7 @@ export async function putBack({ history, storage, id, report }: {history: import
  * @param o ride: with its samples as the page holds them
  * @returns failed: its log has all of it and is filed the next time the app opens; unkept: part of it is only in this page
  */
-export async function keepRide({ storage, history, ride, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, ride: Kept, note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<'saved'|'failed'|'unkept'> {
+export async function keepRide({ storage, history, ride, note = () => {}, report }: {storage: Shelf, history: import('./history.ts').History, ride: Kept, note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<'saved'|'failed'|'unkept'> {
   RideLog.mark(storage, { open: false }, ride.startedAt); // first, so a page closed right here still files it
   try {
     countRide(storage, ride.sum, localDay(ride.startedAt));
@@ -119,7 +119,7 @@ export async function keepRide({ storage, history, ride, note = () => {}, report
 }
 
 /** May this page write its log over the last one kept? Not over another ride, nor over more of this one: a page left open can be behind. */
-export function ahead(storage: Storage, data: Loose) {
+export function ahead(storage: ReadsShelf, data: Loose) {
   const there = RideLog.loadSaved(storage);
   return !there || (there.startedAt === data.startedAt && there.samples.length <= data.samples.length);
 }
@@ -127,7 +127,7 @@ export function ahead(storage: Storage, data: Loose) {
 /**
  * Discard, tapped: out of the way, but kept a week in Past rides' own drawer, so a stray tap survives a closed page.
  * */
-export async function throwAway({ storage, history, ride, talk, note = () => {} }: {storage: Storage, history: import('./history.ts').History|null, ride: Kept, talk: Loose[], note?: Function}) {
+export async function throwAway({ storage, history, ride, talk, note = () => {} }: {storage: Shelf, history: import('./history.ts').History|null, ride: Kept, talk: Loose[], note?: Function}) {
   const marked = RideLog.mark(storage, { dropped: true }, ride.startedAt);
   if (!history || !shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return;
   try {
@@ -139,7 +139,7 @@ export async function throwAway({ storage, history, ride, talk, note = () => {} 
 }
 
 /** Undo that: open again. Its row goes only when the log has the ride, and never a ride kept in another page. */
-export async function takeBack({ storage, history, ride, note = () => {} }: {storage: Storage, history: import('./history.ts').History|null, ride: Loose, note?: Function}) {
+export async function takeBack({ storage, history, ride, note = () => {} }: {storage: KeepsShelf, history: import('./history.ts').History|null, ride: Loose, note?: Function}) {
   if (!RideLog.mark(storage, { dropped: false }, ride.startedAt) || !(RideLog.of(storage, ride.startedAt)?.samples.length >= ride.samples.length)) return;
   try {
     if ((await history?.get(ride.startedAt))?.discarded) await history.remove(ride.startedAt);
@@ -153,7 +153,7 @@ export async function takeBack({ storage, history, ride, note = () => {} }: {sto
  * @param o report: talk-log.ts, for withTalk
  * @returns the ones filed now
  */
-export async function fileLeftovers({ storage, history, rider, note = () => {}, report }: {storage: Storage, history: import('./history.ts').History, rider: Parameters<typeof rideFromLog>[1], note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<{id: number, sum: Loose}[]> {
+export async function fileLeftovers({ storage, history, rider, note = () => {}, report }: {storage: ListsShelf, history: import('./history.ts').History, rider: Parameters<typeof rideFromLog>[1], note?: Function, report?: Parameters<typeof withTalk>[1]}): Promise<{id: number, sum: Loose}[]> {
   const out = [];
   for (const { key, data } of RideLog.leftovers(storage)) {
     try {

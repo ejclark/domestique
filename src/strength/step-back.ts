@@ -24,7 +24,7 @@ const moved = (was, s) => was.phase !== s.phase || was.i !== s.i || was.steps !=
 /**
  * Something they did, by tap or by word, with a way back from it. What it sets off (a set ended by its number, a lift left out by an answer) is one step with it.
  * @template T */
-export function tried(s: import('./session.ts').Session, act: () => T): T {
+export function tried<T>(s: import('./session.ts').Session, act: () => T): T {
   if (s.trying) return act();
   const was = asItStands(s);
   s.trying = true;

@@ -13,7 +13,7 @@ export const OPEN_KEY = K.liftOpen;
 /**
  * Write the workout down. Nothing is kept before the first set starts.
  * @param run gate: the clock was waiting for "ready"; answer: the coach's last, still up; swapped: the lift each backup stands in for (swap.ts); partOf: a second go, and the first one's time (visits.ts); pace: when it was to be over (pace.ts) */
-export function keepOpen(storage: Storage, { session, workout, dayId, watch, gate = false, still = null, answer = '', pace = null, swapped = null, partOf = null }: {session: Session, workout: Loose, dayId: string|null, watch: boolean; gate?: boolean; still?: any; answer?: string; pace?: any; swapped?: any; partOf?: any }, now: number) {
+export function keepOpen(storage: KeepsShelf, { session, workout, dayId, watch, gate = false, still = null, answer = '', pace = null, swapped = null, partOf = null }: {session: Session, workout: Loose, dayId: string|null, watch: boolean; gate?: boolean; still?: any; answer?: string; pace?: any; swapped?: any; partOf?: any }, now: number) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
     storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, gate, ...(still != null && { still }), answer, pace, swapped, ...(partOf && { partOf }), session: session.snapshot() }));
@@ -23,7 +23,7 @@ export function keepOpen(storage: Storage, { session, workout, dayId, watch, gat
 }
 
 /** The workout waiting, or null. */
-export function loadOpen(storage: Storage) {
+export function loadOpen(storage: KeepsShelf) {
   try {
     const o = JSON.parse(storage.getItem(OPEN_KEY));
     return o?.session?.steps?.[o.session.i] && Array.isArray(o.session.log) && o.workout?.items ? o : null;
@@ -83,7 +83,7 @@ export function goingLines({ session, workout }: {session: Session, workout: Loo
 }
 
 /** What the page says about it. @returns on: the set they would go on with */
-export function openLines(open: ReturnType<typeof loadOpen>, now: number): {title: string, sub: string, sets: number, on: Loose|null} {
+export function openLines(open: ReturnType<typeof loadOpen>, now: number): {title: string, sub: string, sets: number, on: Loose|null; keeps?: string} {
   const { steps, log, i, phase } = open.session;
   const sets = log.filter((l) => l.kind === 'work').length;
   const on = steps[phase === 'rest' ? i + 1 : i] ?? steps[i];

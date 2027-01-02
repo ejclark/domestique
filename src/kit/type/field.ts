@@ -27,7 +27,7 @@ export const field = (words: any[]|null, is: {kind?: 'text'|'password'|'date'|'t
 /** The same as an element. */
 export const fieldNode = (words: any[]|null, is: Parameters<typeof field>[1] = {}, doc: Document = document): any => node(drawn(words, is), doc);
 
-const copied = ({ named, value, ...is }) => boxed('atom.copybox', null, ['textarea', [['readonly', true], ...marks('atom.copybox', is)], value ?? ''], { named });
+const copied = ({ named, value, ...is }: {named: string, value?: string} & Record<string, any>) => boxed('atom.copybox', null, ['textarea', [['readonly', true], ...marks('atom.copybox', is)], value ?? ''], { named });
 /** Words to take out by hand, where the phone won't copy them by itself. Nobody types in it. */
 export const copyBox = (is: {named: string, value?: string} & Record<string, any>): string => text(copied(is));
 export const copyBoxNode = (is: Parameters<typeof copyBox>[0], doc: Document = document): any => node(copied(is), doc);

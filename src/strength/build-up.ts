@@ -41,7 +41,7 @@ export function easeDay(workout, week) {
   if (week > EASE_WEEKS || DAYS[workout.id].outside) return workout;
   const less = (it, k) => {
     const arm = EXERCISES[it.ex].muscles.some((m) => ARMS.includes(m));
-    return week === 1 ? 1 + arm : Number(arm || k >= 2);
+    return week === 1 ? 1 + Number(arm) : Number(arm || k >= 2);
   };
   return { ...workout, items: workout.items.map((it, k) => ({ ...it, sets: Math.min(it.sets, Math.max(LEAST, it.sets - less(it, k))) })) };
 }
@@ -70,7 +70,7 @@ function toldBy({ usual, lifts, sessions }) {
 export const numbersOf = (s) => ({ lifts: carried(s.lifts, s.sessions), ...toldBy(s) });
 
 /** How close to failure they train, as they chose it, or as someone who knows their own weights does; null: a new lifter's 2 to 3 (library.ts RIR). */
-export const effortOf = ({ effort, usual }) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
+export const effortOf = ({ effort, usual }: {days?: number, effort?: number[]|null, usual?: {weights?: object}|null}) => effort ?? (Object.keys(usual?.weights ?? {}).length ? KNOWS_EFFORT : null);
 
 /** "Go easy today": a set less of everything, never under 2, and a rep further from failure. The weights stay. */
 export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.items.map((it) => ({ ...it, open: false, sets: Math.max(Math.min(LEAST, it.sets), it.sets - 1), ...(it.rir && { rir: it.rir.map((n) => Math.min(4, n + 1)) }) })) });

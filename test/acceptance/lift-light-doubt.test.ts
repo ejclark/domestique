@@ -120,7 +120,7 @@ test('a doubt about one lift says nothing of another; what hurts says it of all'
 
 test('Q: "That was a good one. My shoulder was acting up on the bench, though." Told on the finish page, what was to come back is taken back, in the saved numbers too', async () => {
   for (const [line, weight] of [['my shoulder was acting up on the bench', 30], ['something felt off on the bench', 30], ['it was giving me trouble', 30], ['my rotator cuff was talking to me', 30], ['more rest between sets', 35]] as [string, number][]) {
-    const store = new StrengthStore({ ...memoryStorage(), length: 0, clear() {}, key: () => null }, 1), before = { [EX]: { weight: 35, reps: 10, guess: false, last: 'hold' } };
+    const store = new StrengthStore(memoryStorage(), 1), before = { [EX]: { weight: 35, reps: 10, guess: false, last: 'hold' } };
     store.setLifts(before);
     const g = await begun(), log = [1, 2, 3].map((set) => ({ kind: 'work', ex: EX, set, weight: 30, reps: 10, rir: 2 })), workout = { name: 'Pretend day', items: ITEMS };
     const sum = summarize(workout, log, kit, { startedAt: 5, endedAt: 9, setsPlanned: 3 }), was = { ...store.lifts };

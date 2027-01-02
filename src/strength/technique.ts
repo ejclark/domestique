@@ -67,13 +67,13 @@ export const MOVES = Object.fromEntries([
   legExtension, ohp, preacherCurl, pullUp, pushUp, rdl, rearDeltFly, reverseCrunch,
   reverseLunge, rfe1half, rfeSplitSquat, row, seatedOhp, skullCrusher, slRdl, splitSquat,
   triceps, gobletSquat,
-].map((m) => [m.id, { ...m, name: EXERCISES[m.id]?.name ?? m.id }]));
+].map((m) => [m.id, { ...m, name: EXERCISES[m.id]?.name ?? m.id }] as const));
 
 /** The move for a lift id, or null when its pictures aren't drawn yet. */
 export const moveFor = (id) => MOVES[id] ?? null;
 
 /** One side at a time, one Done for both: "10 right arm, then 10 left arm, then Done." '' when the move file names no sides. */
-export function sidesLine(step: {ex: string, reps: number, side?: boolean}) {
+export function sidesLine(step: {ex: string, reps?: number, side?: boolean}) {
   const [a, b] = (step.side && moveFor(step.ex)?.sides) || [];
   return a ? `${step.reps} ${a}, then ${step.reps} ${b}, then Done.` : '';
 }

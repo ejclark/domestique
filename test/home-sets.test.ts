@@ -164,7 +164,7 @@ test('a change on one device is on the other, both ways, and clearing the weight
 });
 
 test('"My two phones differ" Nothing moves on either side until he chooses; the choice reaches both, and can be taken back', async () => {
-  for (const [which, now, back] of [['online', 231, 250], ['here', 250, 231]]) {
+  for (const [which, now, back] of [['online', 231, 250], ['here', 250, 231]] as const) {
     const h = home();
     const a = await device(h, { used: true });
     a.ftp(231);
@@ -714,7 +714,7 @@ test('a button gives what it says: tapped after the value online has changed, it
 });
 
 test('answered while a round is fetching that very value: the answer holds, with its way back', async () => {
-  for (const [which, has, no] of [['here', 250, 231], ['online', 231, 250]]) {
+  for (const [which, has, no] of [['here', 250, 231], ['online', 231, 250]] as const) {
     const { h, a, b, pick, ways } = await differ();
     let tapped = false;
     a.get = async (u, o) => { const r = await h.fetch(u, o); if (/set\/numbers$/.test(u) && !tapped) { tapped = true; pick(a, which); } return r; };

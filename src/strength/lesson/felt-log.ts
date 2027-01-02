@@ -12,7 +12,7 @@ import { LESSONS } from './lines.ts';
 const KEEP_MS = 60 * 86400000;
 const known = (r) => Number.isFinite(r?.at) && LESSONS[r.ex] && (r.where === null || LESSONS[r.ex].felt.some((f) => f.id === r.where && !f.joint));
 
-export const readFelt = (storage: Storage): {at: number, ex: string, where: string|null}[] => { const { felt } = readBody(storage); return (Array.isArray(felt) ? felt : []).filter(known).sort((a, b) => a.at - b.at); };
+export const readFelt = (storage: KeepsShelf): {at: number, ex: string, where: string|null}[] => { const { felt } = readBody(storage); return (Array.isArray(felt) ? felt : []).filter(known).sort((a, b) => a.at - b.at); };
 
 /** @returns whether it is on the phone */
 export function saveFelt(storage, row): boolean {

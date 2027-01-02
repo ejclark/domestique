@@ -13,7 +13,7 @@
 import { leg, arm, add, ghost, band } from '../figure.ts';
 import { paint, postAnchor, taut } from '../figure-pulls.ts';
 
-const ANCHOR = [186, 38]; // about face height
+const ANCHOR: [number, number] = [186, 38]; // about face height
 const FEET = { near: leg([78, 177], 0, -1), far: leg([72, 177], 0, -1) };
 const stand = (wrist, bend = -1, more = {}) => ({ hip: [77, 98], lean: 0, head: 0, legs: FEET, arms: { near: arm(wrist, bend), far: arm(add(wrist, [-3, -1]), bend) }, ...more });
 

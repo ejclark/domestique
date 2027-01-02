@@ -102,7 +102,7 @@ export function compareBests(now: Record<number, number|null>, saved: Record<num
 }
 
 /** Saved bests, or none. */
-export function loadBests(storage: ReadsShelf|null) {
+export function loadBests(storage: KeepsShelf|null) {
   try {
     const v = JSON.parse(storage?.getItem(BESTS_KEY) ?? '{}');
     return v && typeof v === 'object' ? v : {};
@@ -165,7 +165,7 @@ export function steadyRide({ power, heart, movingMs, driftPct }: {power: number[
 }
 
 /** Steady rides kept for comparing drift ride to ride, newest last. */
-export function loadSteady(storage: ReadsShelf) {
+export function loadSteady(storage: KeepsShelf) {
   try {
     const v = JSON.parse(storage?.getItem(STEADY_KEY) ?? '[]');
     return Array.isArray(v) ? v : [];

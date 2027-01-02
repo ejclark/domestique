@@ -19,7 +19,7 @@ export function toKg(value: number, unit: 'kg'|'lb') {
 }
 
 /** The saved weight, or null. */
-export function loadWeight(storage: ReadsShelf) {
+export function loadWeight(storage: KeepsShelf) {
   try {
     const w = JSON.parse(storage.getItem(KEY) ?? 'null');
     if (!w || !Number.isFinite(w.value) || !['kg', 'lb'].includes(w.unit)) return null;

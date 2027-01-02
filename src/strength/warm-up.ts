@@ -38,15 +38,15 @@ export const setWarm = (storage, on) => write(storage, on ? '' : 'off');
 /** One that was running as the page closed: since when. */
 const since = (storage) => Number(/^on (\d+)$/.exec(read(storage))?.[1] ?? 0);
 /** Is it due now? */
-export function warmDue(storage: Storage, now: number) { const was = read(storage), ended = Number(was || 0) || 0; return was !== 'off' && !(ended && now >= ended && now - ended < AGAIN_MS); }
+export function warmDue(storage: ReadsShelf, now: number) { const was = read(storage), ended = Number(was || 0) || 0; return was !== 'off' && !(ended && now >= ended && now - ended < AGAIN_MS); }
 
 const GO = /^(ok |okay |yes |yeah |sure |alright |coach |im )*(go|lets go|ready|im ready|yes|yeah|yep|yup|sure|ok|okay|start|begin|warm ?up|lets do it|do it|please|go ahead|sounds good)( please| coach| now)?$/;
 const SKIP = /^(ok |okay |no |nah |just |lets |coach |please )*(skip|skip it|skip this|skip that|skip the warm ?up|skip warm ?up|no|nope|nah|no thanks|not today|not now|no warm ?up|im warm|already warm|im already warm|next|enough|thats enough|stop|done|im done|im ready|ready|go)( please| coach| today| now)?$/;
 
 export class WarmUp {
-  declare storage: any; declare now: any; declare onOver: any; declare sore: any; declare list: string[]; declare step: any;
+  declare storage: KeepsShelf|null; declare now: any; declare onOver: any; declare sore: any; declare list: string[]; declare step: any;
   declare from: any; declare i: any; declare did: any;
-  constructor({ kit = {}, sore = [], storage = null, now = Date.now, onOver = () => {} }: {kit?: Loose, sore?: string[], storage?: Storage, now?: () => number, onOver?: (o: {did: 'done'|'skipped'}) => void} = {}) {
+  constructor({ kit = {}, sore = [], storage = null, now = Date.now, onOver = () => {} }: {kit?: Loose, sore?: string[], storage?: KeepsShelf, now?: () => number, onOver?: (o: {did: 'done'|'skipped'}) => void} = {}) {
     Object.assign(this, { storage, now, onOver, sore, list: warmList(kit, sore), step: 'ask', from: 0, i: 0, did: null });
     if (!this.list.length) this.step = null;
     const on = since(storage), sec = (now() - on) / 1000;

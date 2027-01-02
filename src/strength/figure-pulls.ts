@@ -11,6 +11,7 @@
  */
 import { gear, unmarked } from './rig.ts';
 import { worn, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.ts';
+import type { Mark } from './figure.ts';
 
 /** Muscles a pulling move may paint (all named in library.ts muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -75,7 +76,7 @@ export function topView(x, y, w, h, spread, { label = 'from above', band = false
   const sy = y + h * 0.72;
   const half = 12;
   const armLen = Math.min(w / 2 - 8, h * 0.55);
-  const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   const hands = (s) => [-1, 1].map((side) => {
     const a = rad(s);
     const sh = [cx + side * half, sy];
@@ -205,7 +206,7 @@ export function outerGrip(cx, cy, w) {
   const z = w * 0.07;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
     [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
-  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  const p: Mark[] = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
   for (const s of [-1, 1]) {
     p.push({ k: 'rect', x: cx + s * h * 0.8 - 2.5, y: cy - 9, w: 5, h: 18, rx: 1.5, c: 'panel', stroke: 'kit', sw: 1.8 });
     // the fist sits on the outer slope (between the outer bend and the middle of the angle)
@@ -219,7 +220,7 @@ export function outerGrip(cx, cy, w) {
  * rack upright) with the band's middle looped round it at y. The owner has
  * no door anchor strap (kit-facts.md, confirmed Dec 19).
  */
-export function postAnchor(x, y) {
+export function postAnchor(x: number, y: number) {
   return [
     { k: 'rect', x: x - 5, y: 34, w: 10, h: 148, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 },
     { k: 'rect', x: x - 7, y: y - 4, w: 14, h: 8, rx: 4, c: 'none', stroke: 'kit', sw: 3 },
@@ -270,13 +271,13 @@ export function ezPick(wrist = [135, 135]) {
  * label lines, '' for a gap between labels; a bare string is the grip's
  * second label.
  */
-export function ezClipsPanel(x, y, lines = ['clips on', 'the ends', '', 'hands on the', 'outer bends']) {
+export function ezClipsPanel(x, y, lines: string|string[] = ['clips on', 'the ends', '', 'hands on the', 'outer bends']) {
   if (typeof lines === 'string') lines = ['clips on', 'the ends', '', 'outer bends,', lines];
   const w = 80;
   const cx = x + w / 2;
   const cy = y + 30;
   const bw = w - 10;
-  const P = [{ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
+  const P: Mark[] = [{ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
     ...outerGrip(cx, cy, bw)];
   for (const s of [-1, 1]) P.push({ k: 'rect', x: cx + s * (bw / 2) * 0.91 - 2, y: cy - 6, w: 4, h: 12, rx: 1, c: 'cyan' });
   let ty = y + 52;

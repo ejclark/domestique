@@ -46,7 +46,7 @@ export function wholeDay(goes: Loose[], last: ReturnType<typeof summarize>, kit)
 
 /** The day's lifts as tiles, without those that moved to another workout. open: null once nothing of it is offered; beat: by lift, how this go beat its last time. */
 export function menuOf(goes, open, kit, beat = {}) {
-  const left = new Map((open?.left ?? []).map((x) => [x.item.ex, x]));
+  const left = new Map<string, {left: number, done: number}>((open?.left ?? []).map((x) => [x.item.ex, x]));
   return dayMenu(daySoFar(goes, kit), beat).filter((l) => l.did || !open?.back.includes(l.id)).map((l) => {
     if (!left.has(l.id)) return l;
     const { left: n, done } = left.get(l.id), word = `${n}${done ? ' more' : ''} set${n === 1 ? '' : 's'}`;
@@ -77,7 +77,7 @@ export function restWords(open, now) {
 }
 
 /** Before what is left is closed for good. */
-export const closeWords = () => ({ title: 'End this workout?', sub: 'What you did is saved. The rest is no longer kept open.', go: ['End it', ''], stay: ['Keep it open', ''] });
+export const closeWords = (): import('./still-ui.ts').Asked => ({ title: 'End this workout?', sub: 'What you did is saved. The rest is no longer kept open.', go: ['End it', ''], stay: ['Keep it open', ''] });
 
 /** The screen for it, first whenever the page opens, until they say later: then it is a row. @param up is it what the page shows? */
 export function drawLeft(open: Loose|null, up: boolean, words, kit) {

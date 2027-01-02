@@ -682,7 +682,7 @@ export const commands = {
   changeWeight(dir: 'lighter'|'heavier', said: string = '', { aim: withAim = true, theirs = false, sure = false, gear: withGear = true, row = this.lastWork() }: { aim?: boolean; theirs?: boolean; sure?: boolean; gear?: boolean; row?: any } = {}): string|null {
     if (!row) return null;
     const load = (w) => W.loadSay({ load: row.load, weight: w }, this.kit);
-    const may = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
+    const may: ReturnType<typeof mayGoUp> = dir === 'lighter' ? { to: lighterTo(this.session, row, this.kit), why: 'this is as light as it goes, or that was its last set' } : mayGoUp(this.session, row, this.kit, this.raised, theirs);
     const { why, code, could, by } = may;
     const day = sure && may.to == null && code === 'plan' && !this.session.raised.has(row.ex); // sure: how many they had left says so, whatever day it is
     const to = day ? could : may.to;

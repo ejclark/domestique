@@ -104,7 +104,7 @@ function duoText(room: ReturnType<typeof createRoom>, now: number) {
  *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
  *   the second their packets stop arriving.
  */
-export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number}}) {
+export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number, from?: number}}) {
   const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null, heart = {}, glance = false } = o;
   const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
@@ -262,7 +262,7 @@ function clusterBoard(): {draw: (lens: string, shown: Loose) => string} {
   });
   const el = { ...SLOT, dataset: {}, children: [], get firstElementChild() { return this.children[0]; }, querySelector: () => null, replaceChildren() {} };
   const find = doc.getElementById;
-  doc.getElementById = (id) => (id === 'cluster-view' ? el : find(id));
+  Object.assign(doc, { getElementById: (id: string) => (id === 'cluster-view' ? el : find(id)) });
   return {
     draw(lens, shown) {
       el.children = [slot(), slot(), slot()];

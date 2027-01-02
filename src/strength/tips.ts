@@ -16,7 +16,7 @@ const STAND = 0.5;
 export const BEFORE = 0.15;
 
 /** @param {{at: string|number, say: string}} tip @param view the clip's: 'angles' begins while he stands, and after a rep the camera is on its way */
-export function momentOf(move, { at, say }: string, view: string = 'rep'): number|null {
+export function momentOf(move, { at, say }: {at: string|number, say: string}, view: string = 'rep'): number|null {
   const seen = SEEN_AT[say] ?? at; if (seen !== 'start' && seen !== 'far') return null;
   const { down, up } = move.tempo, [go, back] = move.starts === 'bottom' ? [up, down] : [down, up];
   if (view === 'angles') return holdAt(seen).t ? BEFORE + go + STAND / 2 : 0;
