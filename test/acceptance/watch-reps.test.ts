@@ -136,7 +136,7 @@ function finished() {
   const before = { ...store.lifts };
   store.addSession({ at: START, name: 'Day T', reps: sum.reps, upCount: sum.upCount, lifts: [] });
   store.setLifts(liftUpdates(w, nextForWorkout(w, session.log, DEFAULT_KIT), {}));
-  store.setPrefs({ watched: pendingFrom({ session, workout: w, sum, before, after: store.lifts }) });
+  store.setPrefs({ watched: pendingFrom({ session, workout: w, sum, before, after: store.lifts, kit: store.kit }) });
   return store;
 }
 

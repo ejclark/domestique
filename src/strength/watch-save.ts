@@ -10,20 +10,23 @@ import { rootOf } from './visits.ts';
 import { liftDetail } from './lift-rows.ts';
 import { changeTime } from '../saved.ts';
 import type { Session } from './session.ts';
-import type { Detail, Finished, Numbers, NumbersByLift, Row } from './shapes.ts';
+import type { Detail, Finished, Kit, Numbers, NumbersByLift, Row } from './shapes.ts';
 import type { StrengthStore } from './store.ts';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const copy = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
 /** A finished workout that can still be put right: what it was, and what each of its lifts had before it and has after. */
-export type Pending = { at: number, end: number|null, name: string, items: Planned[], log: Row[], before: Record<string, Numbers|null>, after: Record<string, Numbers|null>, sore?: boolean, earlier?: Record<string, number> };
-/** Kept when a workout ends: enough to redo its ending. before: the lifts' numbers it started from. */
-export function pendingFrom({ session, workout, sum, before, after }: { session: Pick<Session, 'startedAt'|'endedAt'|'log'>, workout: { items: Planned[], sore?: boolean, earlier?: Record<string, number>|null }, sum: { name: string, at: number }, before: NumbersByLift, after: NumbersByLift }): Pending {
+export type Pending = { at: number, end: number|null, name: string, items: Planned[], log: Row[], before: Record<string, Numbers|null>, after: Record<string, Numbers|null>, sore?: boolean, easy?: boolean, earlier?: Record<string, number>, kit?: Kit };
+/** Kept when a workout ends: enough to redo its ending as it was. before: the lifts' numbers it started from. kit: the gear it was done with, which can have been another just that day. */
+export function pendingFrom({ session, workout, sum, before, after, kit }: { session: Pick<Session, 'startedAt'|'endedAt'|'log'>, workout: { items: Planned[], sore?: boolean, easy?: boolean, earlier?: Record<string, number>|null }, sum: { name: string, at: number }, before: NumbersByLift, after: NumbersByLift, kit: Kit }): Pending {
   const touched = [...new Set([...Object.keys(after).filter((ex: string) => !same(before[ex], after[ex])), ...workout.items.map((it) => it.ex)])]; // every lift of the day: one it left as it was can be changed by hand later too
   const pick = (from: NumbersByLift) => Object.fromEntries(touched.map((ex: string) => [ex, copy(from[ex]) ?? null]));
-  return { at: session.startedAt ?? sum.at, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), ...(workout.sore && { sore: true }), ...(workout.earlier && { earlier: workout.earlier }) };
+  return { at: session.startedAt ?? sum.at, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), kit: copy(kit), ...(workout.sore && { sore: true }), ...(workout.easy && { easy: true }), ...(workout.earlier && { earlier: workout.earlier }) };
 }
+
+/** What the workout itself left these lifts at: a weight set by hand since is none of its work. */
+const leftBy = (p: Pending, lifts: string[]) => Object.fromEntries(lifts.flatMap((ex) => { const was = p.after[ex]; return was ? [[ex, was]] : []; }));
 
 /** What putting one right comes to. kept: the lifts left alone; lift: the whole of it, for its row; null: it is off the list. */
 type Redone = { sum: ReturnType<typeof summarize>, kept: string[], lift: (Finished & Detail)|null, log: Row[] };
@@ -38,20 +41,20 @@ function redo(d: Saved, p: Pending, rows: Right[], extra?: { counted: string }):
     const { unsure, byCount, ...rest } = r; // somebody has looked at it
     return { ...rest, reps: row.reps, ...(row.told && { toldReps: true }) };
   });
-  const workout = { name: p.name, items: p.items, sore: p.sore, earlier: p.earlier };
+  const workout = { name: p.name, items: p.items, sore: p.sore, easy: p.easy, earlier: p.earlier }, kit = p.kit ?? d.kit; // one that waits from an older version doesn't say
   const kept = Object.keys(p.after).filter((ex: string) => !same(d.lifts[ex] ?? null, p.after[ex]));
   for (const [ex, was] of Object.entries(p.before)) {
     if (kept.includes(ex)) continue;
     if (was) d.lifts[ex] = was;
     else delete d.lifts[ex];
   }
-  const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit), d.lifts); // as they were before it
+  const next = liftUpdates(workout, nextForWorkout(workout, log, kit), d.lifts); // as they were before it
   mergeLifts(d, Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
   const old = d.sessions.find((s) => s.at === p.at);
-  const sum = summarize(workout, log, d.kit, { startedAt: p.at, endedAt: p.end ?? p.at, setsPlanned: old?.setsPlanned ?? 0 });
+  const sum = summarize(workout, log, kit, { startedAt: p.at, endedAt: p.end ?? p.at, setsPlanned: old?.setsPlanned ?? 0 });
   if (!old) return { sum, kept, lift: null, log };
   Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), ...extra, changed: changeTime(old.changed ?? old.at) });
-  const detail = { ...liftDetail(workout, d.lifts), log };
+  const detail = { ...liftDetail(workout, { ...d.lifts, ...leftBy(p, kept) }), log };
   forRow(d, p.at, detail);
   return { sum, kept, lift: { ...old, ...detail }, log };
 }

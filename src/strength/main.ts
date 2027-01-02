@@ -2205,7 +2205,7 @@ function end({ not = false }: {not?: boolean} = {}) {
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries<object>({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail, { asWritten: Boolean(workout.sore) });
     looked = HERE;
-    ending = pendingFrom({ session, workout, sum, before, after: store.lifts });
+    ending = pendingFrom({ session, workout, sum, before, after: store.lifts, kit });
     if (counted && kept) watch.ended(ending);
     row = { ...lift, ...detail };
     goes = [row, ...goes.filter((r) => r.at !== row.at)];
