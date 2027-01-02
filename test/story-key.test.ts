@@ -107,7 +107,7 @@ test('story key: best 5 s power needs five unbroken seconds', () => {
 
 test('story key: with nothing still to come there is no divider', () => {
   const rows = [{ state: 'done', id: 1 }, { state: 'done', id: 2 }, { state: 'now', id: 3 }];
-  assert.deepEqual(feed(rows).map((r) => r.id), [3, 2, 1]);
+  assert.deepEqual(feed(rows).map((r) => (r as typeof rows[number]).id), [3, 2, 1]);
 });
 
 test('story key: edges of the step detail: the first window, a 1 bpm fall, rounding', () => {

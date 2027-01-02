@@ -62,7 +62,7 @@ export const HARMLESS = [
 ];
 
 /** @param o main: names.mts, pages: only these */
-export async function plant({ main, pages = Object.keys(PAGES) }: {main: Loose, pages?: string[]}): Promise<{missed: string[], wolf: string[], blind: string[], seen: number, of: number, quiet: number, harmless: number}> {
+export async function plant({ main, pages = Object.keys(PAGES) }: {main: ReturnType<typeof mainNames>, pages?: string[]}): Promise<{missed: string[], wolf: string[], blind: string[], seen: number, of: number, quiet: number, harmless: number}> {
   const missed = [], wolf = [], blind = []; let seen = 0, of = 0, quiet = 0;
   const here = (list, page) => list.filter(([at]) => at === page), log = () => {};
   const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);

@@ -70,7 +70,7 @@ test('a seed of the chaos check repeats, and nothing changed means nothing new',
   assert.deepEqual(draw(7), draw(7)); assert.notDeepEqual(draw(7), draw(8));
   const lift = LIFTS.curl, base = trouble(lift, {}), told2 = () => [...trouble(lift, { arms: 1, hips: -1, stance: 1 }, base).out.keys()]; assert.equal(trouble(lift, {}, base).out.size, 0); assert.deepEqual(told2(), told2());
   const pressed = LIFTS['incline-press']; assert.ok(trouble(plant(pressed, 'sink'), {}, trouble(pressed, {})).out.size, 'a body sunk in its pad is seen');
-  assert.ok(trouble(lift, { up: -3 }, base).out.has('the weight moves quicker than it falls'), 'a tenth of the time to lift it is too quick');
+  assert.ok(trouble(lift, { up: -3 }, base).out.has('the weight moves quicker than it falls'), 'a tenth of the time to lift it is too quick'); assert.ok(trouble(lift, {}, { out: new Map() }).out, 'a lift that falls apart as written leaves nothing to hold this one against');
 });
 
 // ---- the light in the working muscle: its color is the body's own (test/strength/lifter3d-effort.test.ts), when and how much is each lift's

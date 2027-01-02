@@ -78,7 +78,7 @@ test('every control has a name that can be said, and no two that differ share on
 });
 
 test('what is named on purpose is still in our source, and says why', () => {
-  const root = new URL('../', import.meta.url), src = readdirSync(new URL('src/', root), { recursive: true }).filter((f) => f.endsWith('.ts')).map((f) => `src/${f}`);
+  const root = new URL('../', import.meta.url), src = (readdirSync(new URL('src/', root), { recursive: true }) as string[]).filter((f) => f.endsWith('.ts')).map((f) => `src/${f}`);
   const now = namesIn([...src, ...readdirSync(root).filter((f) => /\.(css|html)$/.test(f))].map((file) => ({ file, text: readFileSync(new URL(file, root), 'utf8') })));
   for (const [name, why] of Object.entries(ON_PURPOSE)) {
     assert.ok(now.has(name.split(' ')[0]), `${name} is gone from our source: take its line out of tools/pieces/on-purpose.ts`);

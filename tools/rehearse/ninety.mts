@@ -8,7 +8,7 @@
  */
 import { e2e } from '../e2e/run.mts';
 import { worldSource } from './world.ts';
-import { rider } from './rider.ts';
+import { rider, type Deed } from './rider.ts';
 
 const swipe = `document.querySelector('[data-view-step="1"]').click()`;
 const answers = [
@@ -19,7 +19,7 @@ const answers = [
   ['push and ease calls', { tap: 1 }], ['pausing', 'no trouble at all'], ['tapping your answers', 'fine'], ['Ask me how', "how's my power"], ['wait for my answers', 'fine'],
 ];
 const min = 60;
-const script = [30, 45, 60, 75].flatMap((m) => [{ at: m * min, aim: 205 }, { at: (m + 5) * min, aim: 130 }]).concat([{ at: 21 * min, say: 'talk to me' }, { at: 23 * min, say: 'talk to me' }, { at: 52 * min, tap: '#pause' }, { at: 53 * min, tap: '#pause' }]);
+const script = [30, 45, 60, 75].flatMap((m): Deed[] => [{ at: m * min, aim: 205 }, { at: (m + 5) * min, aim: 130 }]).concat([{ at: 21 * min, say: 'talk to me' }, { at: 23 * min, say: 'talk to me' }, { at: 52 * min, tap: '#pause' }, { at: 53 * min, tap: '#pause' }]);
 
 const scenario = {
   name: 'ninety minutes',

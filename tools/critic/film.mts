@@ -38,7 +38,7 @@ try {
   const [width, height] = opt('--size', '1920x1080').split('x').map(Number);
   const device = { ...SIZES.tv, metrics: { ...SIZES.tv.metrics, width, height } };
   const p = await open(cdp, site.url, { device, now: Date.UTC(2027, 0, 4, 15), path: 'strength.html?look=easy' });
-  const h = hands(p, true);
+  const h = hands(p);
   await h.tap('start'); await h.run(3);
   await h.press('#ask-box button:nth-of-type(1)');
   await h.run(12); await h.say('start light'); await h.run(12); await h.say('ready');

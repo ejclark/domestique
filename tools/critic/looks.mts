@@ -85,7 +85,7 @@ const beforeKey = (before) => (before.length ? `"before": {"${before[0].n}": "go
  * After a change: what did it take away, is what stopped a person gone, and did anything new come? The first try left out the
  * comparison: the reader saw that the reps and the weight had gone from the screen, and called it "slows" among 32 others (Dec 24).
  * */
-export const recheckPrompt = ({ before, alike = 0, redrawn = [], ...o }: {as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]; alike?: number; redrawn?: string[]}) => {
+export const recheckPrompt = ({ before, alike = 0, redrawn = [], ...o }: {as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]; ship?: boolean; alike?: number; redrawn?: string[]}) => {
   const asked = askBefore(before);
   const text = looksPrompt(o);
   return (alike ? text.replace('Whenever it names a picture, open it', `The walk names ${alike} more pictures that show exactly what they showed in the version before: leave those closed, unless a point you are settling can't be settled without one. Whenever it names one of these, open it`) : text)

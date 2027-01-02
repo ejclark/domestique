@@ -19,7 +19,7 @@ const HOME = 'http://home.test';
 const ME = 'lifter@example.com', OTHER = 'other@example.com';
 
 /** A device with a workout on it: its account, its signal, and pages that open on the same storage. */
-async function device({ who = ME, h = home({ invited: `${ME}, ${OTHER}` }), door, ...o } = {}) {
+async function device({ who = ME, h = home({ invited: `${ME}, ${OTHER}` }), door, ...o }: { who?: string | null; h?: ReturnType<typeof home>; door?: string } & Parameters<typeof gym>[0] = {}) {
   const g = gym({ key: '', ...o }), { storage } = g, disk = memoryRows();
   const net: { up: boolean, lose: number, asked: number, small: number|null, refuse?: number } = { up: true, lose: 0, asked: 0, small: null }, timers = [];
   const cardFor = async (x) => (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card(x) }) })).json();
@@ -41,7 +41,7 @@ async function device({ who = ME, h = home({ invited: `${ME}, ${OTHER}` }), door
     const report = new ReportOut({ log, words, env: () => ({ build: 'made-up', userAgent: 'a made-up phone', key: null }), now: g.now, fetchImpl, setTimer: (f, ms) => timers.push(ms) });
     return { log, words, report };
   };
-  const all = () => h.db.prepare("SELECT * FROM notes WHERE id LIKE '%:report-%' ORDER BY id").all().map((r) => ({ ...r, ...JSON.parse(r.body) }));
+  const all = () => h.db.prepare("SELECT * FROM notes WHERE id LIKE '%:report-%' ORDER BY id").all().map((r) => ({ ...r, ...JSON.parse(r.body as string) }));
   return { ...g, g, h, me, net, timers, signIn, signOut, page, all, first: page(g.log), again: () => page(new BuddyLog({ storage, now: g.now })) };
 }
 /** Two sets with talk between them, then the end. */

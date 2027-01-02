@@ -8,4 +8,4 @@ const ACTION = { id: 'atom.action', level: 'atom', title: 'Button with words', q
 const BOXES = [['field', 'A box to type in', 'What goes in here?'], ['copybox', 'Words to copy', 'What can I take out by hand?'], ['number', 'A number to set', 'How much, and how far can it go?'], ['switch', 'On or off, at once', 'Is this on?'], ['tick', 'A thing on a list', 'Is this one in, or done?'], ['pick', 'One or some of a few', 'Which of these is picked?']]
   .map(([id, title, question]) => ({ id: `atom.${id}`, level: 'atom', title, question, reads: [], variants: { box: {} }, default: 'box' }));
 
-export const PARTS: Record<string, Loose> = Object.fromEntries([...Object.values(atoms), ...Object.values(gauges), ACTION, ...BOXES].filter((p) => p.id).map((p) => [p.id, p]));
+export const PARTS: Record<string, Loose> = Object.fromEntries(([...Object.values(atoms), ...Object.values(gauges), ACTION, ...BOXES] as { id?: string }[]).filter((p) => p.id).map((p) => [p.id, p]));

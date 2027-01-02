@@ -25,8 +25,11 @@ const top = (o) => summaryScreen(o).screen.split('▸ More')[0];
 
 /** An hour at a steady power, one sample a second, with heart rate. */
 const steadyHour = (w, hr = 140) => Array.from({ length: 3600 }, (_, i) => ({ t: i * 1000, watts: w, hr }));
-const sum = (samples, o = {}) => rideSummary({ samples, np: o.np ?? 150, movingMs: samples.length * 1000, ftp: 200, maxHr: 190, lthr: 173, timeZone: 'UTC', ...o });
+const sum = (samples, o: Partial<Parameters<typeof rideSummary>[0]> = {}) => rideSummary({ samples, np: o.np ?? 150, movingMs: samples.length * 1000, ftp: 200, maxHr: 190, lthr: 173, timeZone: 'UTC', ...o });
 const topText = (s) => htmlToText(summaryParts(s).top);
+
+/** Which way the fitness was told: by heart rate at one power, or by the same workout. */
+type Trend<Kind> = Extract<ReturnType<typeof fitnessTrend>, { kind: Kind }>;
 
 // ---- F-44: distance and calories, one line under the verdict
 
@@ -124,7 +127,7 @@ test('F-45: Buchheit\'s 3% day-to-day noise: 200 to 194 (-3.0%) counts as fitter
 
 test('F-45: rides older than 90 days don\'t count; the power held on the most rides wins', () => {
   assert.equal(fitnessTrend([hrRide(120, 150), hrRide(60, 146), hrRide(0, 140)], NOW).kind, 'none');
-  const t = fitnessTrend([hrRide(30, 150, 150), hrRide(20, 148, 150), hrRide(0, 140, 150), hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(10, 117, 120), hrRide(0, 116, 120)], NOW);
+  const t = fitnessTrend([hrRide(30, 150, 150), hrRide(20, 148, 150), hrRide(0, 140, 150), hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(10, 117, 120), hrRide(0, 116, 120)], NOW) as Trend<'hr'>;
   assert.equal(t.watts, 120);
   assert.equal(t.rides, 4);
 });
@@ -157,9 +160,9 @@ test('F-45 edges: a ride exactly 90 days ago or exactly now counts; 90 days and 
 });
 
 test('F-45: a higher steady power held on more rides replaces a lower one; on a tie the higher power wins', () => {
-  const more = fitnessTrend([hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(0, 116, 120), hrRide(30, 150, 160), hrRide(20, 148, 160), hrRide(10, 146, 160), hrRide(0, 144, 160)], NOW);
+  const more = fitnessTrend([hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(0, 116, 120), hrRide(30, 150, 160), hrRide(20, 148, 160), hrRide(10, 146, 160), hrRide(0, 144, 160)], NOW) as Trend<'hr'>;
   assert.equal(more.watts, 160);
-  const tie = fitnessTrend([hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(0, 116, 120), hrRide(30, 150, 160), hrRide(15, 148, 160), hrRide(0, 146, 160)], NOW);
+  const tie = fitnessTrend([hrRide(30, 120, 120), hrRide(15, 118, 120), hrRide(0, 116, 120), hrRide(30, 150, 160), hrRide(15, 148, 160), hrRide(0, 146, 160)], NOW) as Trend<'hr'>;
   assert.equal(tie.watts, 160);
 });
 
@@ -175,8 +178,8 @@ test('F-45 workouts: watts per interval are rounded means; 1 W more is said as 1
   const less = trendText(fitnessTrend([wk(21, [232]), wk(10, [231]), wk(0, [231])], NOW), 'UTC');
   assert.match(less, /^Less power on the same workout: 1 W less per interval/);
   assert.equal(fitnessTrend([wk(21, [230], null), wk(10, [231], null), wk(0, [232], null)], NOW).kind, 'none');
-  const tie = fitnessTrend([wk(30, [200], 'A'), wk(20, [200], 'A'), wk(15, [200], 'A'), wk(28, [250], 'B'), wk(14, [250], 'B'), wk(1, [250], 'B')], NOW);
+  const tie = fitnessTrend([wk(30, [200], 'A'), wk(20, [200], 'A'), wk(15, [200], 'A'), wk(28, [250], 'B'), wk(14, [250], 'B'), wk(1, [250], 'B')], NOW) as Trend<'workout'>;
   assert.equal(tie.plan, 'B');
-  const older = fitnessTrend([wk(30, [200], 'A'), wk(10, [200], 'A'), wk(1, [200], 'A'), wk(28, [250], 'B'), wk(20, [250], 'B'), wk(14, [250], 'B')], NOW);
+  const older = fitnessTrend([wk(30, [200], 'A'), wk(10, [200], 'A'), wk(1, [200], 'A'), wk(28, [250], 'B'), wk(20, [250], 'B'), wk(14, [250], 'B')], NOW) as Trend<'workout'>;
   assert.equal(older.plan, 'A'); // B, listed second, was last ridden 14 days ago
 });

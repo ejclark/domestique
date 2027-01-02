@@ -20,7 +20,7 @@ export function looker() {
     const walker = document.createTreeWalker(over?.getClientRects().length ? over : document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     let last = null;
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (let n = walker.nextNode() as Text; n; n = walker.nextNode() as Text) {
       const text = n.data.replace(/\s+/g, ' ').trim();
       const e = n.parentElement;
       if (!text || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e)) continue;
@@ -91,7 +91,7 @@ export function looker() {
     const r = e.getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return '';
     const paint = (pseudo) => { const c = getComputedStyle(e, pseudo); return pseudo && c.content === 'none' ? '' : PAINT.map((k) => c[k]).join(';'); };
-    const own = e.closest('svg') ? [...e.attributes].filter((a) => !/^(id|class|aria-|data-)/.test(a.name)).map((a) => `${a.name}=${a.value}`).join(' ') : e.currentSrc ?? '';
+    const own = e.closest('svg') ? [...e.attributes].filter((a) => !/^(id|class|aria-|data-)/.test(a.name)).map((a) => `${a.name}=${a.value}`).join(' ') : (e as Element as HTMLImageElement).currentSrc ?? '';
     return [e.tagName, ...[r.left, r.top, r.width, r.height].map(Math.round), paint(null), e.closest('svg') ? '' : paint('::before') + paint('::after'), own].join('|');
   }).filter(Boolean).join('\n').replaceAll(location.origin, ''); // our own server takes another port every time
   window.looker = {

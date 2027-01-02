@@ -12,11 +12,28 @@
 /** A tap beside a box: it goes down and up on the dialog itself, outside its edges. */
 export const tapBeside = (dialog) => { for (const type of ['pointerdown', 'click']) dialog.dispatchEvent({ type, clientX: 200, clientY: 40 }); };
 
+/** What is sent to a fake element: a kind, and whatever that kind carries. */
+type FakeEvent = Loose & { type: string };
+export interface FakeEl {
+  id: string; ownerDocument: FakeDoc; tagName: string; hidden: boolean; open: boolean; value: string; textContent: string; innerHTML: string; className: string;
+  dataset: Record<string, string>; children: FakeEl[]; on: Record<string, ((e: FakeEvent) => void)[]>; elements: { open: { value: string }, trains: { checked: boolean } };
+  addEventListener(type: string, fn: (e: FakeEvent) => void): void; removeEventListener(type: string, fn: (e: FakeEvent) => void): void; dispatchEvent(ev: string | FakeEvent): boolean;
+  click(): void; focus(): void; setAttribute(k: string, v: string): void; removeAttribute(k: string): void; contains(x: FakeEl): boolean; getBoundingClientRect(): { left: number, right: number, top: number, bottom: number };
+  querySelector(sel: string): FakeEl; querySelectorAll(sel: string): FakeEl[]; appendChild(c: FakeEl): void; prepend(c: FakeEl): void; reset(): void; select(): void;
+  /** Only a dialog has these. */
+  showModal?(): void; close?(): void; pressEscape?(): void;
+}
+/** What has the place, and what an id stands for, is whatever a test needs there. */
+export interface FakeDoc {
+  activeElement; readyState: string; documentElement: { dataset: Record<string, string> }; body?: FakeEl;
+  addEventListener(): void; querySelector(sel: string): null; createElement(tag: string): FakeEl; getElementById(id: string); pressEscape(): void;
+}
+
 /** A fake element. */
-export function fakeEl(doc: Loose, id: string = '', tag: string = 'div') {
-  const on: Loose = {};
-  const kids: Loose = {};
-  const el = {
+export function fakeEl(doc: FakeDoc, id: string = '', tag: string = 'div'): FakeEl {
+  const on: FakeEl['on'] = {};
+  const kids: Record<string, FakeEl> = {};
+  const el: FakeEl = {
     id,
     ownerDocument: doc,
     tagName: tag.toUpperCase(),
@@ -32,7 +49,7 @@ export function fakeEl(doc: Loose, id: string = '', tag: string = 'div') {
     addEventListener: (type, fn) => (on[type] ??= []).push(fn),
     removeEventListener: (type, fn) => (on[type] = (on[type] ?? []).filter((f) => f !== fn)),
     dispatchEvent(ev) {
-      const e = typeof ev === 'string' ? { type: ev } : ev;
+      const e: FakeEvent = typeof ev === 'string' ? { type: ev } : ev;
       e.target ??= el;
       e.preventDefault ??= () => (e.defaultPrevented = true);
       for (const fn of on[e.type] ?? []) fn(e);
@@ -86,7 +103,7 @@ export function fakeEl(doc: Loose, id: string = '', tag: string = 'div') {
  */
 export function fakeDoc({ dialogs = [] }: {dialogs?: string[]} = {}) {
   const els = new Map();
-  const doc = {
+  const doc: FakeDoc = {
     activeElement: null,
     readyState: 'complete',
     documentElement: { dataset: {} },

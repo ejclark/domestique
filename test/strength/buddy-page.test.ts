@@ -23,7 +23,7 @@ globalThis.SpeechSynthesisUtterance = madeUp(class {
 declare text: any; constructor(t) { this.text = t; } });
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget { declare onend: () => void; declare onsoundstart: () => void; declare onstart: () => void;
-  declare room: number; declare aborted: boolean;
+  declare room: ReturnType<typeof setInterval>; declare aborted: boolean;
   constructor() { super(); recs.push(this); }
   start() { this.onstart?.(); this.room = setInterval(() => this.onsoundstart?.(), 5000); } // a room is never still: a session that hears nothing at all is replaced (talk-listen.ts DEAD_MS)
   abort() { this.aborted = true; clearInterval(this.room); this.onend?.(); }

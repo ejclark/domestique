@@ -13,13 +13,13 @@ import { SHEETS } from '../../tools/strength/sheets.ts';
 import { mistakeOf } from '../../tools/lifter3d/mistakes.mts';
 import { report } from '../../tools/lifter3d/lifts/measure.mts';
 
-const body = await readBody(), made = Object.fromEntries(await Promise.all(Object.keys(PAIRS).map(async (id) => [id, await pairOf(id, body)]))), PLACES = [[186, 660], [160, 490], [380, 380], [330, 660], [800, 420], [300, 370]];
+const body = await readBody(), made: Record<string, Awaited<ReturnType<typeof pairOf>>> = Object.fromEntries(await Promise.all(Object.keys(PAIRS).map(async (id) => [id, await pairOf(id, body)]))), PLACES = [[186, 660], [160, 490], [380, 380], [330, 660], [800, 420], [300, 370]];
 /** How far a line's middle is from the straight one between its ends, and how steep it is: share of its length, degrees. */
 const steep = ([x, y, ...rest]) => (Math.atan2(rest.at(-1) - y, rest.at(-2) - x) * 180) / Math.PI;
 const bend = (l) => { const [x, y] = l, [u, v] = l.slice(-2), long = Math.hypot(u - x, v - y); let most = 0; for (let i = 2; i < l.length; i += 2) most = Math.max(most, Math.abs((u - x) * (l[i + 1] - y) - (v - y) * (l[i] - x)) / long); return most / long; };
 
 test('every lift that has a pair has its lines as he moves today (else film it again: node tools/lifter3d/how.mts)', () => {
-  for (const [id, { start, check, box, ...lines }] of Object.entries<number[]>(made)) if (HOW[id].pair) {
+  for (const [id, { start, check, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
     assert.deepEqual(JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${id}-pair.json`, import.meta.url), 'utf8')), JSON.parse(JSON.stringify(lines)), id); assert.deepEqual(HOW[id].pair.box, box, id);
   }
 });
@@ -63,7 +63,7 @@ const FARTHER = 'the weight jerks', SAME = {
 }, FIRST = ['close-press', 'hammer-curl', 'lateral-raise', 'row', 'rdl', 'db-bench', 'leg-extension'];
 test('Q: is that the only thing he does wrong, on every other lift? Where the film has him in it, the ruler finds his one mistake and what goes with it', async () => {
   await loadLifts(); for (const id of Object.keys(PAIRS).filter((x) => !FIRST.includes(x))) {
-    const { measure } = PAIRS[id], m = mistakeOf(id), found = [...new Set(m.besides.map((x) => x.replace(/^[LR] /, '').split(/ at |:/)[0]))]; assert.ok(!SHEETS[id] || found.includes(measure), `${id}: his mistake isn't the one that is measured`);
+    const { measure } = PAIRS[id], m: { id: string, besides?: string[] } = mistakeOf(id), found = [...new Set(m.besides.map((x) => x.replace(/^[LR] /, '').split(/ at |:/)[0]))]; assert.ok(!SHEETS[id] || found.includes(measure), `${id}: his mistake isn't the one that is measured`);
     assert.deepEqual(found.filter((x) => x !== measure && !SAME[measure].includes(x) && !ONLY[id]?.includes(x)), [], id);
   }
 });

@@ -70,13 +70,16 @@ function mp4(b) {
 }
 
 // ---- shapes
+type Numbers = ArrayLike<number> & { BYTES_PER_ELEMENT?: number };
+type Solid = { index: Numbers; n: number; cols: [Numbers, number][] };
 /** How each file is opened: its solid parts as plain numbers, and rest: what the other parts in it take, for which nothing here knows a better way. */
-const solidOf = (p) => ({ index: p.I, n: p.P.length / 3, cols: Object.entries({ P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 }).filter(([k]) => p[k]).map(([k, w]) => [p[k], w]) });
-const man = (m, meta, b) => ({ solids: Object.values(m.parts).filter((p) => p.I).map(solidOf), rest: Object.entries(meta.parts).filter(([k]) => !m.parts[k].I).flatMap(([, p]) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).reduce((a, [at, n, w, by]) => a + flat(b.subarray(at, at + n * w * by)), 0) });
-const OPEN = [
+type Opened = { solids: Solid[]; rest: number };
+const solidOf = (p: Record<string, Numbers>): Solid => ({ index: p.I, n: p.P.length / 3, cols: Object.entries({ P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 }).filter(([k]) => p[k]).map(([k, w]) => [p[k], w]) });
+const man = (m: { parts: Record<string, Record<string, Numbers>> }, meta, b: Buffer): Opened => ({ solids: Object.values(m.parts).filter((p) => p.I).map(solidOf), rest: Object.entries(meta.parts).filter(([k]) => !m.parts[k].I).flatMap(([, p]) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).reduce((a, [at, n, w, by]) => a + flat(b.subarray(at, at + n * w * by)), 0) });
+const OPEN: [RegExp, (b: Buffer, near) => Opened|Promise<Opened>][] = [
   [/lifter3d\/man\/\w+\/shape\.bin$/, async (b, near) => { const meta = JSON.parse(near('shape.json')); return man(await unfold(meta, new Uint8Array(b)), meta, b); }],
   [/lifter3d\/man\/\w+\/man\.bin$/, (b, near) => { const meta = JSON.parse(near('man.json')); return man(whole(meta, new Uint8Array(b)), meta, b); }], // how he was written until Dec 30
-  [/lifter3d\/body\/body\.bin$/, (b, near) => { const info = JSON.parse(near('body.json')), u = unpack(info, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), step = Math.max(...info.hi.map((h, a) => h - info.lo[a])) / 32767; return { rest: 0, solids: [{ index: u.index, n: info.points, cols: [[Uint16Array.from(u.pos, (v, i) => Math.round((v - info.lo[i % 3]) / step)), 3], ...[u.who, u.how].map((c) => [c, 4]), [u.tone, 1]] }] }; }],
+  [/lifter3d\/body\/body\.bin$/, (b, near) => { const info = JSON.parse(near('body.json')), u = unpack(info, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), step = Math.max(...info.hi.map((h, a) => h - info.lo[a])) / 32767; return { rest: 0, solids: [{ index: u.index, n: info.points, cols: [[Uint16Array.from(u.pos, (v, i) => Math.round((v - info.lo[i % 3]) / step)), 3], ...[u.who, u.how].map((c): [Numbers, number] => [c, 4]), [u.tone, 1]] }] }; }],
 ];
 /** What a set of numbers takes as steps from a guess, low bytes apart from high ones. */
 function steps(data, wide, order, guess) {

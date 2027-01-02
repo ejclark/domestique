@@ -8,7 +8,7 @@ import { madeUp } from '../tools/types/made-up.mts';
 
 const RATE = 16000;
 /** A talk of buzzes: each word so many seconds long, so loud, so high, then so much quiet. */
-function buzz(list) {
+function buzz(list): [Float32Array<ArrayBuffer>, { word: string, from: number, to: number }[]] {
   const total = list.reduce((s, w) => s + w.sec + w.gap, 0.3), x = new Float32Array(Math.ceil(total * RATE)), out = [];
   let t = 0.2, k = 1;
   for (const w of list) {

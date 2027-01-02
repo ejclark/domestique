@@ -19,8 +19,10 @@ const drawn = (...strokes) => strokes.flatMap((s) => sweep(s, NIB)), solid = (..
 const capsule = [[8.7, 4.6], [10.9, 2.4], [14, 2.4], [15.3, 3.9], [15.3, 11.6], [13.1, 13.9], [10, 13.9], [8.7, 12.4]];
 /** The mic without its holder's arms where the bar crosses it: a gap round the bar, so that "off" is a shape and not a color. */
 const mic = [...solid(...capsule), ...sweep(arc(12, 11.4, 7.4, 8, 172), nibOf(2.9)), ...sweep([[12, 19.4], [12, 21.2]], nibOf(3))];
+/** hole: what is cut out is a hole in it, not a gap round it; over: drawn on top once more. */
+type Icon = { job: string, polys: number[][][], cut?: number[][][], over?: number[][][], hole?: boolean };
 /** Each icon: what it is for, its polygons, and what is cut out of it. */
-export const ICONS = {
+export const ICONS: Record<string, Icon> = {
   avoid: { job: 'the mistake: a cross, always beside its words', polys: drawn([[5.4, 5.4], [18.6, 18.6]], [[18.6, 5.4], [5.4, 18.6]]) },
   next: { job: 'goes on to what comes next', polys: drawn([[9, 4.8], [16.2, 12], [9, 19.2]]) },
   back: { job: 'goes back to where they were', polys: drawn([[15, 4.8], [7.8, 12], [15, 19.2]]) },
@@ -33,7 +35,7 @@ export const ICONS = {
   'mic-off': { job: 'the microphone is off: the same, struck out', polys: mic, cut: sweep([[3.4, 4.6], [20.4, 21.2]], nibOf(7.4)), over: sweep([[3.4, 3.4], [20.6, 20.6]], nibOf(3.2)) },
 };
 const url = (svg) => `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
-export const svgOf = ({ polys, cut, over, hole }, id = 'c') => (hole ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path([...polys, ...cut])}"/></svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${cut ? `<mask id="${id}"><path fill="white" d="M0 0H24V24H0Z"/><path d="${path(cut)}"/></mask>` : ''}<path${cut ? ` mask="url(#${id})"` : ''} d="${path(polys)}"/>${over ? `<path d="${path(over)}"/>` : ''}</svg>`);
+export const svgOf = ({ polys, cut, over, hole }: Omit<Icon, 'job'>, id = 'c') => (hole ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path([...polys, ...cut])}"/></svg>` : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${cut ? `<mask id="${id}"><path fill="white" d="M0 0H24V24H0Z"/><path d="${path(cut)}"/></mask>` : ''}<path${cut ? ` mask="url(#${id})"` : ''} d="${path(polys)}"/>${over ? `<path d="${path(over)}"/>` : ''}</svg>`);
 /** The two passes of paint: the short one on a finished lift, the long one under what is finished whole. */
 export const PAINT = { pass: { long: 300, wide: 92, rise: 0.2, bow: 0.04, dry: 0.55, seed: 12 }, stroke: { long: 860, wide: 38, rise: 0.012, bow: 0.006, dry: 0.4, seed: 3 } };
 

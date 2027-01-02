@@ -24,7 +24,7 @@ function legs(heartUrl) {
       const band = /(\d+) to (\d+) watts/.exec(t);
       const top = /under (\d+) watts/i.exec(t);
       if (band) Object.assign(me, { aim: (Number(band[1]) + Number(band[2])) / 2, band: `${band[1]} to ${band[2]} W` });
-      else if (top && /\bRest\b/.test(t)) Object.assign(me, { aim: top[1] - 15, band: `under ${top[1]} W` });
+      else if (top && /\bRest\b/.test(t)) Object.assign(me, { aim: Number(top[1]) - 15, band: `under ${top[1]} W` });
     }
     const off = document.body.dataset.paused === 'true';
     const to = off || me.aim === null ? 0 : Math.max(0, me.aim + me.off + 5 * Math.sin(r.sec() / 3));

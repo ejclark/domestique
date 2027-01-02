@@ -44,7 +44,7 @@ export function exampleDay({ nowMs, stops = [] }: {nowMs: number, stops?: string
 }
 
 /** The day's systems, with their buttons leading on along the tour. */
-export const tourSystems = (systems) => systems.map((s) => ({ ...s, items: (ctx) => (s.items(ctx) ?? []).map((x) => (x.go && DOORS[s.id] ? { ...x, ...PLAIN[s.id], go: { label: LABELS[s.id], href: DOORS[s.id] } } : x)) }));
+export const tourSystems = <S extends {id: string, items: (ctx: Loose) => Loose}>(systems: S[]): S[] => systems.map((s) => ({ ...s, items: (ctx) => (s.items(ctx) ?? []).map((x) => (x.go && DOORS[s.id] ? { ...x, ...PLAIN[s.id], go: { label: LABELS[s.id], href: DOORS[s.id] } } : x)) }));
 
 /** The words above it, and the way on to the visitor's own. */
 export function exampleHtml(stops = []) {

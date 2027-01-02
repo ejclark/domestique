@@ -104,7 +104,7 @@ test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the 
   assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');
   // the light itself: with the mistake on, nothing is filled and nothing glows where it lies over him
   const { drawWire, drawLanding, route } = await import('../../src/wire.ts'); const drawn = [];
-  const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
+  const pen = new Proxy({} as { globalCompositeOperation?: string }, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
   drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
 });
 test('Q: "Where did his head go?" Seen from near, he is still whole under the lift\'s name; and where no wire says it (a phone), a cross in no color of its own marks the mistake', async () => {
@@ -117,7 +117,7 @@ test('Q: "Where did his head go?" Seen from near, he is still whole under the li
 });
 test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
   for (const ex of LIFTS) {
-    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
+    const t3: ReturnType<typeof tourOf> & { wrongStep?: number } = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
     const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
     assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.09, `${ex} never jumps`);
   }

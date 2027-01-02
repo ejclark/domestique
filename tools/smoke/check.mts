@@ -135,7 +135,7 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
   const base = url.endsWith('/') ? url : `${url}/`;
   const sha7 = sha.slice(0, 7);
   const t0 = Date.now();
-  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
+  const report: { ok: boolean, sha: string, assets: number, smoke: string|null, pages: Record<string, string>, ms: number, why: string, browserMs?: number } = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
   try {
     await waitForVersion(base, sha7, waitMs);
     // Pages edges can serve the old index for a few seconds after version.json flips

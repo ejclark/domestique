@@ -11,6 +11,10 @@ import { SETTINGS, SLOTS, DIAL, stackFor, twoWays } from '../../src/lifter3d/dia
 import { LOOKS, LOOK } from '../../src/lifter3d/looks.ts';
 import { sub, len } from '../../src/lifter3d/maths.ts';
 import { frames, options } from '../../tools/lifter3d/film.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
+
+/** A place for a plate. at: how far out it starts, written on it as dial-stack.ts loads. */
+type Slot = (typeof SLOTS)[number] & { at?: number };
 
 test('each prop under the bench keeps its length and stands on its own rung in every notch, between the feet', () => {
   for (const [name, list] of [['back', BACK_NOTCHES], ['seat', SEAT_NOTCHES]] as const) {
@@ -21,7 +25,7 @@ test('each prop under the bench keeps its length and stands on its own rung in e
 });
 test('changing a notch lifts the pin out, along and down into the next one, and the pad only tips as far as that takes', () => {
   for (const [name, from, to] of [['seat', -15, 0], ['seat', 0, 10], ['seat', 10, 20], ['back', 0, 15], ['back', 30, 45], ['back', 75, 85], ['back', 85, 0]] as const) {
-    const long = len(sub(...['foot', 'top'].map((k) => moving(name, from, to, 0)[k]))), way = Array.from({ length: 41 }, (_, i) => moving(name, from, to, i / 40));
+    const long = len(sub(...(['foot', 'top'].map((k) => moving(name, from, to, 0)[k]) as [number[], number[]]))), way = Array.from({ length: 41 }, (_, i) => moving(name, from, to, i / 40));
     assert.ok(Math.abs(way[0].deg - from) < 0.05 && Math.abs(way[40].deg - to) < 0.05, `${name} ${from} to ${to} ends at ${way[40].deg}`);
     for (const p of way) assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-6 && p.deg > Math.min(from, to) - 1 && p.deg < Math.max(from, to) + 9, `${name} ${from} to ${to}: ${p.deg}`);
   }
@@ -41,12 +45,12 @@ test('the dialed kind picks up exactly the plates that make the weight, and stay
   assert.deepEqual(stackFor(5).on, [false, false, false, false, false]); assert.deepEqual(stackFor(52.5).on, [true, true, true, true, true]); assert.deepEqual(stackFor(25).on, [true, false, false, true, false]);
   assert.equal(stackFor(26).lb, 25); 
   for (let i = 1; i < SLOTS.length; i++) assert.ok(SLOTS[i].r < SLOTS[i - 1].r && SLOTS[i].lb <= SLOTS[i - 1].lb && SLOTS[i].thick <= SLOTS[i - 1].thick + 0.002, 'the plates taper toward the end');
-  let at = DIAL.clear; for (const s of SLOTS) { assert.ok(s.at - at > 0.003, 'no gap between two plates'); at = s.at + s.thick; } assert.ok(at < DIAL.half - DIAL.knob);
+  let at = DIAL.clear; for (const s of SLOTS as Slot[]) { assert.ok(s.at - at > 0.003, 'no gap between two plates'); at = s.at + s.thick; } assert.ok(at < DIAL.half - DIAL.knob);
   assert.ok(DIAL.r > bellSize(25).r * 1.4, 'its head is wider than a round one of the same weight'); assert.ok(DIAL.half * 2 < 0.43, 'no longer than published');
 });
 test('every look has all its parts, on a dark base, and none changes the green', () => {
   assert.ok(LOOKS[LOOK]); const light = (c) => Math.max(c >> 16, (c >> 8) & 255, c & 255);
-  for (const [n, l] of Object.entries(LOOKS)) { for (const k of ['back', 'floor', 'key', 'rims', 'sky', 'room', 'gear']) assert.ok(l[k], `${n} ${k}`); assert.ok(light(l.back.edge) < 0x30 && light(l.back.mid) < 0x70, `${n} is not dark`); assert.ok(!l.body?.work && !l.body?.red); }
+  for (const [n, l] of Object.entries<{ back: { mid: number, edge: number }, body?: Record<string, number> }>(LOOKS)) { for (const k of ['back', 'floor', 'key', 'rims', 'sky', 'room', 'gear']) assert.ok(l[k], `${n} ${k}`); assert.ok(light(l.back.edge) < 0x30 && light(l.back.mid) < 0x70, `${n} is not dark`); assert.ok(!l.body?.work && !l.body?.red); }
 });
 test('no maker is named in the gym', () => { for (const f of ['gear', 'bench-frame', 'looks', 'light', 'shapes', 'bench', 'dial-bell', 'dial-stack']) assert.doesNotMatch(readFileSync(new URL(`../../src/lifter3d/${f}.ts`, import.meta.url), 'utf8'), /nighthawk|bowflex|rogue|repfitness|selecttech/i); });
 test('the film tool draws a frame that comes back only once', () => {
@@ -55,7 +59,7 @@ test('the film tool draws a frame that comes back only once', () => {
 });
 
 test('one weight a lift: the number on the ends, the plates and the words under the name agree, in every lift, whatever is set', async (t) => {
-  const drawn = []; const pen = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (w) => drawn.push(w) : () => {}), set: () => true }); globalThis.document = { createElement: () => ({ getContext: () => pen }) }; t.after(() => { delete globalThis.document; });
+  const drawn = []; const pen = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (w) => drawn.push(w) : () => {}), set: () => true }); globalThis.document = madeUp({ createElement: (): HTMLCanvasElement => madeUp({ getContext: () => pen }) }); t.after(() => { delete globalThis.document; });
   const [{ oneWeight }, { makeBell }, { makeGear }, { loadLifts }, T] = await Promise.all(['weight', 'gear', 'lifts/gear', 'lifts/index', 'vendor/three.js'].map((f) => import(`../../src/lifter3d/${f}${f.endsWith('.js') ? '' : '.ts'}`)));
   const m = new T.MeshStandardMaterial(), paint = { plate: m, dark: m, grip: m, bright: m }, { stackFor } = await import('../../src/lifter3d/dial-stack.ts');
   let seen = 0; for (const id of ids()) {
@@ -71,7 +75,7 @@ test('one weight a lift: the number on the ends, the plates and the words under 
   const legs = oneWeight(() => new T.Group()), piece = [{ kind: 'legs', side: 10 }]; assert.equal(legs.words(piece), '10 lb each side'); legs.set({ lb: 36 }); assert.equal(legs.words(piece), '35 lb each side', 'only what the iron can make'); assert.equal(legs.side(10), 36);
 });
 test('a set with the light fixed pair shows that pair with its own number, not the adjustable one at its nearest setting', async (t) => {
-  const drawn = [], pen = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (w) => drawn.push(w) : () => {}), set: () => true }); globalThis.document = { createElement: () => ({ getContext: () => pen }) }; t.after(() => { delete globalThis.document; });
+  const drawn = [], pen = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (w) => drawn.push(w) : () => {}), set: () => true }); globalThis.document = madeUp({ createElement: (): HTMLCanvasElement => madeUp({ getContext: () => pen }) }); t.after(() => { delete globalThis.document; });
   const [{ oneWeight }, { makeBell }, { fixedLine }, { DAYS }, T] = await Promise.all([import('../../src/lifter3d/weight.ts'), import('../../src/lifter3d/gear.ts'), import('../../src/strength/words.ts'), import('../../src/strength/program.ts'), import('../../src/lifter3d/vendor/three.js')]);
   const m = new T.MeshStandardMaterial(), paint = { plate: m, dark: m, bright: m }, weight = oneWeight((lb, kind) => makeBell(lb, paint, kind), 'dial'), b = weight.bell();
   weight.set({ lb: 8, bells: 'fixed' }); assert.equal(drawn.at(-1), '8'); assert.equal(b.children[0].userData.turning.length, 2, 'one a side, turned upright in the picture');
@@ -98,7 +102,7 @@ test('in the main view of every dumbbell lift the number on at least one weight 
 test('goblet squat with the dialed dumbbell: both palms really lie under the top plate, fingers up round its front, and no hand, arm or trunk goes into metal, all the way down', async () => {
   const [{ dialCup }, { loadLifts }, { perform }, { whereIs }, { skinOf }, { readBody }, { dot, mul }] = await Promise.all(['src/lifter3d/dial-cup.ts', 'src/lifter3d/lifts/index.ts', 'src/lifter3d/lifts/move.ts', 'src/lifter3d/lifts/where.ts', 'src/lifter3d/lifts/skin.ts', 'tools/lifter3d/body.mts', 'src/lifter3d/maths.ts'].map((f) => import(`../../${f}`)));
   const body = await readBody(), plain = (await loadLifts(['goblet-squat']))['goblet-squat'], lift = dialCup(plain), show = perform(lift, body), g = lift.gear.find((x) => x.kind === 'bell'), other = (await loadLifts(['curl'])).curl; assert.equal(dialCup(other), other);
-  const plates = SLOTS.filter((_, i) => stackFor(25).on[i]), top = plates[0], metal = [[0.0168, -DIAL.half, DIAL.half], [0.052, DIAL.half - DIAL.knob, DIAL.half], ...plates.flatMap((p) => [[p.r, p.at, p.at + p.thick], [p.r, -p.at - p.thick, -p.at]])];
+  const plates = (SLOTS as Slot[]).filter((_, i) => stackFor(25).on[i]), top = plates[0], metal = [[0.0168, -DIAL.half, DIAL.half], [0.052, DIAL.half - DIAL.knob, DIAL.half], ...plates.flatMap((p) => [[p.r, p.at, p.at + p.thick], [p.r, -p.at - p.thick, -p.at]])];
   const skins = { hand: [skinOf(body, /^(wrist|finger)/, { every: 2 }), 0.0055], arm: [skinOf(body, /^(lowerarm|upperarm)/, { every: 8 }), 0.004], trunk: [skinOf(body, /^(spine|neck|head|clavicle)/, { every: 6 }), 0.012] };
   for (const k of [0, 0.5, 1]) {
     const s = show.by(k), { at, axis } = whereIs(g, s, k), place = (p) => { const q = sub(p, at), z = dot(q, axis); return [z, len(sub(q, mul(axis, z)))]; };
@@ -111,7 +115,7 @@ test('goblet squat with the dialed dumbbell: both palms really lie under the top
 });
 
 test('every slot of the bench has its angle etched by it, four on the seat and seven on the back, on both sides, and one can light up', async (t) => {
-  const pages = []; globalThis.document = { createElement: () => { const page = { words: [] }; pages.push(page); return { getContext: () => new Proxy(page, { get: (o, k) => (k === 'fillText' ? (w, x) => o.words.push([w, x]) : k === 'clearRect' ? () => { o.words = []; } : typeof k === 'string' && k in o ? o[k] : () => {}), set: () => true }) }; } }; t.after(() => { delete globalThis.document; });
+  const pages = []; globalThis.document = madeUp({ createElement: (): HTMLCanvasElement => { const page: Partial<CanvasRenderingContext2D> & { words: [string, number][] } = { words: [] }; pages.push(page); return madeUp({ getContext: () => new Proxy(page, { get: (o, k) => (k === 'fillText' ? (w, x) => o.words.push([w, x]) : k === 'clearRect' ? () => { o.words = []; } : typeof k === 'string' && k in o ? o[k] : () => {}), set: () => true }) }); } }); t.after(() => { delete globalThis.document; });
   const { makeBench } = await import('../../src/lifter3d/bench-frame.ts'), T = await import('../../src/lifter3d/vendor/three.js'), m = new T.MeshStandardMaterial(), bench = makeBench({ pad: m, board: m, steel: m, dark: m, bright: m });
   const said = (p) => [...new Set(p.words.map(([w]) => w.replace('\u2212', '-')))].map(Number).sort((a, b) => a - b), full = pages.filter((p) => p.words.length);
   assert.deepEqual(full.map(said), [BACK_NOTCHES, BACK_NOTCHES, SEAT_NOTCHES, SEAT_NOTCHES]); assert.deepEqual(SEAT_NOTCHES, [-15, 0, 10, 20]); assert.deepEqual(BACK_NOTCHES, [0, 15, 30, 45, 60, 75, 85]);

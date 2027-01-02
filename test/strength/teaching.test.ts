@@ -10,11 +10,12 @@ import { cardsOf, scene } from '../../src/strength/card.ts';
 const words = (s) => s.trim().split(/\s+/).length;
 const sentences = (s) => s.split(/(?<=[.!?])\s+/).filter(Boolean).length;
 const own = (lift) => [...Object.values(lift.cues), ...(lift.also?.say ? [lift.also] : [])];
-const everyLine = [
-  ...Object.entries(EVERY.gear).map(([k, l]) => [k, l]),
-  ...[...EVERY.lines, ...Object.values(EVERY.breath)].map((l) => ['every lift', l]),
-  ...Object.entries(FAMILIES).flatMap(([k, f]) => [...Object.values(f.cues), ...(f.also ? [f.also] : [])].map((c) => [k, c])),
-  ...Object.entries(LIFTS).flatMap(([k, l]) => own(l).map((c) => [k, c])),
+type Line = { say: string, src?: string[] };
+const everyLine: [string, Line][] = [
+  ...Object.entries(EVERY.gear).map(([k, l]): [string, Line] => [k, l]),
+  ...[...EVERY.lines, ...Object.values(EVERY.breath)].map((l): [string, Line] => ['every lift', l]),
+  ...Object.entries<{ cues: Record<string, Line>, also?: Line }>(FAMILIES).flatMap(([k, f]) => [...Object.values(f.cues), ...(f.also ? [f.also] : [])].map((c): [string, Line] => [k, c])),
+  ...Object.entries(LIFTS).flatMap(([k, l]) => own(l).map((c): [string, Line] => [k, c])),
 ];
 
 test('every drawn lift is taught, and nothing else is', () => {

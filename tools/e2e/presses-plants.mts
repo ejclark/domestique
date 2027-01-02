@@ -11,7 +11,8 @@ import { Cdp, findChrome, launch, serve } from './run.mts';
 const dead = (id) => `{ const o = document.getElementById('${id}'), n = o.cloneNode(true); o.replaceWith(n); }`, does = (id, d) => `document.getElementById('${id}').dataset.does = '${d}'`;
 const PREFS = PRESSED[0], BUILD = PRESSED[1], PLAN = LIFTING[0], WEEK = LIFTING[1];
 /** [what, screen, what is done to the page, a word of what has to be said] */
-const LIES = [
+type Plant = [what: string, screen: typeof PREFS, plant: string, words?: string];
+const LIES: Plant[] = [
   ['takes the key away and says it only opens', PREFS, does('talk-forget', 'open'), 'away'],
   ['takes the key away and says it only runs', PREFS, does('icu-forget', 'run'), 'away'],
   ['says gone for good and does nothing', PREFS, dead('talk-forget'), 'nothing is gone'],
@@ -22,7 +23,7 @@ const LIES = [
   ['in Lifting: says it keeps a workout and keeps nothing', PLAN, dead('mark'), 'nothing changed'],
   ['in Lifting: shuts nothing', WEEK, dead('week-close'), 'nothing changed'],
 ];
-const HARMLESS = [
+const HARMLESS: Plant[] = [
   ['another class', BUILD, `document.getElementById('diag-copy').className = 'fit-use'`],
   ['other words on it', PREFS, `document.getElementById('talk-forget').textContent = 'Take my key off'`],
 ];

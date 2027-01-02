@@ -20,7 +20,7 @@ import { replay } from '../tools/replay/replay.mts';
 import { PERSONAS } from '../tools/replay/riders.mts';
 
 const PLANS = ['steady', 'vo2', 'threshold'];
-const MODES = ['power', 'hr'];
+const MODES = ['power', 'hr'] as const;
 const at = (l) => `${Math.floor(l.t / 60000)}:${String(Math.floor(l.t / 1000) % 60).padStart(2, '0')}`;
 
 /** Spoken lines that break V-1 (line vs screen) or V-2 (near max over an in-band heart-rate screen). */

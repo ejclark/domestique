@@ -16,8 +16,10 @@ export const newCode = () => Array.from({ length: 4 }, () => LETTERS[randomInt(L
 /** What is kept of a code, so that nobody can read it off the receipt. */
 export const codeHash = (name, code) => createHash('sha256').update(`${name.replace(/\.png$/, '')} ${String(code).trim().toUpperCase()}`).digest('hex').slice(0, 12);
 
+/** JSON.parse takes what a program printed as it comes, too. */
+type Reads = { parse(text: string | Buffer): { streams: { width: number, height: number, avg_frame_rate?: string }[], format: { duration: string } } };
 export function probe(file: string): {w: number, h: number, seconds: number, fps: number} {
-  const s = JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,avg_frame_rate:format=duration', '-of', 'json', file]));
+  const s = (JSON as Reads).parse(run('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,avg_frame_rate:format=duration', '-of', 'json', file]));
   const [a, b] = (s.streams[0].avg_frame_rate ?? '0/1').split('/').map(Number);
   return { w: s.streams[0].width, h: s.streams[0].height, seconds: Number(s.format.duration) || 0, fps: b ? a / b : 0 };
 }

@@ -51,7 +51,7 @@ export const gearRow = () => `<span class="gear-lost" role="status" hidden></spa
  * @returns
  *   paint touches only what changed; sign: the mic's icon answers him, for a moment; hold: until told otherwise
  */
-export function setupGear(box: HTMLElement, taps: Record<string, () => void> = {}): {paint: (s: {mic: string, voice: string, lost: string[]}) => void, sign: (sign: 'you'|'missed') => void, hold: (sign: 'working'|'answering'|'noted'|null) => void} {
+export function setupGear(box: HTMLElement, taps: Record<string, () => void> = {}): {paint: (s: {mic: string, voice: string, lost?: string[]}) => void, sign: (sign: 'you'|'missed') => void, hold: (sign: 'working'|'answering'|'noted'|null) => void} {
   if (!box) return { paint() {}, sign() {}, hold() {} };
   setupIcons();
   box.innerHTML = gearRow();

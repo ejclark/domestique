@@ -81,7 +81,7 @@ test('what do I buy: amounts add up over dinners and sides, rounded up to what a
   const text = listText(shopping([taco, ...sides]));
   for (const line of ['- Limes: 2', '- Corn tortillas, small: 1 pack (12 or more)', '- Mango salsa, mild: 1 jar', '- Tortilla chips, lime: 1 bag', '- Chili powder: 1 1/2 tsp']) assert.ok(text.includes(line), `${line}\n${text}`);
   assert.ok(sidesFor(taco.d, two, true).every((s) => s.d.min <= 15), 'a quick dinner gets quick sides');
-  for (const s of Object.values(SIDES)) for (const c in s.cup ?? {}) assert.ok(CUP[c], c);
+  for (const s of Object.values<{ name: string; cup?: object }>(SIDES)) for (const c in s.cup ?? {}) assert.ok(CUP[c], c);
   for (const x of KINDS.chips) assert.equal(sidesFor(taco.d, two, false, { dip: { salsa: x.k } }).find((s) => s.k === 'chips').salsa, x.k);
   assert.ok(CHIPS.every((c) => SHOP[c.key]));
   assert.deepEqual([0.0625, 0.5, 1.5, 3, 4.5, 16, 27].map(spoon), ['a pinch', '1/2 tsp', '1 1/2 tsp', '1 Tbsp', '1 1/2 Tbsp', '1/3 cup', '2/3 cup']);

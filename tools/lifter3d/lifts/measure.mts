@@ -18,7 +18,7 @@ import { skinOf } from '../../../src/lifter3d/lifts/skin.ts';
 import { readJoints, overLimit, WRIST } from '../limits.ts';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.ts';
 import { onLegPiece } from '../../../src/lifter3d/leg-lifts.ts';
-import { SHEETS } from '../../strength/sheets.ts';
+import { SHEETS, type Sheet } from '../../strength/sheets.ts';
 
 export const body = await readBody();
 const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');
@@ -99,13 +99,16 @@ export const MEASURES = {
 };
 const off = (v, { min = -Infinity, max = Infinity }) => Math.max(min - v, v - max, 0), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
-const range = ({ min, max }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
+const range = ({ min, max }: { min?: number, max?: number }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
 const allSkin = skinOf(body, /./, { every: 2 });
 
+/** What a lift gets wrong, in words; track: the way of its weight, moment by moment. */
+type Miss = { check: string, reads: string, wants: string, aim?: number, guards?: string, fault?: string, backing?: string };
+type Told = { id: string, sheet: Miss[], body: Miss[], skipped: string[], reads: object, track?: { t: number, k: number, push: number, load: number, p: number[], speed: number }[] };
 /** Everything a lift gets wrong: { sheet: [...], body: [...], reads: {...} }. */
 export function report(lift) {
-  const show = perform(lift, body), out = { id: lift.id, sheet: [], body: [], skipped: [], reads: {} }, memo = new Map();
-  const S = (k) => { if (!memo.has(k)) memo.set(k, solid(show.by(k), lift)); return memo.get(k); }, first = S(0), sheet = SHEETS[lift.id];
+  const show = perform(lift, body), out: Told = { id: lift.id, sheet: [], body: [], skipped: [], reads: {} }, memo = new Map();
+  const S = (k) => { if (!memo.has(k)) memo.set(k, solid(show.by(k), lift)); return memo.get(k); }, first = S(0), sheet: Sheet = SHEETS[lift.id];
   // ---- the technique sheet: its numbers were written for the drawings, and are read here off the 3D body
   for (const c of sheet?.checks ?? []) {
     if (typeof c.at === 'string') { out.skipped.push(`${c.measure} at ${c.at}`); continue; }

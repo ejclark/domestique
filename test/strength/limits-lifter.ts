@@ -60,7 +60,7 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
         if (did.ask?.fix) session.adjust({ weight: did.ask.fix });
         g.left(did.left ?? 3);
         await settle();
-        if (did.ask && !did.ask.fix && session.phase === 'rest') await ask(did.ask, row);
+        if (did.ask && !did.ask.fix && (session.phase as string) === 'rest') await ask(did.ask, row);
       }
       await before(session.next);
     }

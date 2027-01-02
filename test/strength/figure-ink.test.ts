@@ -130,7 +130,7 @@ test('the stroke is where the weight just was: below it going up, above it comin
 });
 
 test('headband tails follow the head: up as a squat drops, down as it rises, the same when the head is still', () => {
-  const tip = (ja, sec) => { const ys = headband(ja, sec).over[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };
+  const tip = (ja, sec) => { const ys = (headband(ja, sec).over as { pts?: number[][] }[])[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };
   const sq = at(MOVES['bodyweight-squat']); // down 2 s, hold, up 1 s
   const still = tip(() => sq(1), 1);
   assert.ok(tip(sq, 1) < still - 3, 'dropping: the tails float up');

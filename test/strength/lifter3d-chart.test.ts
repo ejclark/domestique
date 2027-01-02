@@ -14,7 +14,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(...v),
 const inside = (P, [x, y]) => { let on = false; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if (a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) * (b[0] - a[0])) / (b[1] - a[1])) on = !on; }); return on; };
 const grains = paintGrain(), number = (h) => { const e = (h >> 10) & 31, m = h & 1023; return (h & 0x8000 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + m / 1024) : 0); };
 /** The way the fibres run at a spot, degrees: the way along which `across` stays the same. */
-function grain(view, [x, y], reach = 0.006) {
+function grain(view: string, [x, y]: readonly number[], reach = 0.006) {
   const pic = view === 'side' ? grains.side : grains.data, c = view === 'back' ? 2 : 0, at = (dx, dy) => number(pic[(Math.round((SHEET.high - y - dy) * SHEET.rough) * grains.w + Math.round((x + dx) * SHEET.rough)) * 4 + c]);
   return deg(Math.atan2(at(0, reach) - at(0, -reach), at(reach, 0) - at(-reach, 0))) + 90;
 }

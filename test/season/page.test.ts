@@ -19,7 +19,7 @@ const odd = (n) => ({ short: [0, 0, 3, 0, 1, 0, 0, 5][n % 8], says: [4, 1, 2, 0,
 let clock = 0;
 const RealDate = Date;
 class PageDate extends RealDate {
-  constructor(...a) { super(...(a.length ? a : [clock])); }
+  constructor(...a: [] | [time: number | string]) { super(...(a.length ? a : [clock] as [number])); }
   static now() { return clock; }
 }
 const tick = (ms) => { clock += ms; mock.timers.tick(ms); };
@@ -37,7 +37,7 @@ test('two weeks through the real page and through the season leave the same weig
   storage.set(KEY, JSON.stringify({ days: 4, buddy: false, watch: false, gearSeen: true, count: false, startAt: OPENED, planAt: new Date(2026, 11, 28).getTime(), lifts: {}, sessions: [], usual: { at: OPENED, weights: {} } })); // asked already, and none known; the count is off, since it takes an open set's reps from the clock and every set here is 70 s
   mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   clock = OPENED;
-  globalThis.Date = PageDate;
+  globalThis.Date = PageDate as DateConstructor;
   await import('../../src/strength/main.ts');
   n = 0;
   for (const w of s.workouts) {

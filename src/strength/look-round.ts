@@ -53,7 +53,7 @@ const SAID_MS = 4000;
  * @param o
  *   can: is the 3D lifter there to be turned; after: a drag is over
  * */
-export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }: {stage: HTMLElement, fig: HTMLElement, turn: (name: string) => boolean, drag: (way: [number, number]) => boolean, zoom: (by: number) => boolean, now: () => string|null, can: () => boolean, after?: () => void}): {draw: (o: {buttons: boolean, hears: boolean}) => void} {
+export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }: {stage: HTMLElement, fig: HTMLElement, turn: (name: string) => boolean, drag: (way: [number, number]) => void, zoom: (by: number) => void, now: () => string|null, can: () => boolean, after?: () => void}): {draw: (o: {buttons: boolean, hears: boolean}) => void} {
   if (!stage?.append || !globalThis.document?.createElement) return { draw() {} };
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
   const box = make('div', { className: 'st-look', hidden: true }), line = saidNode('', { class: 'st-look-now' });

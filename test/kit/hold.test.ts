@@ -12,14 +12,14 @@ import { madeUp } from '../../tools/types/made-up.mts';
 const BOX = { left: 100, right: 290, top: 700, bottom: 776 };
 /** The page the button is on, which can go behind something else. */
 const page = () => {
-  const on = new Set();
+  const on = new Set<() => void>();
   return { hidden: false, createElement: () => ({}), addEventListener: (_, fn) => on.add(fn), removeEventListener: (_, fn) => on.delete(fn), waiting: () => on.size, hide() { this.hidden = true; for (const fn of [...on]) fn(); } };
 };
 /** A button that takes events like the page's own: at the middle of its box, from a finger, unless said otherwise. */
 const fakeBtn = () => {
   const on: Loose = {};
   const attrs: Loose = {}, css: Loose = {};
-  return { dataset: {} as Record<string, string>, attrs, css, words: [], style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, getAttribute: (k) => attrs[k] ?? null, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: page(), addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
+  return { dataset: {} as Record<string, string>, attrs, css, words: [] as string[] | string, style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, getAttribute: (k) => attrs[k] ?? null, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: page(), addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
     fire(ev, e = {}) {
       const event = { pointerId: 1, pointerType: 'touch', button: 0, detail: 1, clientX: 195, clientY: 738, prevented: false, preventDefault() { this.prevented = true; }, ...e };
       for (const fn of on[ev] ?? []) fn(event);
@@ -34,7 +34,7 @@ const END = { ends: 'the ride', word: 'finish' };
 const repeats = (btn, act, more = {}) => holdToRepeat(madeUp(fakeBtn()), btn, { turns: 'effort', name: (w) => `A step ${w}`, shows: 'number', step: act, ...more });
 /** Both kinds. first: how often it acts in a hold that is let go after 300 ms; slip: how far off its edge a finger may drift. */
 const KINDS = {
-  end: { slip: SLIP_PX, first: 0, wire: (btn, act, more) => holdToEnd(btn, { ...END, live: () => true, onEnd: act, ...more }) },
+  end: { slip: SLIP_PX, first: 0, wire: (btn, act, more?) => holdToEnd(btn, { ...END, live: () => true, onEnd: act, ...more }) },
   repeat: { slip: 0, first: 1, wire: repeats },
 };
 /** One rule, asked of both kinds: a finger lies on it for 300 ms, something happens, and a long time after it nothing more has come of it. */
@@ -171,7 +171,7 @@ test('repeat: a busy page slows it down, and never piles steps up', (t) => {
 
 test('repeat: each button gets its name, its way and what it changes from the values it steps by', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
-  const less = fakeBtn(), more = fakeBtn(), by = []; holdToRepeat(less, more, { turns: 'width', name: (w) => `A ${w} band`, shows: 'how-wide', step: (n) => by.push(n) });
+  const less = fakeBtn(), more = fakeBtn(), by = []; holdToRepeat(madeUp(less), madeUp(more), { turns: 'width', name: (w) => `A ${w} band`, shows: 'how-wide', step: (n) => by.push(n) });
   for (const [btn, name, way] of [[less, 'A narrower band', '-1'], [more, 'A wider band', '1']] as const) assert.deepEqual([btn.attrs['aria-label'], btn.attrs['aria-controls'], btn.dataset.hold, btn.dataset.by], [name, 'how-wide', 'repeat', way]);
   for (const btn of [less, more]) { btn.fire('pointerdown'); wait(t, 400); btn.fire('pointerup'); btn.fire('click'); wait(t, 1100); }
   assert.deepEqual(by, [-1, -1, 1, 1]);
@@ -182,18 +182,18 @@ test('end: what it says, how long it fills and what a screen reader hears come f
   const btn = fakeBtn(), hold = holdToEnd(madeUp(btn), { ...END, live: () => true, onEnd() {} });
   assert.equal(btn.dataset.hold, undefined, 'it says nothing before there is something to end');
   hold.say('Then save it'); assert.deepEqual([btn.words, btn.dataset.hold, btn.css['--hold'], btn.attrs['aria-description']], ['Hold 1 second to finish Then save it', 'end', `${HOLD_MS}ms`, "Ends the ride. If you can't hold it, press it twice."]);
-  assert.equal(btn.words.startsWith(holdLabel('finish')), true);
+  assert.equal((btn.words as string).startsWith(holdLabel('finish')), true);
   hold.say('Then save it', true); assert.equal(btn.words, 'Press again to finish Then save it');
   hold.hush(); assert.deepEqual([btn.dataset.hold, btn.attrs], [undefined, {}]);
 });
 
 test('repeat: the names can be said anew, each still round its own word', () => {
-  const less = fakeBtn(), more = fakeBtn(), say = holdToRepeat(less, more, { turns: 'effort', name: (w) => `1 percent ${w}`, shows: 'n', step() {} });
+  const less = fakeBtn(), more = fakeBtn(), say = holdToRepeat(madeUp(less), madeUp(more), { turns: 'effort', name: (w) => `1 percent ${w}`, shows: 'n', step() {} });
   say((w) => `2 beats ${w}`); assert.deepEqual([less, more].map((b) => b.attrs['aria-label']), ['2 beats easier', '2 beats harder']); assert.throws(() => say(() => 'harder'), /hold its word/);
 });
 
 test('neither can be used without saying what it does', () => {
   const live = () => true, onEnd = () => {}, step = () => {}, name = (w) => `A step ${w}`, shows = 'number', turns = 'effort';
-  for (const o of [{}, { ends: 'the ride' }, { word: 'finish' }, { ends: ' ', word: 'finish' }]) assert.throws(() => holdToEnd(fakeBtn(), { live, onEnd, ...o }), /^Error: hold\.end: say what it ends/, JSON.stringify(o));
-  for (const o of [{ name, shows }, { turns: 'speed', name, shows }, { turns: 'toString', name, shows }, { turns, name }, { turns, shows, name: () => 'A step harder' }, { turns, shows, name: () => 'Go' }]) assert.throws(() => holdToRepeat(fakeBtn(), fakeBtn(), { step, ...o }), /^Error: hold\.repeat: /, JSON.stringify(o));
+  for (const o of [{}, { ends: 'the ride' }, { word: 'finish' }, { ends: ' ', word: 'finish' }]) assert.throws(() => holdToEnd(madeUp(fakeBtn()), { live, onEnd, ...o } as Parameters<typeof holdToEnd>[1]), /^Error: hold\.end: say what it ends/, JSON.stringify(o));
+  for (const o of [{ name, shows }, { turns: 'speed', name, shows }, { turns: 'toString', name, shows }, { turns, name }, { turns, shows, name: () => 'A step harder' }, { turns, shows, name: () => 'Go' }]) assert.throws(() => holdToRepeat(madeUp(fakeBtn()), madeUp(fakeBtn()), { step, ...o } as Parameters<typeof holdToRepeat>[2]), /^Error: hold\.repeat: /, JSON.stringify(o));
 });

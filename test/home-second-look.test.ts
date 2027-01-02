@@ -140,7 +140,7 @@ test('"I closed the page while my new phone was copying." What had come is in th
     let reached;
     const last = new Promise((r) => { reached = r; });
     // the fifth row never comes: the page is closed while it is on its way
-    globalThis.fetch = (url, o) => (url.includes('/row/') && (asked += 1) === 5 ? new Promise(() => reached()) : h.fetch(url, o));
+    globalThis.fetch = (url, o) => (url.includes('/row/') && (asked += 1) === 5 ? new Promise<Response>(() => reached()) : h.fetch(url, o));
     copyNow({ doc: { body: { dataset: {} }, getElementById: () => null }, storage, where: { home: HOME } });
     await last;
     const lifting = new StrengthStore(storage);

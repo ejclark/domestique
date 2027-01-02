@@ -5,6 +5,7 @@
  */
 import { spawn, execSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,7 +24,7 @@ const google = madeUpGoogle();
 const keys = createServer((_, res) => res.end(JSON.stringify(google.keys))).listen(0, '127.0.0.1');
 await new Promise((ok) => keys.once('listening', ok));
 execSync(`${WRANGLER} d1 migrations apply DB --local`, { cwd: dir, env, stdio: 'pipe' });
-const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, KEYS_URL: `http://127.0.0.1:${keys.address().port}` };
+const vars = { INVITED: 'rider@example.com', GOOGLE_CLIENT: CLIENT, KEYS_URL: `http://127.0.0.1:${(keys.address() as AddressInfo).port}` };
 const server = spawn(`${WRANGLER} dev --local --ip 127.0.0.1 --port ${PORT} ${Object.entries(vars).map(([k, v]) => `--var ${k}:${v}`).join(' ')}`, { cwd: dir, env, shell: true, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = '';
 for (const s of [server.stdout, server.stderr]) s.on('data', (d) => { log += d; });

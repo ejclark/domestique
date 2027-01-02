@@ -109,7 +109,7 @@ export function balance(j, loads = 0) {
 }
 
 /** Everything the ruler can read. Each: (picture, side) -> number, NaN when this picture can't say. */
-export const MEASURES = {
+export const MEASURES: Record<string, (p, side: string) => number> = {
   /** Upper arm to the torso, in space: 0 tucked along the ribs, 90 straight out (or straight up, lying down). */
   armToTorso: ({ S }, s) => between(S[s].upper, S.torso.map((x) => -x)),
   /** Elbow bend: 0 a straight arm. */

@@ -99,7 +99,7 @@ test('Q: Which parts of me did it work? What the lifts are for, what only helped
 
 test('Q: I stopped halfway through a lift. Does it ask for a rep more?', () => {
   const rows = [{ kind: 'work', ex: 'push-up', reps: 10, weight: 0, rir: 2 }];
-  const vm = (log2, n) => { const s = summarize(w, log2, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }); return [summaryView(s), finishLine(s)]; };
+  const vm = (log2, n): [ReturnType<typeof summaryView>, string] => { const s = summarize(w, log2, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }); return [summaryView(s), finishLine(s)]; };
   const [half, said] = vm(rows, 6);
   assert.deepEqual([half.up, half.lifts[0].mark, half.lifts[0].next], ['Same weights next time', { to: 'same', word: 'same' }, 'Same weight next time']);
   assert.match(said, /\. Same weights next time\.$/);

@@ -19,6 +19,7 @@ import { wireAdjustSheet } from '../../src/coach-ui.ts';
 import { createSpeaker, PRIORITY, WAIT_MS, RETRY_MS, AFTER_CANCEL_MS, STALL_MS } from '../../src/voice.ts';
 import { fakeDoc, tapBeside } from './fake-dom.mts';
 import { rng } from './core.mts';
+import { madeUp } from '../types/made-up.mts';
 
 /** The rider taps an element: a tap focuses a button, then clicks it (Chrome on Android). */
 const tap = (el) => {
@@ -47,8 +48,8 @@ export function mountAdjust() {
 export async function withPage(doc, fn, extra = {}) {
   const keep = { document: globalThis.document, MutationObserver: globalThis.MutationObserver, localStorage: globalThis.localStorage };
   globalThis.document = doc;
-  globalThis.MutationObserver = class { observe() {} };
-  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.MutationObserver = madeUp(class { observe() {} });
+  globalThis.localStorage = madeUp({ getItem: () => null, setItem() {}, removeItem() {} });
   Object.assign(globalThis, extra);
   try {
     return await fn();
@@ -146,7 +147,7 @@ export function fakeSynth() {
 }
 
 /** A speaker on a fake clock and synth, its timers run by hand. */
-export function speakerRig(onGone: Function) {
+export function speakerRig(onGone: Parameters<typeof createSpeaker>[0]['onGone']) {
   const synth = fakeSynth();
   let t = 0;
   const timers = [];

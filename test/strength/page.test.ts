@@ -7,6 +7,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY } from '../../src/strength/store.ts';
 import { html, byId, extra, startWell, storage } from './page-dom.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 const SKEY = 'domestique:strength:v2';
@@ -146,7 +147,7 @@ test('Gear: what to get out today, then a sheet of picture cards like the techni
 
 test('with less motion the tips move by hand as they do for everyone, and nothing is asked of the clip', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.ts');
-  globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
+  globalThis.matchMedia = (q) => madeUp({ matches: q.includes('reduce') });
   try { openSheet('db-squat'); const all = () => $('tech-cards').all(); all().find((e) => e.tagName === 'BUTTON' && e.dataset.kind === 'rep').click(); assert.equal(all().filter((e) => e.dataset.on).length, 2); assert.equal(all().find((e) => e.dataset.side === 'here').textContent, 'Thighs level with the floor'); assert.equal(all().find((e) => e.tagName === 'LIFT-LOOP').waitAt, undefined); } finally { delete globalThis.matchMedia; }
   closeSheet();
 });

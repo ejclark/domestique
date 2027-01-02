@@ -129,7 +129,7 @@ export function rows(room: ReturnType<typeof createRoom>, now: number = Date.now
  * One line on how the riders sit against you: together when everyone is in
  * your power zone, otherwise who is how many zones away.
  * */
-export function together(list: ReturnType<typeof rows>) {
+export function together(list: Pick<ReturnType<typeof rows>[number], 'id'|'name'|'you'|'stale'|'zone'>[]) {
   const me = list.find((r) => r.you);
   const others = list.filter((r) => !r.you && !r.stale && r.zone >= 0);
   if (!me || me.zone < 0 || !others.length) return { text: '', all: false };

@@ -2,6 +2,7 @@
 import { makeLive } from '/src/lifter3d/live.js';
 const q = new URLSearchParams(location.search), id = q.get('lift') ?? 'db-bench', $ = (s) => document.querySelector(s), room = q.get('room')?.split(',').map(Number) ?? [0.05, 0.05, 0.06, 0.06];
 const live = await makeLive($('#c'), [id], { marks: $('#m'), quality: q.get('quality') ?? 'laptop', wait: Infinity, outfit: q.get('outfit') ?? 'tank' }), clock = live.rounds(id, { getsOn: true });
+declare const picture: Window['picture'];
 const flat = document.createElement('canvas');
 window.picture = (T) => {
   const m = clock.at(T); live.draw({ ex: id, lb: +(q.get('lb') ?? 25), k: m.k, back: m.back, round: m }, { width: innerWidth, height: innerHeight, room, by: 0 });

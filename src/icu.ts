@@ -141,7 +141,7 @@ export function rideSpans(acts, now): [number, number][]|null {
 /**
  * Read FTP, threshold heart rate, when FTP took effect, and the 6-week power curve.
  */
-export async function readIcu({ athlete, key }: {athlete: string, key: string}, { fetchFn = globalThis.fetch, now = Date.now() }: {fetchFn?: typeof fetch, now?: number} = {}) {
+export async function readIcu({ athlete, key }: {athlete: string, key: string}, { fetchFn = globalThis.fetch, now = Date.now() }: {fetchFn?: Asks, now?: number} = {}) {
   const get = async (path) => {
     const res = await fetchFn(`${BASE}${encodeURIComponent(athlete || '0')}${path}`, { headers: { Authorization: authHeader(key), Accept: 'application/json' } });
     if (!res.ok) throw Object.assign(new Error('http'), { status: res.status });

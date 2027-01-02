@@ -68,7 +68,7 @@ export async function freshWellness(storage, { fetchFn = globalThis.fetch, nowMs
   }
 }
 
-export function setupToday({ root, storage, history, clock = Date.now, systems = SYSTEMS, links = false }: {root: HTMLElement, storage: KeepsShelf, history: Pick<History, 'list'>, clock?: () => number, systems?: typeof SYSTEMS, links?: boolean}) {
+export function setupToday({ root, storage, history, clock = Date.now, systems = SYSTEMS, links = false }: {root: HTMLElement, storage: KeepsShelf, history: {list: () => Promise<Partial<Awaited<ReturnType<History['list']>>[number]>[]>}, clock?: () => number, systems?: typeof SYSTEMS, links?: boolean}) {
   let rides = [];
   let wellness = keptWellness(storage);
   let edit = null; // the usual week while it is being changed

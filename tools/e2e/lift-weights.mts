@@ -13,11 +13,12 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** The day with the longest names beside a bench, the one with eight lifts, the short one, whose names stand large, and one where a lift stands in for another (Dec 31: that one had no control). */
 const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift'], [4, 'l4a', 'deadlift']];
-const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
+type Size = [name: string, width: number, height: number, mobile: boolean];
+const SIZES: Size[] = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 /** Page code: four days a week, no leg curl on the bench, and nothing lifted yet. */
 const FOUR = `(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: { legcurl: false }, lifts: {}, sessions: [] })); })()`;
 /** Where every moment of a workout is walked: the three laptop sizes, a TV, and a phone each way. */
-const MOMENTS = [['laptop 1280', 1280, 720, false], ['laptop 1440', 1440, 900, false], ['laptop short', 1440, 700, false], ['TV', 1920, 1080, false], ['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 780, 360, true]];
+const MOMENTS: Size[] = [['laptop 1280', 1280, 720, false], ['laptop 1440', 1440, 900, false], ['laptop short', 1440, 700, false], ['TV', 1920, 1080, false], ['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 780, 360, true]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
 const FAULTS = (thumb) => `(() => {
   const seen = [...document.querySelectorAll('.st-lbs')].filter((n) => n.checkVisibility()), bad = [];

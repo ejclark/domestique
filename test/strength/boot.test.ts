@@ -12,18 +12,24 @@ const HOME = 'https://home.test/';
 const script = (src = `${HOME}src/strength/main.js`) => ({ tagName: 'SCRIPT', src });
 const sheet = (href = `${HOME}week.css`, rel = 'stylesheet') => ({ tagName: 'LINK', rel, href });
 
+/** As much of a page as the guard touches. marked: its parts changed, while it watches them. */
+type Page = {
+  reloads: number, kept: Map<string, string>, start: { textContent: string, disabled: boolean, onclick: () => void }, line: { hidden: boolean }, dataset: Record<string, string>, sessionStorage: Shelf,
+  setTimeout: (fn: () => void, ms: number) => number, clearTimeout: (id: number) => void, addEventListener: (type: string, fn: (e?: object) => void) => void, MutationObserver: new (fn: (list: object[], by: object) => void) => object,
+  location: { origin: string, reload: () => void }, marked?: () => void, document?: object, window?: Page,
+};
 /** The guard on a page of its own. tried: times it was loaded again already; storage: false where the browser keeps nothing. */
 function open({ tried = 0, storage = true }: { tried?: number; storage?: boolean } = {}) {
   const kept = new Map(tried ? [['domestique:boot-retry', String(tried)]] : []), on: Loose = {}, timers = [];
   const no = () => { throw new Error('not here'); };
   const start = { textContent: 'Getting ready', disabled: true, onclick: null }, line = { hidden: true };
-  const env = {
-    reloads: 0, kept, start, line, dataset: {} as Record<string, string>,
+  const env: Page = {
+    reloads: 0, kept, start, line, dataset: {},
     sessionStorage: storage ? { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } : { getItem: no, setItem: no, removeItem: no },
     setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: (id) => { timers[id - 1].fn = () => {}; },
     addEventListener: (type, fn) => { (on[type] ??= []).push(fn); },
     MutationObserver: class {
-    declare fn: any; constructor(fn) { this.fn = fn; } observe() { env.marked = () => this.fn([], this); } disconnect() { env.marked = () => {}; } },
+    declare fn: (list: object[], by: object) => void; constructor(fn) { this.fn = fn; } observe() { env.marked = () => this.fn([], this); } disconnect() { env.marked = () => {}; } },
     location: { origin: 'https://home.test', reload: () => { env.reloads += 1; } },
   };
   env.document = { documentElement: { dataset: env.dataset }, getElementById: (id) => ({ start, 'boot-failed': line })[id], addEventListener: env.addEventListener };

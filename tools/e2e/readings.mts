@@ -72,7 +72,7 @@ export const readingsScenario = {
     const bad = [], met: Loose = {}, ride = () => p.evaluate(`({ clock: document.getElementById('clock').textContent, left: document.getElementById('plan-left').textContent, miles: document.getElementById('m-dist')?.textContent })`), secs = (t) => t.split(':').reduce((a, n) => a * 60 + Number(n), 0);
     const moment = async (what, set, ms, want) => {
       p.doing = what; await p.evaluate(`Object.assign(rehearsal.ble, ${JSON.stringify(set)})`); await p.evaluate(`rehearsal.run(${ms})`);
-      const seen = await p.evaluate(LOOK), got = unlike(seen, want); met[what] = Object.fromEntries(Object.entries(seen).map(([v, { words: w }]) => [v, w.filter((x) => CLOCK.test(x) || PUSH.test(x) || EASE.test(x) || HOLD.test(x) || /lost|signal|strap/.test(x)).join(' | ')]));
+      const seen = await p.evaluate(LOOK), got = unlike(seen, want); met[what] = Object.fromEntries(Object.entries<{ words: string[] }>(seen).map(([v, { words: w }]) => [v, w.filter((x) => CLOCK.test(x) || PUSH.test(x) || EASE.test(x) || HOLD.test(x) || /lost|signal|strap/.test(x)).join(' | ')]));
       for (const v of VIEWS) if (!seen[v] || seen[v].words.length < 3) bad.push(`${what}: the walk never saw ${v}, only ${Object.keys(seen).join(', ')}`);
       if (Object.keys(got.lefts).length < VIEWS.length - 1) bad.push(`${what}: a time left on ${Object.keys(got.lefts).join(', ') || 'no view'} alone`);
       for (const b of got.bad) bad.push(`${what}: ${b}`);

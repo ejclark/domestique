@@ -21,9 +21,9 @@ export function trouble() {
   const World = window.Date;
   let slept = 0;
   window.Date = class extends World {
-    constructor(...a) { a.length ? super(...a) : super(World.now() + keep.skew + keep.slept); }
+    constructor(...a: ConstructorParameters<typeof Date>) { a.length ? super(...a) : super(World.now() + keep.skew + keep.slept); }
     static now() { return World.now() + keep.skew + keep.slept; }
-  };
+  } as DateConstructor;
   const perf = performance.now;
   performance.now = () => perf() + slept;
   AbortSignal.timeout = (ms) => { // the real one runs on the real clock
@@ -37,11 +37,12 @@ export function trouble() {
   let hidden = false;
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
-  window.addEventListener('visibilitychange', (ev) => { if (!ev.madeUp) ev.stopImmediatePropagation(); }, true);
-  let lock = null;
+  window.addEventListener('visibilitychange', (ev: Event & { madeUp?: boolean }) => { if (!ev.madeUp) ev.stopImmediatePropagation(); }, true);
+  type Lock = EventTarget & { gone?: boolean, release?: () => Promise<void> };
+  let lock: Lock = null;
   Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
     if (hidden) throw new DOMException('hidden', 'NotAllowedError');
-    const l = lock = new EventTarget();
+    const l: Lock = lock = new EventTarget();
     l.release = async () => { if (l.gone) return; l.gone = true; l.dispatchEvent(new Event('release')); };
     return l;
   } } });
@@ -49,7 +50,7 @@ export function trouble() {
     if (hidden === on) return;
     hidden = on;
     if (on) lock?.release();
-    const ev = new Event('visibilitychange', { bubbles: true });
+    const ev: Event & { madeUp?: boolean } = new Event('visibilitychange', { bubbles: true });
     ev.madeUp = true;
     document.dispatchEvent(ev);
   };
@@ -57,8 +58,8 @@ export function trouble() {
   /* ---------- a strap and pedals ---------- */
   const sensors: Loose = {};
   const make = (kind, id, name) => {
-    const s = { kind, want: null, rpm: 88, inRange: true, how: 'ok', hang: false, sent: [], live: false, held: [], last: null };
-    const ch = new EventTarget();
+    const s: { kind: string, want: number | null, rpm: number, inRange: boolean, how: string, hang: boolean, sent: { at: number, v: number }[], live: boolean, held: [DataView, number][], last: number | null, drop?: () => void, dev?: EventTarget } = { kind, want: null, rpm: 88, inRange: true, how: 'ok', hang: false, sent: [], live: false, held: [], last: null };
+    const ch: EventTarget & { startNotifications?: () => Promise<void> } = new EventTarget();
     const dev = new EventTarget();
     let revs = 0;
     let crankAt = 0;
@@ -78,7 +79,7 @@ export function trouble() {
     s.dev = dev;
     const give = (v, n) => { if (!s.live) return; s.sent.push({ at: w.now(), v: n }); if (s.sent.length > 400) s.sent.shift(); ch.value = v; ch.dispatchEvent(new Event('characteristicvaluechanged')); };
     setInterval(() => {
-      if (!s.live || s.want === null || s.asleep || s.how === 'quiet') return;
+      if (!s.live || s.want === null || s.how === 'quiet') return;
       let n = Math.round(s.want);
       if (s.how === 'frozen') n = s.last ?? n;
       else if (s.how === 'zeros') n = 0;
@@ -109,7 +110,7 @@ export function trouble() {
   /* ---------- the internet and Claude ---------- */
   const net = { on: true, claude: 'ok', asked: [], n: 0 };
   const page = window.fetch; // the world's: its own origin, and nothing else
-  const fake = (url, init) => new Promise((ok, fail) => {
+  const fake = (url, init) => new Promise<Response>((ok, fail) => {
     init?.signal?.addEventListener('abort', () => fail(init.signal.reason));
     const after = (ms, f) => setTimeout(f, ms);
     if (!net.on) return void after(40, () => fail(new TypeError('Failed to fetch')));
@@ -126,7 +127,7 @@ export function trouble() {
     if (how === 'long') return void after(1800, () => say(`${good} ${'And keep your shoulders loose while you look a little further down the road. '.repeat(9)}`));
     after(how === 'slow' ? 9000 : 1300, () => say(good));
   });
-  window.fetch = (url, init) => (String(url?.url ?? url).startsWith('https://api.anthropic.com/') ? fake(url, init) : net.on ? page(url, init) : Promise.reject(new TypeError('Failed to fetch')));
+  window.fetch = (url: (string | URL) & { url?: undefined } | Request, init) => (String(url?.url ?? url).startsWith('https://api.anthropic.com/') ? fake(url, init) : net.on ? page(url, init) : Promise.reject(new TypeError('Failed to fetch')));
 
   /* ---------- the microphone ---------- */
   const mic = { how: 'ok' };
@@ -196,7 +197,7 @@ export function trouble() {
     files: [],
   };
   const hand = URL.createObjectURL.bind(URL);
-  URL.createObjectURL = (b) => { window.chaos.files.push(b.size); return hand(b); };
+  URL.createObjectURL = (b: Blob) => { window.chaos.files.push(b.size); return hand(b); };
   window.addEventListener('error', (e) => window.chaos.errors.push(String(e.error?.stack ?? e.message)));
   window.addEventListener('unhandledrejection', (e) => window.chaos.errors.push(`promise: ${String(e.reason?.stack ?? e.reason)}`));
 }

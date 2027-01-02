@@ -7,7 +7,7 @@
  * (code.claude.com/docs/en/authentication, "Authentication precedence", read Dec 24, 2026). `--bare` would start faster but
  * never uses the plan (headless.md, "Start faster with bare mode").
  */
-import { spawn } from 'node:child_process';
+import { spawn, type SpawnOptions } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -42,9 +42,16 @@ export function reason(text = '') {
 export const detail = (text = '') => (text.split('\n').map((l) => l.trim()).filter((l) => l && !/^\[claude-code:/.test(l))[0] ?? '')
   .replace(/\S+@\S+/g, '(address)').replace(/\bsk-\S+|[\w-]{24,}/g, '(left out)').slice(0, 200);
 
+/** What one turn comes back as: the words, or why there are none. */
+export type Answer = { text?: string; error?: string; detail?: string; parts?: { allMs: number; claudeMs: number|null; waited: boolean } };
+
+/** A program once it runs, as much of it as is used here. */
+type Pipe = { setEncoding(how: 'utf8'): Pipe; on(what: string, then: (d: string) => void): unknown };
+type Child = { pid?: number; stdin: { on(what: string, then: () => void): unknown; write?(line: string): unknown; end(): unknown }; stdout: Pipe; stderr: Pipe; on(what: string, then: () => void): unknown; kill(): unknown };
+
 /** One running `claude`: starts at once, answers when asked. */
 class Process {
-  declare buf: string; declare err: string; declare wait: any; declare over: boolean; declare api: number; declare child: any;
+  declare buf: string; declare err: string; declare wait: any; declare over: boolean; declare api: number; declare child: Child;
   declare died: any;
   constructor({ bin, args, env, cwd, spawnImpl }) {
     this.buf = '';
@@ -112,14 +119,14 @@ class Process {
  *   'ready'  the next one is started ahead and waits; each still answers one turn, so an answer depends only on its turn, as with the API
  *   'open'   one session for the whole workout; it remembers what the page also sends, and grows
  * */
-export function createClaude({ system, schema, model, keep = 'ready', bin = 'claude', env = process.env, spawnImpl = spawn, now = () => performance.now(), answerMs = ANSWER_MS }: {system: string, schema: Loose, model: string, keep?: 'none'|'ready'|'open', bin?: string, env?: NodeJS.ProcessEnv, spawnImpl?: typeof spawn, now?: () => number, answerMs?: number}) {
+export function createClaude({ system, schema, model, keep = 'ready', bin = 'claude', env = process.env, spawnImpl = spawn, now = () => performance.now(), answerMs = ANSWER_MS }: {system: string, schema: Loose, model: string, keep?: 'none'|'ready'|'open', bin?: string, env?: NodeJS.ProcessEnv, spawnImpl?: (bin: string, args: string[], how: SpawnOptions) => Child, now?: () => number, answerMs?: number}) {
   const cwd = mkdtempSync(join(tmpdir(), 'domestique-coach-')); // empty: nothing of the owner's is in reach
   const start = () => new Process({ bin, args: claudeArgs({ system, schema, model }), env: planEnv(env), cwd, spawnImpl });
   let next = keep === 'none' ? null : start();
-  let busy = Promise.resolve();
+  let busy: Promise<unknown> = Promise.resolve();
   let closed = false;
 
-  const one = async (text) => {
+  const one = async (text: string): Promise<Answer> => {
     if (closed) return { error: 'offline' };
     const from = now();
     let p = next && !next.over ? next : null;
@@ -140,7 +147,7 @@ export function createClaude({ system, schema, model, keep = 'ready', bin = 'cla
   };
   return {
     /** One turn at a time. @param text turnText() in buddy-claude.ts */
-    ask: (text: string) => (busy = busy.then(() => one(text))),
+    ask: (text: string) => (busy = busy.then<Answer>(() => one(text))),
     close() {
       closed = true;
       next?.stop();
