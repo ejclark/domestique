@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b02b8f2",
+    "at": "2027-01-02T04:40:42.384Z",
+    "run": "53249216065",
+    "note": "Say what a line about gear holds, and what a worker is told. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9a36faf",
     "at": "2027-01-02T04:24:24.712Z",
     "run": "53247564921",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T22:56:52.211Z",
     "run": "53212302160",
     "note": "Look at what several messages do at the same moment; Take every typed field outside lifting from one shared part; Never keep a number that can't be, and say so beside its box; +85 more. Look at screens: summary, summary (night), settings, settings (night), strength, strength (night), lift-today, lift-today (night), dinner-match, dinner-match (night), dinner-out, dinner-out (night)."
-  },
-  {
-    "sha": "9fddd95",
-    "at": "2027-01-01T21:46:17.622Z",
-    "run": "53204268069",
-    "note": "Have the made-up lifter pick up the coming set's weight. Nothing to rate: docs/test/tooling only."
   }
 ]
