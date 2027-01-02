@@ -57,8 +57,8 @@ async function correctedOn(p: Page, { say, run }: ReturnType<typeof gymOn>): Pro
   const back = await tell('go back');
   if (JSON.stringify(back) !== JSON.stringify(was)) bad.push(`"go back": it was ${JSON.stringify(was)}, and is ${JSON.stringify(back)}`);
   await tell(`the first set of bench press was ${to}`);
-  for (const words of [String(to), String(to - 1)]) {
-    await p.evaluate(`[...document.querySelectorAll('#sum-open .st-open-row button')].find((b) => b.textContent.trim() === '${words}')?.click()`);
+  for (const words of ['', String(to), String(to - 1)]) { // its picture, the set, the number
+    await p.evaluate(words ? `[...document.querySelectorAll('#sum-open .st-open-row button')].find((b) => b.textContent.trim() === '${words}')?.click()` : `document.querySelector('#sum-menu [data-ex="db-bench"] .st-tile-go')?.click()`);
     await run(1); await wait(900);
   }
   const pressed = await kept();
