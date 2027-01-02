@@ -1,0 +1,1492 @@
+{
+ "part": "hour",
+ "page": "strength.html",
+ "cpu": 2.7,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1366,
+   "mid": 1366,
+   "high": 1366
+  },
+  "minute 05: work ms a second": {
+   "n": 2,
+   "low": 31,
+   "mid": 31,
+   "high": 33.7
+  },
+  "minute 05: of it script": {
+   "n": 2,
+   "low": 0.2,
+   "mid": 0.2,
+   "high": 0.2
+  },
+  "minute 05: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 76
+  },
+  "minute 05: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 3
+  },
+  "minute 05: memory MB": {
+   "n": 2,
+   "low": 4.3,
+   "mid": 4.3,
+   "high": 4.3
+  },
+  "minute 05: nodes": {
+   "n": 2,
+   "low": 3691,
+   "mid": 3691,
+   "high": 3691
+  },
+  "minute 05: kept on the phone KB": {
+   "n": 2,
+   "low": 45.7,
+   "mid": 45.7,
+   "high": 45.7
+  },
+  "minute 10: work ms a second": {
+   "n": 2,
+   "low": 30.5,
+   "mid": 30.5,
+   "high": 35
+  },
+  "minute 10: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 10: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 10: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 10: memory MB": {
+   "n": 2,
+   "low": 4.9,
+   "mid": 4.9,
+   "high": 4.9
+  },
+  "minute 10: nodes": {
+   "n": 2,
+   "low": 3689,
+   "mid": 3689,
+   "high": 3689
+  },
+  "minute 10: kept on the phone KB": {
+   "n": 2,
+   "low": 90.6,
+   "mid": 90.6,
+   "high": 90.6
+  },
+  "minute 15: work ms a second": {
+   "n": 2,
+   "low": 31,
+   "mid": 31,
+   "high": 31.5
+  },
+  "minute 15: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 15: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 15: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 15: memory MB": {
+   "n": 2,
+   "low": 5,
+   "mid": 5,
+   "high": 5
+  },
+  "minute 15: nodes": {
+   "n": 2,
+   "low": 3695,
+   "mid": 3695,
+   "high": 3696
+  },
+  "minute 15: kept on the phone KB": {
+   "n": 2,
+   "low": 135.5,
+   "mid": 135.5,
+   "high": 135.6
+  },
+  "minute 20: work ms a second": {
+   "n": 2,
+   "low": 35.4,
+   "mid": 35.4,
+   "high": 39.4
+  },
+  "minute 20: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 20: longest standstill ms": {
+   "n": 2,
+   "low": 50,
+   "mid": 50,
+   "high": 51
+  },
+  "minute 20: standstills over 50 ms": {
+   "n": 2,
+   "low": 1,
+   "mid": 1,
+   "high": 1
+  },
+  "minute 20: memory MB": {
+   "n": 2,
+   "low": 5.2,
+   "mid": 5.2,
+   "high": 5.2
+  },
+  "minute 20: nodes": {
+   "n": 2,
+   "low": 3682,
+   "mid": 3682,
+   "high": 3683
+  },
+  "minute 20: kept on the phone KB": {
+   "n": 2,
+   "low": 181.3,
+   "mid": 181.3,
+   "high": 181.4
+  },
+  "minute 25: work ms a second": {
+   "n": 2,
+   "low": 31.2,
+   "mid": 31.2,
+   "high": 32.9
+  },
+  "minute 25: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 25: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 25: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 25: memory MB": {
+   "n": 2,
+   "low": 5.4,
+   "mid": 5.4,
+   "high": 5.4
+  },
+  "minute 25: nodes": {
+   "n": 2,
+   "low": 3654,
+   "mid": 3654,
+   "high": 3655
+  },
+  "minute 25: kept on the phone KB": {
+   "n": 2,
+   "low": 226.8,
+   "mid": 226.8,
+   "high": 226.8
+  },
+  "minute 30: work ms a second": {
+   "n": 2,
+   "low": 33.5,
+   "mid": 33.5,
+   "high": 34
+  },
+  "minute 30: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 30: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 30: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 30: memory MB": {
+   "n": 2,
+   "low": 5.6,
+   "mid": 5.6,
+   "high": 5.6
+  },
+  "minute 30: nodes": {
+   "n": 2,
+   "low": 3279,
+   "mid": 3279,
+   "high": 3279
+  },
+  "minute 30: kept on the phone KB": {
+   "n": 2,
+   "low": 271.8,
+   "mid": 271.8,
+   "high": 271.8
+  },
+  "minute 35: work ms a second": {
+   "n": 2,
+   "low": 32.9,
+   "mid": 32.9,
+   "high": 36.9
+  },
+  "minute 35: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 35: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 35: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 35: memory MB": {
+   "n": 2,
+   "low": 5.8,
+   "mid": 5.8,
+   "high": 5.8
+  },
+  "minute 35: nodes": {
+   "n": 2,
+   "low": 3599,
+   "mid": 3599,
+   "high": 3599
+  },
+  "minute 35: kept on the phone KB": {
+   "n": 2,
+   "low": 318,
+   "mid": 318,
+   "high": 318
+  },
+  "minute 40: work ms a second": {
+   "n": 2,
+   "low": 32.6,
+   "mid": 32.6,
+   "high": 34
+  },
+  "minute 40: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 40: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 40: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 40: memory MB": {
+   "n": 2,
+   "low": 5.9,
+   "mid": 5.9,
+   "high": 6
+  },
+  "minute 40: nodes": {
+   "n": 2,
+   "low": 3598,
+   "mid": 3598,
+   "high": 3599
+  },
+  "minute 40: kept on the phone KB": {
+   "n": 2,
+   "low": 362.7,
+   "mid": 362.7,
+   "high": 362.7
+  },
+  "minute 45: work ms a second": {
+   "n": 2,
+   "low": 31.8,
+   "mid": 31.8,
+   "high": 32.4
+  },
+  "minute 45: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 45: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 45: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 45: memory MB": {
+   "n": 2,
+   "low": 6,
+   "mid": 6,
+   "high": 6
+  },
+  "minute 45: nodes": {
+   "n": 2,
+   "low": 3566,
+   "mid": 3566,
+   "high": 3566
+  },
+  "minute 45: kept on the phone KB": {
+   "n": 2,
+   "low": 408.2,
+   "mid": 408.2,
+   "high": 408.2
+  },
+  "minute 50: work ms a second": {
+   "n": 2,
+   "low": 30.2,
+   "mid": 30.2,
+   "high": 31.2
+  },
+  "minute 50: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.2
+  },
+  "minute 50: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 50: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 50: memory MB": {
+   "n": 2,
+   "low": 6.2,
+   "mid": 6.2,
+   "high": 6.2
+  },
+  "minute 50: nodes": {
+   "n": 2,
+   "low": 3566,
+   "mid": 3566,
+   "high": 3566
+  },
+  "minute 50: kept on the phone KB": {
+   "n": 2,
+   "low": 453.6,
+   "mid": 453.6,
+   "high": 453.6
+  },
+  "minute 55: work ms a second": {
+   "n": 2,
+   "low": 27.6,
+   "mid": 27.6,
+   "high": 27.9
+  },
+  "minute 55: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 55: longest standstill ms": {
+   "n": 2,
+   "low": 53,
+   "mid": 53,
+   "high": 56
+  },
+  "minute 55: standstills over 50 ms": {
+   "n": 2,
+   "low": 1,
+   "mid": 1,
+   "high": 1
+  },
+  "minute 55: memory MB": {
+   "n": 2,
+   "low": 6.1,
+   "mid": 6.1,
+   "high": 6.1
+  },
+  "minute 55: nodes": {
+   "n": 2,
+   "low": 3401,
+   "mid": 3401,
+   "high": 3401
+  },
+  "minute 55: kept on the phone KB": {
+   "n": 2,
+   "low": 497,
+   "mid": 497,
+   "high": 497
+  },
+  "minute 60: work ms a second": {
+   "n": 2,
+   "low": 22.3,
+   "mid": 22.3,
+   "high": 27.5
+  },
+  "minute 60: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 60: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 60: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 60: memory MB": {
+   "n": 2,
+   "low": 6.3,
+   "mid": 6.3,
+   "high": 6.3
+  },
+  "minute 60: nodes": {
+   "n": 2,
+   "low": 3401,
+   "mid": 3401,
+   "high": 3401
+  },
+  "minute 60: kept on the phone KB": {
+   "n": 2,
+   "low": 538.8,
+   "mid": 538.8,
+   "high": 538.8
+  },
+  "minute 65: work ms a second": {
+   "n": 2,
+   "low": 22.2,
+   "mid": 22.2,
+   "high": 28
+  },
+  "minute 65: of it script": {
+   "n": 2,
+   "low": 0.1,
+   "mid": 0.1,
+   "high": 0.1
+  },
+  "minute 65: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 65: standstills over 50 ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "minute 65: memory MB": {
+   "n": 2,
+   "low": 6.5,
+   "mid": 6.5,
+   "high": 6.5
+  },
+  "minute 65: nodes": {
+   "n": 2,
+   "low": 3400,
+   "mid": 3400,
+   "high": 3401
+  },
+  "minute 65: kept on the phone KB": {
+   "n": 2,
+   "low": 581.3,
+   "mid": 581.3,
+   "high": 581.3
+  },
+  "errors": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1366
+  },
+  {
+   "side": "",
+   "what": "minute 05: work ms a second",
+   "v": 33.7
+  },
+  {
+   "side": "",
+   "what": "minute 05: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 05: longest standstill ms",
+   "v": 76
+  },
+  {
+   "side": "",
+   "what": "minute 05: standstills over 50 ms",
+   "v": 3
+  },
+  {
+   "side": "",
+   "what": "minute 05: memory MB",
+   "v": 4.3
+  },
+  {
+   "side": "",
+   "what": "minute 05: nodes",
+   "v": 3691
+  },
+  {
+   "side": "",
+   "what": "minute 05: kept on the phone KB",
+   "v": 45.7
+  },
+  {
+   "side": "",
+   "what": "minute 10: work ms a second",
+   "v": 35
+  },
+  {
+   "side": "",
+   "what": "minute 10: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 10: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 10: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 10: memory MB",
+   "v": 4.9
+  },
+  {
+   "side": "",
+   "what": "minute 10: nodes",
+   "v": 3689
+  },
+  {
+   "side": "",
+   "what": "minute 10: kept on the phone KB",
+   "v": 90.6
+  },
+  {
+   "side": "",
+   "what": "minute 15: work ms a second",
+   "v": 31
+  },
+  {
+   "side": "",
+   "what": "minute 15: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 15: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 15: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 15: memory MB",
+   "v": 5
+  },
+  {
+   "side": "",
+   "what": "minute 15: nodes",
+   "v": 3696
+  },
+  {
+   "side": "",
+   "what": "minute 15: kept on the phone KB",
+   "v": 135.5
+  },
+  {
+   "side": "",
+   "what": "minute 20: work ms a second",
+   "v": 39.4
+  },
+  {
+   "side": "",
+   "what": "minute 20: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 20: longest standstill ms",
+   "v": 51
+  },
+  {
+   "side": "",
+   "what": "minute 20: standstills over 50 ms",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "minute 20: memory MB",
+   "v": 5.2
+  },
+  {
+   "side": "",
+   "what": "minute 20: nodes",
+   "v": 3683
+  },
+  {
+   "side": "",
+   "what": "minute 20: kept on the phone KB",
+   "v": 181.3
+  },
+  {
+   "side": "",
+   "what": "minute 25: work ms a second",
+   "v": 32.9
+  },
+  {
+   "side": "",
+   "what": "minute 25: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 25: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 25: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 25: memory MB",
+   "v": 5.4
+  },
+  {
+   "side": "",
+   "what": "minute 25: nodes",
+   "v": 3654
+  },
+  {
+   "side": "",
+   "what": "minute 25: kept on the phone KB",
+   "v": 226.8
+  },
+  {
+   "side": "",
+   "what": "minute 30: work ms a second",
+   "v": 33.5
+  },
+  {
+   "side": "",
+   "what": "minute 30: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 30: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 30: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 30: memory MB",
+   "v": 5.6
+  },
+  {
+   "side": "",
+   "what": "minute 30: nodes",
+   "v": 3279
+  },
+  {
+   "side": "",
+   "what": "minute 30: kept on the phone KB",
+   "v": 271.8
+  },
+  {
+   "side": "",
+   "what": "minute 35: work ms a second",
+   "v": 32.9
+  },
+  {
+   "side": "",
+   "what": "minute 35: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 35: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 35: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 35: memory MB",
+   "v": 5.8
+  },
+  {
+   "side": "",
+   "what": "minute 35: nodes",
+   "v": 3599
+  },
+  {
+   "side": "",
+   "what": "minute 35: kept on the phone KB",
+   "v": 318
+  },
+  {
+   "side": "",
+   "what": "minute 40: work ms a second",
+   "v": 34
+  },
+  {
+   "side": "",
+   "what": "minute 40: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 40: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 40: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 40: memory MB",
+   "v": 6
+  },
+  {
+   "side": "",
+   "what": "minute 40: nodes",
+   "v": 3599
+  },
+  {
+   "side": "",
+   "what": "minute 40: kept on the phone KB",
+   "v": 362.7
+  },
+  {
+   "side": "",
+   "what": "minute 45: work ms a second",
+   "v": 32.4
+  },
+  {
+   "side": "",
+   "what": "minute 45: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 45: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 45: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 45: memory MB",
+   "v": 6
+  },
+  {
+   "side": "",
+   "what": "minute 45: nodes",
+   "v": 3566
+  },
+  {
+   "side": "",
+   "what": "minute 45: kept on the phone KB",
+   "v": 408.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: work ms a second",
+   "v": 31.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 50: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 50: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 50: memory MB",
+   "v": 6.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: nodes",
+   "v": 3566
+  },
+  {
+   "side": "",
+   "what": "minute 50: kept on the phone KB",
+   "v": 453.6
+  },
+  {
+   "side": "",
+   "what": "minute 55: work ms a second",
+   "v": 27.9
+  },
+  {
+   "side": "",
+   "what": "minute 55: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 55: longest standstill ms",
+   "v": 56
+  },
+  {
+   "side": "",
+   "what": "minute 55: standstills over 50 ms",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "minute 55: memory MB",
+   "v": 6.1
+  },
+  {
+   "side": "",
+   "what": "minute 55: nodes",
+   "v": 3401
+  },
+  {
+   "side": "",
+   "what": "minute 55: kept on the phone KB",
+   "v": 497
+  },
+  {
+   "side": "",
+   "what": "minute 60: work ms a second",
+   "v": 27.5
+  },
+  {
+   "side": "",
+   "what": "minute 60: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 60: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 60: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 60: memory MB",
+   "v": 6.3
+  },
+  {
+   "side": "",
+   "what": "minute 60: nodes",
+   "v": 3401
+  },
+  {
+   "side": "",
+   "what": "minute 60: kept on the phone KB",
+   "v": 538.8
+  },
+  {
+   "side": "",
+   "what": "minute 65: work ms a second",
+   "v": 28
+  },
+  {
+   "side": "",
+   "what": "minute 65: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 65: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 65: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 65: memory MB",
+   "v": 6.5
+  },
+  {
+   "side": "",
+   "what": "minute 65: nodes",
+   "v": 3400
+  },
+  {
+   "side": "",
+   "what": "minute 65: kept on the phone KB",
+   "v": 581.3
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 05: work ms a second",
+   "v": 31
+  },
+  {
+   "side": "",
+   "what": "minute 05: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 05: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 05: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 05: memory MB",
+   "v": 4.3
+  },
+  {
+   "side": "",
+   "what": "minute 05: nodes",
+   "v": 3691
+  },
+  {
+   "side": "",
+   "what": "minute 05: kept on the phone KB",
+   "v": 45.7
+  },
+  {
+   "side": "",
+   "what": "minute 10: work ms a second",
+   "v": 30.5
+  },
+  {
+   "side": "",
+   "what": "minute 10: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 10: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 10: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 10: memory MB",
+   "v": 4.9
+  },
+  {
+   "side": "",
+   "what": "minute 10: nodes",
+   "v": 3689
+  },
+  {
+   "side": "",
+   "what": "minute 10: kept on the phone KB",
+   "v": 90.6
+  },
+  {
+   "side": "",
+   "what": "minute 15: work ms a second",
+   "v": 31.5
+  },
+  {
+   "side": "",
+   "what": "minute 15: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 15: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 15: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 15: memory MB",
+   "v": 5
+  },
+  {
+   "side": "",
+   "what": "minute 15: nodes",
+   "v": 3695
+  },
+  {
+   "side": "",
+   "what": "minute 15: kept on the phone KB",
+   "v": 135.6
+  },
+  {
+   "side": "",
+   "what": "minute 20: work ms a second",
+   "v": 35.4
+  },
+  {
+   "side": "",
+   "what": "minute 20: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 20: longest standstill ms",
+   "v": 50
+  },
+  {
+   "side": "",
+   "what": "minute 20: standstills over 50 ms",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "minute 20: memory MB",
+   "v": 5.2
+  },
+  {
+   "side": "",
+   "what": "minute 20: nodes",
+   "v": 3682
+  },
+  {
+   "side": "",
+   "what": "minute 20: kept on the phone KB",
+   "v": 181.4
+  },
+  {
+   "side": "",
+   "what": "minute 25: work ms a second",
+   "v": 31.2
+  },
+  {
+   "side": "",
+   "what": "minute 25: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 25: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 25: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 25: memory MB",
+   "v": 5.4
+  },
+  {
+   "side": "",
+   "what": "minute 25: nodes",
+   "v": 3655
+  },
+  {
+   "side": "",
+   "what": "minute 25: kept on the phone KB",
+   "v": 226.8
+  },
+  {
+   "side": "",
+   "what": "minute 30: work ms a second",
+   "v": 34
+  },
+  {
+   "side": "",
+   "what": "minute 30: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 30: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 30: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 30: memory MB",
+   "v": 5.6
+  },
+  {
+   "side": "",
+   "what": "minute 30: nodes",
+   "v": 3279
+  },
+  {
+   "side": "",
+   "what": "minute 30: kept on the phone KB",
+   "v": 271.8
+  },
+  {
+   "side": "",
+   "what": "minute 35: work ms a second",
+   "v": 36.9
+  },
+  {
+   "side": "",
+   "what": "minute 35: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 35: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 35: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 35: memory MB",
+   "v": 5.8
+  },
+  {
+   "side": "",
+   "what": "minute 35: nodes",
+   "v": 3599
+  },
+  {
+   "side": "",
+   "what": "minute 35: kept on the phone KB",
+   "v": 318
+  },
+  {
+   "side": "",
+   "what": "minute 40: work ms a second",
+   "v": 32.6
+  },
+  {
+   "side": "",
+   "what": "minute 40: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 40: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 40: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 40: memory MB",
+   "v": 5.9
+  },
+  {
+   "side": "",
+   "what": "minute 40: nodes",
+   "v": 3598
+  },
+  {
+   "side": "",
+   "what": "minute 40: kept on the phone KB",
+   "v": 362.7
+  },
+  {
+   "side": "",
+   "what": "minute 45: work ms a second",
+   "v": 31.8
+  },
+  {
+   "side": "",
+   "what": "minute 45: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 45: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 45: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 45: memory MB",
+   "v": 6
+  },
+  {
+   "side": "",
+   "what": "minute 45: nodes",
+   "v": 3566
+  },
+  {
+   "side": "",
+   "what": "minute 45: kept on the phone KB",
+   "v": 408.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: work ms a second",
+   "v": 30.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: of it script",
+   "v": 0.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 50: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 50: memory MB",
+   "v": 6.2
+  },
+  {
+   "side": "",
+   "what": "minute 50: nodes",
+   "v": 3566
+  },
+  {
+   "side": "",
+   "what": "minute 50: kept on the phone KB",
+   "v": 453.6
+  },
+  {
+   "side": "",
+   "what": "minute 55: work ms a second",
+   "v": 27.6
+  },
+  {
+   "side": "",
+   "what": "minute 55: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 55: longest standstill ms",
+   "v": 53
+  },
+  {
+   "side": "",
+   "what": "minute 55: standstills over 50 ms",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "minute 55: memory MB",
+   "v": 6.1
+  },
+  {
+   "side": "",
+   "what": "minute 55: nodes",
+   "v": 3401
+  },
+  {
+   "side": "",
+   "what": "minute 55: kept on the phone KB",
+   "v": 497
+  },
+  {
+   "side": "",
+   "what": "minute 60: work ms a second",
+   "v": 22.3
+  },
+  {
+   "side": "",
+   "what": "minute 60: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 60: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 60: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 60: memory MB",
+   "v": 6.3
+  },
+  {
+   "side": "",
+   "what": "minute 60: nodes",
+   "v": 3401
+  },
+  {
+   "side": "",
+   "what": "minute 60: kept on the phone KB",
+   "v": 538.8
+  },
+  {
+   "side": "",
+   "what": "minute 65: work ms a second",
+   "v": 22.2
+  },
+  {
+   "side": "",
+   "what": "minute 65: of it script",
+   "v": 0.1
+  },
+  {
+   "side": "",
+   "what": "minute 65: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 65: standstills over 50 ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "minute 65: memory MB",
+   "v": 6.5
+  },
+  {
+   "side": "",
+   "what": "minute 65: nodes",
+   "v": 3401
+  },
+  {
+   "side": "",
+   "what": "minute 65: kept on the phone KB",
+   "v": 581.3
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  }
+ ]
+}
