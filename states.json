@@ -1,0 +1,1985 @@
+{
+ "rows": [
+  {
+   "state": "band-day",
+   "size": "laptop",
+   "moment": "You are about to lift and look at what you need.",
+   "picture": "laptop/band-day.png",
+   "words": [
+    "[Progress]",
+    "[Body]",
+    "[Gear]",
+    "[Plan]",
+    "Today",
+    "Day A",
+    "[Starter weights. Sign in ›]",
+    "[Start]",
+    "Mon Day A",
+    "Tue Rest",
+    "Wed Day B",
+    "Thu Rest",
+    "Fri Day C",
+    "Sat Rest",
+    "Sun Rest",
+    "Split squat",
+    "[−]",
+    "10 lb each",
+    "[+]",
+    "3 × 10",
+    "One-arm row",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "3 × 10",
+    "Bench press",
+    "[−]",
+    "20 lb each",
+    "[+]",
+    "3 × 10",
+    "Romanian deadlift",
+    "[−]",
+    "15 lb each",
+    "[+]",
+    "3 × 10",
+    "Leg extension",
+    "[−]",
+    "10 lb",
+    "[+]",
+    "3 × 14",
+    "EZ curl",
+    "[−]",
+    "30 lb",
+    "[+]",
+    "3 × 11",
+    "Lateral raise",
+    "[−]",
+    "5 lb each",
+    "[+]",
+    "2 × 16",
+    "Pull-apart medium 2 × 18"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+      "share": 15.4,
+      "letters": 28,
+      "box": [
+       457,
+       21,
+       703,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s ",
+      "share": 15.4,
+      "letters": 28,
+      "box": [
+       715,
+       21,
+       961,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "3. Superset (alternate 3A and 3B) · rest 15 s between, 75 s ",
+      "share": 15.4,
+      "letters": 28,
+      "box": [
+       973,
+       21,
+       1219,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "4. Superset (alternate 4A and 4B) · rest 15 s between, 75 s ",
+      "share": 15.4,
+      "letters": 28,
+      "box": [
+       1231,
+       21,
+       1477,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4B Band pull-apart: 2 × 15-20 (aim 18) · medium band",
+      "share": 7.7,
+      "letters": 30,
+      "box": [
+       1231,
+       430,
+       1477,
+       836
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each han",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       457,
+       21,
+       703,
+       357
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       457,
+       430,
+       703,
+       766
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2A Dumbbell bench press: 3 × 8-12 (aim 10) · 20 lb each hand",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       715,
+       21,
+       961,
+       357
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2B Dumbbell Romanian deadlift: 3 × 8-12 (aim 10) · 15 lb eac",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       715,
+       430,
+       961,
+       766
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3A Leg extension (bench attachment): 3 × 12-15 (aim 14) · 10",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       973,
+       21,
+       1219,
+       357
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3B EZ-bar curl: 3 × 10-12 (aim 11) · 30 lb total on the EZ b",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       973,
+       430,
+       1219,
+       766
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4A Lateral raise: 2 × 12-20 (aim 16) · 5 lb each hand",
+      "share": 6.3,
+      "letters": 30,
+      "box": [
+       1231,
+       21,
+       1477,
+       357
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A",
+      "share": 2.4,
+      "letters": 84,
+      "box": [
+       35,
+       134,
+       415,
+       217
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day A",
+      "share": 2.1,
+      "letters": 36,
+      "box": [
+       35,
+       236,
+       329,
+       327
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 31
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "band-done",
+   "size": "laptop",
+   "moment": "You stopped there, and the workout is over.",
+   "picture": "laptop/band-done.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 49:39",
+    "[End workout]",
+    "Last set done",
+    "Lateral raise",
+    "16",
+    "5 lb each hand 16 reps"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise",
+      "share": 7.1,
+      "letters": 109,
+      "box": [
+       667,
+       146,
+       1484,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lb each hand 16 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 / 16 reps × 5 lb each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       371,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set done",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 49:39",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "16",
+      "share": 1,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       202,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       433,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "5",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       152,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-large",
+   "size": "laptop",
+   "moment": "You tapped one lift of the day to see it large.",
+   "picture": "laptop/band-large.png",
+   "words": [
+    "[Day A]",
+    "2 × 18 · 15 to 20 reps · shoulders",
+    "Pull-apart",
+    "[Start]",
+    "Elbows stay straight",
+    "medium",
+    "[10 lb]",
+    "[20 lb]",
+    "[20 lb]",
+    "[15 lb]",
+    "[10 lb]",
+    "[30 lb]",
+    "[5 lb]",
+    "[Light]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button 4B Band pull-apart: 2 × 15-20 (aim 18) · medium band",
+      "share": 44.5,
+      "letters": 30,
+      "box": [
+       483,
+       21,
+       1190,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Elbows stay straight",
+      "share": 5.7,
+      "letters": 58,
+      "box": [
+       483,
+       734,
+       1190,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 × 18 · 15 to 20 reps · shoulders",
+      "share": 2.6,
+      "letters": 31,
+      "box": [
+       35,
+       285,
+       441,
+       367
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day A",
+      "share": 2.5,
+      "letters": 36,
+      "box": [
+       35,
+       472,
+       343,
+       577
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pull-apart",
+      "share": 2.3,
+      "letters": 73,
+      "box": [
+       35,
+       193,
+       441,
+       267
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1232,
+       93,
+       1348,
+       251
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 20 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1362,
+       93,
+       1477,
+       251
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 20 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1232,
+       265,
+       1348,
+       423
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 15 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1362,
+       265,
+       1477,
+       423
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1232,
+       437,
+       1348,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 30 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1362,
+       437,
+       1477,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 lb",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1232,
+       609,
+       1348,
+       767
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Light",
+      "share": 1.4,
+      "letters": 30,
+      "box": [
+       1362,
+       609,
+       1477,
+       767
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Day A",
+      "share": 0.8,
+      "letters": 28,
+      "box": [
+       18,
+       112,
+       166,
+       182
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 38
+   },
+   "plain": [
+    "\"Elbows stay straight\" is cut off"
+   ],
+   "said": []
+  },
+  {
+   "state": "band-next",
+   "size": "laptop",
+   "moment": "You are resting before the last lift of the day.",
+   "picture": "laptop/band-next.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 17:46",
+    "[End workout]",
+    "Last set done",
+    "Lateral raise",
+    "16",
+    "5 lb each hand 16 reps"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise",
+      "share": 7.1,
+      "letters": 109,
+      "box": [
+       667,
+       146,
+       1484,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lb each hand 16 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 / 16 reps × 5 lb each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       371,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set done",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 17:46",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "16",
+      "share": 1,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       202,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       433,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "5",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       152,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-open",
+   "size": "laptop",
+   "moment": "You come back to a workout you left open.",
+   "picture": "laptop/band-open.png",
+   "words": [
+    "Day A is still open",
+    "20 of 22 sets done, left a minute ago. Every set is in.",
+    "[End workout Your 20 sets are kept]",
+    "[Don’t count this workout]",
+    "[Delete it Your 20 sets are lost]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button End workout Your 20 sets are kept",
+      "share": 9,
+      "letters": 46,
+      "box": [
+       266,
+       425,
+       1246,
+       544
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A is still open",
+      "share": 7,
+      "letters": 70,
+      "box": [
+       266,
+       185,
+       1246,
+       278
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Don’t count this workout",
+      "share": 3.8,
+      "letters": 33,
+      "box": [
+       266,
+       562,
+       747,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Delete it Your 20 sets are lost",
+      "share": 3.8,
+      "letters": 33,
+      "box": [
+       765,
+       562,
+       1246,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "20 of 22 sets done, left a minute ago. Every set is in.",
+      "share": 3.2,
+      "letters": 32,
+      "box": [
+       266,
+       288,
+       1246,
+       331
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 73
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "band-paused",
+   "size": "laptop",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "laptop/band-paused.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 49:34",
+    "[End workout]",
+    "Last set done",
+    "Lateral raise",
+    "16",
+    "5 lb each hand 16 reps"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise",
+      "share": 7.1,
+      "letters": 109,
+      "box": [
+       667,
+       146,
+       1484,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lb each hand 16 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 / 16 reps × 5 lb each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       371,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set done",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 49:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "16",
+      "share": 1,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       202,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       433,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "5",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       152,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-set",
+   "size": "laptop",
+   "moment": "You are in the first set of the last lift.",
+   "picture": "laptop/band-set.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 24:34",
+    "[End workout]",
+    "Last set done",
+    "Lateral raise",
+    "16",
+    "5 lb each hand 16 reps"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise",
+      "share": 7.1,
+      "letters": 109,
+      "box": [
+       667,
+       146,
+       1484,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lb each hand 16 reps",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "16 / 16 reps × 5 lb each hand",
+      "share": 2.5,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       371,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "Last set done",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 24:34",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "16",
+      "share": 1,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       202,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       433,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "5",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       85,
+       204,
+       152,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-day",
+   "size": "phone",
+   "moment": "You are about to lift and look at what you need.",
+   "picture": "phone/band-day.png",
+   "long": "phone/band-day.long.png",
+   "screens": 1.2,
+   "words": [
+    "[Progress]",
+    "[Body]",
+    "[Gear]",
+    "[Plan]",
+    "Day A",
+    "[Starter weights. Sign in ›]",
+    "[Start]",
+    "Mon Day A",
+    "Tue Rest",
+    "Wed Day B",
+    "Thu Rest",
+    "Fri Day C",
+    "Sat Rest",
+    "Sun Rest",
+    "Split squat",
+    "[−]",
+    "10 lb each",
+    "[+]",
+    "3 × 10",
+    "One-arm row",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "3 × 10",
+    "Bench press",
+    "[−]",
+    "20 lb each",
+    "[+]",
+    "3 × 10",
+    "Romanian deadlift",
+    "[−]",
+    "15 lb each",
+    "[+]",
+    "3 × 10",
+    "Leg extension",
+    "[−]",
+    "10 lb",
+    "[+]",
+    "3 × 14",
+    "EZ curl",
+    "[−]",
+    "30 lb",
+    "[+]",
+    "3 × 11",
+    "Lateral raise",
+    "[−]",
+    "5 lb each",
+    "[+]",
+    "2 × 16",
+    "Pull-apart medium 2 × 18"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s ",
+      "share": 19.5,
+      "letters": 16,
+      "box": [
+       12,
+       152,
+       400,
+       320
+      ],
+      "cut": false
+     },
+     {
+      "what": "2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s ",
+      "share": 19.5,
+      "letters": 16,
+      "box": [
+       12,
+       328,
+       400,
+       496
+      ],
+      "cut": false
+     },
+     {
+      "what": "3. Superset (alternate 3A and 3B) · rest 15 s between, 75 s ",
+      "share": 19.5,
+      "letters": 16,
+      "box": [
+       12,
+       504,
+       400,
+       672
+      ],
+      "cut": false
+     },
+     {
+      "what": "4. Superset (alternate 4A and 4B) · rest 15 s between, 75 s ",
+      "share": 15.4,
+      "letters": 16,
+      "box": [
+       12,
+       680,
+       400,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4B Band pull-apart: 2 × 15-20 (aim 18) · medium band",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       207,
+       680,
+       400,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each han",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       12,
+       152,
+       205,
+       266
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       207,
+       152,
+       400,
+       266
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2A Dumbbell bench press: 3 × 8-12 (aim 10) · 20 lb each hand",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       12,
+       328,
+       205,
+       442
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2B Dumbbell Romanian deadlift: 3 × 8-12 (aim 10) · 15 lb eac",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       207,
+       328,
+       400,
+       442
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3A Leg extension (bench attachment): 3 × 12-15 (aim 14) · 10",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       12,
+       504,
+       205,
+       618
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3B EZ-bar curl: 3 × 10-12 (aim 11) · 30 lb total on the EZ b",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       207,
+       504,
+       400,
+       618
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4A Lateral raise: 2 × 12-20 (aim 16) · 5 lb each hand",
+      "share": 6.6,
+      "letters": 17,
+      "box": [
+       12,
+       680,
+       205,
+       794
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day A",
+      "share": 6.1,
+      "letters": 28,
+      "box": [
+       12,
+       737,
+       332,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Starter weights. Sign in ›",
+      "share": 2.4,
+      "letters": 14,
+      "box": [
+       221,
+       106,
+       400,
+       150
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 18
+   },
+   "plain": [
+    "button \"Progress\" is 40 px high",
+    "button \"Body\" is 40 px high",
+    "button \"Gear\" is 40 px high",
+    "button \"Plan\" is 40 px high"
+   ],
+   "said": []
+  },
+  {
+   "state": "band-done",
+   "size": "phone",
+   "moment": "You stopped there, and the workout is over.",
+   "picture": "phone/band-done.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 49:39",
+    "[End workout]",
+    "Last set done"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Last set done",
+      "share": 6.2,
+      "letters": 40,
+      "box": [
+       16,
+       88,
+       396,
+       143
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 49:39",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 92
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-large",
+   "size": "phone",
+   "moment": "You tapped one lift of the day to see it large.",
+   "picture": "phone/band-large.png",
+   "words": [
+    "[Day A]",
+    "2 × 18 · 15 to 20 reps · shoulders",
+    "Pull-apart",
+    "[Start]",
+    "Elbows stay straight",
+    "medium",
+    "[10 lb]",
+    "[20 lb]",
+    "[20 lb]",
+    "[15 lb]",
+    "[10 lb]",
+    "[30 lb]",
+    "[5 lb]",
+    "[Light]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "4. Superset (alternate 4A and 4B) · rest 15 s between, 75 s ",
+      "share": 51.3,
+      "letters": 16,
+      "box": [
+       0,
+       116,
+       412,
+       533
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 4B Band pull-apart: 2 × 15-20 (aim 18) · medium band",
+      "share": 43.2,
+      "letters": 17,
+      "box": [
+       0,
+       116,
+       412,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Day A",
+      "share": 6.1,
+      "letters": 28,
+      "box": [
+       12,
+       737,
+       332,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "Elbows stay straight",
+      "share": 4.9,
+      "letters": 20,
+      "box": [
+       0,
+       431,
+       412,
+       471
+      ],
+      "cut": false
+     },
+     {
+      "what": "Pull-apart",
+      "share": 4.6,
+      "letters": 38,
+      "box": [
+       0,
+       52,
+       412,
+       90
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       4,
+       541,
+       101,
+       620
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 20 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       107,
+       541,
+       203,
+       620
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 20 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       209,
+       541,
+       306,
+       620
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 15 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       312,
+       541,
+       408,
+       620
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       4,
+       626,
+       101,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 30 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       107,
+       626,
+       203,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 5 lb",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       209,
+       626,
+       306,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Light",
+      "share": 2.3,
+      "letters": 17,
+      "box": [
+       312,
+       626,
+       408,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "2 × 18 · 15 to 20 reps · shoulders",
+      "share": 2.1,
+      "letters": 14,
+      "box": [
+       0,
+       96,
+       412,
+       112
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 12
+   },
+   "plain": [
+    "\"Elbows stay straight\" is cut off"
+   ],
+   "said": []
+  },
+  {
+   "state": "band-next",
+   "size": "phone",
+   "moment": "You are resting before the last lift of the day.",
+   "picture": "phone/band-next.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 17:46",
+    "[End workout]",
+    "Last set done"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Last set done",
+      "share": 6.2,
+      "letters": 40,
+      "box": [
+       16,
+       88,
+       396,
+       143
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 17:46",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 92
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-open",
+   "size": "phone",
+   "moment": "You come back to a workout you left open.",
+   "picture": "phone/band-open.png",
+   "words": [
+    "Day A is still open",
+    "20 of 22 sets done, left a minute ago. Every set is in.",
+    "[End workout Your 20 sets are kept]",
+    "[Don’t count this workout]",
+    "[Delete it Your 20 sets are lost]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button End workout Your 20 sets are kept",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       615,
+       396,
+       695
+      ],
+      "cut": false
+     },
+     {
+      "what": "Day A is still open",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       445,
+       396,
+       504
+      ],
+      "cut": false
+     },
+     {
+      "what": "20 of 22 sets done, left a minute ago. Every set is in.",
+      "share": 5.5,
+      "letters": 18,
+      "box": [
+       16,
+       514,
+       396,
+       563
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Don’t count this workout",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       16,
+       705,
+       201,
+       773
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Delete it Your 20 sets are lost",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       211,
+       705,
+       396,
+       773
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 66
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "band-paused",
+   "size": "phone",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "phone/band-paused.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 49:34",
+    "[End workout]",
+    "Last set done"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Last set done",
+      "share": 6.2,
+      "letters": 40,
+      "box": [
+       16,
+       88,
+       396,
+       143
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 49:34",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 92
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  },
+  {
+   "state": "band-set",
+   "size": "phone",
+   "moment": "You are in the first set of the last lift.",
+   "picture": "phone/band-set.png",
+   "words": [
+    "[Back]",
+    "All sets done 20 of 22 sets · 24:34",
+    "[End workout]",
+    "Last set done"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Last set done",
+      "share": 6.2,
+      "letters": 40,
+      "box": [
+       16,
+       88,
+       396,
+       143
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done 20 of 22 sets · 24:34",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "All sets done",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 92
+   },
+   "plain": [],
+   "said": [
+    "Back in Day A, where you left it."
+   ]
+  }
+ ],
+ "trouble": []
+}
