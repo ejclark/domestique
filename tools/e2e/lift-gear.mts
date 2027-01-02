@@ -32,8 +32,8 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
     taps += 1;
     await wait(200);
   };
-  const by = (t, sel = '#gear button') => `[...document.querySelectorAll('${sel}')].find((b) => b.checkVisibility() && b.textContent.trim().startsWith(${JSON.stringify(t)}))`;
-  const tick = (id) => `document.querySelector('[data-piece="${id}"] label')`;
+  const by = (t, sel = '#gear :is(button, .opt)') => `[...document.querySelectorAll('${sel}')].find((b) => b.checkVisibility() && b.textContent.trim().startsWith(${JSON.stringify(t)}))`;
+  const tick = (id) => `document.querySelector('[data-piece="${id}"] > label')`;
   const count = async (name) => { took[name] = { taps, words: (await text('#gear-foot')).split(/\s+/).filter(Boolean).length }; taps = 0; };
   const say = async (line) => { await p.evaluate(`(() => { document.getElementById('gear-words').value = ${JSON.stringify(line)}; document.getElementById('gear-say').requestSubmit(); })()`); await wait(200); };
   const plan = async (day) => p.evaluate(`import('./src/strength/build-up.js').then(({ dayPlan }) => { const d = JSON.parse(localStorage.getItem('${KEY}')); return dayPlan('${day}', { ...d, now: Date.now() }).items.map((i) => i.ex + ' ' + i.weight + 'x' + i.reps).join(', '); })`);
@@ -42,9 +42,7 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
   await p.waitFor(READY, 'the lifting page'); await wait(300);
   const before = await plan('u4a');
   await shot('0-first');
-  if (await p.evaluate(`document.getElementById('day-more').checkVisibility()`)) await tap(`document.getElementById('day-more')`, 'Plan and settings, on a laptop'); // there the rest waits behind it
-  await p.evaluate(`document.getElementById('gear-later').scrollIntoView({ block: 'center', behavior: 'instant' })`); await wait(150); await shot('0-door');
-  await tap(`document.getElementById('gear-later')`, 'Your gear, from the first screen');
+  await tap(`document.getElementById('gear-row')`, 'Gear, from the first screen');
   await p.waitFor(`!document.getElementById('gear').hidden`, 'Your gear'); await wait(300);
   await shot('1-list'); await count('open');
 
@@ -66,7 +64,7 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
   if (now.away?.kit && 'bench' in now.away.kit) bad.push('undo left the bench out');
   taps = 0;
 
-  await tap(`document.querySelector('[data-piece="lightdb"] button')`, 'change the fixed pairs'); await shot('6-weights');
+  await tap(`document.querySelector('[data-piece="lightdb"] > button')`, 'change the fixed pairs'); await shot('6-weights');
   await say('I got 60 lb dumbbells'); await shot('7-in-words');
   if (!/60 lb added/.test(await text('.st-gear-diff'))) bad.push('60 lb dumbbells, said, and not understood');
   if (!/lifts stay/i.test(await text('.st-gc-head'))) bad.push('it doesn’t say that the lifts stay');
