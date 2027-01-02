@@ -1,0 +1,526 @@
+{
+ "own": [
+  [
+   "(program) :0",
+   1558.3
+  ],
+  [
+   "(idle) :0",
+   1275.6
+  ],
+  [
+   "shows src/kit/say/said.js:44",
+   31.9
+  ],
+  [
+   "(garbage collector) :0",
+   27.2
+  ],
+  [
+   "draw src/chart.js:127",
+   20.6
+  ],
+  [
+   "set src/views.js:141",
+   20.6
+  ],
+  [
+   "requestAnimationFrame :0",
+   17.8
+  ],
+  [
+   "main src/app.js:1039",
+   15.9
+  ],
+  [
+   "paint src/preflight.js:261",
+   7.2
+  ],
+  [
+   "heard src/kit/say/notes.js:54",
+   7
+  ],
+  [
+   "setupTalk src/talk-ui.js:124",
+   6.7
+  ],
+  [
+   "changed src/app.js:999",
+   6.3
+  ],
+  [
+   "(no name) :9",
+   5.9
+  ],
+  [
+   "(no name) :1",
+   5.6
+  ],
+  [
+   "applyTheme src/theme.js:52",
+   5.5
+  ],
+  [
+   "fill src/weight-ui.js:15",
+   5.5
+  ],
+  [
+   "(no name) src/app.js:1",
+   4.7
+  ],
+  [
+   "renderCurve src/curve-ui.js:24",
+   4.4
+  ],
+  [
+   "addEventListener :0",
+   3.7
+  ],
+  [
+   "PerformanceObserver.observe.type.type :2",
+   3.6
+  ],
+  [
+   "drawn src/kit/pick/pick.js:14",
+   3.6
+  ],
+  [
+   "(no name) src/saved.js:84",
+   3.5
+  ],
+  [
+   "scrollTo :0",
+   3.5
+  ],
+  [
+   "setupStart src/start-steps.js:250",
+   3.2
+  ],
+  [
+   "getElementById :0",
+   2.9
+  ],
+  [
+   "node src/kit/write.js:27",
+   2.9
+  ],
+  [
+   "(no name) src/start-steps.js:136",
+   2.9
+  ],
+  [
+   "setupPages src/start-pages.js:56",
+   2.8
+  ],
+  [
+   "setupLaps src/laps-ui.js:14",
+   2.7
+  ],
+  [
+   "drawScale src/gauge.js:157",
+   2.5
+  ],
+  [
+   "setupFeedback src/feedback.js:123",
+   2.4
+  ],
+  [
+   "(no name) src/home/follow.js:1",
+   2.2
+  ],
+  [
+   "fetch :0",
+   2.1
+  ],
+  [
+   "setupViews src/views.js:102",
+   1.9
+  ],
+  [
+   "esc src/start-pages.js:40",
+   1.9
+  ],
+  [
+   "Workout src/workout.js:133",
+   1.8
+  ],
+  [
+   "Gauge src/gauge.js:84",
+   1.8
+  ],
+  [
+   "getItem src/saved.js:15",
+   1.7
+  ],
+  [
+   "line src/start-steps.js:263",
+   1.7
+  ],
+  [
+   "renderCards src/start-steps.js:149",
+   1.6
+  ]
+ ],
+ "whole": [
+  [
+   "(root) :0",
+   3201.2
+  ],
+  [
+   "(program) :0",
+   1558.3
+  ],
+  [
+   "(idle) :0",
+   1275.6
+  ],
+  [
+   "main src/app.js:1039",
+   175.4
+  ],
+  [
+   "shows src/kit/say/said.js:44",
+   31.9
+  ],
+  [
+   "say src/kit/say/said.js:50",
+   31.9
+  ],
+  [
+   "setupLaps src/laps-ui.js:14",
+   29.2
+  ],
+  [
+   "(garbage collector) :0",
+   27.2
+  ],
+  [
+   "(no name) src/start-steps.js:1",
+   26.8
+  ],
+  [
+   "draw src/laps-ui.js:48",
+   26.5
+  ],
+  [
+   "setupViews src/views.js:102",
+   26.4
+  ],
+  [
+   "setupStart src/start-steps.js:250",
+   25.7
+  ],
+  [
+   "set src/views.js:141",
+   23.3
+  ],
+  [
+   "setupTalk src/talk-ui.js:124",
+   22
+  ],
+  [
+   "setupCoach src/app.js:997",
+   20.8
+  ],
+  [
+   "draw src/chart.js:127",
+   20.6
+  ],
+  [
+   "renderCards src/start-steps.js:149",
+   18.5
+  ],
+  [
+   "requestAnimationFrame :0",
+   17.8
+  ],
+  [
+   "render src/app.js:178",
+   14.3
+  ],
+  [
+   "look :7",
+   13.4
+  ],
+  [
+   "changed src/app.js:999",
+   12.3
+  ],
+  [
+   "(no name) src/lab-boot.js:1",
+   12
+  ],
+  [
+   "setupFeedback src/feedback.js:123",
+   11.7
+  ],
+  [
+   "(no name) src/feedback.js:1",
+   11.7
+  ],
+  [
+   "set src/kit/say/notes.js:97",
+   9.6
+  ],
+  [
+   "setupPages src/start-pages.js:56",
+   9.6
+  ],
+  [
+   "(no name) src/start-pages.js:1",
+   9.6
+  ],
+  [
+   "settle src/kit/say/notes.js:85",
+   8.9
+  ],
+  [
+   "paint src/preflight.js:261",
+   8.6
+  ],
+  [
+   "heard src/kit/say/notes.js:54",
+   7.6
+  ],
+  [
+   "show src/kit/say/notes.js:78",
+   7.6
+  ],
+  [
+   "(no name) :1",
+   7.5
+  ],
+  [
+   "sheetHtml src/feedback.js:85",
+   7.4
+  ],
+  [
+   "(no name) src/app.js:1",
+   7.3
+  ],
+  [
+   "drawProfile src/start-steps.js:129",
+   7
+  ],
+  [
+   "drawn src/kit/pick/pick.js:14",
+   6.9
+  ],
+  [
+   "(no name) src/theme.js:1",
+   6.8
+  ],
+  [
+   "wireCoachControls src/coach-ui.js:200",
+   6.5
+  ],
+  [
+   "(no name) src/home/follow.js:1",
+   6.4
+  ],
+  [
+   "renderHistory src/app.js:344",
+   6.3
+  ],
+  [
+   "setupWeight src/weight-ui.js:10",
+   6.3
+  ],
+  [
+   "(no name) :9",
+   6.2
+  ],
+  [
+   "(no name) src/preflight.js:317",
+   6.2
+  ],
+  [
+   "render src/talk-ui.js:364",
+   6.1
+  ],
+  [
+   "showEffort src/app.js:990",
+   6
+  ],
+  [
+   "optionNodes src/kit/pick/pick.js:31",
+   5.9
+  ],
+  [
+   "line src/start-steps.js:263",
+   5.8
+  ],
+  [
+   "applyTheme src/theme.js:52",
+   5.5
+  ],
+  [
+   "fill src/weight-ui.js:15",
+   5.5
+  ],
+  [
+   "run src/saved.js:68",
+   5.3
+  ],
+  [
+   "setupLab src/lab.js:41",
+   5.2
+  ],
+  [
+   "renderEffort src/coach-ui.js:137",
+   5.1
+  ],
+  [
+   "draw src/start-pages.js:64",
+   4.9
+  ],
+  [
+   "(no name) src/feedback.js:87",
+   4.7
+  ],
+  [
+   "(no name) src/start-steps.js:136",
+   4.6
+  ],
+  [
+   "renderCurve src/curve-ui.js:24",
+   4.4
+  ],
+  [
+   "(no name) src/saved.js:71",
+   4.1
+  ],
+  [
+   "update src/gauge.js:113",
+   4
+  ],
+  [
+   "addEventListener :0",
+   3.7
+  ],
+  [
+   "actionNode src/kit/press/button.js:68",
+   3.6
+  ],
+  [
+   "PerformanceObserver.observe.type.type :2",
+   3.6
+  ],
+  [
+   "observed src/diag.js:49",
+   3.6
+  ],
+  [
+   "(no name) src/saved.js:84",
+   3.5
+  ],
+  [
+   "scrollTo :0",
+   3.5
+  ],
+  [
+   "mountReport src/talk-report-ui.js:30",
+   3.5
+  ],
+  [
+   "options src/kit/pick/pick.js:29",
+   3.5
+  ],
+  [
+   "readVersion src/app.js:1025",
+   3.5
+  ],
+  [
+   "picked src/start-steps.js:222",
+   3.4
+  ],
+  [
+   "(no name) src/kit/pick/pick.js:18",
+   3.1
+  ],
+  [
+   "setupWhy src/why-ui.js:5",
+   3
+  ],
+  [
+   "setupSays src/says.js:46",
+   3
+  ],
+  [
+   "drawWay src/home/follow.js:179",
+   3
+  ],
+  [
+   "draw src/home/follow.js:197",
+   3
+  ],
+  [
+   "getElementById :0",
+   2.9
+  ],
+  [
+   "drawScale src/gauge.js:157",
+   2.9
+  ],
+  [
+   "node src/kit/write.js:27",
+   2.9
+  ],
+  [
+   "setupUpdateNote src/update-note.js:79",
+   2.7
+  ],
+  [
+   "notes src/kit/say/notes.js:70",
+   2.6
+  ],
+  [
+   "cardMeasure src/start-steps.js:117",
+   2.6
+  ],
+  [
+   "(no name) src/kit/write.js:36",
+   2.5
+  ],
+  [
+   "(no name) src/kit/pick/pick.js:31",
+   2.5
+  ],
+  [
+   "setupPreflight src/preflight.js:251",
+   2.5
+  ],
+  [
+   "look src/update-note.js:129",
+   2.4
+  ],
+  [
+   "boxed src/kit/write.js:41",
+   2.3
+  ],
+  [
+   "profileBars src/start-steps.js:54",
+   2.3
+  ],
+  [
+   "fetch :0",
+   2.1
+  ],
+  [
+   "whyHtml src/why.js:29",
+   2.1
+  ],
+  [
+   "pickUp src/app.js:801",
+   2
+  ],
+  [
+   "comeBack src/app.js:709",
+   2
+  ],
+  [
+   "esc src/start-pages.js:40",
+   1.9
+  ]
+ ]
+}
