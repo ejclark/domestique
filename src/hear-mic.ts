@@ -1,5 +1,5 @@
 /**
- * The microphone and the ear of the phone test (hear-page.ts, ADR 0158): which one to open and how to let go of it, its sound on the way to hear-worker.ts, and the alarm when the phone takes it away.
+ * The microphone and the ear of the phone test (hear-page.ts, ADR 0159): which one to open and how to let go of it, its sound on the way to hear-worker.ts, and the alarm when the phone takes it away.
  */
 import { LOOK, RATE } from './hear.ts';
 import { AT } from './reader-files.ts';
@@ -76,7 +76,7 @@ export async function ways(): Promise<{found: Way[], headset: boolean}> {
   if (!list.some((d) => d.label)) { await letGo(); list = await inputs(); } // names show only after a yes
   const of = (d, name, how, audio) => d && { name, how, id: d.deviceId, audio: { ...audio, deviceId: { exact: d.deviceId } } };
   const speaker = list.find((d) => /speakerphone|built-?in|internal/i.test(d.label)), ear = list.find((d) => /earpiece/i.test(d.label)), headset = list.find((d) => /bluetooth|headset|headphone/i.test(d.label) && d !== ear);
-  const own = headset ? RAW : CLEAN; // without a headset the coach comes out of the phone, and as it is the ear hears only him: 0 of 4 lines (ADR 0158)
+  const own = headset ? RAW : CLEAN; // without a headset the coach comes out of the phone, and as it is the ear hears only him: 0 of 4 lines (ADR 0159)
   const found = [of(speaker, 'own', 'speaker', own), of(ear, 'own', 'earpiece', own), of(headset, 'headset', 'headset', CALL)].filter(Boolean);
   if (speaker) await letGo(speaker.deviceId); // another page, or an earlier run, may have left the headset in call sound
   return { headset: Boolean(headset), found: found.length ? found : [{ name: 'own', how: 'default', id: null, audio: own }] };

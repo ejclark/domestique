@@ -29,7 +29,7 @@ node "$(dirname "${BASH_SOURCE[0]}")/../../tools/ts/js.mts" "$OUT"
 if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi
 # The hearing test's 60 MB (ADR 0119) come from their makers while a real deploy is built, never into the repository and never in a test's build.
 if [ -n "${HEAR_FILES:-}" ] && [ -f "$SRC/tools/hear/fetch.mts" ]; then node "$SRC/tools/hear/fetch.mts" "$OUT/voice"; fi
-# Its worker stands outside the bundle (docs/adr/0158), so what it shares with the page stands beside it.
+# Its worker stands outside the bundle (docs/adr/0159), so what it shares with the page stands beside it.
 if [ -e "$OUT/hear-worker.js" ]; then cp "$OUT/src/hear.js" "$OUT/hear-parts.js" && sed -i "s#\./src/hear\.js#./hear-parts.js#" "$OUT/hear-worker.js"; fi
 # The engine of the test with two microphones (ADR 0140) starts workers of its own, so its files stand under the address its helper looks after.
 if [ -d "$OUT/voice/moonshine" ]; then mkdir -p "$OUT/two-mics" && mv "$OUT/voice/moonshine" "$OUT/two-mics/voice"; fi
