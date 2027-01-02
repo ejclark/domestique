@@ -2169,7 +2169,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     watch.recount();
     return done;
   };
-  watchTook = (r) => void (d.ending === ending && shown(r));
+  watchTook = (r) => void (d.ending === ending && shown(r) && finish.recheck());
   lateHurt = () => void (ending && !ending.sore && shown(saveHurt(store, ending)));
   const shown = (done: ReturnType<typeof saveSet>) => {
     if (!done) return null;

@@ -10,7 +10,7 @@ import { plainName } from './view.ts';
 import { sayThis } from '../ask-ui.ts';
 import { actionNode } from '../../kit/press/button.ts';
 
-type Kept = {kind: string, ex: string, name?: string, set: number, reps: number};
+type Kept = {kind: string, ex: string, name?: string, set: number, reps: number, unsure?: boolean};
 /** A set nobody has spoken for. near: the number is what the count had got to, not the plan's */
 export type Open = {i: number, lift: string, set: number, reps: number, near: boolean};
 /** sets: those that never got their count; log: the workout as it is kept now; fix: saves one, null: it couldn't; next: that lift's weight next time, where this changed it */
@@ -100,6 +100,8 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
     openSet, fixSet, look, log,
     /** Whose sets they have before them, or null. */
     lift: () => lift?.ex ?? null,
+    /** Counts came in from elsewhere (the watch): a set that has its count now isn't asked about with the old one. */
+    recheck() { turn(() => { open = open.filter((s) => log()[s.i]?.unsure); }); },
     /** @param now the workout on the page; null: none, or it isn't to count */
     show(now: Sets|null) { turn(() => { [w, open, lift, list] = [now, now?.sets ?? [], null, null]; }); },
   };

@@ -165,3 +165,57 @@ test('Q: Which numbers can I press? The near ones first, and never none', () => 
   assert.deepEqual(near(16), [13, 14, 15, 17, 18]);
   assert.deepEqual(near(1), [2, 3]);
 });
+
+test('Q: I said no with more in it than a number. Is it read as what it says, and never as the count of the set before?', async () => {
+  const then = async (line: string) => { const { g, log, fixed } = await page(); await g.say('the second set of rows was eight'); await g.wait(4); await g.say(line); await g.wait(4); return { now: log.map((r) => r.reps), fixed, g }; };
+  const was = (await then('hmm')).now, at = (i: number, n: number) => was.map((r, k) => (k === i ? n : r));
+  assert.equal(was[4], 8);
+  assert.deepEqual((await then('no, the first set of rows was seven')).now, at(3, 7), 'another set');
+  assert.deepEqual((await then('no, the single leg RDL was thirteen')).now, at(2, 13), 'another lift');
+  for (const line of ['no, keep it at 20 pounds', 'nah, 45 pounds is too heavy', 'no, 2 more', 'no, it was a 7 out of 10', 'no thanks', 'no, set one was eleven reps of something']) assert.deepEqual((await then(line)).now, was, line);
+  const { g, now, fixed } = await then('no, twenty');
+  assert.deepEqual(now, was, 'twelve off: asked first');
+  await g.say('yes');
+  await g.wait(3);
+  assert.deepEqual(fixed.at(-1), [4, 20]);
+});
+
+test('Q: I pressed a number after I had said one. Does a late "go back", "no" or "yes" ever undo my press?', async () => {
+  const { g, log, fixed } = await page(), press = (i: number, n: number) => { log[i].reps = n; fixed.push([i, n]); };
+  await g.say('the second set of rows was eight');
+  await g.wait(3);
+  press(4, 7);
+  await g.say('go back');
+  await g.wait(3);
+  assert.equal(log[4].reps, 7);
+  await g.say('the last set was ten');
+  await g.wait(3);
+  press(6, 8);
+  await g.say('yes');
+  await g.wait(3);
+  assert.equal(log[6].reps, 8, '"was it 10 reps?" was answered by the press');
+});
+
+test('Q: "Which set?" Never mind. Is the one I fixed before left alone?', async () => {
+  for (const line of ['no', 'go back']) {
+    const { g, log } = await page();
+    await g.say('the single leg RDL was thirteen');
+    await g.wait(5);
+    await g.say('the rows were seven');
+    await g.wait(3);
+    await g.say(line);
+    await g.wait(3);
+    assert.equal(log[2].reps, 13, line);
+  }
+});
+
+test('Q: I took a count back on a light day. Is that ever a sign that something hurt?', async () => {
+  const { g, log } = await page();
+  let hurt = 0;
+  g.b.how.hurt = () => { hurt += 1; };
+  await g.say('the second set of rows was eight');
+  await g.wait(3);
+  await g.say('go back');
+  await g.wait(3);
+  assert.deepEqual([log[4].reps, hurt], [9, 0]);
+});
