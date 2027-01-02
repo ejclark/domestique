@@ -13,6 +13,7 @@ import { mountAdjust, mountLink, mountFeedback, withPage, voicePaths, closeCases
 import { tapBeside } from '../tools/evals/fake-dom.mts';
 import { runCase } from '../tools/evals/core.mts';
 import { SUITES } from '../tools/evals/run.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const memStore = (o = {}) => ({ data: o, getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => (o[k] = v) });
 
@@ -96,7 +97,7 @@ test('a tracker records once, only while open, and never throws into a close pat
 test('Adjust sheet: Done, a tap beside it and Escape each shut it and record why', () => {
   const a = mountAdjust(), { sheet, done } = a.els;
   assert.equal(sheet.open, false);
-  for (const [ms, shut] of [[1500, () => done.click()], [250, () => tapBeside(sheet)], [40, () => sheet.pressEscape()]]) {
+  for (const [ms, shut] of [[1500, () => done.click()], [250, () => tapBeside(sheet)], [40, () => sheet.pressEscape()]] as const) {
     a.open();
     assert.equal(sheet.open, true);
     a.clock.tick(ms);
@@ -153,10 +154,10 @@ test('voice: each way a line leaves records its reason, and never its words', ()
 test('Copy diagnostics carries the close summary and the last records, and null without a log', () => {
   const store = { getItem: () => null };
   const base = { nav: { userAgent: 'x' }, win: {}, storage: store, version: 'v', log: [], now: 0 };
-  assert.equal(diagnostics(base).closes, null);
+  assert.equal(diagnostics(madeUp(base)).closes, null);
   const log = makeLog({ now: () => 9 });
   for (let i = 0; i < 25; i++) log.record('adjust', i % 2 ? 'backdrop' : 'close-button', 4);
-  const blob = diagnostics({ ...base, closes: log });
+  const blob = diagnostics(madeUp({ ...base, closes: log }));
   assert.deepEqual(blob.closes.summary, { adjust: { 'close-button': 13, backdrop: 12 } });
   assert.equal(blob.closes.last.length, 20);
   assert.deepEqual(blob.closes.last[0], { what: 'adjust', reason: 'backdrop', at: 9, ms: 5 });

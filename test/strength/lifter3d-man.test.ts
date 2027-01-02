@@ -21,6 +21,7 @@ import { LOOK, LOOKS } from '../../src/lifter3d/looks.ts';
 import { ShaderChunk } from '../../src/lifter3d/vendor/three.js';
 import { perform } from '../../src/lifter3d/lifts/move.ts';
 import { loadLifts } from '../../src/lifter3d/lifts/index.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const skinIndex = body.index.slice(0, body.info.parts.skin), many = skinIndex.reduce((a, b) => Math.max(a, b), 0) + 1;
 /** The app's own skin as the film man's, a scrap of shorts, eyes and three hairs. */
@@ -36,7 +37,7 @@ const LIFTS = await loadLifts(['ohp', 'curl', 'row']), drawn = (man) => man.part
 
 const again = async (man) => { const { meta, bytes } = pack(man); return { meta, bytes, man: await unfold(JSON.parse(JSON.stringify(meta)), new Uint8Array(bytes)) }; };
 test('nothing is lost: his file made small gives every number back, and one that is off is named', async () => {
-  const man = pretend(), { bytes, man: back } = await again(man), raw = Object.values(man.parts).flatMap((p) => Object.values(p)).reduce((a, c) => a + (c.BYTES_PER_ELEMENT ? c.byteLength : 0), 0);
+  const man = pretend(), { bytes, man: back } = await again(man), raw = Object.values(man.parts).flatMap((p) => Object.values(p)).reduce<number>((a, c) => a + ((c as Uint8Array).BYTES_PER_ELEMENT ? (c as Uint8Array).byteLength : 0), 0);
   assert.deepEqual(same(man, back), []); assert.ok(gzipSync(bytes).length < raw / 3, 'and it is small');
   const p = points(back.parts.skin); assert.equal(p.length, many * 3); for (let i = 0; i < p.length; i += 97) assert.ok(Number.isFinite(p[i]));
   for (const [part, col, at] of [['skin', 'P', 5000], ['skin', 'W', 77], ['skin', 'U', 9], ['skin', 'A', 3], ['shorts', 'N', 2], ['hair', 'S', 11], ['hair', 'D', 1], ['hair', 'C', 20]]) { back.parts[part][col][at] ^= 1; assert.deepEqual(same(man, back), [part], `${part} ${col}`); back.parts[part][col][at] ^= 1; }
@@ -68,7 +69,7 @@ test('in the tank the skin under it is gone, bare it is back, and the drawn man 
   const him = makeBody(body, { outfit: 'tank' }), man = makeMan(pretend(), him, body), solved = perform(LIFTS.ohp, body).by(1, 0.3); him.pose(solved); man.pose();
   const { skin } = layers(skinIndex, body.tank.edge, body.pos), shown = drawn(man), left = new Set(Array.from({ length: skin.length / 3 }, (_, t) => skin.slice(t * 3, t * 3 + 3).join())); assert.ok(shown >= skin.length && shown < man.parts.skin.geometry.attributes.position.count * 6, 'less skin than he has');
   // where he bends his skin has more points than his file (film-man-bend.ts): of the ones both have, he shows what the app leaves on its own body
-  { const index = man.parts.skin.geometry.index.array; for (let t = 0; t < index.length; t += 3) { const three = Array.from(index.slice(t, t + 3)); if (three.every((v) => v < many)) assert.ok(left.has(three.join()), `${three} is under the tank`); } } assert.equal(him.meshes.skin.visible, false); assert.equal(him.meshes.tank.visible, true);
+  { const index = man.parts.skin.geometry.index.array; for (let t = 0; t < index.length; t += 3) { const three = Array.from<number>(index.slice(t, t + 3)); if (three.every((v) => v < many)) assert.ok(left.has(three.join()), `${three} is under the tank`); } } assert.equal(him.meshes.skin.visible, false); assert.equal(him.meshes.tank.visible, true);
   him.wear('bare'); man.pose(); assert.ok(drawn(man) >= skinIndex.length); him.wear('tank'); man.pose(); assert.equal(drawn(man), shown);
 });
 /** What a material's own words become once ours are put in. */
@@ -114,10 +115,10 @@ test('"does my workout still start?" without his files, or with a broken one, th
 });
 test('his two files belong together, in both sizes: one left over from an older version is no film man, never a garbled one', async () => {
   const read = (f) => readFileSync(new URL(`../../src/lifter3d/man/${f}`, import.meta.url)), real = globalThis.fetch;
-  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(read(`${size}/shape.json`))) + MARK, size);
-  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)');
+  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(String(read(`${size}/shape.json`)))) + MARK, size);
+  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(String(read(`${size}/shape.json`))); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)');
     assert.equal(skins(fileURLToPath(new URL(`../../src/lifter3d/man/${size}`, import.meta.url))), meta.skins, 'a new picture on him goes through squeeze.mjs too, or the pictures made ahead stay old'); }
-  try { globalThis.createImageBitmap = async () => ({ width: 1, height: 1 });
+  try { globalThis.createImageBitmap = madeUp(async () => ({ width: 1, height: 1 }));
     const from = (json) => async (url) => new Response(read(/shape\.json$/.test(url) ? json : String(url).split('/man/')[1]));
     globalThis.fetch = from('phone/shape.json'); assert.ok(await loadMan('phone')); assert.equal(await loadMan('phone', undefined, () => true), null, 'here, but too late'); globalThis.fetch = from('laptop/shape.json'); assert.equal(await loadMan('phone'), null);
   } finally { globalThis.fetch = real; delete globalThis.createImageBitmap; }
@@ -132,12 +133,12 @@ test('his files are fetched once, however early they were begun, and never for t
 test('on a line that can\'t bring him in time nobody waits for him: the body before him says how fast it is', () => {
   const body = (sec, transferSize = 290000) => [{ name: 'https://x/src/lifter3d/body/body.bin?v=1', requestStart: 1000, responseEnd: 1000 + sec * 1000, transferSize }];
   for (const size of ['phone', 'laptop']) {
-    assert.equal(waitOn(size, body(12)), 0, `${size}: a slow line`); assert.equal(waitOn(size, body(0.4)), waitsFor(size), `${size}: a quick one`);
-    assert.equal(waitOn(size, body(12, 0)), waitsFor(size), 'the body was kept from last time, so is he'); assert.equal(waitOn(size, []), waitsFor(size), 'nothing known');
+    assert.equal(waitOn(size, madeUp(body(12))), 0, `${size}: a slow line`); assert.equal(waitOn(size, madeUp(body(0.4))), waitsFor(size), `${size}: a quick one`);
+    assert.equal(waitOn(size, madeUp(body(12, 0))), waitsFor(size), 'the body was kept from last time, so is he'); assert.equal(waitOn(size, []), waitsFor(size), 'nothing known');
     const dir = fileURLToPath(new URL(`../../src/lifter3d/man/${size}/`, import.meta.url)), all = readdirSync(dir).reduce((a, f) => a + statSync(dir + f).size, statSync(`${dir}../pores.webp`).size);
     assert.ok(Math.abs(MAN_BYTES[size] / all - 1) < 0.1, `${size}: his files are ${all} bytes, and the page reckons with ${MAN_BYTES[size]}`);
   }
-  assert.equal(waitOn('phone', body(4.8)), 0, 'a page tester\'s slow phone network, 60 KB a second'); assert.equal(waitOn('phone', body(1)), waitsFor('phone'));
+  assert.equal(waitOn('phone', madeUp(body(4.8))), 0, 'a page tester\'s slow phone network, 60 KB a second'); assert.equal(waitOn('phone', madeUp(body(1))), waitsFor('phone'));
 });
 test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };

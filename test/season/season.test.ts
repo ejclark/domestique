@@ -11,6 +11,7 @@ import { CHECKS, judge } from '../../tools/season/checks.ts';
 import { NUMBERS, numbers } from '../../tools/season/numbers.ts';
 import { PEOPLE } from '../../tools/season/people.ts';
 import { TRIES } from '../../tools/season/tries.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const R = await loadRules();
 const STEADY = { noise: false, misses: 'none', away: 0, badNights: 0, weekend: true, bonus: false, easy: false, early: false, told: false, leaves: null, taps: false, openedBefore: 3, does: 'asked', tells: 'honest', gain: 0.22, spare: 2.5 };
@@ -25,7 +26,7 @@ test('someone who makes every rep asked and says two left climbs a rep a week an
 
 test('someone who never gets stronger ends near the weight that leaves them a few reps, not above what they can lift', async () => {
   const s = await season(R, draw('flat', { ...STEADY, gain: 0, spare: -2 }), {});
-  assert.ok(Object.values(s.truth.at(-1).strength).every((v, k) => Math.abs(v - Object.values(s.truth[0].strength)[k]) < 1e-9), 'no gain means none');
+  assert.ok(Object.values<number>(s.truth.at(-1).strength).every((v, k) => Math.abs(v - Object.values<number>(s.truth[0].strength)[k]) < 1e-9), 'no gain means none');
   const bench = s.workouts.filter((w) => w.week >= 6).flatMap((w) => w.sets.filter((x) => x.ex === 'db-bench'));
   assert.ok(bench.every((x) => x.weight < 20), 'under the 20 lb that was too heavy');
 });
@@ -44,7 +45,7 @@ test('the same seed is the same season, and another seed is another', async () =
 });
 
 test('three sets to failure lose reps as in Senna et al. 2009 (bench 10, 9.0, 7.1 after 2 minutes, 10, 9.7, 9.1 after 5), within one rep', () => {
-  for (const [rest, want] of [[120, [10, 9, 7.1]], [300, [10, 9.7, 9.1]]]) {
+  for (const [rest, want] of [[120, [10, 9, 7.1]], [300, [10, 9.7, 9.1]]] as const) {
     const body = new Body(draw('senna', { ...STEADY, spare: 0 }), R);
     body.wake(0);
     body.ten['db-bench'] = 24; // ten reps at 20 with the arms counted in
@@ -74,7 +75,7 @@ test('every number says where it comes from, and its low and high ends stand on 
 
 /** A rule broken on purpose: the check that must see it, and the lifters to look at. */
 const P = 'src/strength/progression.ts';
-const PLANTS = {
+const PLANTS: Record<string, { edits: [string, string, string][]; also?: [string, string, string][]; check: string; as: string }> = {
   'nothing ever goes up': { edits: [[P, 'const topAll = sets.every((s) => s.reps >= item.high);', 'const topAll = false;'], [P, 'if (up != null && !tooClose', 'if (false'], [P, 'if (!item.light && up != null', 'if (false']], check: 'not-up', as: 'leaves two' },
   'two steps at a time': { edits: [[P, ': nextWeight(ex, kit, from);', ': nextWeight(ex, kit, nextWeight(ex, kit, from) ?? from);']], check: 'jumped', as: 'ordinary' },
   'a missed range never comes down': { edits: [['src/strength/buddy-plan.ts', 'return Boolean(plan && !row.unsure && row.reps < plan.low);', 'return false;'], [P, 'if (half && lighter < from', 'if (false']], check: 'never-comes-down', as: 'starts too heavy' },
@@ -108,5 +109,5 @@ test('rests twice as long show in the minutes a workout takes', async () => {
 });
 
 test('every try still fits the files it changes', () => {
-  for (const [name, t] of Object.entries(TRIES)) { assert.ok(t.says, name); copyWith(t.edits, REPO); }
+  for (const [name, t] of Object.entries(TRIES)) { assert.ok(t.says, name); copyWith(madeUp(t.edits), REPO); }
 });

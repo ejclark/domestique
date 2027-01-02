@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setLine, targetText, rirText, clock, speechFor, nextText, finishLine, weightText, gearStep } from '../../src/strength/words.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const step = { kind: 'work', name: 'Curl', load: 'each', set: 2, of: 3, reps: 8, weight: 25, rir: [0, 1] };
 
@@ -93,8 +94,8 @@ test('P-197: start lines spell out the EZ-bar total and the plates on each peg',
 
 test('P-197: a saved kit without a plates list still gets plate words', async () => {
   const { startText } = await import('../../src/strength/words.ts');
-  assert.equal(startText({ load: 'ez', weight: 30 }, { ezBar: 20 }), 'Start: about 30 lb total (20 lb bar + 5 each side)');
-  assert.equal(startText({ load: 'plates', weight: 10 }, {}), 'Start: 5 lb on each peg');
+  assert.equal(startText({ load: 'ez', weight: 30 }, madeUp({ ezBar: 20 })), 'Start: about 30 lb total (20 lb bar + 5 each side)');
+  assert.equal(startText({ load: 'plates', weight: 10 }, madeUp({})), 'Start: 5 lb on each peg');
 });
 
 test('round 4: the face pull waits for a door anchor', async () => {
@@ -116,12 +117,12 @@ test('Q: "8 becomes 20 and only a number moves." Every change of weight or gear 
   const kit = { dumbbells: true, lightdb: true, ezBar: 20 };
   const each = (weight) => ({ ex: 'db-bench', load: 'each', weight });
   const one = (weight) => ({ ex: 'row', load: 'one', weight });
-  assert.equal(gearStep(null, each(8), kit), 'Get the fixed pair of 8s.');
-  assert.equal(gearStep(each(8), each(20), kit), 'Put the 8s down. Dial both dumbbells to 20 lb.');
-  assert.equal(gearStep(each(20), each(20), kit), '');
-  assert.equal(gearStep(each(20), one(17.5), kit), 'Put both back in their cradles. Dial one dumbbell to 17.5 lb.');
-  assert.equal(gearStep(one(17.5), each(17.5), kit), 'Get the second dumbbell and dial it to 17.5 lb too.', 'the other one still says 20');
-  assert.equal(gearStep(each(17.5), each(8), kit), 'Put both back in their cradles. Get the fixed pair of 8s.');
-  assert.equal(gearStep(each(8), { load: 'body', weight: 0 }, kit), 'Put the 8s down.');
-  assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, kit), /^Put both back in their cradles\. Load the bar on the floor: 20 lb empty bar \+ 10 each side\.$/);
+  assert.equal(gearStep(null, each(8), madeUp(kit)), 'Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(8), each(20), madeUp(kit)), 'Put the 8s down. Dial both dumbbells to 20 lb.');
+  assert.equal(gearStep(each(20), each(20), madeUp(kit)), '');
+  assert.equal(gearStep(each(20), one(17.5), madeUp(kit)), 'Put both back in their cradles. Dial one dumbbell to 17.5 lb.');
+  assert.equal(gearStep(one(17.5), each(17.5), madeUp(kit)), 'Get the second dumbbell and dial it to 17.5 lb too.', 'the other one still says 20');
+  assert.equal(gearStep(each(17.5), each(8), madeUp(kit)), 'Put both back in their cradles. Get the fixed pair of 8s.');
+  assert.equal(gearStep(each(8), { load: 'body', weight: 0 }, madeUp(kit)), 'Put the 8s down.');
+  assert.match(gearStep(each(20), { load: 'ez', weight: 40 }, madeUp(kit)), /^Put both back in their cradles\. Load the bar on the floor: 20 lb empty bar \+ 10 each side\.$/);
 });

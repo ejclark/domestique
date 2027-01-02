@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "strict": true },
-  "include": ["tools/ts/*.mts", "tools/types/*.mts", "types/*.d.ts"]
+  "include": ["tools/ts/*.mts", "tools/types/*.mts", "tools/coach/*.mts", "tools/mutate/*.mts", "tools/rollback/*.mts", "tools/strength/sheet-sources/*.ts",
+    "src/kit/switch/*.ts", "src/kit/type/*.ts", "src/strength/technique-sheets/**/*.ts", "test/palette/*.ts", "test/lessons/*.ts", "test/lessons/kit/*.ts", "types/*.d.ts"]
 }

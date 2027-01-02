@@ -66,14 +66,14 @@ export function drift(live: Map<string, Set<string>>, fields: {path: string, typ
  * The fields worth checking against a live answer: a list item's fields are
  * skipped when that list came back empty (no rides or no curve isn't drift).
  * */
-export const applicable = (fields: {path: string}[], live: Map<string, Set<string>>) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
+export const applicable = <F extends {path: string}>(fields: F[], live: Map<string, Set<string>>) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
 
 /**
  * Patterns that must never leave the phone or land in the repo: API keys
  * (Claude's sk-ant- keys, long runs mixing letters and digits), basic-auth headers, intervals.icu
  * athlete ids (i + digits), e-mail addresses.
  */
-export const SECRET_PATTERNS = [
+export const SECRET_PATTERNS: [string, RegExp][] = [
   ['Claude API key', /\bsk-ant-[\w-]+/],
   ['key-like token', /\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{20,}\b/],
   ['basic auth', /Basic\s+[A-Za-z0-9+/=]{8,}/],
@@ -90,9 +90,10 @@ export const findSecrets = (text: string): string[] => SECRET_PATTERNS.filter(([
 /**
  * Replace anything secret-looking in every string of a JSON-able value.
  * @template T */
-export function redact(v: T): T {
+export function redact<T>(v: T): T;
+export function redact(v: unknown): unknown {
   if (typeof v === 'string') return SECRET_PATTERNS.reduce((s, [, re]) => s.replace(new RegExp(re.source, `${re.flags}g`), '[redacted]'), v);
-  if (Array.isArray(v)) return v.map(redact);
+  if (Array.isArray(v)) return v.map((x) => redact(x));
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redact(x)]));
   return v;
 }

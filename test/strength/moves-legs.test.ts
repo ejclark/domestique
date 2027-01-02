@@ -50,7 +50,7 @@ test('leg attachment: knees in line with the pivot at the bench end, the pad on 
     const bench = m.supports.find((s) => !s.hang);
     for (const c of cardsOf(m).filter((k) => stepIndex(m, k) === null)) {
       const j = joints(m.cards[c].pose);
-      if (j.hip.out) continue; // the way off: lying short of the roller, knees on the pad (round 6, r9 joint limits)
+      if ('out' in j.hip) continue; // the way off: lying short of the roller, knees on the pad (round 6, r9 joint limits)
       assert.ok(Math.abs(j.near.knee[0] - bench.x1) < 10, `${id} ${c}: knee ${j.near.knee[0].toFixed(0)} at the bench end ${bench.x1}`);
       const pad = scene(m, c).find((p) => p.k === 'circle' && p.r === 6);
       assert.ok(pad && Math.hypot(pad.at[0] - j.near.ankle[0], pad.at[1] - j.near.ankle[1]) < 14, `${id} ${c}: pad on the lower shin`);
@@ -329,7 +329,7 @@ test('goblet squat: no picture has a hand on the handle, moving or still, and th
   const { near } = MOVES['goblet-squat'].hold(j, 'start');
   const { at } = near.find((p) => p[GEAR])[GEAR];
   const told = { ...gripOf('goblet-squat'), load: near };
-  const ys = hand(j, 'near', { ...told, tone: 'body' }).flatMap((p) => p.pts ?? []).filter(([x]) => Math.abs(x - at[0]) < 8).map(([, y]) => y);
+  const ys = hand(j, 'near', { ...told, tone: 'body' }).flatMap((p: { k: string, pts?: number[][] }) => p.pts ?? []).filter(([x]) => Math.abs(x - at[0]) < 8).map(([, y]) => y);
   assert.ok(Math.max(...ys) < at[1] - 1, 'the palm stays under the plate, above the middle of the handle');
   assert.deepEqual(hand(j, 'far', { ...told, load: [], tone: 'far' }), [], 'and no fist behind it');
   assert.match(cardSvg(MOVES['goblet-squat'], 'setup-2', { mode: 'still' }), /half under it/);

@@ -6,7 +6,7 @@ import { Listener } from '../src/talk-listen.ts';
 test('listening anew: the old session ends once, its words are kept, one new one listens', () => {
   const recs = [], heard = [], timers = [];
   let t = 0;
-  class Rec {
+  class Rec { declare onend: () => void; declare onstart: () => void;
   declare aborted: boolean; constructor() { recs.push(this); } start() { this.onstart?.(); } abort() { this.aborted = true; this.onend?.(); } }
   const l = new Listener({ Recognition: Rec, onHeard: (x) => heard.push(x), onState: () => {}, now: () => t, setTimer: (f, ms) => { const h = { f, at: t + ms }; timers.push(h); return h; }, clearTimer: (h) => { if (h) h.f = null; } });
   const go = (ms) => { t += ms; for (const h of [...timers]) if (h.f && h.at <= t) { const { f } = h; h.f = null; f(); } };

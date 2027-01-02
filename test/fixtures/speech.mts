@@ -9,7 +9,7 @@ export function fakeSynth() {
     cancels: 0,
     get speaking() { return s.queue.length > 0; },
     get pending() { return s.queue.length > 1; },
-    speak(u) { s.log.push(u.text); s.queue.push(u); },
+    speak(u: Spoken) { s.log.push(u.text); s.queue.push(u); },
     cancel() {
       s.cancels += 1;
       const q = s.queue.splice(0);

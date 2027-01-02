@@ -77,7 +77,7 @@ export async function walk(c: typeof CASES[number]) {
   net.up = true;
   if (c.trouble === 'five reloads') for (let i = 0; i < 5; i += 1) { await again(); await run(5); }
   await run(120);
-  const notes = server.db.prepare('SELECT body FROM notes WHERE issue IS NULL ORDER BY at').all().map((r) => JSON.parse(r.body));
+  const notes = server.db.prepare('SELECT body FROM notes WHERE issue IS NULL ORDER BY at').all().map((r) => JSON.parse(r.body as string));
   const times = (line) => notes.flatMap((n) => n.text.split('\n')).filter((l) => l.endsWith(`: ${line}`)).length;
   return {
     id: c.id, notes, elsewhere: elsewhere.length, said: g.spoken.slice(before).map((s) => s.text),

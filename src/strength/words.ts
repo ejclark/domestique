@@ -11,7 +11,7 @@ import type { Kind } from '../director.ts';
 import type { Chime } from '../voice.ts';
 import type { Buzz } from '../haptics.ts';
 import { ON_PACE_MIN } from './pace.ts';
-import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.ts';
+import { BANDS, DEFAULT_KIT, isFixed, PLATES, perSide } from './library.ts';
 import { gone } from '../kit/time/clock.ts';
 
 /** Weight as the screen shows it. */
@@ -94,12 +94,12 @@ export function targetText(step) {
 /** Which plates make that weight, when the number alone doesn't say: "20 lb bar + 5 each side", "5 lb on each peg", or that no dial needs turning; else ''. */
 export function loadHow(step, kit = DEFAULT_KIT) {
   if (step.load === 'ez') return barPlates(step.weight, kit);
-  if (['each', 'one'].includes(step.load) && kit.lightdb && LIGHT_DB.includes(step.weight)) return `fixed ${step.load === 'each' ? 'pair' : 'one'}: no dial`;
+  if (['each', 'one'].includes(step.load) && isFixed(kit, step.weight)) return `fixed ${step.load === 'each' ? 'pair' : 'one'}: no dial`;
   return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
 }
 
 /** Is a weight one of the fixed pair, with no dial to turn? */
-const fixed = (step, kit) => Boolean(kit.lightdb) && LIGHT_DB.includes(step.weight);
+const fixed = (step, kit) => isFixed(kit, step.weight);
 const get = (step) => (step.load === 'each' ? `Get the fixed pair of ${step.weight}s.` : `Get one fixed ${step.weight}.`);
 /** The words for a set done with a fixed weight, for the How to do it sheet; '' for any other. */
 export const fixedLine = (step, kit = DEFAULT_KIT) => (inHands(step) && fixed(step, kit) ? get(step) : '');
@@ -168,7 +168,7 @@ export const clock = (sec) => gone(sec * 1000);
  * Why this rest is this long, in a line (sources: rest-interval, supersets; 45 and 60 s after a light set are our own).
  * @param sec the rest as planned @param pair between two lifts done back to back
  */
-export function restWhy(sec: number, { warm = false, pair = false }: boolean = {}) {
+export function restWhy(sec: number, { warm = false, pair = false }: {warm?: boolean, pair?: boolean} = {}) {
   if (warm) return 'A short one: that set was light. Set your weights.';
   if (sec < PAIR_MOVE) return '';
   if (pair && sec <= PAIR_MOVE) return 'Turn the dials, then straight into it.'; // between the two lifts of a pair (planner.ts DIAL)
@@ -246,10 +246,18 @@ export function speechFor(ev): {say?: string, p: Kind, chime?: Chime, buzz?: Buz
   }
 }
 
+/** Why a weight is held, after "aim for 9 reps". */
+const HOLDS: Record<string, string> = {
+  'light-day': ': today was a light one', unsure: ': one set never got its count', 'too-close': ': a set went closer to failure than planned', again: '. Do that once more and it goes up',
+  near: '. A new weight gets a second go', 'hard-day': ': you pushed that part of the body to the end today',
+};
+const holdText = (n: {reps: number, why?: string, back?: boolean, held?: boolean}, load: string) =>
+  `${n.back ? `Back to ${load} next time` : `Same weight next time (${load})`}, aim for ${n.reps} reps${n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : HOLDS[n.why] ?? ''}`;
+
 /**
  * Next time, in words, for one lift (progression; maxed-load).
  * */
-export function nextText(n: {action: string, weight: number, reps: number, from: number}, ex: {name?: string, load: string, high: number}) {
+export function nextText(n: import('./progression.ts').Next, ex: {name?: string, load: string, high?: number, climbs?: string}) {
   const w = (x) => weightText({ load: ex.load, weight: x });
   if (n.by === 'reps') return `Up next time: ${n.reps} reps a set`;
   if (n.action === 'up') return `Up next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
@@ -263,18 +271,20 @@ export function nextText(n: {action: string, weight: number, reps: number, from:
   }
   if (ex.climbs && n.action === 'hold') return `${n.reps} reps a set next time${n.why === 'too-close' ? '. You got them, with less left than planned: get them with 2 to spare and it goes up' : n.why === 'unsure' ? ': one set never got its count' : ''}`;
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
-  if (n.action === 'hold') {
-    return `${n.back ? `Back to ${w(n.weight)} next time` : `Same weight next time (${w(n.weight)})`}, aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
-  }
+  if (n.action === 'hold') return holdText(n, w(n.weight));
   if (n.why === 'set') return 'Next time’s weight was set earlier today'; // begun in an earlier go (visits.ts)
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
 
 /** Next time in one line, when nothing gets heavier or lighter: a rep more only if that is what every lift done brings (summary.ts nextMark). */
-export const sameLine = (lifts = []) => `Same weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
+export const sameLine = (lifts = []) => `${lifts.some((l) => l.next?.why === 'light-day') ? 'Your usual' : 'Same'} weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
+
+/** A workout ended before its first working set: nothing is kept of it, so there is nothing to leave out either. */
+export const NOTHING_COUNTED = 'Nothing counted: no working sets.';
 
 /** The spoken wrap-up. */
 export function finishLine(sum) {
+  if (!sum.setsDone) return NOTHING_COUNTED;
   const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
   const down = sum.downCount ? `${n(sum.downCount, 'lift')} lighter` : '';
   const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : sameLine(sum.lifts);

@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { diagnostics, observeFetch, scrubPath } from '../src/diag.ts';
 import { findSecrets } from '../src/shape.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const KEY = '3f9a8b7c6d5e4f3a2b1c0d9e8';
-const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null) });
+const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem() {} });
 const storage = store({
   'ride-coach:coach': JSON.stringify({ mode: 'power', anchors: { power: 231, hr: 188, lthr: 168 }, anchorsAt: { power: 1 } }),
   'ride-coach:icu': JSON.stringify({ athlete: 'i987654', key: KEY }),
@@ -26,7 +27,7 @@ test('intervals.icu paths hide the athlete and the dates', () => {
 
 test('the call observer notes status and field shapes, never values, and returns the same answer', async () => {
   const log = [];
-  const w = { fetch: async () => new Response(JSON.stringify({ sportSettings: [{ ftp: 231, types: ['Ride'] }], name: 'Real Name', email: 'rider@example.com' }), { status: 200 }) };
+  const w = { fetch: (async () => new Response(JSON.stringify({ sportSettings: [{ ftp: 231, types: ['Ride'] }], name: 'Real Name', email: 'rider@example.com' }), { status: 200 })) as typeof fetch };
   observeFetch(w, log, () => 0);
   const res = await w.fetch('https://intervals.icu/api/v1/athlete/i987654', { headers: { Authorization: `Basic ${btoa(`API_KEY:${KEY}`)}` } });
   assert.equal((await res.json()).sportSettings[0].ftp, 231); // the app still gets its answer
@@ -43,7 +44,7 @@ test('the call observer notes status and field shapes, never values, and returns
 
 test('the blob holds what an agent needs and nothing secret', async () => {
   const log = [{ path: '/athlete/{id}', ms: 120, status: 200, ok: true, shape: ['sportSettings:array'] }];
-  const blob = diagnostics({ nav, win, storage, version: 'abc1234 2026-12-19T16:00Z', log, now: 600000 });
+  const blob = diagnostics(madeUp({ nav, win, storage, version: 'abc1234 2026-12-19T16:00Z', log, now: 600000 }));
   assert.equal(blob.build, 'abc1234 2026-12-19T16:00Z');
   assert.match(blob.browser.userAgent, /Android 14/);
   assert.deepEqual(blob.features, { bluetooth: true, speechOut: true, speechIn: true, wakeLock: true, vibrate: false, serviceWorker: true, installed: false });
@@ -58,7 +59,7 @@ test('the blob holds what an agent needs and nothing secret', async () => {
 
 test('a secret that slips into any string is redacted as a last guard', () => {
   const log = [{ path: `/athlete/{id}?k=${KEY}`, status: 500, error: 'mail rider@example.com' }];
-  const text = JSON.stringify(diagnostics({ nav: { userAgent: 'x' }, win: {}, storage: store({}), version: 'dev', log, now: 0 }));
+  const text = JSON.stringify(diagnostics({ nav: madeUp({ userAgent: 'x' }), win: {}, storage: store({}), version: 'dev', log, now: 0 }));
   assert.deepEqual(findSecrets(text), []);
   assert.match(text, /\[redacted\]/);
 });

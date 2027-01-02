@@ -23,7 +23,7 @@ export const BACK_WITHIN_MS = 15 * 60000;
  *   from: the version left; talk: what was said so far (talk-session.ts keep); practice: a practice ride whole ({ data, source, plan, played }), because its log is never stored
  * @returns false when it couldn't be kept, and then the page must stay
  */
-export function leave(session: Storage, { from, now, hushed, mic, talk = null, practice = null }: {from: string, now: number, hushed?: boolean, mic?: boolean, talk?: Loose|null, practice?: Loose|null}): boolean {
+export function leave(session: KeepsShelf, { from, now, hushed, mic, talk = null, practice = null }: {from: string, now: number, hushed?: boolean, mic?: boolean, talk?: Loose|null, practice?: Loose|null}): boolean {
   try {
     const note = JSON.stringify({ from, at: now, hushed, mic, talk, practice });
     session.setItem(SWAP_KEY, note);
@@ -34,13 +34,13 @@ export function leave(session: Storage, { from, now, hushed, mic, talk = null, p
 }
 
 /** He rode on while the new version was still loading: no page comes, and nothing waits for one. */
-export function stayHere(session: Storage, win: {stop: () => void}) {
+export function stayHere(session: Shelf, win: {stop: () => void}) {
   win.stop();
   session.removeItem(SWAP_KEY);
 }
 
 /** Read the note, once. */
-export function arrive(session: Storage, now: number): {from: string, at: number, hushed: boolean, mic: boolean, talk: Loose|null, practice: Loose|null}|null {
+export function arrive(session: Shelf, now: number): {from: string, at: number, hushed: boolean, mic: boolean, talk: Loose|null, practice: Loose|null}|null {
   try {
     const note = session.getItem(SWAP_KEY);
     session.removeItem(SWAP_KEY);
@@ -63,7 +63,7 @@ const NAMED = [/<(?:script|link)\b[^>]*?(?:src|href)="([^":]+\.(?:js|css)(?:\?[^
  *   address; settled: resolves once the phone holds these files (onPhone)
  * */
 export async function wholeVersion(sha: string, { fetchImpl, base, settled = async () => {} }: {fetchImpl: (url: string, o?: Loose) => Promise<Response>, base: string, settled?: (urls: string[]) => Promise<void>}): Promise<boolean> {
-  const seen = new Set();
+  const seen = new Set<string>();
   const get = async (url) => {
     if (seen.has(url)) return;
     seen.add(url);
@@ -102,7 +102,7 @@ export const wantsUpdate = (text: string) => UPDATE.test(strip(normal(text)));
 /** Said once a version, over the pause. What to say stands in the middle: the end of a line can come back through the microphone. */
 export const READY_SAID = 'A newer version is ready. Say update, or tap it, and you come back to this spot.';
 /** On the button. @param hears is the microphone on? */
-export const readyShown = (hears: boolean) => ['New version ready', `Tap${hears ? ' or say “update”' : ' to put it in'}. You come back here, still paused.`];
+export const readyShown = (hears: boolean): [string, string] => ['New version ready', `Tap${hears ? ' or say “update”' : ' to put it in'}. You come back here, still paused.`];
 /** The ride couldn't be written down, so the page stays as it is. */
 export const NO_ROOM = ['Can’t update during this ride', 'This phone has no room to keep it safe. Finish it first.'];
 /** Back on the new version, in the same place on the screen. */

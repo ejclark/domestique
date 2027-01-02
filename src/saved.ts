@@ -40,7 +40,7 @@ const KINDS = {
 };
 
 /** When a row last changed. A row from before `changed`, or discarded since by an older page, says so by its id or its discard. */
-export const changedAt = (row: {id: number, changed?: number, discarded?: number}) => Math.max(row.changed ?? (Number(row.id) || 0), row.discarded ?? 0);
+export const changedAt = (row: {id?: number|string, changed?: number, discarded?: number}) => Math.max(row.changed ?? (Number(row.id) || 0), row.discarded ?? 0);
 /** The time for a new change: now, but always after the last one, also when the phone's clock was set back. */
 export const changeTime = (was: number = 0, now: number = Date.now()) => Math.max(now, was + 1);
 
@@ -57,9 +57,9 @@ export function memoryRows() {
 }
 
 /** Rows in the phone's IndexedDB. */
-export function idbRows({ db: name, store, durability = 'default' }: {db: string, store: string; durability?: string }, idb: IDBFactory = globalThis.indexedDB) {
+export function idbRows({ db: name, store, durability = 'default' }: {db: string, store: string; durability?: IDBTransactionDurability }, idb: IDBFactory = globalThis.indexedDB) {
   const open = () =>
-    new Promise((ok, fail) => {
+    new Promise<IDBDatabase>((ok, fail) => {
       const req = idb.open(name, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(store, { keyPath: 'id' });
       req.onsuccess = () => ok(req.result);
@@ -95,6 +95,7 @@ export function saidRows() {
   try { return globalThis.indexedDB ? idbRows({ db: 'domestique-said', store: 'said', durability: 'strict' }) : null; } catch { return null; }
 }
 
+
 /**
  * The rows of one kind, or null where the browser keeps none (private browsing in some, storage blocked). `put` marks when.
  * @param o rows: memoryRows() in tests
@@ -110,7 +111,7 @@ export function records(kind: 'ride'|'lift', { rows, now = Date.now }: {rows?: L
   }
   if (!kept) return null;
   const up = (row) => bringUp(row, at.steps);
-  const get = async (id) => up(await kept.get(id));
+  const get = async (id: number) => up(await kept.get(id));
   const all = async () => (await kept.all()).map(up);
   return {
     remove: kept.remove,
@@ -121,7 +122,7 @@ export function records(kind: 'ride'|'lift', { rows, now = Date.now }: {rows?: L
     /** readable(), below. */
     readable: () => readable({ all, ids: kept.ids, get }),
     /** @param o changed: when it did, for a row that comes from elsewhere; came: it is the home's own copy, so it needn't go back @returns the row as kept */
-    async put(row: {id: number}, { changed, came = false }: {changed?: number, came?: boolean} = {}): Promise<Loose> {
+    async put(row: Loose, { changed, came = false }: {changed?: number, came?: boolean} = {}): Promise<Loose> {
       const marked = { ...row, form: Math.max(row.form ?? 1, formOf(at.steps)), changed: changed ?? changeTime(row.changed, now()) };
       await kept.put(marked);
       globalThis.dispatchEvent?.(new CustomEvent('domestique:kept', { detail: { came } })); // the home online copies it once nothing is under way (home/follow.ts)

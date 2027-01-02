@@ -39,7 +39,7 @@ test('the round is one whole rep and begins while he stands still at the far end
   assert.deepEqual(roundOf('row'), { sec: 4, from: 1.2 }); assert.deepEqual(roundOf('split-squat'), { sec: 4, from: 2.2 });
 });
 test('the light of the third round is the light of the fourth: the line has no seam either', () => {
-  for (const [ex, front] of [['row', false], ['split-squat', false], ['split-squat', true]]) {
+  for (const [ex, front] of [['row', false], ['split-squat', false], ['split-squat', true]] as const) {
     const hand = makeHand(ex, { at: (name, k) => [name === 'R.knee' ? 0.45 : 0.4 + k * 0.01, 0.2 + k * 0.4, name[0] === 'L' ? 0.1 : -0.1] }), seen = [];
     for (let i = 0; i < 4 * 240; i++) { const s = (i % 240) / 60, k = s < 1 ? s : s < 1.5 ? 1 : s < 3.5 ? 1 - (s - 1.5) / 2 : 0, d = hand.at({ k, back: s >= 1.25 && s < 3.75, by: 1000 / 60, always: true, front }); seen.push(JSON.stringify([d.strokes.map((x) => [x.pts, x.ink(0.3), x.ink(0.8), x.wide(0.5)]), d.say])); }
     for (let i = 480; i < 720; i++) assert.equal(seen[i], seen[i + 240], `${ex} ${front ? 'front' : 'side'}, picture ${i - 480}`);

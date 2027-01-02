@@ -6,6 +6,7 @@ import { peekAt, PEEK, PEEK_SEC } from '../../src/strength/peek.ts';
 import { wirePeek } from '../../src/strength/peek-ui.ts';
 import { canSay } from '../../src/strength/hands-free.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 test('it begins with the weights in his hands, not with picking them up, and is over by itself', () => {
   assert.deepEqual([peekAt(0).k, peekAt(PEEK.ready).k, peekAt(0).back], [0, 0, false]);
@@ -29,8 +30,8 @@ test('the words for it are heard, and the button says the same ones', () => {
 
 /** The page, as little of it as the small picture needs. */
 function page() {
-  const el = (tag) => { const on: Loose = {}; return { tag, on, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, getBoundingClientRect: () => ({ width: 200, height: 168 }) }; };
-  const was = globalThis.document; globalThis.document = { createElement: el };
+  const el = (tag) => { const on: Loose = {}; return { tag, on, dataset: {} as Record<string, string>, kids: [], append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, getBoundingClientRect: () => ({ width: 200, height: 168 }) }; };
+  const was = globalThis.document; globalThis.document = madeUp({ createElement: el });
   const live = el('section'), turned = []; let shown = null;
   const peek = wirePeek({ live, show: (o) => { shown = o; }, turn: (n) => { turned.push(n); return true; } }); globalThis.document = was;
   return { live, turned, peek, box: live.kids[0], shown: () => shown };

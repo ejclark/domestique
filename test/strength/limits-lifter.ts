@@ -20,7 +20,7 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const mine = { ...lifts, ...Object.fromEntries(Object.entries(day.lifts ?? {}).map(([ex, weight]) => [ex, { weight, guess: false }])), ...Object.fromEntries(Object.entries(day.guess ?? {}).map(([ex, weight]) => [ex, { weight, guess: true }])) };
   const s = { days: 4, kit, lifts: mine, sessions, startAt: MON - 21 * 86400000, now, ease: day.full ? false : null, usual: day.said ? { at: now, weights: day.said } : null }; // said: what they usually lift, asked before a first workout
   const history = historyOf(sessions, now);
-  const typed = Object.entries(day.edit ?? {}).map(([ex, lb]) => {
+  const typed = Object.entries<number>(day.edit ?? {}).map(([ex, lb]) => {
     const was = dayPlan(day.day, s).items.find((it) => it.ex === ex);
     const over = typedLimit(ex, lb, { was, history, kit });
     if (!over) mine[ex] = { ...mine[ex], weight: lb, guess: false };
@@ -60,7 +60,7 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
         if (did.ask?.fix) session.adjust({ weight: did.ask.fix });
         g.left(did.left ?? 3);
         await settle();
-        if (did.ask && !did.ask.fix && session.phase === 'rest') await ask(did.ask, row);
+        if (did.ask && !did.ask.fix && (session.phase as string) === 'rest') await ask(did.ask, row);
       }
       await before(session.next);
     }

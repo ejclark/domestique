@@ -33,7 +33,7 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mts)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mts)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mts)
- *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
+ *   the phone test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
  *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mts, ADR 0140)
  *   how you say it, from talk to marks   a trial page: a made-up talk, its words plain and marked (tools/hear/how-said.mts, ADR 0144)
  *   think out loud, to the one question   a trial page: he talks, a made-up Claude answers, he cuts in, and says whether it got him (tools/hear/talk.mts, ADR 0151)
@@ -44,6 +44,7 @@
  *   the mic, behind   a slow connection: every lifting screen on a laptop and a TV says it is catching up, and nothing moves for it (lift-behind.mts)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mts)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mts)
+ *   changes their gear   a piece out for today and for good, a new pair in their own words, what it does to the lifts, and the way back (lift-gear.mts)
  *   by key        every button of seven screens, in two walks, pressed by key: the place stays on it; Tab goes round a stopped workout; a box over the page takes it, holds it and gives it back (by-keys.mts)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mts)
  *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mts)
@@ -64,6 +65,7 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
@@ -98,9 +100,11 @@ import { liftsAcrossScenario } from './lifts-across.mts';
 import { returnScenario } from './return.mts';
 import { bigScreenScenario } from './big-screen.mts';
 import { liftFrameScenario } from './lift-frame.mts';
-import { liftMicScenarios, liftStopScenario } from './lift-mic.mts';
+import { liftMicScenarios, liftNothingScenario, liftStopScenario } from './lift-mic.mts';
 import { liftBehindScenario } from './lift-behind.mts';
 import { liftEndScenario } from './lift-end.mts';
+import { liftFixCountScenario } from './lift-fix-count.mts';
+import { liftEndsScenario } from './lift-ends.mts';
 import { liftMotionScenario } from './lift-motion.mts';
 import { oneSkinScenarios } from './one-skin.mts';
 import { liftPlacesScenario } from './lift-places.mts';
@@ -109,6 +113,7 @@ import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './
 import { liftTopScenario } from './lift-top.mts';
 import { liftFrontScenario } from './lift-front.mts';
 import { liftBackScenario } from './lift-back.mts';
+import { liftGearScenario } from './lift-gear.mts';
 import { byKeysLiftScenario, byKeysScenario } from './by-keys.mts';
 import { liftWideScenario } from './lift-wide.mts';
 import { liftDayScenario } from './lift-day.mts';
@@ -161,7 +166,7 @@ export function findChrome(env: NodeJS.ProcessEnv = process.env): string|null {
  * page runs from source; version.json, which the build writes, is made up
  * from the checkout's commit). Refuses paths outside the root.
  * */
-export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url: string, close: () => void}> {
+export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url: string, close: () => void, down: (on: boolean) => void, slow: (ms: number) => void}> {
   let down = false; // no signal, for a test that wants none
   let slow = 0; // ms before each answer
   const server = createServer((req, res) => (down ? req.socket.destroy() : slow ? setTimeout(answer, slow, req, res) : answer(req, res)));
@@ -176,7 +181,7 @@ export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url
     res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(served(disk));
   };
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
+  return new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
 }
 
 /** The checkout's short commit, for the local build stamp. */
@@ -193,10 +198,12 @@ function localSha(root) {
  * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
  */
 /** solid: with 3D, drawn by the processor. */
-export const launch = (chrome, o?) => start(chrome, o).catch(() => start(chrome, o));
+/** A browser that runs: where it listens, and two ways to end it. */
+export type Browser = { ws: string, stop: () => Promise<void>, kill: () => Promise<unknown> };
+export const launch = (chrome: string, o?: Parameters<typeof start>[1]): Promise<Browser> => start(chrome, o).catch(() => start(chrome, o));
 
 /** profile: a folder of the caller's own, used again after the browser was killed and theirs to delete. */
-function start(chrome, { profile: own, solid = false }: { profile?: any; solid?: boolean } = {}) {
+function start(chrome: string, { profile: own, solid = false }: { profile?: any; solid?: boolean } = {}) {
   const profile = own ?? mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', ...(solid ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -210,7 +217,7 @@ function start(chrome, { profile: own, solid = false }: { profile?: any; solid?:
       /* a temp folder left behind is harmless */
     }
   };
-  return new Promise((resolve, reject) => {
+  return new Promise<Browser>((resolve, reject) => {
     let err = '';
     const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
@@ -239,8 +246,11 @@ const ALL_LETTERS = `(async () => {
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
 /** The lifting page as a check opens it begins a workout without the two minutes before it, as somebody who switched them off has it: what it checks comes after them. `page(device, { warmUp: true })` has them. After any seed that clears the storage, before the page's own scripts. */
 export const NO_WARM_UP = `document.addEventListener('readystatechange', () => { try { if (document.readyState === 'interactive' && /\\/strength/.test(location.pathname) && !localStorage.getItem('domestique:strength:warm-up')) localStorage.setItem('domestique:strength:warm-up', 'off'); } catch { /* a page with no storage */ } });`;
+/** What the browser says on the line, answers and events alike. */
+type Said = { id?: number, method?: string, params?: Loose, result?: Loose, error?: { message: string }, sessionId?: string };
 export class Cdp {
-  static open(url) {
+  declare ws: WebSocket; declare next: number; declare longest: Map<string, { ms: number, asked: string }>; declare pending: Map<number, { resolve: (r: Loose) => void, reject: (e: Error) => void, sessionId?: string, asked: string }>; declare listeners: ((m: Said) => void)[];
+  static open(url: string): Promise<Cdp> {
     const c = new Cdp();
     c.ws = new WebSocket(url);
     c.next = 1;
@@ -261,11 +271,11 @@ export class Cdp {
     });
   }
 
-  send(method, params = {}, sessionId?) {
+  send(method: string, params: Loose = {}, sessionId?: string): Promise<Loose> {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
     const asked = `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}`, at = Date.now();
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
+    return new Promise<Loose>((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
       const ms = Date.now() - at;
       if (ms > (this.longest.get(sessionId)?.ms ?? 0)) this.longest.set(sessionId, { ms, asked });
     });
@@ -316,7 +326,7 @@ export class Cdp {
         await new Promise((r) => setTimeout(r, 200));
       }
     };
-    return {
+    const made = {
       context: browserContextId,
       errors,
       requests,
@@ -358,9 +368,10 @@ export class Cdp {
         return went ? undefined : this.send('Page.navigate', { url }, sessionId); // the very address it is on is no way anywhere by a link
       },
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
-      send: (method, params) => this.send(method, params, sessionId),
+      send: (method: string, params: Loose = {}) => this.send(method, params, sessionId),
       close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
     };
+    return made as typeof made & { doing?: string, meet?: Loose }; // what a walk is at, and whom it meets: the walk says it on the page itself
   }
 }
 
@@ -537,8 +548,10 @@ const stripScenario = (plan, group) => ({
   },
 });
 
+/** One walk. long: its seconds stand in times.json; alone: nothing beside it; apart: never on one machine with another that says the same (parts.mts). */
+type Scenario = { name: string, run(p: Awaited<ReturnType<Cdp['page']>>, base: string, device?: (typeof import('./devices.mts').DEVICES)[number]): Promise<unknown>, long?: boolean, alone?: boolean, apart?: string };
 /** The scenarios: name and steps, given a page and the site's base URL. */
-export const SCENARIOS = [
+export const SCENARIOS: Scenario[] = [
   {
     name: 'first run',
     async run(p, base, device) {
@@ -1027,7 +1040,10 @@ export const SCENARIOS = [
   ...liftMicScenarios,
   liftBehindScenario,
   liftStopScenario,
+  liftNothingScenario,
   liftEndScenario,
+  liftFixCountScenario,
+  liftEndsScenario,
   liftMotionScenario,
   ...oneSkinScenarios,
   lifterPhoneScenario,
@@ -1042,6 +1058,7 @@ export const SCENARIOS = [
   liftPhoneRestScenario,
   liftFrontScenario,
   liftBackScenario,
+  liftGearScenario,
   byKeysLiftScenario,
   byKeysScenario,
   liftWideScenario,

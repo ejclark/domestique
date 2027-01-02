@@ -31,7 +31,7 @@ const DAY = 86400000;
 /** The app's curve lengths (summary.ts BEST_WINDOWS), kept here to avoid an import cycle. */
 const LENGTHS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
 
-export function loadIcu(storage: Storage): {athlete: string, key: string}|null {
+export function loadIcu(storage: KeepsShelf): {athlete: string, key: string}|null {
   try {
     const v = JSON.parse(storage.getItem(ICU_KEY));
     return v?.key ? { athlete: v.athlete || '0', key: v.key } : null;
@@ -47,7 +47,7 @@ export function saveIcu(storage, { athlete, key }) {
   storage.setItem(ICU_KEY, JSON.stringify({ athlete: String(athlete ?? '').trim() || '0', key: k }));
 }
 
-export function forgetIcu(storage: Storage) {
+export function forgetIcu(storage: Shelf) {
   storage.removeItem(ICU_KEY);
 }
 
@@ -105,7 +105,7 @@ const hasPower = (a) => [a?.icu_average_watts, a?.average_watts, a?.icu_weighted
  * Why a power curve might be empty: the rides intervals.icu shared for the
  * last `days`, how many came through Strava, and how many carry power.
  * */
-export function rideCounts(acts, now, days = 42): {recent: number, strava: number, power: number} {
+export function rideCounts(acts, now, days = 42): {recent: number, strava: number, power: number, dupes: number} {
   const from = greenwichDay(now - days * DAY);
   const all = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
   const readable = all.filter((a) => !viaStrava(a));
@@ -141,7 +141,7 @@ export function rideSpans(acts, now): [number, number][]|null {
 /**
  * Read FTP, threshold heart rate, when FTP took effect, and the 6-week power curve.
  */
-export async function readIcu({ athlete, key }: {athlete: string, key: string}, { fetchFn = globalThis.fetch, now = Date.now() }: {fetchFn?: typeof fetch, now?: number} = {}) {
+export async function readIcu({ athlete, key }: {athlete: string, key: string}, { fetchFn = globalThis.fetch, now = Date.now() }: {fetchFn?: Asks, now?: number} = {}) {
   const get = async (path) => {
     const res = await fetchFn(`${BASE}${encodeURIComponent(athlete || '0')}${path}`, { headers: { Authorization: authHeader(key), Accept: 'application/json' } });
     if (!res.ok) throw Object.assign(new Error('http'), { status: res.status });

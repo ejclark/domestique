@@ -28,10 +28,10 @@ test('no piece of code runs twice on a page: two copies would each keep a state 
   for (const p of readdirSync(site).filter((f) => f.endsWith('.html') && text(f).includes('src="b/'))) assert.equal(new Set(text(p).match(/b\/run-[0-9a-f]+\.[jt]s/g)).size, 1, `${p}: one runtime, which starts each piece once`);
 });
 test('what is found at run time is still found: scripts by name, the worker, and every picture, film and shape beside a script', () => {
-  const src = readdirSync(join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.ts') && !f.includes('vendor')), all = src.map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
+  const src = (readdirSync(join(root, 'src'), { recursive: true }) as string[]).filter((f) => f.endsWith('.ts') && !f.includes('vendor')), all = src.map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   for (const m of all.matchAll(/\bimport\(`([^`]*)`\)/g)) assert.match(m[1], /^(\.\/|\$\{at\})/, `the bundler can't see what ${m[1]} is`);
   assert.deepEqual([...code.matchAll(/\bimport\((?!"\.\/[\w-]+\.[jt]s"\))[^)]{0,40}/g)].map((m) => m[0]).filter((x) => !/ort\.wasm|import\(\w+\("ort|^import\(`\.\/`\+\w+\.u\(\w+$/.test(x)), [], 'asked for by a name that nobody rewrote');
-  assert.match(code, /await import\(\w+\("ort\.wasm\.min\.m[jt]s"\)\)/, 'the hearing test asks the browser itself for its reader: it is made on the page'); // Dec 31: the bundler had put a "Cannot find module" there
+  const ear = readFileSync(join(site, 'hear-worker.js'), 'utf8'); assert.match(ear, /from ["']\.\/hear-parts\.js["']/, 'the phone test’s worker stands outside the bundle, and what it needs stands beside it'); assert.ok(existsSync(join(site, 'hear-parts.js'))); assert.match(ear, /await import\(url\(["']ort\.wasm\.min\.mjs["']\)\)/);
   for (const f of ['goblet-squat', 'index', 'family-presses', 'ask/rfe-1half']) assert.ok(code.includes(`"./${f}.js":[`), f);
   const paint = stats.chunks.filter((c) => c.modules.some((m) => m.nameForCondition?.endsWith('/lifter3d/painter.js'))); assert.equal(paint.length, 1); assert.ok(scripts.includes(paint[0].files[0]));
   assert.match(code, /new Worker\(new URL\((\w+)\.p\+\1\.u\(\d+\),\1\.b\)/); assert.ok(code.includes(`${paint[0].files[0].slice(2, 12)}`), 'and the page knows its name');
@@ -59,7 +59,7 @@ test('every picture a style names is still there: the small marks drawn in the s
 });
 test('what no page reaches stays home', () => { assert.equal(readdirSync(join(site, 'src'), { recursive: true }).some((f) => f.endsWith('.js')), false); });
 
-const ours = readdirSync(join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.ts') && !f.includes('vendor')).map((f) => `src/${f.replace(/ts$/, 'js')}`), read = (f) => `${served(onDisk(join(root, f)))}`;
+const ours = (readdirSync(join(root, 'src'), { recursive: true }) as string[]).filter((f) => f.endsWith('.ts') && !f.includes('vendor')).map((f) => `src/${f.replace(/ts$/, 'js')}`), read = (f) => `${served(onDisk(join(root, f)))}`;
 test('nothing new that nobody uses: no script that no page reaches, no export for nobody, no barrel, no list that keeps everything', () => { // docs/adr/0142
   const was = old(), fresh = dead({ unused, spare }, read, ours).filter((x) => !was.includes(x));
   assert.deepEqual(fresh, [], 'take it out, or put it in with the screen that uses it. For a test or a tool alone? Then it lives there. A barrel: import from the file that has it. A list whose every entry the app can ask for says so (tools/bundle/dead.mjs)');

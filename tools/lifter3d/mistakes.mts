@@ -6,7 +6,7 @@
  */
 import { LIFTS, loadLifts, FILES } from '../../src/lifter3d/lifts/index.ts';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.ts';
-import { SHEETS } from '../strength/sheets.ts';
+import { SHEETS, type Check, type Sheet } from '../strength/sheets.ts';
 import { perform } from '../../src/lifter3d/lifts/move.ts';
 import { smooth } from '../../src/lifter3d/maths.ts';
 import { FOLDS, PAIRS } from './how/pair.ts';
@@ -16,16 +16,17 @@ import { MEASURES, body, report, solid } from './lifts/measure.mts';
 const two = (v) => Math.round(v * 100) / 100;
 /** How far into it he is at k of the way, as the film has it (how/pair.ts foldAt): he starts right. */
 export const folded = (k) => smooth(...FOLDS, k);
+type Mistake = { id: string, mistake: string|null, sheet: boolean, dont: Sheet['dont'] | null, its: Partial<Check>[], views: Sheet['views'] | null, now?: { right: number[], wrong: number[] }, besides?: string[], changes?: string[] };
 /** One lift's mistake beside its good rep. */
 export function mistakeOf(id: string) {
-  const lift = onLegPiece(LIFTS[id]), sheet = SHEETS[id] ?? (CHECKS[id] && { checks: [CHECKS[id]] }), dont = sheet?.dont ?? null, measure = PAIRS[id]?.measure ?? dont?.measure ?? null, checks = (sheet?.checks ?? []).filter((c) => c.measure === measure && typeof c.at !== 'string');
-  const out = { id, mistake: lift.wrong ?? null, sheet: Boolean(sheet), dont, its: checks.map(({ at, min, max, aim, side, backing, src, fault }) => ({ at, min, max, aim, side, backing, src, fault })), views: sheet?.views ?? null };
+  const lift = onLegPiece(LIFTS[id]), sheet: Sheet = SHEETS[id] ?? (CHECKS[id] && { checks: [CHECKS[id]] }), dont = sheet?.dont ?? null, measure = PAIRS[id]?.measure ?? dont?.measure ?? null, checks = (sheet?.checks ?? []).filter((c) => c.measure === measure && typeof c.at !== 'string');
+  const out: Mistake = { id, mistake: lift.wrong ?? null, sheet: Boolean(sheet), dont, its: checks.map(({ at, min, max, aim, side, backing, src, fault }) => ({ at, min, max, aim, side, backing, src, fault })), views: sheet?.views ?? null };
   if (!lift.wrong) return out;
   const off = { ...lift, pose: (k, o) => lift.pose(k, { ...o, wrong: folded(k) }) }, name = (m) => m.check, was = new Map([lift, off].map((l) => { const r = report(l); return [l, [...r.sheet, ...r.body]]; })), had = new Set(was.get(lift).map(name));
-  const show = perform(lift, body), S = (k, w) => solid(show.by(k, 0, 1, null, 0, w), lift), read = (n, w) => ['near', 'far'].map((d) => two(MEASURES[n](S(1, w), d, S(0, 0), lift, 1)));
+  const show = perform(lift, body), stood = new Map<string, ReturnType<typeof solid>>(), S = (k, w) => { const at = `${k} ${w}`; if (!stood.has(at)) stood.set(at, solid(show.by(k, 0, 1, null, 0, w), lift)); return stood.get(at); }, read = (n, w) => ['near', 'far'].map((d) => two(MEASURES[n](S(1, w), d, S(0, 0), lift, 1)));
   if (measure && MEASURES[measure]) out.now = { right: read(measure, 0), wrong: read(measure, 1) };
   out.besides = was.get(off).filter((m) => !had.has(name(m))).map((m) => `${m.check}: ${m.reads}, wants ${m.wants}`);
-  out.changes = Object.keys(MEASURES).map((n) => [n, read(n, 0), read(n, 1)]).filter(([, a, b]) => a.some((v, i) => Math.abs(v - b[i]) > (Math.abs(v) + Math.abs(b[i]) > 3 ? 3 : 0.1))).map(([n, a, b]) => `${n} ${a.join('/')} > ${b.join('/')}`);
+  out.changes = Object.keys(MEASURES).map((n) => [n, read(n, 0), read(n, 1)] as const).filter(([, a, b]) => a.some((v, i) => Math.abs(v - b[i]) > (Math.abs(v) + Math.abs(b[i]) > 3 ? 3 : 0.1))).map(([n, a, b]) => `${n} ${a.join('/')} > ${b.join('/')}`);
   return out;
 }
 

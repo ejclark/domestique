@@ -31,7 +31,7 @@ function moved(a0, b0, at = '') {
   if (!a0 || !b0 || typeof a0 !== 'object' || typeof b0 !== 'object') return [`${at}: ${JSON.stringify(a0)?.slice(0, 160)} -> ${JSON.stringify(b0)?.slice(0, 160)}`];
   return [...new Set([...Object.keys(a0), ...Object.keys(b0)])].flatMap((k) => moved(a0[k], b0[k], `${at}.${k}`));
 }
-const parsed = (local) => Object.fromEntries(Object.entries(local).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } }));
+const parsed = (local: Record<string, string>) => Object.fromEntries(Object.entries(local).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } }));
 
 const site = await serve(a.includes('--root') ? resolve(opt('--root')) : undefined), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), all: Loose = {};
 const base = opt('--url', site.url), t0 = Date.now();

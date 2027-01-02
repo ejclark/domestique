@@ -70,7 +70,7 @@ test('for the end of a workout: each lift with a last time, its best set first',
 
 test('its words: one short dry line', () => {
   const each = { load: 'each' };
-  assert.deepEqual([[{ by: 'reps', more: 1 }, each], [{ by: 'reps', more: 12 }, each], [{ by: 'weight', more: 5 }, each], [{ by: 'weight', more: 2.5 }, each], [{ by: 'weight', more: 1 }, { load: 'band' }]].map((a) => beatLine(...a)),
+  assert.deepEqual(([[{ by: 'reps', more: 1 }, each], [{ by: 'reps', more: 12 }, each], [{ by: 'weight', more: 5 }, each], [{ by: 'weight', more: 2.5 }, each], [{ by: 'weight', more: 1 }, { load: 'band' }]] as Parameters<typeof beatLine>[]).map((a) => beatLine(...a)),
     ['One more than last time.', '12 more than last time.', 'Five pounds up on last time.', '2.5 pounds up on last time.', 'A heavier band than last time.']);
   assert.equal(countLine({ reps: 11, rir: null, next: null, beat: 'One more than last time.' }), 'One more than last time.');
   assert.match(restLine({ sec: 90, next: { ex: 'db-bench', load: 'each', weight: 20, reps: 10 }, kit: {}, move: false, gate: false, changed: false, beat: 'One more than last time.' }), /^One more than last time\.$/);

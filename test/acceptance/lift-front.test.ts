@@ -10,14 +10,16 @@ import { LOW, repBox } from '../../src/strength/rep-box.ts';
 import { HOW } from '../../src/lifter3d/how/index.ts';
 import { benchShort, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.ts';
 import { bigName } from '../../src/strength/start-week.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 // the front finds its tiles by class; the stand-in page learns that here
 const has = (e, sel) => (sel.startsWith('.') ? String(e.className ?? '').split(' ').includes(sel.slice(1)) : e.tagName === sel.toUpperCase());
-El.prototype.querySelectorAll = function find(sel) { const [last, ...up] = sel.split(' > ').reverse(); return this.all().filter((e) => e !== this && has(e, last) && (!up.length || this.all().some((q) => has(q, up[0]) && q.children.includes(e)))); };
-El.prototype.querySelector = function first(sel) { return this.querySelectorAll(sel)[0] ?? null; };
+type Seen = El & { querySelectorAll(sel: string): Seen[]; querySelector(sel: string): Seen | null };
+(El.prototype as Seen).querySelectorAll = function find(sel) { const [last, ...up] = sel.split(' > ').reverse(); return this.all().filter((e) => e !== this && has(e, last) && (!up.length || this.all().some((q) => has(q, up[0]) && q.children.includes(e)))); };
+(El.prototype as Seen).querySelector = function first(sel) { return this.querySelectorAll(sel)[0] ?? null; };
 Object.assign(El.prototype, { remove() { for (const e of byId.plan.all()) if (e.children.includes(this)) e.children = e.children.filter((c) => c !== this); }, removeAttribute(k) { delete this.attrs[k]; }, replaceWith(n) { for (const e of byId.plan.all()) e.children = e.children.map((c) => (c === this ? n : c)); } });
 let held = true; const turns = []; // a phone held upright, or on its side
-globalThis.matchMedia = (q) => ({ get matches() { return held && /portrait/.test(q); }, addEventListener: (_, f) => { if (/portrait/.test(q)) turns.push(f); } });
+globalThis.matchMedia = (q) => madeUp(({ get matches() { return held && /portrait/.test(q); }, addEventListener: (_, f) => { if (/portrait/.test(q)) turns.push(f); } }));
 const turn = (up) => { held = up; for (const f of turns) f(); };
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-29T09:14:00') });
 storage.set(KEY, JSON.stringify({ days: 4, was: 3, planAt: Date.parse('2026-12-29T00:00:00'), startAt: Date.parse('2026-12-01T00:00:00'), sessions: [{ dayId: 'f3a', name: 'Day A', at: Date.parse('2026-12-27T09:00:00'), setsDone: 18, setsPlanned: 20, minutes: 40 }] }));
@@ -61,7 +63,7 @@ test('Q: "Which lift is this, and how often?" The large one has its name on top 
 
 test('Q: "I tapped a second lift while the first was still growing: did something break?" No, the first move is cut short and that is all', async () => {
   const short = () => Promise.reject(new DOMException('Transition was skipped', 'AbortError')); // as Chrome does it; one nobody catches fails this test
-  document.startViewTransition = (move) => { move(); return { ready: short(), finished: Promise.resolve() }; };
+  document.startViewTransition = madeUp((move: () => void) => { move(); return { ready: short(), finished: Promise.resolve() }; });
   try { tile('hammer-curl').click(); row()[0].click(); await new Promise((ok) => setImmediate(ok)); assert.equal($('pick').dataset.one, 'db-bench'); } finally { delete document.startViewTransition; leave(); }
 });
 
@@ -74,7 +76,7 @@ test('Q: "Does + open the picture?" No: the weight changes, and the page stays a
 test('a lift that is not one of today\'s, in a link: the first screen, no empty large one', () => { go('#lift-goblet-squat'); assert.deepEqual([here(), $('pick').dataset.one], ['', '']); });
 
 test('Q: "What is that line on top?" One thing at a time, the most pressing first, and nothing on an ordinary day', () => {
-  const vm = (o = {}) => ({ days: 4, note: null, easy: { offer: false, title: 'Back after a break? Start easy' }, ...o, today: { id: 'u4a', rest: null, part: '', ...o.today } });
+  const vm = (o: { note?: object; easy?: object; today?: object } = {}) => ({ days: 4, note: null, easy: { offer: false, title: 'Back after a break? Start easy' }, ...o, today: { id: 'u4a', rest: null, part: '', ...o.today } });
   const say = (v, o?) => frontLine(v, o)?.say ?? null, plan = { kind: 'plan' };
   assert.equal(say(vm()), null);
   assert.equal(say(vm({ note: plan })), 'Your week is now 4 days');

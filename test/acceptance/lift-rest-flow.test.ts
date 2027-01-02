@@ -12,10 +12,11 @@ import { micLook } from '../../src/strength/mic-look.ts';
 import { waitsFor } from '../../src/strength/due-word.ts';
 import { reportText } from '../../src/strength/buddy-log.ts';
 import { many } from '../../tools/rest/run.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const PRESS = { ex: 'db-bench', sets: 4, low: 8, high: 12, reps: 10, weight: 40 }, ROW = { ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 35 };
 /** In the rest after set n (from 1), with what the coach asks answered. */
-async function rest(n, o = {}) {
+async function rest(n, o: Record<string, string|boolean> = {}) {
   const g = countedGym({ workout: { name: 'P', items: [PRESS, ...(o.pair ? [ROW] : [])] }, superset: Boolean(o.pair), key: null, ...o });
   await g.wait(12); await g.say('ready');
   for (let k = 0; k < 2400 && !(g.session.phase === 'rest' && g.session.log.length === n); k += 1) {
@@ -58,7 +59,7 @@ test('Q: I only want a little more. What do I say, and how much is it?', async (
   const left = () => g.session.toGo(g.now()), was = left();
   await g.say('more time'); await g.wait(1); assert.ok(left() > was + MORE_SEC - 5 && left() < was + MORE_SEC, `${was} to ${left()}`); assert.equal(g.last(), '15 more seconds.');
   assert.equal(g.b.view().waiting, false, 'an amount never stops the clock');
-  for (const [text, sec] of [['more time', 15], ['thirty more seconds', 30], ['another minute', 60], ['add 30', 30]]) assert.equal(moreSec(text), sec, text);
+  for (const [text, sec] of [['more time', 15], ['thirty more seconds', 30], ['another minute', 60], ['add 30', 30]] as const) assert.equal(moreSec(text), sec, text);
   for (const text of ['wait', 'hold on', 'hang on', 'not ready', 'not yet', 'one second', 'wait up']) assert.equal(waitsFor(text), true, text);
   for (const text of ['wait 30 seconds', 'more time', 'more rest', 'another minute']) assert.equal(waitsFor(text), false, text);
 });
@@ -90,7 +91,7 @@ test('Q: I’m talking as it runs out. Do the beeps come over me?', async () => 
 
 test('Q: After new weights, does it stand until I’m set? And could that be the other way round tomorrow?', async () => {
   assert.equal(AFTER_GEAR, 'hold', 'the one value (rest-flow.js)');
-  for (const [afterGear, gate] of [['hold', true], ['count', false]]) {
+  for (const [afterGear, gate] of [['hold', true], ['count', false]] as const) {
     const g = await rest(1, { pair: true, afterGear }); // the row for the first time
     assert.equal(Boolean(g.b.rest.gate), gate, afterGear); await g.wait(120);
     assert.equal(g.session.phase, gate ? 'rest' : 'set', afterGear);
@@ -106,7 +107,7 @@ test('Q: How long did each way keep me? Can the report say?', async () => {
 
 test('Q: Over whole workouts, how much of my time goes by with me ready and nothing happening?', async () => {
   const usual = await many(8), slow = await many(6, { slow: 1.5 }), deaf = await many(6, { deaf: 0.3 }), talker = await many(6, { talks: 0.8 });
-  for (const [who, m, most] of [['usual', usual, 2.5], ['slow hands', slow, 3.8], ['deaf', deaf, 3.4], ['talker', talker, 2.8]]) {
+  for (const [who, m, most] of [['usual', usual, 2.5], ['slow hands', slow, 3.8], ['deaf', deaf, 3.4], ['talker', talker, 2.8]] as const) {
     assert.ok(m.wasted <= most, `${who}: ${m.wasted} s a rest (6.2 before)`); assert.ok(m.early <= 2, `${who}: ${m.early}% of first reps came too soon`); assert.equal(m.stuck, 0, who);
   }
   assert.ok(usual.countedIn < 1, `${usual.countedIn} s where nothing changed`); assert.ok(usual.words < 2.8);
@@ -114,12 +115,12 @@ test('Q: Over whole workouts, how much of my time goes by with me ready and noth
 
 test('Q: I was looking away. Can I read what it heard me say, all of it, and only while I rest?', () => {
   const said = 'my left shoulder clicked a little on the last two but it does not hurt', v = { rest: 1000, heard: said, heardAt: 5000, took: true };
-  assert.deepEqual(micLook({ rest: 1000, coming: 'my left shoulder clicked' }, 4000), { sign: 'you', title: '“my left shoulder clicked”', moving: true, whole: true }, 'as it comes in');
-  assert.equal(micLook(v, 6000).title, `“${said}”`); assert.equal(micLook(v, 60000).title, `“${said}”`, 'and it stays'); assert.equal(micLook(v, 60000).sign, '');
-  assert.equal(micLook({ ...v, rest: 8000 }, 8500).title, 'Got that', 'the last rest\'s words are not this one\'s');
-  assert.equal(micLook({ ...v, rest: null }, 6000).title, 'Got that', 'in a set there is no time to read');
-  assert.equal(micLook({ ...v, secret: true }, 6000).title, 'Got that', 'a number or a code in it is not put on a television');
-  const long = micLook({ rest: 0, coming: `${said} and ${said} and ${said}` }, 1).title; assert.ok(long.length < 120 && long.startsWith('“… ') && long.endsWith('hurt”'), long);
+  assert.deepEqual(micLook(madeUp({ rest: 1000, coming: 'my left shoulder clicked' }), 4000), { sign: 'you', title: '“my left shoulder clicked”', moving: true, whole: true }, 'as it comes in');
+  assert.equal(micLook(madeUp(v), 6000).title, `“${said}”`); assert.equal(micLook(madeUp(v), 60000).title, `“${said}”`, 'and it stays'); assert.equal(micLook(madeUp(v), 60000).sign, '');
+  assert.equal(micLook(madeUp({ ...v, rest: 8000 }), 8500).title, 'Got that', 'the last rest\'s words are not this one\'s');
+  assert.equal(micLook(madeUp({ ...v, rest: null }), 6000).title, 'Got that', 'in a set there is no time to read');
+  assert.equal(micLook(madeUp({ ...v, secret: true }), 6000).title, 'Got that', 'a number or a code in it is not put on a television');
+  const long = micLook(madeUp({ rest: 0, coming: `${said} and ${said} and ${said}` }), 1).title; assert.ok(long.length < 120 && long.startsWith('“… ') && long.endsWith('hurt”'), long);
 });
 
 test('Q: The app updates itself while it waits for me. Does it still wait, with the same time left?', async () => {

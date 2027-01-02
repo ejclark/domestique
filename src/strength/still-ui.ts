@@ -22,8 +22,13 @@ const sets = (n) => `${n} set${n === 1 ? '' : 's'}`;
 /** What ending does with the sets so far, on the button that does it. */
 export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets are`} kept` : 'No sets to keep yet');
 
+/** What stands on a button: what it does, and the small line under it. */
+type Words = [string, string];
+/** What a question before something for good says: out is there where they may also step out. */
+export type Asked = {title: string, sub: string, go: Words, stay: Words, out?: Words};
+
 /** What stands on Paused. @param v session.view() @param say what the microphone waits for, when it hears */
-export function stillWords(v: {setsDone: number, setsTotal: number, phase: string, step: Loose, next: Loose|null}, say: string = '') {
+export function stillWords(v: {setsDone?: number, phase?: string, step?: Loose, asked?: boolean}, say: string = ''): {title: string, sub: string, go: Words, done: Words|null, end: Words} {
   const set = v.phase === 'set';
   return {
     title: 'Paused',
@@ -35,7 +40,7 @@ export function stillWords(v: {setsDone: number, setsTotal: number, phase: strin
 }
 
 /** What ending does with the sets not done: skipped, unless too few were done for the plan to call the day done (program.ts didDay). @param day the plan's workout, '' when it is none */
-function restWord({ setsDone, setsTotal }: string, day: string, keeps) {
+function restWord({ setsDone, setsTotal }: {setsDone: number, setsTotal: number}, day: string, keeps) {
   const rest = setsTotal - setsDone;
   if (!rest) return '';
   if (keeps && setsDone) return ` The rest stays open ${keeps}.`;
@@ -44,7 +49,7 @@ function restWord({ setsDone, setsTotal }: string, day: string, keeps) {
 }
 
 /** Before it ends for good. @param say how to answer out loud @param keeps how long what is left stays open (visits.ts) */
-export const endWords = (v: {setsDone: number, setsTotal: number}, day: string = '', say: string = '', keeps: string = '') => ({
+export const endWords = (v: {setsDone: number, setsTotal: number}, day: string = '', say: string = '', keeps: string = ''): Asked => ({
   title: 'End here?',
   sub: `${v.setsDone} of ${sets(v.setsTotal)} done.${restWord(v, day, keeps)}${say ? ` ${say}` : ''}`,
   go: ['End workout', keptWord(v.setsDone)],
@@ -53,7 +58,7 @@ export const endWords = (v: {setsDone: number, setsTotal: number}, day: string =
 });
 
 /** Before the sets of an open workout are thrown away. */
-export const dropWords = (n: number) => ({
+export const dropWords = (n: number): Asked => ({
   title: n ? `Delete ${sets(n)}?` : 'Delete it?',
   sub: n ? 'You can\u2019t get them back. Next time\u2019s weights stay as they are.' : 'Nothing was lifted in it yet.',
   go: ['Delete', ''],
@@ -67,7 +72,7 @@ export function way(b: HTMLElement, words: [string, string]|null) {
 }
 
 /** The sets as marks, those done filled in. The same marks as over the lift. */
-export function drawMarks(host, { steps, i, phase }) {
+export function drawMarks(host: HTMLElement, { steps, i, phase }: {steps?: Loose[], i?: number, phase?: string}) {
   host.replaceChildren(...markRows(setMarks(steps, i, phase)));
 }
 
@@ -99,7 +104,7 @@ function holds(e: KeyboardEvent) {
   if (e.key !== 'Tab') return;
   const ways = [...(box === $('still') ? [$('buddy-mic')] : []), ...box.querySelectorAll('button')].filter((b) => b.checkVisibility());
   e.preventDefault();
-  const at = ways.indexOf(document.activeElement);
+  const at = ways.findIndex((b) => b === document.activeElement);
   ways.at(at < 0 ? (e.shiftKey ? -1 : 0) : (at + (e.shiftKey ? -1 : 1)) % ways.length)?.focus();
 }
 
@@ -134,7 +139,7 @@ export function drawStill(session: Loose|null, v: Loose|null = null, { kit, say 
 /** The question before something that can't be taken back: { onGo, about }, or null. */
 let sure = null;
 /** @param o about: the moment it was asked in; loses: something is thrown away, so its button is in the caution colour. Staying is the bright one either way: green never ends anything */
-export function askSure(words: ReturnType<typeof endWords>, { onGo, onStay = null, onOut = null, session = null, about = '', loses = false, spoken = false }: {onGo: () => void, session?: Loose|null, about?: string, loses?: boolean; onStay?: any; onOut?: any; spoken?: boolean }) {
+export function askSure(words: Asked, { onGo, onStay = null, onOut = null, session = null, about = '', loses = false, spoken = false }: {onGo: () => void, session?: Loose|null, about?: string, loses?: boolean; onStay?: any; onOut?: any; spoken?: boolean }) {
   sure = { onGo, onStay, onOut, about, spoken, from: document.activeElement };
   $('sure-title').textContent = words.title;
   $('sure-sub').textContent = words.sub;

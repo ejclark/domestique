@@ -31,7 +31,7 @@ test('Q: Which comes first, heart rate or power? Heart rate, all things equal; t
   const seen = (html, h, p) => (html.search(h) < html.search(p) ? 'hr' : 'power');
   const log = new StepLog();
   for (let t = 0; t < 60000; t += 1000) log.add(0, { t, watts: 160, hr: 140 }, [0, Infinity], 'free', t);
-  for (const mode of ['hr', 'power']) {
+  for (const mode of ['hr', 'power'] as const) {
     // the swipe line, with the trial right after the view it is a trial of
     const line = lineOf('overview', { lead: mode, trial: true, added: ['dial'] });
     assert.deepEqual(line, mode === 'hr' ? ['overview', 'heart', 'pwr', 'power', 'dial', 'data'] : ['overview', 'pwr', 'power', 'heart', 'dial', 'data']);
@@ -66,7 +66,7 @@ test('Q: My phone was on Bars, or on the Lab stop: what does a ride open on now?
 });
 
 test('Q: What should I chase? The band the coach asks for, on the number it coaches and only there', () => {
-  const work = { kind: 'work', target: [1.06, 1.2] };
+  const work = { kind: 'work' as const, target: [1.06, 1.2] satisfies [number, number] };
   assert.deepEqual(asksFor({ band: [212, 240], mode: 'power', step: work }), { power: { lo: 212, hi: 240 }, hr: null, hard: true });
   // a nudge moves the coach's band, and with it the screen
   assert.equal(asksFor({ band: [214, 242], mode: 'power', step: work }).power.lo, 214);

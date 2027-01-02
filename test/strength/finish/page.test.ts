@@ -7,8 +7,9 @@ import { readBody } from '../../../src/strength/body-log.ts';
 import { K } from '../../../src/saved-keys.ts';
 import { seedOf } from '../../../tools/finish/seed.mts';
 import { START } from '../../../tools/finish/pretend.mts';
+import { madeUp } from '../../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: START - 3_600_000 });
 storage.set(KEY, JSON.stringify({ days: 4, startAt: 1, planAt: START - 11 * 3_600_000, ease: false, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
 storage.set(K.liftBody, JSON.stringify({ energy: [{ at: 5, n: 4 }], tape: [] }));
@@ -116,4 +117,15 @@ test('A set I stopped early and never answered for: it says "10?", and one tap p
   assert.doesNotMatch($('sum-lifts').textContent, /\\d\\?/);
   assert.equal(bars().length, 10, 'how hard it was is still there to answer');
   $('again').click();
+});
+
+test('Q: My watch has just given the set its count. Does the page still ask me "10?"', async () => {
+  const { wireSets, unspoken } = await import('../../../src/strength/finish/sets.ts');
+  const host = document.createElement('div'), log = [{ kind: 'work', ex: 'curl', set: 1, reps: 10, unsure: true }, { kind: 'work', ex: 'row', set: 1, reps: 9, unsure: true }];
+  const on = wireSets({ host, settle: 0, onFixed: () => {} });
+  on.show({ sets: unspoken(log), log: () => log, fix: () => null });
+  assert.equal(on.openSet()?.i, 0);
+  log[0] = { kind: 'work', ex: 'curl', set: 1, reps: 8, unsure: false };
+  on.recheck();
+  assert.equal(on.openSet()?.i, 1, 'the row has still not been spoken for');
 });

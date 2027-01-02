@@ -65,6 +65,8 @@ const LEFT = {
 const MARKS = { in: '<path d="M5 12.5l4.500 4.500L19 7.500"/>', out: '<path d="M6 6l12 12M18 6L6 18"/>' };
 const standing = (how, head, line) => `<div class="dv-stand" data-in="${how}"><svg viewBox="0 0 24 24" aria-hidden="true">${MARKS[how]}</svg><div><h1 tabindex="-1">${head}</h1>${line}</div></div>`;
 
+/** You, where Google knows the address. */
+const PUBLIC_PAGE = 'https://ejclark.github.io/domestique/devices.html';
 /** Whatever becomes of a sign-in on the laptop. */
 const SAFE = 'Your workouts are safe on this laptop.';
 
@@ -108,13 +110,21 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
     <div class="dv-ends">${action('Use another account…', { does: 'open', 'data-do': 'other', type: 'button' })}${action('Sign out on this laptop', { does: 'run', 'data-do': 'out', type: 'button' })}</div>`;
 }
 
+/** The way in where Google knows the address. @param said the page's own line */
+const byGoogle = (said: string) => `<h2>Sign in to copy them online</h2>
+      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
+      <div id="dv-google" class="dv-google"></div>${said}<div class="dv-what">${GOES}</div>`;
+/** And on a copy on somebody's own machine (where.ts), where Google would say no after the press. */
+const elsewhere = (said: string) => `<h2>You can’t sign in on this copy</h2><p>It runs on your own machine, and Google signs nobody in at this address. Every app still works, and what you do here stays in this browser. <a href="${PUBLIC_PAGE}">Sign in on the public site</a></p>${said}`;
+const wayIn = (where: { home?: string|null, copy?: boolean }, said: string) => (where.copy ? elsewhere(said) : byGoogle(said));
+
 /**
  * The page's words and buttons.
  * @param s
  *   at: the question before deleting, or how the sign-in just ended; round: this page's last news (follow.ts); copied: how the round tapped for here ended, when it ended well; off: copying is switched off;
  *   only: what is on this device alone (onlyHere); was: someone was signed in here before, so some may be online; lifts: the lifts' rows, for the laptop's list; sets: setsPage()
  */
-export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }: {where: Loose, me?: Loose|null, mark?: Loose, counts: {ride: number, lift: number}, said?: string, at?: ''|'sure'|'deleted'|'out'|'elsewhere'|'other', round?: {did: string, at: number}|null, copied?: Loose|null, off?: boolean, only?: Loose[], was?: boolean, now?: number; lifts?: any; sets?: any }) {
+export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }: {where: Loose & {home: string}, me?: Loose|null, mark?: Loose, counts: {ride: number, lift: number}, said?: string, at?: ''|'sure'|'deleted'|'out'|'elsewhere'|'other', round?: {did: string, at?: number}|null, copied?: Parameters<typeof roundLine>[0]|null, off?: boolean, only?: ReturnType<typeof onlyHere>, was?: boolean, now?: number; lifts?: any; sets?: any; sure?: boolean }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
   const say = (text = said) => saidLine(text, { id: 'dv-said', class: 'dv-said' });
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
@@ -128,9 +138,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   if (!me) {
     const some = counts.ride + counts.lift;
     return `${standing('out', 'You’re not signed in', `<p><b>Nothing is being copied.</b> ${!some ? `This device has ${has}.` : was ? `This device has ${has}, and new ones stay only here.` : `${has} ${some === 1 ? 'is' : 'are'} only on this device: lose it, or clear the browser, and they are gone.`}</p>`)}
-      <h2>Sign in to copy them online</h2>
-      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
-      <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
+      ${wayIn(where, say())}`;
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
@@ -158,7 +166,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
  * @param {{home: string, storage: Storage, get?: typeof fetch, tried?: boolean}} o tried: a delete was asked before and its answer never came
  * @returns '' when done, else what to say
  */
-export async function leave(how, { home, storage, get, tried = false }): Promise<string> {
+export async function leave(how: string, { home, storage, get, tried = false }: {home: string, storage: Shelf, get?: typeof fetch, tried?: boolean}): Promise<string> {
   const me = signedIn(storage);
   if (!me) return how === 'delete' ? NOT_IN : '';
   const ask = asker(home, me.token, get);
@@ -236,7 +244,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
 } else if (root) {
   applyTheme();
   const from = cameFrom() || (WHERE.door ? 'strength.html' : ''); // the laptop has one app to go back to
-  const s = { where: WHERE, said: '', at: '', round: null, copied: null };
+  const s: {where: typeof WHERE, said: string, at: Parameters<typeof pageHtml>[0]['at'], round: {did: string, at?: number}|null, copied: {did: string, sent?: number, got?: number, sets?: Loose}|null} = { where: WHERE, said: '', at: '', round: null, copied: null };
   let sureAt = 0;
   const setAt: Loose = {}; // when each was last answered
   let turn = 0;
@@ -247,9 +255,10 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
   const SLOW_MS = 2500;
   const rowsOf = async (kind, unread) => {
     const asked = records(kind)?.readable().catch(() => ({ rows: [], unread: 1 }));
-    const all = await Promise.race([asked, new Promise((ok) => { setTimeout(ok, SLOW_MS, 'slow'); })]);
+    const all = await Promise.race([asked, new Promise<'slow'>((ok) => { setTimeout(ok, SLOW_MS, 'slow'); })]);
     if (all === 'slow') asked.then(() => draw()); // the page and its way to sign in are there without them
-    if (all === 'slow' || all?.unread) unread();
+    if (all === 'slow') { unread(); return []; }
+    if (all?.unread) unread();
     return all?.rows ?? [];
   };
   const kept = (rows) => rows.filter((r) => !r.discarded);

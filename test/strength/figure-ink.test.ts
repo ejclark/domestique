@@ -130,7 +130,7 @@ test('the stroke is where the weight just was: below it going up, above it comin
 });
 
 test('headband tails follow the head: up as a squat drops, down as it rises, the same when the head is still', () => {
-  const tip = (ja, sec) => { const ys = headband(ja, sec).over[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };
+  const tip = (ja, sec) => { const ys = (headband(ja, sec).over as { pts?: number[][] }[])[1].pts.map((p) => p[1]); const knot = headParts(ja(sec)).knot[1]; return Math.max(...ys) - knot; };
   const sq = at(MOVES['bodyweight-squat']); // down 2 s, hold, up 1 s
   const still = tip(() => sq(1), 1);
   assert.ok(tip(sq, 1) < still - 3, 'dropping: the tails float up');
@@ -155,7 +155,7 @@ test('a set draws its rep once: the second time round is the same frames, and a 
 test('the bench press opens its elbows: the technique sheet’s points, both views from the same arm', () => {
   const m = MOVES['db-bench'];
   // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 25: 60° at the bottom)
-  const sheet = [[1, [112, 106.8], [112, 133.8], 23.5, 23.5, 60], [0.75, [115.5, 98.4], [115.5, 124.4], 25.7, 18.2, 68], [0.5, [119, 90.1], [119, 114.8], 23.7, 12.8, 76], [0.25, [122.5, 81.7], [122.5, 106.6], 17.7, 7.4, 83], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
+  const sheet = [[1, [112, 106.8], [112, 133.8], 23.5, 23.5, 60], [0.75, [115.5, 98.4], [115.5, 124.4], 25.7, 18.2, 68], [0.5, [119, 90.1], [119, 114.8], 23.7, 12.8, 76], [0.25, [122.5, 81.7], [122.5, 106.6], 17.7, 7.4, 83], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]] as const;
   for (const [t, wrist, elbow, eOut, hOut, deg] of sheet) {
     const j = jointsOf(m, t);
     assert.ok(len(sub(j.near.wrist, wrist)) < 0.3 && len(sub(j.near.elbow, elbow)) < 0.3, `${t}: ${j.near.wrist} ${j.near.elbow}`);

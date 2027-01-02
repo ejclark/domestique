@@ -18,7 +18,7 @@ import { skinOf } from '../../../src/lifter3d/lifts/skin.ts';
 import { readJoints, overLimit, WRIST } from '../limits.ts';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.ts';
 import { onLegPiece } from '../../../src/lifter3d/leg-lifts.ts';
-import { SHEETS } from '../../strength/sheets.ts';
+import { SHEETS, type Sheet } from '../../strength/sheets.ts';
 
 export const body = await readBody();
 const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');
@@ -65,7 +65,7 @@ export function middle(S, lift, k = 0) {
 export function tipping(S, lift, k) {
   const { mid, floor } = middle(S, lift, k); if (!floor.length) return [];
   const caught = (lift.gear ?? []).some((g) => g.kind === 'wall') ? 0.05 : 0; // a palm on the wall ahead of him catches a small tip forward, never one back
-  return [[0, 'front to back', 0.02], [2, 'side to side', 0]].map(([a, n, m]) => { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0); return { by: Math.max(lo + m - (a === 0 ? caught : 0) - mid[a], mid[a] - hi + m), n }; }).filter((t) => t.by > 0);
+  return ([[0, 'front to back', 0.02], [2, 'side to side', 0]] as const).map(([a, n, m]) => { const lo = Math.min(...floor.map((p) => p[a])) - (a === 2 ? 0.045 : 0), hi = Math.max(...floor.map((p) => p[a])) + (a === 2 ? 0.045 : 0); return { by: Math.max(lo + m - (a === 0 ? caught : 0) - mid[a], mid[a] - hi + m), n }; }).filter((t) => t.by > 0);
 }
 export const MEASURES = {
   armToTorso: (S, k) => between(S[k].upper, mul(S.torso, -1)),
@@ -99,13 +99,16 @@ export const MEASURES = {
 };
 const off = (v, { min = -Infinity, max = Infinity }) => Math.max(min - v, v - max, 0), r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
-const range = ({ min, max }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
+const range = ({ min, max }: { min?: number, max?: number }) => (min === undefined ? `up to ${max}` : max === undefined ? `${min} or more` : `${min} to ${max}`);
 const allSkin = skinOf(body, /./, { every: 2 });
 
+/** What a lift gets wrong, in words; track: the way of its weight, moment by moment. */
+type Miss = { check: string, reads: string, wants: string, aim?: number, guards?: string, fault?: string, backing?: string };
+type Told = { id: string, sheet: Miss[], body: Miss[], skipped: string[], reads: object, track?: { t: number, k: number, push: number, load: number, p: number[], speed: number }[] };
 /** Everything a lift gets wrong: { sheet: [...], body: [...], reads: {...} }. */
 export function report(lift) {
-  const show = perform(lift, body), out = { id: lift.id, sheet: [], body: [], skipped: [], reads: {} }, memo = new Map();
-  const S = (k) => { if (!memo.has(k)) memo.set(k, solid(show.by(k), lift)); return memo.get(k); }, first = S(0), sheet = SHEETS[lift.id];
+  const show = perform(lift, body), out: Told = { id: lift.id, sheet: [], body: [], skipped: [], reads: {} }, memo = new Map();
+  const S = (k) => { if (!memo.has(k)) memo.set(k, solid(show.by(k), lift)); return memo.get(k); }, first = S(0), sheet: Sheet = SHEETS[lift.id];
   // ---- the technique sheet: its numbers were written for the drawings, and are read here off the 3D body
   for (const c of sheet?.checks ?? []) {
     if (typeof c.at === 'string') { out.skipped.push(`${c.measure} at ${c.at}`); continue; }
@@ -115,7 +118,7 @@ export function report(lift) {
   }
   const bad = (what, reads, wants) => out.body.push({ check: what, reads, wants });
   // ---- a body: nothing out of reach, no joint past where a person's goes, planted things planted
-  const J = (k) => S(k).s.joints, most = (f) => Math.max(...STEPS.map(f)), spread = (f) => { const p = STEPS.map(f); return Math.max(...p.map((a) => len(sub(a, p[0])))); };
+  const J = (k) => S(k).s.joints, most = (f) => Math.max(...STEPS.map<number>(f)), spread = (f) => { const p = STEPS.map(f); return Math.max(...p.map((a) => len(sub(a, p[0])))); };
   for (const d of SIDES) {
     const miss = most((k) => Math.max(S(k).s.off[d].wrist, S(k).s.off[d].ankle)); if (miss > 0.004) bad(`${d} hand or foot misses its mark`, `${r1(miss * 100)} cm`, 'under 0.4 cm');
     const wr = most((k) => S(k).s.off[d].wristBend);

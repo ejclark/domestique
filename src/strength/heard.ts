@@ -31,9 +31,12 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.ts';
+import { gearIn } from './gear-words.ts';
+import type { Change } from './kit.ts';
 import { viewIn } from './look-round.ts';
 import { poundsBy, repsBy } from './by-steps.ts';
 import { shortIn } from './short-set.ts';
+import { warmIn } from './warm-weight.ts';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -53,7 +56,7 @@ const LEFT = [
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
 export const digits = (t) => t
-  .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
+  .replace(/\b(twent|thirt|fort|fift|sixt|sevent|eight|ninet)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
@@ -62,7 +65,7 @@ export const digits = (t) => t
 export const numbersIn = (text: string): number[] => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
-const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const TAIL = '(?: (?:please|from now on|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
 const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|fine|can we|can you) )*';
 const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
 /** Said of the weight in their hands, or about to be. Plain enough to act on. */
@@ -158,9 +161,12 @@ const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stop
 
 /** "I did it with one": how many dumbbells, no reps and no weight. */
 export const HOW_MANY_BELLS = /^(i )?did (it|that|them|those) with (a|one|two)( dumbbells?| of them)?$/;
+/** "I could have done 18": what was in them, never what they did. */
+export const WOULD_HAVE = /(?:\b(?:but|and|though) )?(?:\bi )?(?:(?:probably|maybe|definitely|easily) )?\b(?:could|would|should|might)(?: have|ve) (?:\w+ ){0,3}?(?:done|gotten|got|gone|made|hit|managed)\b.*$/;
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
-  if (PLAN.test(t.replace(BEFORE, ''))) return null;
+  t = t.replace(WOULD_HAVE, '').trim(); // "got 8, but I could have done two more" is 8
+  if (!t || PLAN.test(t.replace(BEFORE, ''))) return null;
   const c = countOf(t);
   for (const r of REPS_DONE) {
     const n = Number(c.match(r)?.[1] ?? 0);
@@ -192,7 +198,10 @@ function leftIn(t) {
   return null;
 }
 
-const SHORT = [
+/** One thing said to the coach, as a command: its kind, and the numbers and words it came with. */
+export type Heard = { type: string, n?: number, reps?: number, rir?: number|null, weight?: number, fix?: boolean, bare?: boolean, was?: boolean, back?: boolean, by?: number, on?: boolean, view?: string, what?: string, plain?: boolean, loose?: boolean, lift?: string|null, each?: boolean, changes?: Change[], undo?: boolean };
+
+const SHORT: [string, RegExp][] = [
   ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
   ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again|now)|from (the top|zero)|(re)?start (the |my )?count( over| again)?|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
@@ -245,7 +254,7 @@ const SHORT = [
 const FIXES = /^(?:(?:no|nope|nah|sorry|oops|wait|actually|i mean|i meant|i said|not that|correction|scratch that|make that) )+/;
 
 /** What a line says, "no, I mean ten" included: a number put right is that number ({..., fix: true}). */
-export function parseHeard(text: string) {
+export function parseHeard(text: string): Heard|null {
   const t = normal(String(text ?? ''));
   const rest = t.replace(FIXES, '');
   const cmd = rest !== t ? parseLine(rest) : null;
@@ -258,11 +267,21 @@ const BAR_OFF = new RegExp(`^(?:(?:so|ok|okay|and|today) )*(?:(?:i|we) (?:dont|d
 /** Their pull-up bar, there or gone: a whole sentence that says so, never a mention of it. @param t normal() words */
 export const barIn = (t: string): boolean|null => (BAR_ON.test(t) ? true : BAR_OFF.test(t) ? false : null);
 
+/** A change of their gear, or the way back from one; null when it is about something else. */
+function gearHeard(text: string, t: string, words: number): {type: 'gear', undo?: boolean, changes?: Change[]}|null {
+  const gear = gearIn(text);
+  if (gear && (gear.unknown || gear.changes.length || /\b(back|fixed|repaired)\b/.test(t))) return { type: 'gear' }; // which piece, with what they have now: buddy-gear.ts
+  const bar = words <= 14 ? barIn(t) : null;
+  if (bar !== null) return { type: 'gear', changes: [{ id: 'pullbar', on: bar }] };
+  if (/^(?:undo|take back|put back) (?:the |that |my )?(?:gear|equipment)(?: change)?$|^(?:put|take) (?:the |that |my )?(?:gear|equipment) back$/.test(t)) return { type: 'gear', undo: true };
+  return null;
+}
+
 /**
  * @returns rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
-function parseLine(text: string): {type: string, n?: number, reps?: number, rir?: number}|null {
+function parseLine(text: string): Heard|null {
   const t = normal(String(text ?? '')
     .replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2') // "8/10" is how recognition may write it
     .replace(/\b(\d{1,2})\s?x\b(?!\s*\d)/gi, '$1 reps')); // and "13x", for thirteen
@@ -270,8 +289,8 @@ function parseLine(text: string): {type: string, n?: number, reps?: number, rir?
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
-  const bar = words <= 14 ? barIn(t) : null;
-  if (bar !== null) return { type: 'bar', on: bar };
+  const gear = gearHeard(text, t, words);
+  if (gear) return gear;
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
   if (short) return { type: 'short', ...short };
@@ -280,7 +299,7 @@ function parseLine(text: string): {type: string, n?: number, reps?: number, rir?
   const lb = words <= 11 ? poundsBy(digits(t)) : null;
   if (lb) return { type: 'poundsby', by: lb };
   if (HOW_MANY_BELLS.test(t)) return null;
-  const w = words <= 14 ? weightIn(t) : null;
+  const w = words <= 14 ? warmIn(digits(t)) ?? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
   const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left
@@ -306,7 +325,7 @@ const RETOLD = /\b(not|dont|didnt|doesnt|never|no|said|says|saying|say|told|tell
  * A remark with a command run onto its end, as a slow microphone writes the two down: "the plates look odd make it 30". Only a weight that is
  * asked for in so many words ("make it", "change it to"); a bare "30 pounds" at the end belongs to the remark.
  * */
-export function lastWords(text: string): {type: 'weight', weight: number, lift?: string}|null {
+export function lastWords(text: string): Heard|null {
   const words = normal(String(text ?? '')).split(' ');
   for (let k = Math.min(9, words.length - 1); k >= 3; k -= 1) {
     const cmd = parseHeard(words.slice(-k).join(' '));
@@ -373,6 +392,20 @@ export function moreLeft(text: string): {n: number, named: boolean, range: boole
   return { n: b === null ? a : a > 4 && b > a ? Math.floor((a + b) / 2) : Math.min(a, b), named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t), range: b !== null };
 }
 
+/** In a remark: "that was quick, I could have done at least six more". */
+const LATE = new RegExp(`(?:(?:^|\\bi )(?:(?:probably|maybe|definitely|easily) )?(?:could have|couldve)|\\bi had|\\bid) (?:(?:done|gotten|got|gone|had|managed|did) )?(?:${FILL} )*(\\d{1,2})( more| left)?(?: (?:reps?|in me|in the tank|easy|easily|i think|probably|at least|for sure))*$`);
+/** Before it: somebody else, another day, another weight, a question, or a count of its own. */
+const NOT_LATE = /\b(if|he|she|they|you (?:could|had)|last|yesterday|thinks|do you|did you|wonder|wish|whether|when|with|in|on|says?|said|told|used to|\d+)\b/;
+/** Right before it: "I don't think I could have". */
+const DOUBTED = /\b(not|no|dont|didnt|doubt|never)(?: \w+){0,2} $/;
+/** How many more they had in them, told at the end of a remark. @param did the reps of that set: a number with no "more" is that only where it is far under it: half, our own number */
+export function moreInRemark(text: string, did: number): number|null {
+  const t = zeros(digits(normal(String(text ?? '').replace(/\+/g, ' plus ')))).replace(/\b(\d) plus (\d)\b/, (_, a, b) => String(Number(a) + Number(b)));
+  const found = t.match(LATE), head = t.slice(0, found?.index ?? 0), m = found && !NOT_LATE.test(head) && !DOUBTED.test(head) ? found : null, n = Number(m?.[1]);
+  const more = Boolean(m && (m[2] || /\banother\b/.test(m[0]) || /\bin (me|the tank)$/.test(t)));
+  return m && n <= MOST_MORE && (more || (n <= did / 2 && /\bcould/.test(m[0]))) ? n : null;
+}
+
 const zeros = (t) => t.replace(/\b(zero|none|nothing)\b/g, '0');
 const SOME = '(\\d{1,2})(?: (?:or|to|maybe) (\\d{1,2}))?(?: (?:more|left|reps?|in the tank|in me))*';
 const LAST = '(?: (?:left|more|in the tank|i think|i guess|probably|maybe|or so))*';
@@ -403,6 +436,10 @@ export function eachLeft(text: string): {two?: number[], both?: number, named?: 
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
+/** "Stay at 30", "30 from now on": that weight for good, and not for today (progression.ts heldToday). */
+export const fromNowOn = (text: string) => /\b(stay|staying|stick|sticking|(keep|leave) (it|me|that|this)( there)?|from now on)\b/.test(normal(text)) && !/\b(today|tonight|this time|for now|for (this|that|the (next|last|rest)))\b/.test(normal(text));
+/** The same with no number, as an answer: "no, stay there", "keep it at that". */
+export const stayThere = (text: string) => /^((no|nah|nope|actually|just|please|okay|ok|lets|id like to|i want to|ill) )*((stay|stick|keep|keep it|leave it|keep me)( (at|with))? (there|that|it|here|this weight|that weight)|(stay|keep|leave) (it|that)|from now on)( (from now on|for good|next time( too)?))?$/.test(normal(text));
 export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (all|it|everything|the lot)( of (it|them))?|nothing else|no more|just that|start)( (lets )?start| for now| thanks)?$/.test(normal(text));
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));

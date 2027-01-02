@@ -15,6 +15,7 @@
  */
 import { gear, unmarked } from './rig.ts';
 import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR } from './figure.ts';
+import type { Mark } from './figure.ts';
 
 const KIT_W = 2.6;
 
@@ -169,7 +170,7 @@ export function gripInset(x, y, grip, label) {
   const h = 62;
   const cx = x + w / 2;
   const cy = y + 33;
-  const P = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) {
     const at = [cx + s * 20, cy];
     if (grip === 'in') P.push(...unmarked(dbEnd(at, { size: 0.9 })), { k: 'rect', x: at[0] - 3, y: at[1] - 7, w: 6, h: 14, rx: 2.5, c: 'body' });
@@ -201,7 +202,7 @@ export function curlHand(deg, { shoulder = [101, 50], upperDeg = 4 }: { shoulder
  */
 export function bandInset(x, y, label) {
   const cx = x + 39;
-  const P = [{ k: 'rect', x, y, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: 78, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) {
     P.push({ k: 'cap', a: [cx + s * 8, y + 22], b: [cx + s * 8, y + 42], w: 7, c: 'body' }); // shin
     P.push({ k: 'cap', a: [cx + s * 8, y + 44], b: [cx + s * 13, y + 44], w: 5, c: 'body' }); // shoe
@@ -227,7 +228,7 @@ export function planeInset(x, y, deg = 30, { label = 'from above' }: { label?: s
   const sy = y + 28;
   const L = 22;
   const rad = (d) => (d * Math.PI) / 180;
-  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   // straight out to the sides: a dashed line for comparison
   P.push({ k: 'line', pts: [[x + 4, sy], [x + W - 4, sy]], w: 1.5, c: 'far', dash: [3, 2] });
   P.push({ k: 'cap', a: [cx - 13, sy], b: [cx + 13, sy], w: 12, c: 'body' });
@@ -321,7 +322,7 @@ export function clipsPanel(x, y) {
   const z = 3;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
     [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
-  const P = [{ k: 'rect', x, y, w, h: 72, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, { k: 'line', pts: bar, w: 3, c: 'kit' }];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h: 72, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, { k: 'line', pts: bar, w: 3, c: 'kit' }];
   for (const s of [-1, 1]) {
     const px = cx + s * 20;
     P.push({ k: 'rect', x: px - 3, y: cy - 14, w: 6, h: 28, rx: 2, c: 'panel', stroke: 'kit', sw: 2 }); // the plate
@@ -351,7 +352,7 @@ export function ezGripPanel(x, y, palms, { bends = 'outer angles' }: { bends?: s
   const cx = x + w / 2;
   const cy = y + 32;
   const bw = 70;
-  const P = [{ k: 'rect', x, y, w, h: 70, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...ezFront(cx, cy, bw, { hands: false })];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h: 70, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }, ...ezFront(cx, cy, bw, { hands: false })];
   for (const s of [-1, 1]) {
     const hx = cx + s * (bw / 2) * 0.3;
     P.push({ k: 'rect', x: hx - 5.5, y: cy - 7.5, w: 11, h: 14, rx: 4, c: 'body', stroke: 'cyan', sw: 1.8 });
@@ -373,7 +374,7 @@ export function hammerInset(x, y, label = 'thumbs up') {
   const w = 78;
   const cx = x + w / 2;
   const cy = y + 31;
-  const P = [{ k: 'rect', x, y, w, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h: 62, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) {
     const hx = cx + s * 20;
     P.push({ k: 'cap', a: [hx, cy + 4], b: [hx, y + 46], w: 7, c: 'body' }); // forearm, upright, below the fist

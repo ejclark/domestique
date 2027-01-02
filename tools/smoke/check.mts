@@ -122,7 +122,7 @@ async function checkAssets(base, sha7) {
 /** Ride the demo in headless Chrome and return the verdict. */
 function browserRide(base, chrome, budgetMs) {
   const args = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', `--virtual-time-budget=${budgetMs}`, '--dump-dom', `${base}ride.html?smoke=1&${bust()}`];
-  return new Promise((resolve) => {
+  return new Promise<string>((resolve) => {
     execFile(chrome, args, { timeout: 60000, maxBuffer: 32 << 20 }, (err, stdout) => {
       if (err && !stdout) return resolve(`fail: chrome ${err.code ?? err.message}`);
       resolve(smokeVerdict(stdout) ?? 'fail: no verdict in the page');
@@ -135,7 +135,7 @@ export async function smoke({ url, sha, browser = true, chrome = 'google-chrome'
   const base = url.endsWith('/') ? url : `${url}/`;
   const sha7 = sha.slice(0, 7);
   const t0 = Date.now();
-  const report = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
+  const report: { ok: boolean, sha: string, assets: number, smoke: string|null, pages: Record<string, string>, ms: number, why: string, browserMs?: number } = { ok: false, sha: sha7, assets: 0, smoke: browser ? null : 'skipped', pages: {}, ms: 0, why: '' };
   try {
     await waitForVersion(base, sha7, waitMs);
     // Pages edges can serve the old index for a few seconds after version.json flips

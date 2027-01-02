@@ -8,6 +8,7 @@ import { Listener } from './talk-listen.ts';
 import { TUNED, pageEar } from './page-ear.ts';
 import { ENGINE, ready, store, worker } from './page-store.ts';
 import { ALONE_SEC, LINES, PARTS, TERMS, WAIT_MS, WALK_SEC, outcome, understood } from './two-mics.ts';
+import type { Row } from './two-mics.ts';
 
 /** Chrome says nothing for this long after it was asked to listen: something is wrong with it, ms. */
 const OPEN_MS = 20000;
@@ -18,9 +19,9 @@ const big = (small, word) => el('div', { className: 'say' }, p(small), el('b', {
 const show = (...kids) => { main.replaceChildren(...kids); main.querySelector('button')?.focus({ preventScroll: true }); };
 /** Goes up when a try ends, however it ends: whatever still waited in it then waits for ever, and never writes over the next screen. */
 let turn = 0;
-const pause = (ms) => { const mine = turn; return new Promise((ok) => { setTimeout(() => { if (mine === turn) ok(); }, ms); }); };
+const pause = (ms) => { const mine = turn; return new Promise<void>((ok) => { setTimeout(() => { if (mine === turn) ok(); }, ms); }); };
 /** The one button, at the bottom; the space bar presses it too, since it has the focus. One press counts. */
-const press = (textContent, id) => new Promise((ok) => { const b = actionNode(textContent, { does: 'run', type: 'button', id, class: 'last' }, () => { b.disabled = true; ok(); }); main.append(b); b.focus({ preventScroll: true }); });
+const press = (textContent, id) => new Promise<void>((ok) => { const b = actionNode(textContent, { does: 'run', type: 'button', id, class: 'last' }, () => { b.disabled = true; ok(); }); main.append(b); b.focus({ preventScroll: true }); });
 const is = (state) => { document.documentElement.dataset.ready = 'two-mics'; document.documentElement.dataset.state = state; };
 const phoneTest = () => el('p', { className: 'small' }, 'The ', el('a', { href: 'hear.html', textContent: 'phone’s own hearing test' }), ' is still here.');
 
@@ -52,7 +53,7 @@ async function open(bar, note) {
     if (k === 'fail') died(new Error(d.why));
   } });
   await ears.load();
-  const ear = (who, Recognition, tends) => new Promise((ok, no) => {
+  const ear = (who, Recognition, tends) => new Promise<void>((ok, no) => {
     const l = new Listener({ Recognition, tends, onHeard: (text) => heard(who, text, true), onWords: (text) => heard(who, text, false), onState: (s) => {
       if (s === 'listening') ok();
       else if (s === 'offline' && who === 'chrome') { lost = true; ok(); } // its connection to Google: that is a finding, not the end of the test
@@ -71,7 +72,7 @@ async function ask(part, line, n) {
   show(p(`${n} of ${LINES[part].length}`, 'small'), big('Say', line), el('div', { className: 'both' }, mark.own, mark.chrome));
   const at = performance.now();
   drawn.count(true);
-  await Promise.race([pause(WAIT_MS), new Promise((ok) => {
+  await Promise.race([pause(WAIT_MS), new Promise<void>((ok) => {
     heard = (who, text) => {
       if (row[who].ms !== null) return;
       row[who].got = text;

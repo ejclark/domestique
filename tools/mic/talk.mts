@@ -22,7 +22,7 @@ export function dice(seed: number) {
  *   ["test", 3, 4]        three short lines to see whether anybody hears, each followed by so much quiet
  * @returns gap: quiet after it, s
  */
-export function lines(plan: [string, number|string, number?][], seed: number = 1): {text: string, gap: number, kind: string}[] {
+export function lines(plan: [string, number|string, number?][], seed: number = 1): {text: string, gap: number, kind: string, human?: boolean, pitch?: number, room?: string}[] {
   const rnd = dice(seed), pick = (a) => a[Math.floor(rnd() * a.length)], out = [];
   for (const [what, much, breath = 0.6] of plan) {
     if (what === 'quiet') out.push({ text: '', gap: Number(much), kind: what });
@@ -46,8 +46,10 @@ export const HEARD = 0.6;
 
 /** Chrome goes on with a line within this long, s; what it writes in its place later is another one. */
 const ANOTHER = 2;
+/** One thing that the page wrote down. k: what it was; the rest goes by the kind: a session's own number and words, a line that we passed on, what the microphone was said to do. */
+export type Wrote = { k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string; late?: boolean; state?: string };
 /** Every word in the order it was written down, with the second it first stood there. A session's text only grows, so a word's place in it says when it came. @param from the browser's own words, or the lines our listener passed on */
-export function written(events: {k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string}[], from: 'result'|'heard' = 'result') {
+export function written(events: Wrote[], from: 'result'|'heard' = 'result') {
   if (from === 'heard') { // a late line comes from the session before: he said it before the one that listens now began
     let began = 0;
     return events.map((e) => { if (e.k === 'start') began = e.t; return { ...e, at: e.late ? began : e.t }; }).filter((e) => e.k === 'heard').sort((x, y) => x.at - y.at).flatMap((e) => plain(e.text).map((w) => ({ w, t: e.t })));
@@ -113,7 +115,7 @@ const NOTICED = 5;
  * @returns heard: share of his lines that our listener passed on; soon: nine lines
  *   in ten stood on the screen within so many seconds; deaf: the longest stretch of his talk with nothing of it on the screen in time, while the page said it was listening, s
  */
-export function fitness(said: {text: string, from: number, to: number}[], events: Loose[]): {heard: number, soon: number, deaf: number, deafAt: number|null} {
+export function fitness(said: {text: string, from: number, to: number}[], events: Wrote[]): {heard: number, soon: number, deaf: number, deafAt: number|null} {
   const shown = fared(said, written(events)), taken = fared(said, written(events, 'heard'));
   const states = events.filter((e) => e.k === 'state'), told = (t) => (states.findLast((e) => e.t <= t)?.state ?? 'listening') !== 'listening';
   let deaf = 0, deafAt = null, from = null;

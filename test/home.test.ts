@@ -16,9 +16,11 @@ import { rideCame } from '../src/home/arrive.ts';
 import { settleLift } from '../src/strength/settle.ts';
 import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.ts';
 import { leave, pageHtml, roundLine, TAP_MS } from '../src/home/page.ts';
+import { whereFor } from '../src/home/where.ts';
 import { takeCard } from '../src/home/signin.ts';
 import { loadBests } from '../src/summary.ts';
 import { home } from '../tools/home/stand-in.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-20T15:00:00Z');
@@ -79,7 +81,7 @@ test('"What did it send?" Only what is on the list: never the coach’s report, 
   assert.doesNotMatch(JSON.stringify(row), /pretend words|private/);
   // and nothing a ride or a lift needs is left behind: a field added there must be put on the list, or kept off it on purpose
   assert.deepEqual(Object.keys(ride()).filter((k) => !TRAVELS.ride.includes(k)), ['talk']);
-  const detail = liftDetail({ items: [] }, {}, { log: [], endedAt: 1, awayMs: 0 });
+  const detail = liftDetail({ items: [] }, {}, madeUp({ log: [], endedAt: 1, awayMs: 0 }));
   assert.deepEqual(Object.keys({ ...lift(1), ...detail }).filter((k) => !TRAVELS.lift.includes(k)), []);
   assert.deepEqual(forTheRoad('ride', { id: 1, talk: [1] }), { id: 1 });
 });
@@ -411,7 +413,7 @@ test('"What does this button delete?" It says account, asks on a screen of its o
 });
 
 test('"Am I still signed in?" Deleted or signed out, the page says so in its title, before it offers Google again', () => {
-  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]]) {
+  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]] as const) {
     const html = page({ me: null, at });
     assert.match(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1], says, at);
     assert.match(html, /signed out/i, at);
@@ -493,7 +495,7 @@ test('putting it live: the database’s id goes in at deploy time only, and the 
   assert.equal(invitedCount(' rider@pretend.com,\n two@pretend.co.uk '), 2);
   for (const none of [undefined, '', ' , \n']) assert.throws(() => invitedCount(none), /missing or empty/);
   for (const bad of ['Sam', 'sam@', '@pretend.com', 'Sam <sam@pretend.com>', '"sam@pretend.com"', 'sam@pretend', 'sam@example.com', 'rider@pretend.com;sam@pretend.com', 'a@pretend.com, sam']) {
-    assert.throws(() => invitedCount(bad), (err) => /entry \d of \d is not an email/.test(err.message) && !/sam|pretend/i.test(err.message), bad);
+    assert.throws(() => invitedCount(bad), (err: Error) => /entry \d of \d is not an email/.test(err.message) && !/sam|pretend/i.test(err.message), bad);
   }
 });
 
@@ -519,4 +521,13 @@ test('"Is all my data in there?" It says synced where all he sets goes; the lapt
   const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
   assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
   assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
+});
+
+test('"It offered me Google on my own copy, and Google said no." A copy on his own machine says where signing in works instead', () => {
+  for (const host of ['127.0.0.1:8000', 'localhost:8000', 'localhost']) {
+    const out = pageHtml({ where: whereFor(host, undefined), me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '' });
+    assert.match(out, /can’t sign in on this copy.*href="https:\/\/ejclark\.github\.io\/domestique\/devices\.html"/s, host);
+    assert.doesNotMatch(out, /dv-google/, host);
+  }
+  assert.match(pageHtml({ where: whereFor('ejclark.github.io', undefined), me: null, mark: {}, counts: { ride: 0, lift: 0 }, said: '' }), /dv-google/);
 });

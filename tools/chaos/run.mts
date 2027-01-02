@@ -26,7 +26,8 @@ const FLAGS = ['--experimental-vm-modules', '--no-warnings'];
 const WORKER = fileURLToPath(new URL('./worker.mts', import.meta.url));
 const KNOWN = new URL('./known.json', import.meta.url);
 
-export const readArgs = (argv: string[]): Record<string, string|true> => Object.fromEntries(argv.map((a, i) => [a, argv[i + 1]]).filter(([a]) => a.startsWith('--')).map(([a, v]) => [a.slice(2), v && !v.startsWith('--') ? v : true]));
+type Args = Partial<Record<'app'|'case'|'seed'|'out'|'from'|'n'|'minutes'|'only'|'plant'|'shrink', string> & Record<'known'|'show'|'clean'|'no-shrink'|'json'|'gate', string|true>>;
+export const readArgs = (argv: string[]): Args => Object.fromEntries(argv.map((a, i) => [a, argv[i + 1]]).filter(([a]) => a.startsWith('--')).map(([a, v]) => [a.slice(2), v && !v.startsWith('--') ? v : true])) as Args;
 
 /**
  * Many workouts, side by side.
@@ -44,7 +45,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
   const out = { runs: 0, broke: 0, simMin: 0, sets: 0, struck: {}, odd: {} };
   const found = new Map(); // rule:key -> { n, first: [{seed, plan, faults, broke}] }
   const crew = [];
-  const lane = () => new Promise((ok, fail) => {
+  const lane = () => new Promise<void>((ok, fail) => {
     let kid = null;
     let done = 0;
     const start = () => {
@@ -60,7 +61,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
         out.sets += r.sets;
         for (const f of r.faults) out.struck[f.kind] = (out.struck[f.kind] ?? 0) + 1;
         if (r.broke.length) out.broke += 1;
-        if (!r.broke.some((b) => b.key !== 'checkin-empty')) for (const [k, v] of Object.entries(r.odd)) { // strange, and no rule broke: the ten strangest of each kind, for the judges
+        if (!r.broke.some((b) => b.key !== 'checkin-empty')) for (const [k, v] of Object.entries<number[]>(r.odd)) { // strange, and no rule broke: the ten strangest of each kind, for the judges
           const best = (out.odd[k] ??= []);
           best.push({ ...v, seed: r.seed, plan: r.plan, faults: r.faults });
           best.sort((a, b) => b.n - a.n);
@@ -90,9 +91,9 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
   played?.({ ...out, ms: Date.now() - t0, causes: causes.map((c) => ({ ...c })) }); // cutting them down takes as long again: what is known by now is worth keeping
   if (shrinkEach) {
     const todo = causes.flatMap((c) => { c.short = []; return c.first.slice().sort((a, b) => a.faults.length - b.faults.length).slice(0, shrinkEach).map((x) => ({ c, x })); });
-    const bee = () => new Promise((ok) => {
+    const bee = () => new Promise<void>((ok) => {
       const kid = fork(WORKER, [], { execArgv: FLAGS, serialization: 'json' });
-      const give = () => { const j = todo.shift(); if (!j) { kid.kill(); return ok(); } kid.once('message', (r) => { if (r.short) j.c.short.push(r.short); give(); }); kid.send({ do: 'shrink', job: j.x, name: j.c.id, plant }); };
+      const give = () => { const j = todo.shift(); if (!j) { kid.kill(); return ok(); } kid.once('message', (r: { short?: object }) => { if (r.short) j.c.short.push(r.short); give(); }); kid.send({ do: 'shrink', job: j.x, name: j.c.id, plant }); };
       give();
     });
     await Promise.all(Array.from({ length: jobs }, bee));

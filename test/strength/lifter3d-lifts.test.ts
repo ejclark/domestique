@@ -70,7 +70,7 @@ test('a seed of the chaos check repeats, and nothing changed means nothing new',
   assert.deepEqual(draw(7), draw(7)); assert.notDeepEqual(draw(7), draw(8));
   const lift = LIFTS.curl, base = trouble(lift, {}), told2 = () => [...trouble(lift, { arms: 1, hips: -1, stance: 1 }, base).out.keys()]; assert.equal(trouble(lift, {}, base).out.size, 0); assert.deepEqual(told2(), told2());
   const pressed = LIFTS['incline-press']; assert.ok(trouble(plant(pressed, 'sink'), {}, trouble(pressed, {})).out.size, 'a body sunk in its pad is seen');
-  assert.ok(trouble(lift, { up: -3 }, base).out.has('the weight moves quicker than it falls'), 'a tenth of the time to lift it is too quick');
+  assert.ok(trouble(lift, { up: -3 }, base).out.has('the weight moves quicker than it falls'), 'a tenth of the time to lift it is too quick'); assert.ok(trouble(lift, {}, { out: new Map() }).out, 'a lift that falls apart as written leaves nothing to hold this one against');
 });
 
 // ---- the light in the working muscle: its color is the body's own (test/strength/lifter3d-effort.test.ts), when and how much is each lift's
@@ -86,10 +86,10 @@ test('in every lift the light follows how hard the muscle works, and is there fr
 });
 
 test('a lifter who lies down is never shown upside down: from every camera his head stands no lower than his hips', () => {
-  const bad = []; for (const id of ids) for (const wrong of [false, true]) for (const [name, way] of Object.entries(waysOf(LIFTS[id], { wrong }))) for (const k of [0, 1]) {
-    const show = perform(LIFTS[id], body, { wrong }), s = show.by(k), lies = turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6 && s.joints.head[1] > s.joints.hips[1] - 0.05; // face up, and his hips not lifted over his head by the lift itself
+  const bad = []; for (const id of ids) for (const wrong of [false, true]) { const show = perform(LIFTS[id], body, { wrong }), ends = [0, 1].map((k) => show.by(k)); for (const [name, way] of Object.entries(waysOf(LIFTS[id], { wrong }))) for (const s of ends) { // he is put in place once and looked at by every camera
+    const lies = turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6 && s.joints.head[1] > s.joints.hips[1] - 0.05; // face up, and his hips not lifted over his head by the lift itself
     if (lies && !(headUp(way, s) > -0.12)) bad.push(`${id} from ${name}${wrong ? ', the mistake' : ''}: ${headUp(way, s).toFixed(2)}`);
-  }
+  } }
   assert.deepEqual([...new Set(bad)], []); assert.ok(headUp([0.5, 0.866, 0.0001], perform(LIFTS['db-bench'], body).by(0)) < -0.5, 'from behind his head he is upside down');
 });
 
@@ -105,6 +105,6 @@ test('no dumbbell goes through the other one, the lifter or the bench at any mom
   const bad = []; let seen = 0; // the goblet squat is held another way on the dialed dumbbell, with a check of its own (the gym's dial-cup.ts)
   for (const id of ids) { const lift = LIFTS[id]; if (id === 'goblet-squat' || !lift.gear?.some((g) => g.kind === 'bell')) continue; seen++; for (const wrong of lift.wrong ? [false, true] : [false]) for (const m of meets(lift, { wrong, steps: 24 })) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${m}`); }
   assert.deepEqual(bad, []); assert.ok(seen > 20, `${seen} lifts`);
-  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.86]; } }])) }; } };
+  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries<{ wrist: (S: object, arm: object) => number[] }>(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.86]; } }])) }; } };
   assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 4 cm nearer are caught: he holds them 6 cm outside his shoulders');
 });

@@ -48,12 +48,17 @@ function moved(a, b) {
 }
 const SERIOUS = ['a set began', 'a set ended', 'the workout moved on', 'the record changed', 'the plan changed', 'paused or went on', 'hushed'];
 
+/** One line of theirs to the coach, and what came of it. */
+type Line = { intent: string, line: string, firstLine: string, tries: number, asked: number, sec: number|null, acts?: string[], ok?: boolean; wrong?: string };
+/** A line that wasn't for the coach and still moved something. line: the coach's own; early: so long before the last rep was down, s. */
+type Slip = { at: number; text: string; did: string; talk?: string; act?: string; early?: number; line?: string };
+type Workout = { room: string; seed: number; said: Line[]; fooled: Slip[]; own: Slip[]; asked: number; askedMine: number; sent: number; kept: number; talk: number; begun: object[]; cut: number; sets?: number; sentWhat?: string[]; askedBy?: string[]; askedAt?: string[] };
 /** One workout. @returns what was said, what came of it, and what was saved beside what was done */
-export async function workout({ lines, gym, seed, room, by, speakers }): Promise<Loose> {
+export async function workout({ lines, gym, seed, room, by, speakers }): Promise<Workout> {
   const d = dice(seed);
   let telling = null; // what the lifter is saying: a line of theirs that goes to Claude is understood there, every time
   const g = gym({ workout: { name: 'S', items: ITEMS }, named: by === 'name', room: by !== 'phone', key: 'k', replyMs: 1500, reply: (body) => ({ text: JSON.stringify({ say: 'About even with the last one.', sets: [], weight: 'same', act: 'none', ...(telling && JSON.stringify(body).includes(JSON.stringify(telling.line).slice(1, -1)) && UNDERSTOOD[telling.intent]?.(telling.n, g.session.log.length)) }) }) });
-  const out = { room, seed, said: [], fooled: [], own: [], asked: 0, askedMine: 0, sent: 0, kept: 0, talk: 0, begun: [], cut: 0 };
+  const out: Workout = { room, seed, said: [], fooled: [], own: [], asked: 0, askedMine: 0, sent: 0, kept: 0, talk: 0, begun: [], cut: 0 };
   const t0 = g.now();
   const sec = () => (g.now() - t0) / 1000;
   const heardLog = () => JSON.stringify(g.log.workouts?.at(-1)?.lines ?? g.log.workouts);
@@ -139,7 +144,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }): Promise
   /** Say it to the coach; if nothing comes of it, answer its question or say it again, and in the end press the button. */
   const tell = async (intent, line, worked, press?, n = null) => {
     const at = sec();
-    const row = { intent, line, firstLine: line, tries: 0, asked: 0, sec: null };
+    const row: Line = { intent, line, firstLine: line, tries: 0, asked: 0, sec: null };
     const text = () => (by === 'name' ? `coach, ${row.tries > 1 ? row.line : line}` : row.line);
     out.said.push(row);
     for (;;) {
@@ -271,7 +276,7 @@ else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).h
   const jobs = Math.min(availableParallelism(), Math.ceil(o.runs / 8)); // the same workouts, shared out over the processors
   const each = Math.ceil(o.runs / 4 / jobs);
   const part = (k) => ({ ...o, from: o.from + k * each, runs: Math.max(0, Math.min(each, o.runs / 4 - k * each)) * 4 });
-  const runs = (await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise((done, fail) => { new Worker(new URL(import.meta.url), { workerData: part(k) }).once('message', done).once('error', fail); })))).flat();
+  const runs = (await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise<Workout[]>((done, fail) => { new Worker(new URL(import.meta.url), { workerData: part(k) }).once('message', done).once('error', fail); })))).flat();
   const result = { ...score(runs), rooms: Object.fromEntries(Object.keys(ROOMS).map((r) => { const s = score(runs.filter((x) => x.room === r)); return [r, { first: s.hearsHim.all.first, afterAsking: s.hearsHim.all.afterAsking, inTheEnd: s.hearsHim.all.inTheEnd, fooled: s.fooledByOthers.times, own: s.ownVoice.times, needlessAsks: s.asks.needless }]; })) };
   console.log(JSON.stringify(result, null, a.includes('--json') ? 0 : 1));
   const show = opt('--show', '').split(',');

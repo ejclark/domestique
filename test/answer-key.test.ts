@@ -50,7 +50,7 @@ test('heart rate zones by threshold heart rate: Coggan (68/84/95/106% of thresho
 });
 
 test('effort word: TrainingPeaks intensity factor ranges, said on one plain scale (F-39)', () => {
-  const key = [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Very hard ride']];
+  const key = [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Very hard ride']] as const;
   for (const [f, w] of key) assert.equal(effortWord(f), w, `IF ${f}`);
   assert.equal(effortWord(null), null);
 });
@@ -149,7 +149,7 @@ test('where to be next: the last 15 s of a step', () => {
 
 test('zone tables are one continuous scale: each zone starts where the last one ends', async () => {
   const { hrShare } = await import('../src/zones.ts');
-  for (const [name, zs] of [['power', POWER_ZONES], ['heart rate', HR_ZONES]]) {
+  for (const [name, zs] of [['power', POWER_ZONES], ['heart rate', HR_ZONES]] as const) {
     assert.equal(zs[0].lo, 0, `${name} starts at 0`);
     assert.equal(zs.at(-1).hi, Infinity, `${name} is open at the top`);
     for (let i = 1; i < zs.length; i++) assert.equal(zs[i].lo, zs[i - 1].hi, `${name} zone ${i + 1}`);
@@ -236,7 +236,7 @@ test('summary numbers: pedalling-only averages, glitches out, rounded, totals on
 });
 
 test('takeaways: VO2 note from a minute in Z5, burst note from 10 s in Z6+, two at most', () => {
-  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null, ftp: 200, bests: [{ sec: 30, w: 242 }] }; // a real 30-second burst in Z6
+  const base = { power: [0, 0, 0, 0, 0, 0, 0], steady: null, ftp: 200, bests: [{ sec: 30, w: 242, best: false, was: null }] }; // a real 30-second burst in Z6
   const t = (power) => takeaways({ ...base, power });
   assert.equal(t([0, 0, 0, 0, 59, 0, 0]).length, 0);
   assert.equal(t([0, 0, 0, 0, 60, 0, 0])[0].source, 'power-levels');
@@ -244,7 +244,7 @@ test('takeaways: VO2 note from a minute in Z5, burst note from 10 s in Z6+, two 
   assert.equal(t([0, 0, 0, 0, 0, 5, 5])[0].source, 'hr-engine'); // 10 s, Z6 and Z7 together
   assert.match(t([0, 0, 0, 0, 0, 0, 10])[0].text, /Z6 and up, 10 s/);
   // seconds over Z6 with no 30 seconds that reach it are scattered spikes, not a burst
-  assert.equal(takeaways({ ...base, bests: [{ sec: 30, w: 241 }], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
+  assert.equal(takeaways({ ...base, bests: [{ sec: 30, w: 241, best: false, was: null }], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
   assert.equal(takeaways({ ...base, bests: [], power: [0, 0, 0, 0, 0, 0, 30] }).length, 0);
   const three = takeaways({ ...base, power: [0, 0, 0, 0, 60, 5, 5], steady: { zone: 4, drift: 3, minutes: 30, prev: null } });
   assert.equal(three.length, 2);

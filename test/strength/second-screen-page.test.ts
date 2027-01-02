@@ -16,6 +16,7 @@ import { Session } from '../../src/strength/session.ts';
 import { buildSteps } from '../../src/strength/planner.ts';
 import { dayPlan } from '../../src/strength/build-up.ts';
 import { home } from '../../tools/home/stand-in.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const T = Date.UTC(2026, 11, 28, 15);
 const real = { wait: globalThis.setTimeout };
@@ -35,13 +36,13 @@ const up = () => ({ workout: !byId.live.hidden, plan: !byId.pick.hidden, says: b
 test('the workout of the phone comes up by itself, goes when they sign out, and is nobody else’s', async () => {
   AbortSignal.timeout = () => undefined;
   const { fetch } = globalThis;
-  globalThis.fetch = async (u, o) => (String(u.url ?? u).startsWith('data:') ? fetch(u, o) : String(u).startsWith(WHERE.home) ? h.fetch(u, o) : { ok: false });
+  globalThis.fetch = madeUp(async (u: (string | URL | Request) & { url?: string }, o) => (String(u.url ?? u).startsWith('data:') ? fetch(u, o) : String(u).startsWith(WHERE.home) ? h.fetch(u, o) : { ok: false }));
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'test' }, configurable: true });
-  document.visibilityState = 'visible';
+  (document as { visibilityState: string }).visibilityState = 'visible';
   storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
   storage.set(K.homeSignIn, await signIn('rider@example.com'));
   const s = new StrengthStore(memoryStorage(), T), plan = dayPlan('u4a', { ...s.data, kit: s.kit, lifts: {}, sessions: [], now: T });
-  const w = { workout: plan, dayId: 'u4a', session: new Session(buildSteps(plan, { superset: true, kit: s.kit })), count: null };
+  const w: { workout: typeof plan, dayId: string, session: Session, count: null, hurt?: WarmUp, pace?: Pace } = { workout: plan, dayId: 'u4a', session: new Session(buildSteps(plan, { superset: true, kit: s.kit })), count: null };
   const out = new LiveOut({ ask: asker(WHERE.home, JSON.parse(await signIn('rider@example.com')).token, h.fetch) });
   await import('../../src/strength/main.ts');
   await settle();

@@ -13,7 +13,7 @@ const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const WORDS = ['one', 'two', 'three'];
 const LEFT = ['coach, two', 'coach, two left', 'coach, three left', 'coach, one left', 'coach, two in the tank', 'coach, three'];
 
-export class Lifter {
+export class Lifter { declare mute: boolean; declare paused: { till: number, over?: boolean }|null; declare reading: number; declare digits: boolean;
   declare world: any; declare roll: any; declare plan: any; declare tab: any; declare sets: any[]; declare lift: any;
   declare acts: any[]; declare away: any; declare m: any; declare count: any; declare busyTill: number;
   declare next: any; declare wants: string; declare over: boolean; declare presses: any[]; declare repSec: number;
@@ -48,7 +48,7 @@ export class Lifter {
     if (forCoach && !as && this.next.noName) { heard = heard.replace(/^(okay )?coach,? */, ''); this.next.noName = false; }
     else if (forCoach && !as && this.next.misheard) { heard = garble(heard, this.roll, `${world.t}`); this.next.misheard = false; }
     const right = heard === text;
-    if (this.digits) heard = heard.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 })[w]);
+    if (this.digits) heard = heard.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => String({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 }[w]));
     const { over, row } = world.hear(heard);
     this.busyTill = over;
     const act = { at: world.t, kind: 'said', what: text, heard, row, lands: over, forCoach, cmd: right ? cmd : null, n, screen: this.s };
@@ -257,7 +257,7 @@ export class Lifter {
 
 /** The nth button of a question. */
 const find = (box, n) => { const all = (e) => (e.children ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c, ...all(c)])); return all(box).filter((e) => /button/i.test(e.tagName ?? ''))[n]; };
-const SOUNDS = [[/\bdone\b/, ['dawn', 'dun', 'down', 'Don']], [/\bready\b/, ['Freddy', 'red', 'already', 'steady']], [/\bcoach\b/, ['couch', 'coats', 'roach', 'Koch']], [/\btwo\b/, ['to', 'too', 'tool']], [/\bthree\b/, ['tree', 'free']], [/\bone\b/, ['won', 'run']], [/\bleft\b/, ['laughed', 'lift']], [/\bten\b/, ['tin', 'then']], [/\bsix\b/, ['sex', 'sticks']], [/\bskip\b/, ['ship', 'Skype']], [/\bcarry on\b/, ['Kerry on', 'carry']], [/\blift\b/, ['left', 'list']]];
+const SOUNDS = [[/\bdone\b/, ['dawn', 'dun', 'down', 'Don']], [/\bready\b/, ['Freddy', 'red', 'already', 'steady']], [/\bcoach\b/, ['couch', 'coats', 'roach', 'Koch']], [/\btwo\b/, ['to', 'too', 'tool']], [/\bthree\b/, ['tree', 'free']], [/\bone\b/, ['won', 'run']], [/\bleft\b/, ['laughed', 'lift']], [/\bten\b/, ['tin', 'then']], [/\bsix\b/, ['sex', 'sticks']], [/\bskip\b/, ['ship', 'Skype']], [/\bcarry on\b/, ['Kerry on', 'carry']], [/\blift\b/, ['left', 'list']]] as const;
 /** What speech recognition makes of a tired voice: one word of it wrong. */
 function garble(text, roll, name) {
   const can = SOUNDS.filter(([r]) => r.test(text));

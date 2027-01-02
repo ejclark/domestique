@@ -50,10 +50,10 @@ const hush = (sec) => new Float32Array(Math.round(sec * 16000));
 
 /** @returns a talk of a computer voice */
 function talk(voice, seed, dir): {voice: string, truth: Loose[], sound: Float32Array} {
-  const rnd = dice(seed), parts = [hush(0.5)], truth = [], f = join(dir, 'line.wav'), puts = [...PUT].map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+  const rnd = dice(seed), parts = [hush(0.5)], truth = [], f = join(dir, 'line.wav'), puts = [...PUT].map((p) => [rnd(), p] as const).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
   LINES.forEach((line, i) => {
     const w = plan(LINES[(i + seed) % LINES.length], puts[i], rnd), text = marked(w, voice);
-    execFileSync(...(voice === 'pico' ? ['pico2wave', ['-l', 'en-US', '-w', f, text]] : ['espeak-ng', ['-m', '-v', voice, '-s', '160', '-w', f, `<speak>${text}</speak>`]]));
+    execFileSync(...(voice === 'pico' ? ['pico2wave', ['-l', 'en-US', '-w', f, text]] : ['espeak-ng', ['-m', '-v', voice, '-s', '160', '-w', f, `<speak>${text}</speak>`]]) as [string, string[]]);
     parts.push(trim(read16(f)), hush(0.45));
     truth.push(...w);
   });
@@ -71,7 +71,7 @@ function people(dir, seed) {
     const even = [...mean].sort((a, b) => a[2] - b[2])[mean.length >> 1][2];
     mean.forEach(([word, x, r], i) => {
       let y = x.map((v) => Math.max(-1, Math.min(1, (v * even) / r)));
-      const t = { word };
+      const t: { word: typeof word, lean?: boolean, after?: number } = { word };
       if (i === lean) { const by2 = 1.19, n = Math.floor(y.length / by2), z = new Float32Array(n); for (let k = 0; k < n; k += 1) { const p = k * by2, q = Math.floor(p); z[k] = (y[q] + ((y[q + 1] ?? y[q]) - y[q]) * (p - q)) * 2.5; } const half = stretch(z, 1.6); y = half.map((v) => Math.max(-1, Math.min(1, v))); t.lean = true; }
       parts.push(y, hush(0.12 + rnd() * 0.12));
       if (i === stop) { parts.push(hush(1.3)); t.after = 1.4; }

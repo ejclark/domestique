@@ -26,7 +26,7 @@ const setsOf = (log, ex) => (log ?? []).filter((l) => l.kind === 'work' && l.ex 
  * @param o what today's set is like; by: counted by the page, or at their own pace (session.ts by), null where nobody knows; before: only workouts begun before this
  * @returns null: a first time, or nothing it compares with
  */
-export function lastTime(rows: Loose[], { ex, set }: {ex: string, set: number}, { light = false, tempo = false, by = null, before = Infinity }: {light?: boolean, tempo?: boolean, by?: 'count'|'own'|null, before?: number} = {}): {weight: number, reps: number, at: number}|null {
+export function lastTime(rows: Loose[], { ex, set }: {ex?: string, set?: number}, { light = false, tempo = false, by = null, before = Infinity }: {light?: boolean, tempo?: boolean, by?: 'count'|'own'|null, before?: number} = {}): {weight: number, reps: number, at: number}|null {
   const row = (rows ?? []).filter((r) => !r.discarded && r.at < before && setsOf(r.log, ex).length && isLight(r.dayId, itemOf(r.items, ex)) === light).toSorted((a, b) => b.at - a.at)[0];
   const did = setsOf(row?.log, ex).find((l) => l.set === set);
   if (!did || did.unsure || !(did.reps > 0) || Boolean(itemOf(row.items, ex)?.tempo) !== tempo || (by && did.by && did.by !== by)) return null;

@@ -19,6 +19,7 @@ import { pendingFrom, saveSet } from '../../src/strength/watch-save.ts';
 import { StrengthStore } from '../../src/strength/store.ts';
 import { liftDetail } from '../../src/strength/lift-rows.ts';
 import { resolveDay } from '../../src/strength/program.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const known = resolveDay('u4a', { kit, told: { 'db-bench': 35, row: 40 } });
 /** The first working set, over after this many seconds, and "done". */
@@ -56,7 +57,7 @@ test('Q: I stopped early and said nothing. Is it kept as ten?', async () => {
 });
 
 test('Q: Can I still answer near the end of the rest, by voice?', async () => {
-  for (const [say, reps] of [[['yes'], null], [['I got six'], 6], [['no', 'six'], 6]]) {
+  for (const [say, reps] of [[['yes'], null], [['I got six'], 6], [['no', 'six'], 6]] as const) {
     const g = await done(4);
     const plan = last(g).reps;
     await g.wait(45);
@@ -135,7 +136,7 @@ test('Q: Does the weight go up on a set nobody spoke for?', () => {
   const row = set(1, 12, { unsure: true, rir: 4 }), session = { steps: [{ ...ITEM, kind: 'work', guess: true }], i: -1, log: [row] };
   assert.equal(repsAt(row, 25), null);
   assert.equal(earned(row, 22.5, 8, kit), false);
-  assert.equal(mayGoUp(session, row, kit, new Set()).to, null);
+  assert.equal(mayGoUp(madeUp(session), row, kit, new Set()).to, null);
 });
 
 test('Q: The coach guessed I did one, and I only said "two left". Is my next set lighter now? Not until I say how many', async () => {
@@ -172,7 +173,7 @@ function finished() {
   const workout = { name: 'Easy', items: [ITEM] }, log = structuredClone(open), session = { startedAt: 5, endedAt: 6e5, log };
   const before = { ...store.lifts }, sum = summarize(workout, log, store.kit, { startedAt: 5, endedAt: 6e5, setsPlanned: 3 });
   const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit), {});
-  store.addSession({ at: 5, name: 'Easy', reps: sum.reps, setsPlanned: 3, lifts: sessionLifts(sum) }, next, liftDetail(workout, next, session));
+  store.addSession({ at: 5, name: 'Easy', reps: sum.reps, setsPlanned: 3, lifts: sessionLifts(sum) }, next, liftDetail(workout, next, madeUp(session)));
   return { store, p: pendingFrom({ session, workout, sum, before, after: store.lifts }) };
 }
 

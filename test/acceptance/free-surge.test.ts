@@ -20,7 +20,7 @@ import { traceSvg } from '../../src/trace.ts';
 import { replay } from '../../tools/replay/replay.mts';
 
 const KNOWN = { hr: 190, power: 200, lthr: 173 };
-const NEW = { hr: 190, power: 200 };
+const NEW: { hr: number; power: number; lthr?: number } = { hr: 190, power: 200 };
 const NOW = 1_000_000;
 
 /**
@@ -118,7 +118,7 @@ test('Q "...and a free ride near max at the power I have been riding?" A: ease t
 test('Q "Does a workout step change?" A: no: a threshold block near max is still ease, whatever the jump', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
   coach.anchors = KNOWN;
-  coach.step = { kind: 'work', target: { power: [0.95, 1.05] }, sec: 480 };
+  coach.step = { kind: 'work', target: [0.95, 1.05], sec: 480 };
   coach.effort = 'steady';
   for (let s = 1; s <= 400; s++) coach.update(s * 1000, { watts: s <= 340 ? 150 : 260, hr: s <= 390 ? 150 : 185, rpm: 90 });
   assert.equal(coach.effortNow, 'steady');
@@ -143,7 +143,7 @@ test('Simulate free ride (DemoRide, no plan): its surge never shows or says ease
     }
     assert.ok(spike > 100, `the surge did reach near max (${spike} s)`);
     // and through the replay harness, voice and screen together
-    for (const mode of ['power', 'hr']) {
+    for (const mode of ['power', 'hr'] as const) {
       const src = new DemoRide();
       src.anchor(anchors);
       const r = replay({ source: { next: () => src.next(), hear() {} }, plan: 'steady', mode, seconds: 720, ftp: anchors.power, maxHr: anchors.hr, lthr: anchors.lthr ?? null });

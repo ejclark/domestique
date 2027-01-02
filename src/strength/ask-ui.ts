@@ -195,7 +195,7 @@ export function typedWeight(row: HTMLElement, { ex, lb, was, history, kit, keep 
   const box = make('div', 'st-typed');
   const ways = make('div', 'st-ask-ways');
   ways.dataset.n = '2';
-  for (const [w, label] of [[over.safe, `${over.safe} instead`], [lb, `${lb} anyway`]]) {
+  for (const [w, label] of [[over.safe, `${over.safe} instead`], [lb, `${lb} anyway`]] as [number, string][]) {
     ways.append(button(label, 'save', '', () => keep(w)));
   }
   box.append(make('p', '', over.line), ways);

@@ -12,7 +12,8 @@ const start = PLACES.filter(([w]) => w === 'devices'), put = (js) => `{ const h 
 const RIGHT = `b.onclick = () => (i.hidden ? say(true) : shut()); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !i.hidden) shut(); });`;
 const onShut = (js) => `{ const shown = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { ${js} }; }`;
 /** [what, the change, a word of what has to be said, with the ride?] */
-const FAULTS = [
+type Plant = [what: string, plant: string, words?: string, ride?: boolean, places?: typeof PLACES];
+const FAULTS: Plant[] = [
   ['a button that says shut while it stands open', put(`b.onclick = () => { i.hidden = !i.hidden; };`), 'nothing opens or shuts'],
   ['one that says open and shows nothing', put(`b.onclick = () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));`), 'not there'],
   ['a panel Escape leaves standing', put(`b.onclick = () => (i.hidden ? say(true) : shut());`), "Escape doesn't shut it"],
@@ -25,9 +26,9 @@ const FAULTS = [
   ['a box that gives the place to nobody', onShut(`shown.call(this); this.addEventListener('close', () => setTimeout(() => document.activeElement.blur(), 30));`), 'nowhere, not on', true],
   ['a slip off it that shuts it', onShut(`shown.call(this); this.addEventListener('click', (e) => { if (e.target === this) this.close(); });`), 'a drag that slips off', true],
 ];
-const HARMLESS = [['a panel done right', put(RIGHT)], ['larger letters', `document.documentElement.style.fontSize = '125%'`], ['a button that opens nothing', put(`b.removeAttribute('aria-expanded');`)]];
+const HARMLESS: Plant[] = [['a panel done right', put(RIGHT)], ['larger letters', `document.documentElement.style.fontSize = '125%'`], ['a button that opens nothing', put(`b.removeAttribute('aria-expanded');`)]];
 const site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws); let wrong = 0;
-await Promise.all([...FAULTS.map((f) => [true, ...f]), ...HARMLESS.map((f) => [false, ...f])].map(async ([fault, what, plant, words, ride = false, places = start]) => {
+await Promise.all([...FAULTS.map((f) => [true, ...f] as const), ...HARMLESS.map((f) => [false, ...f] as const)].map(async ([fault, what, plant, words, ride = false, places = start]) => {
   const p = await cdp.page(PIXEL_6); let said = '';
   try { await opensScenario.run(p, site.url, null, { plant, ride, places: ride ? [] : places }); } catch (e) { said = e.found ? e.message : `the walk itself broke: ${e.message}`; }
   const ok = fault ? said.includes(words) : !said; if (!ok) wrong += 1;

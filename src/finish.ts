@@ -93,7 +93,7 @@ export function noteHtml(what: 'saved'|'failed'|'unkept'|'discarded', time: stri
  * @param o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ notes, onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }: {notes: {set: (key: 'ride', node: HTMLElement|null) => void}, onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}) {
+export function setupFinish({ notes, onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }: {notes: {set: (key: 'ride', node: HTMLElement|null, how?: {asked?: boolean}) => void}, onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input

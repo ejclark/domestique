@@ -6,14 +6,15 @@
  */
 
 import { panel } from './kit/open/open.ts';
+import type { Live } from './kit/read/reading.ts';
 
 const $ = (id) => document.getElementById(id);
 
 /** The rider's numbers in one line; a sensor that gives none is left out. */
-export const liveLine = (live: {watts: number|null, hr: number|null}) => [Number.isFinite(live?.watts) ? `${Math.round(live.watts)} W` : '', Number.isFinite(live?.hr) ? `${Math.round(live.hr)} bpm` : ''].filter(Boolean).join(' \u00b7 ') || 'No sensor reading';
+export const liveLine = (live: Live) => [Number.isFinite(live?.watts) ? `${Math.round(live.watts)} W` : '', Number.isFinite(live?.hr) ? `${Math.round(live.hr)} bpm` : ''].filter(Boolean).join(' \u00b7 ') || 'No sensor reading';
 
 /** Once a second, while the list is open. */
-export function showLive(live: {watts: number|null, hr: number|null}) {
+export function showLive(live: Live) {
   if (globalThis.document?.body?.dataset?.labList !== 'open') return;
   const el = $('lab-live');
   const text = liveLine(live);

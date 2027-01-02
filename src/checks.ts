@@ -33,10 +33,13 @@ const own = (e) => e.answers ?? WENT;
 export const askOf = (e) => e.ask ?? `How did ${e.it} go?`;
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
+/** What the phone holds on one feature: uses, and how often it was offered and asked with no answer. */
+type Kept = {v?: number, uses: number, tap?: number, voice?: number, slips?: number, offered?: number, tries?: number, state?: string, by?: string, at?: number};
+
 export class Checks {
-  declare storage: any; declare list: any; declare trace: any; declare mem: any; declare off: boolean; declare was: any;
+  declare storage: KeepsShelf|null; declare list: any; declare trace: any; declare mem: Record<string, Kept>; declare off: boolean; declare was: any;
   declare ride: any; declare why: any;
-  constructor({ storage = null, list = CHECKS, trace = () => {} }: {storage?: Storage|null, list?: Loose[], trace?: (type: string, detail: Loose) => void} = {}) {
+  constructor({ storage = null, list = CHECKS, trace = () => {} }: {storage?: KeepsShelf|null, list?: Loose[], trace?: (type: string, detail: Loose) => void} = {}) {
     Object.assign(this, { storage, list, trace });
     this.mem = this.kept().mem; // by id: { v, uses, tap, voice, slips, offered, tries, state, by, at }
     this.start(0, { off: true });
@@ -46,7 +49,7 @@ export class Checks {
   kept() {
     try {
       const { mem, ride } = JSON.parse(this.storage?.getItem(KEEP_KEY) ?? 'null') ?? {};
-      const good = Object.entries(Object(mem)).filter(([, m]) => m && Number.isFinite(m.uses) && (m.state === undefined || STATES.includes(m.state)));
+      const good = Object.entries<Kept>(Object(mem)).filter(([, m]) => m && Number.isFinite(m.uses) && (m.state === undefined || STATES.includes(m.state)));
       const whole = ride && ride.seen && ride.screens && [ride.asked, ride.offered, ride.results].every(Array.isArray) && Number.isFinite(ride.turns);
       return { mem: Object.fromEntries(good), ride: whole ? ride : null };
     } catch {
@@ -66,12 +69,12 @@ export class Checks {
   /** The ride just stopped, or left by a closed page, goes on (quiz.ts pickUp): nothing it did is counted again. */
   resume() {
     if (!this.was) return;
-    for (const [id, s] of Object.entries(this.ride.seen)) if (this.mem[id]) this.mem[id].uses -= s.n;
+    for (const [id, s] of Object.entries<{n: number}>(this.ride.seen)) if (this.mem[id]) this.mem[id].uses -= s.n;
     this.ride = { ...this.ride, ...this.was, lastAt: this.was.lastAt ?? -Infinity };
   }
 
   /** What the phone remembers of a feature; a changed one starts again. */
-  of(e) {
+  of(e): Kept {
     const m = this.mem[e.id];
     return m?.v === e.v ? m : (this.mem[e.id] = { v: e.v, uses: 0 });
   }

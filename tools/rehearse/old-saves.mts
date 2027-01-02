@@ -25,7 +25,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const temp = [];
 
 /** Releases that each saved something new. */
-const PAST = [
+const PAST: [sha: string, name: string][] = [
   ['a712eaae2b88c1794b8c7e7143175c8e9ca185dc', 'the first program (Dec 19)'],
   ['8556ccff31d03c28e2a37abc7f93e627390a6572', 'the first gym buddy (Dec 22)'],
   ['2da4b93eed94a6b060b6f6393a23b0736cbb9165', 'the first to keep an open lift (Dec 22)'],
@@ -70,7 +70,7 @@ async function byButtons(stopAt) {
       sets += 1;
       await r.run(900);
       if (seen('set-was')) $('set-was').click();
-      if (seen('ask')) $('rir-row').children[2]?.click();
+      if (seen('ask')) ($('rir-row').children[2] as HTMLElement)?.click();
       await r.run(900);
       if (seen('skip')) $('skip').click(); // the rests hold nothing that is saved
     } else if (seen('skip') && $('live')?.dataset.screen === 'rest') $('skip').click(); // a press right after the buttons came back is let go by
@@ -246,7 +246,7 @@ async function reloaded({ p, show, open, begin, walk, day }) {
 }
 
 /** One past release and a page open on it, for `go` to live through. */
-const scenario = ([sha, name], go = twoLifts) => ({ name, long: true, async run(p) {
+const scenario = ([sha, name]: [sha: string, name: string], go: (at: Parameters<typeof twoLifts>[0] & Parameters<typeof reloaded>[0]) => Promise<object> = twoLifts) => ({ name, long: true, async run(p) {
   const link = join(folder(), 'at');
   const show = (dir) => { try { unlinkSync(link); } catch { /* the first */ } symlinkSync(dir, link); };
   const old = versionOf(sha);

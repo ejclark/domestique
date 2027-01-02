@@ -9,6 +9,7 @@
 import { gear } from './rig.ts';
 import { tween } from './tween.ts';
 import { worn, FLOOR, THICK, joints, body, front, add, sub, mul, unit, lerp2, rad } from './figure.ts';
+import type { Mark, Pose } from './figure.ts';
 
 const KIT_W = 2.6;
 
@@ -62,7 +63,7 @@ export function dbEnd(at, { faint = false, r = 9.5 }: { faint?: boolean; r?: num
  * for lifts where the foot really is off the floor (the pad, not the floor,
  * carries it); every other foot still has to stand on a drawn surface.
  */
-export function hangs(cards, side) {
+export function hangs(cards: Record<string, {pose: Pose}>, side) {
   const poses = [...Object.values(cards).map((c) => c.pose)];
   const far = (cards.top ?? cards.bottom).pose; // the far end of the rep (Top when the rep starts at the bottom)
   for (let i = 0; i <= 40; i++) poses.push(tween(cards.start.pose, far, i / 40));
@@ -96,7 +97,7 @@ export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost',
   const W = 72;
   const H = 84;
   const cx = x + W / 2;
-  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
   const floor = y + 70;
   const hipY = y + 38;
@@ -142,7 +143,7 @@ export function tracksInset(x, y, { label = 'hip-width', w = 72, k = 1 }: { labe
   const cx = x + W / 2;
   const Y = (v) => y + v * k;
   const foot = (fx, fy, c) => ({ k: 'cap', a: [fx, fy + 12 * k], b: [fx, fy], w: 8 * k, c });
-  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 10 * k, Y(8)], [cx + s * 10 * k, Y(68)]], w: 1.4, c: 'rule', dash: [3, 3] });
   P.push(foot(cx - 10 * k, Y(14), 'ghost'), foot(cx + 10 * k, Y(14), 'body'), foot(cx - 10 * k, Y(50), 'body'));
   P.push({ k: 'line', pts: [[cx - 10 * k, Y(30)], [cx - 10 * k, Y(41)]], w: 3 * k, c: 'cyan' }, { k: 'poly', pts: [[cx - 10 * k, Y(48)], [cx - 15 * k, Y(40)], [cx - 5 * k, Y(40)]], c: 'cyan' });
@@ -181,7 +182,7 @@ export function pivotMark(at, label = 'pivot', labelAt = null) {
 
 /** A wall at the card's left edge (x0 to x1, top y), hatched, with its name. */
 export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70] }: { x0?: number; x1?: number; y?: number; label?: string; labelAt?: any } = {}) {
-  const P = [{ k: 'rect', x: x0, y, w: x1 - x0, h: FLOOR - y, rx: 1, c: 'panel', stroke: 'rule', sw: 1.4 }];
+  const P: Mark[] = [{ k: 'rect', x: x0, y, w: x1 - x0, h: FLOOR - y, rx: 1, c: 'panel', stroke: 'rule', sw: 1.4 }];
   for (let yy = y + 8; yy < FLOOR - 2; yy += 10) P.push({ k: 'line', pts: [[x0, yy + 4], [x1, yy]], w: 1, c: 'rule' });
   if (label) P.push({ k: 'text', at: labelAt, s: label, size: 10, c: 'sub', anchor: 'start', weight: 800 });
   return P;
@@ -198,7 +199,7 @@ export function tracksFront(x, y, { w = 68, bench: onBench = true, label = ['rai
   const cx = x + w / 2;
   const floor = y + 56;
   const cap = (a, b, ww, c) => ({ k: 'cap', a, b, w: ww, c });
-  const P = [{ k: 'rect', x, y, w, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   P.push({ k: 'line', pts: [[x + 5, floor], [x + w - 5, floor]], w: 1, c: 'rule' });
   // the two rails run from far behind (narrow, up) to the feet (wide, down)
   for (const s of [-1, 1]) P.push({ k: 'line', pts: [[cx + s * 7, y + 40], [cx + s * 14, floor + 9]], w: 2.4, c: 'cyan', dash: [3.5, 2] });
@@ -234,7 +235,7 @@ export function thickPad(j, r = 17, thick = 9) {
 /** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */
 export function ezEndSmall(at, { faint = false, r = 11, clip = false }: { faint?: boolean; r?: number; clip?: boolean } = {}) {
   const c = faint ? 'far' : 'kit';
-  const P = [
+  const P: Mark[] = [
     { k: 'circle', at, r, c: 'none', stroke: c, sw: KIT_W + 0.6 },
     { k: 'circle', at, r: r * 0.55, c: 'none', stroke: 'far', sw: 1.1 },
     { k: 'circle', at, r: 3.2, c },
@@ -253,7 +254,7 @@ export function ezEndSmall(at, { faint = false, r = 11, clip = false }: { faint?
 export function cupInset(x, y) {
   const cx = x + 35;
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x, y, w: 70, h: 80, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: 70, h: 80, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   P.push({ k: 'text', at: [cx, y + 12], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 });
   // the dumbbell on end: the top plate stack wide across, the handle, the bottom stack (dim, further down)
   P.push({ k: 'line', pts: [[cx, y + 34], [cx, y + 54]], w: 4, c: 'kit' });
@@ -277,7 +278,7 @@ export function swingOffInset(x, y, { label = ['legs off the side,', 'not past t
   const kx = w / 72; // a wider panel stretches the drawing sideways
   const X = (v) => x + v * kx;
   const cap = (a, b, ww, c) => ({ k: 'cap', a: [X(a[0]), y + a[1]], b: [X(b[0]), y + b[1]], w: ww, c });
-  const P = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   P.push({ k: 'text', at: [x + W / 2, y + 11], s: 'from above', size: 8.5, c: 'text', anchor: 'middle', weight: 800 });
   // the bench pad (long, narrow) and the roller across its right end
   P.push({ k: 'rect', x: X(5), y: y + 22, w: 48 * kx, h: 14, rx: 2, c: 'panel', stroke: 'kit', sw: 1.6 });

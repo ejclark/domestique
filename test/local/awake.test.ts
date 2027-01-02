@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keepAwake } from '../../tools/local/awake.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -57,7 +58,8 @@ test('Q: An update makes it start over by itself. Is there one that keeps it awa
   const [one, two, origin] = ['one', 'two', 'origin.git'].map((d) => join(m.at, d));
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(one);
-  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(REPO, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
+  // the code alone: with the films it was 170 MB to copy, pack and hand round, and no server reads one
+  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(REPO, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)|\.(mp4|webm|webp|jpg|png)$/.test(f) });
   git(one, 'init', '-q', '-b', 'gym');
   git(one, 'add', '-A');
   git(one, 'commit', '-qm', 'the old one');
@@ -80,9 +82,9 @@ test('Q: An update makes it start over by itself. Is there one that keeps it awa
 
 test('Q: And on a machine without it?', async () => {
   const started = [];
-  assert.equal(keepAwake({ platform: 'linux', run: (...a) => started.push(a) }), null);
+  assert.equal(keepAwake({ platform: 'linux', run: (...a) => started.push(a) as never }), null);
   assert.deepEqual(started, []);
   assert.equal(keepAwake({ platform: 'darwin', run: () => { throw new Error('not allowed'); } }), null, 'refused at once');
-  const p = keepAwake({ platform: 'darwin', run: (_, a, o) => spawn('/nowhere/caffeinate', a, o) }); // missing: nothing falls over
+  const p = keepAwake({ platform: 'darwin', run: madeUp((_, a, o) => spawn('/nowhere/caffeinate', a, o)) }); // missing: nothing falls over
   await new Promise((ok) => { p.on('error', ok); });
 });

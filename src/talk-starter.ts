@@ -40,7 +40,7 @@ const HARD_ZONE = 3;
 export const FIRST = 'How do your legs feel today, fresh or heavy?';
 export const UNCLEAR = 'I keep catching only bits of words. Is it the fans, or the class?';
 /** Asked in this order, each once a ride, when it fits. */
-export const QUESTIONS: {id: string, when?: (s: Loose) => boolean, text: (s: Loose) => string}[] = [
+export const QUESTIONS: {id: string, when?: (s: Loose) => boolean, text: (s?: Loose) => string}[] = [
   { id: 'numbers', when: (s) => !s.known, text: () => 'What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
   { id: 'both', text: () => 'Can you hear the class and me at the same time?' },
   { id: 'feel', when: (s) => s.watts > 0, text: (s) => `At ${s.watts} watts, how hard does this feel, from one to ten?` },

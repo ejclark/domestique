@@ -75,7 +75,7 @@ export const isEased = (cb: {to?: number}, ftp: number) => Boolean(cb?.to) && cb
  * @param setAt when the FTP in use was set or took effect
  * @param readAge ms since intervals.icu was read: an old read can't tell a break from rides it hasn't seen
  */
-export function easeNow(offer: ReturnType<typeof comebackOffer>, cb: {to?: number, at?: number, skip?: string}, setAt: number|null = null, readAge: number = 0) {
+export function easeNow(offer: ReturnType<typeof comebackOffer>, cb: {to?: number, at?: number, skip?: string; from?: number}, setAt: number|null = null, readAge: number = 0) {
   if (!offer || readAge > READ_FRESH) return false;
   const last = noon(offer.lastDay);
   return !(cb?.at >= last) && !cb?.skip?.startsWith(`${offer.lastDay}:`) && !(setAt > last);

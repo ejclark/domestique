@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { installFakeDom, memoryStorage } from '../replay/fake-dom.mts';
 import { Rider } from '../replay/riders.mts';
 import { Coach, DEFAULT_BAND } from '../../src/coach.ts';
-import { Director } from '../../src/director.ts';
+import { Director, type Kind } from '../../src/director.ts';
 import { Workout } from '../../src/workout.ts';
 import { PLANS, planSec } from '../../src/plan.ts';
 import { closingLine } from '../../src/bookends.ts';
@@ -104,7 +104,7 @@ function duoText(room: ReturnType<typeof createRoom>, now: number) {
  *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
  *   the second their packets stop arriving.
  */
-export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number}}) {
+export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number, from?: number}, glance?: boolean}) {
   const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null, heart = {}, glance = false } = o;
   const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
@@ -118,7 +118,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
     const heard = [];
     const rider = new Rider(persona, { seed, ftp: p.ftp, maxHr: p.maxHr, lthr: p.heartLthr, ...heart });
     const director = new Director({ speak() {}, chime() {}, now: () => vt });
-    const say = (text, kind = 'info') => {
+    const say = (text, kind: Kind = 'info') => {
       if (!text) return false;
       const spoken = director.say(text, kind);
       if (spoken) { heard.push({ t: vt, text }); rider.hear(text); }
@@ -127,7 +127,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
     const coach = new Coach({ mode });
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: p.maxHr, power: p.ftp, lthr: p.lthr };
-    const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
+    const workout = new Workout({ say: (t, k: Kind = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
     workout.strip = null; // a canvas: nothing a text prompt can show, and drawing it on the fake DOM is most of the run time
     if (!workout.start(coach, vt, false, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
     const stats = new RideStats();
@@ -176,7 +176,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
       const fallbackOf = (kind) => fallbackTarget({ mode, kind, step: stepNow(), ftp: p.ftp, powerOk: !lost.includes('power') && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !lost.includes('hr') && live.hr > 0, recentHr: lostHr });
       for (const kind of ['hr', 'power']) {
         if (sec !== lostAt(kind)) continue;
-        if (kind === mode) [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(samples, START + (drop[kind] - 1) * 1000, 60000, f));
+        if (kind === mode) [lostW, lostHr] = (['watts', 'hr'] as const).map((f) => recentAvg(samples, START + (drop[kind] - 1) * 1000, 60000, f));
         const l = lossLine(kind, 'lost', { mode, planned: Boolean(stepNow()), fallback: fallbackOf(kind) });
         say(l.say, l.kind);
       }
@@ -197,7 +197,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
       trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout', lost, fallback });
     }
     const el = (id) => globalThis.document.getElementById(id);
-    el('plan').style = { setProperty() {} }; // the fake DOM's style is a plain object
+    (el('plan') as { style: Partial<CSSStyleDeclaration> }).style = { setProperty() {} }; // the fake DOM's style is a plain object
     renderInstructions(coach, workout.plan, fallback);
     workout.render(workout.plan?.current(), live);
     const v = mode === 'hr' ? live.hr : live.watts;
@@ -262,7 +262,7 @@ function clusterBoard(): {draw: (lens: string, shown: Loose) => string} {
   });
   const el = { ...SLOT, dataset: {}, children: [], get firstElementChild() { return this.children[0]; }, querySelector: () => null, replaceChildren() {} };
   const find = doc.getElementById;
-  doc.getElementById = (id) => (id === 'cluster-view' ? el : find(id));
+  Object.assign(doc, { getElementById: (id: string) => (id === 'cluster-view' ? el : find(id)) });
   return {
     draw(lens, shown) {
       el.children = [slot(), slot(), slot()];
@@ -362,7 +362,7 @@ const RIDES = {
   steady: (p) => ({ samples: blocks([[600, 0.6], [2400, 0.78], [600, 0.55]], p.ftp), free: true }),
   pushing: (p) => ({ samples: freeRide(T0, p.ftp), free: true }),
   strap: () => ({ samples: strapOnlyRide(T0), free: true, speedEst: false }),
-  workout: (p, o = {}) => {
+  workout: (p, o: Record<string, number> = {}) => {
     const { samples, intervals } = o.fade || (o.reps ?? 5) < 5 ? variedVo2(p.ftp, o) : vo2Workout(T0, p.ftp);
     const plan = '5 × 3 min VO2';
     // last time was the plain ride, so a faded or cut-short one compares against a clean run
@@ -388,7 +388,7 @@ function summaryFor(ride, profile, opts: Loose = {}) {
 /**
  * The after-ride summary: what shows, then what is folded under its More.
  * */
-export function summaryScreen({ ride, profile = 'owner', ...opts }: {ride: keyof RIDES, profile?: string, fade?: number, reps?: number}) {
+export function summaryScreen({ ride, profile = 'owner', ...opts }: {ride: keyof typeof RIDES, profile?: string, fade?: number, reps?: number}) {
   const sum = summaryFor(ride, profile, opts);
   const { bottom, top, more } = summaryParts(sum);
   const { shown, folds } = splitFolds(bottom + top);

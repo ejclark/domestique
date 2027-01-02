@@ -34,12 +34,14 @@ const numberEach = (o, sure) => byExercise(o, (ex, v) => Object.entries(named({ 
 const ANCHORS = { power: num, hr: num, lthr: num };
 const EASED = { from: num, to: num, at: when, prevAt: when, day: when, skip: word };
 /** Of an exercise's next time (liftUpdates in strength/progression.ts), and of the program (store.ts). */
-const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, own: yes, last: word, high: num, addSets: num, to: word, start: num };
+const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, own: yes, last: word, high: num, addSets: num, to: word, start: num, day: num };
 export const PLAN = { days: num, phase: oneOf('build', 'lean'), short: yes, superset: yes, ease: yes, effort: (v) => nums(v) && v.length === 2 };
 const DATES = { startAt: num, planAt: num, was: num };
-/** What the first screen shows today beside the program: the workout they ended for good, what the lifter wears, which missed days were answered (never why). */
-const TODAY = { letGo: num, top: word, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
-const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, anchor: yes, pullbar: yes } satisfies Record<keyof typeof DEFAULT_KIT, unknown>;
+const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, fixed: nums, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, bandSet: nums, anchor: yes, pullbar: yes } satisfies Record<keyof typeof DEFAULT_KIT, unknown>;
+/** The gear that is different on one day (kit.ts partOf): the same fields, those that differ. */
+const away = (v) => isObject(v) && num(v.at) && isObject(v.kit) && Object.entries(v.kit).every(([k, x]) => Object.hasOwn(KIT, k) && KIT[k](x));
+/** What the first screen shows today beside the program: the workout they ended for good, the ones whose lifts stay where they were, what the lifter wears, the gear that is missing today, which missed days were answered (never why). */
+const TODAY = { letGo: num, asWritten: nums, top: word, away, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
 
 /**
  * Every field that lifting saves (store.ts) is copied, or stays on the device for a reason given here. The type checker refuses one that is in neither:
@@ -47,6 +49,7 @@ const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: 
  */
 type Copied = keyof typeof PLAN | keyof typeof DATES | Exclude<keyof typeof TODAY, 'missed'> | 'kit' | 'gearSeen' | 'lifts' | 'usual' | 'hand';
 type Stays = 'sessions' | 'forRows' // each goes online as a row of its own (strength/lift-rows.ts); forRows wait for that
+  | 'gearWas' // the way back from the last change of gear, on the device it was made
   | 'misses' // only which days were answered goes, as `missed`: never why
   | 'buddy' | 'count' | 'watch' // choices for this device: the gym buddy, counting along, the watch
   | 'watched' | 'known'; // of the workout and the day, here

@@ -21,7 +21,9 @@ export const WORKOUT = { name: 'Day T', items: [
 /** A Claude answer with every field. */
 export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
-export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null, afterGear = undefined, ears = undefined }: { technique?: any; teach?: (...a: any[]) => any; fresh?: (...a: any[]) => any; turned?: (...a: any[]) => any; key?: string; reply?: (...a: any[]) => any; replyMs?: number; workout?: any; superset?: boolean; warmup?: boolean; mic?: boolean; kit?: any; at?: number; history?: any; hurt?: any; room?: boolean; check?: any; afterGear?: any; ears?: any } = {}) {
+/** A buddy with what its other files put on it (the last line of buddy.ts). */
+type Whole = Buddy & typeof import('../../src/strength/buddy-commands.ts').commands & typeof import('../../src/strength/buddy-asks.ts').asks & typeof import('../../src/strength/why.ts').why & typeof import('../../src/strength/room.ts').room;
+export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null, afterGear = undefined, ears = undefined }: { technique?: any; teach?: (...a: any[]) => any; fresh?: (...a: any[]) => any; turned?: (...a: any[]) => any; key?: string; reply?: (...a: any[]) => any; replyMs?: number; workout?: any; superset?: boolean; warmup?: boolean; mic?: boolean; kit?: any; at?: number; history?: any; hurt?: any; room?: boolean; check?: any; afterGear?: any; ears?: any; named?: boolean } = {}) {
   let t = at;
   const now = () => t;
   const spoken = []; // { at, text, cut }
@@ -31,7 +33,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
     cut: () => { if (t < until) spoken.at(-1).cut = true; until = 0; },
     active: () => t < until,
   };
-  const calls = [];
+  const calls: { at: number, key: string|null, body: ReturnType<typeof buddyRequest> }[] = [];
   const due = [];
   const storage = memoryStorage();
   const log = new BuddyLog({ storage, now });
@@ -42,7 +44,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
     b.events(evs);
     if (evs.some((e) => e.type === 'finished')) b.closing(), b.finished(finishLine({ setsDone: session.log.length, minutes: 20, upCount: 0 }));
   };
-  const g = { spoken, calls, storage, log, session, events, stopped: 0 };
+  const g: { spoken: typeof spoken, calls: typeof calls, storage: typeof storage, log: BuddyLog, session: Session, events: typeof events, stopped: number, limits?: Limits, buddy?: Buddy } = { spoken, calls, storage, log, session, events, stopped: 0 };
   const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });
   g.limits = limits;
   const b = new Buddy({ afterGear, ears,
@@ -82,5 +84,5 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
   /** Reps left, tapped, as the page does it. */
   const left = (n) => { const row = session.log[session.pending]; play(session.rir(n, t)); tap(() => limits.follow(row)); };
   const since = (at) => spoken.filter((s) => s.at >= at).map((s) => s.text);
-  return Object.assign(g, { b, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
+  return Object.assign(g, { b: b as Whole, buddy: b as Whole, limits, go: undefined as ((sec: number) => Promise<void>)|undefined, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
 }

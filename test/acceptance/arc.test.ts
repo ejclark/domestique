@@ -140,7 +140,7 @@ test('arc edges pinned: the halfway guard at 70 s', async () => {
 });
 
 test('Q: In the quick demo, does a recovery report ever land between the heads-up and the go?', () => {
-  for (const mode of ['hr', 'power']) {
+  for (const mode of ['hr', 'power'] as const) {
     const r = replay({ persona: 'steady', plan: 'vo2', mode, quick: true });
     const said = r.lines.filter((l) => l.spoken);
     for (const h of said.filter((l) => /in 10 seconds/.test(l.text))) {

@@ -20,6 +20,7 @@ import { coreStrip } from '../../src/clusters.ts';
 import { powerModel, powerSvg } from '../../src/power-view.ts';
 import { StepLog, storyHtml, storyRows } from '../../src/story.ts';
 import { Reserve } from '../../src/zones.ts';
+import type { Live } from '../../src/kit/read/reading.ts';
 
 const ftp = 212, maxHr = 186, anchors = { power: ftp, hr: maxHr };
 /** The words of a drawing, one for each text in it. */
@@ -27,7 +28,7 @@ const words = (svg) => svg.replace(/<title>[^<]*<\/title>/g, '').replace(/<(?!\/
 
 let ridden = 0;
 /** What each view says at this moment. goneMs: into the step; stepMs: a step of another length. */
-function views({ live: l, mode = 'power', idx = 1, goneMs = 30000, stepMs }) {
+function views({ live: l, mode = 'power', idx = 1, goneMs = 30000, stepMs }: { live: Live, mode?: 'hr'|'power', idx?: number, goneMs?: number, stepMs?: number }) {
   const live = { watts: null, hr: null, rpm: null, mph: null, ...l }, plan = new Plan(PLANS.vo2.steps);
   Object.assign(plan, { idx, inStep: goneMs }); if (stepMs) plan.steps[idx].ms = stepMs;
   const a = anchors[mode], step = plan.current(), band = bandOf(step, mode, a), snap = { elapsedMs: (ridden += 20) * 1000 };
@@ -51,11 +52,11 @@ const asks = (v) => Object.fromEntries(['loop', 'dial', 'overview', 'power', 'he
 const same = (o, want, what) => assert.deepEqual(Object.entries(o).filter(([, x]) => x !== want), [], `${what}: these say something other than ${want}`);
 
 test('the time left is one time, between two seconds and over an hour', () => {
-  for (const [goneMs, stepMs, want] of [[30000, 0, '2:30'], [30400, 0, '2:30'], [30600, 0, '2:29'], [179700, 0, '0:00'], [30000, 5400000, '1:29:30'], [30000, 3600000, '59:30']]) same(clocks(views({ live: { watts: 240, hr: 150 }, goneMs, stepMs })), want, `${goneMs} ms into ${stepMs || 180000}`);
+  for (const [goneMs, stepMs, want] of [[30000, 0, '2:30'], [30400, 0, '2:30'], [30600, 0, '2:29'], [179700, 0, '0:00'], [30000, 5400000, '1:29:30'], [30000, 3600000, '59:30']] as const) same(clocks(views({ live: { watts: 240, hr: 150 }, goneMs, stepMs })), want, `${goneMs} ms into ${stepMs || 180000}`);
 });
 
 test('the number, its zone and the way to go are one, at the target\'s edges and far off', () => {
-  for (const [watts, n, way] of [[240, 240, 'hold'], [224.6, 225, 'hold'], [224.4, 224, 'push'], [254.4, 254, 'hold'], [254.6, 255, 'ease'], [90, 90, 'push'], [420, 420, 'ease']]) {
+  for (const [watts, n, way] of [[240, 240, 'hold'], [224.6, 225, 'hold'], [224.4, 224, 'push'], [254.4, 254, 'hold'], [254.6, 255, 'ease'], [90, 90, 'push'], [420, 420, 'ease']] as const) {
     const v = views({ live: { watts, hr: 150, rpm: 88 } });
     for (const [k, s] of v.all) if (k !== 'heart' && k !== 'step row') assert.ok(s.some((x) => new RegExp(`\\b${n}\\b`).test(x)), `${k} at ${watts} W doesn't show ${n}: ${s.join(' | ')}`);
     same(asks(v), way, `${watts} W`);
@@ -65,12 +66,12 @@ test('the number, its zone and the way to go are one, at the target\'s edges and
   same(asks(views({ live: { watts: 60, hr: 150 }, idx: 2 })), 'hold', 'an easy rest');
   same(asks(views({ live: { watts: 60, hr: 80 }, mode: 'hr', idx: 2 })), 'hold', 'a slow heart in a rest');
   const last = PLANS.vo2.steps.length - 1;
-  for (const [mode, live] of [['power', { watts: 40, hr: 110 }], ['hr', { watts: 90, hr: 84 }]]) same(asks(views({ live, mode, idx: last })), 'hold', `a cool-down ridden easier than asked, by ${mode}`);
+  for (const [mode, live] of [['power', { watts: 40, hr: 110 }], ['hr', { watts: 90, hr: 84 }]] as const) same(asks(views({ live, mode, idx: last })), 'hold', `a cool-down ridden easier than asked, by ${mode}`);
   same(asks(views({ live: { watts: 180, hr: 120 }, idx: last })), 'ease', 'a cool-down ridden too hard');
 });
 
 test('no reading is a dash in every view: never 0, and nothing is judged, asked or called easy', () => {
-  for (const mode of ['power', 'hr']) {
+  for (const mode of ['power', 'hr'] as const) {
     const v = views({ live: {}, mode });
     assert.deepEqual(asks(v), {}, mode);
     for (const [k, s] of v.all) {

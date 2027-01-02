@@ -39,7 +39,7 @@ test('Q: "And when I did it all?" The day is done, and nothing is dimmed. Stoppe
 
 test('Q: "Why is this row taller?" It isn’t: a tile has a word or two at most, and the whole note waits in the lift’s own sheet', () => {
   const swapped = resolveDay('f3b', { kit }).items.find((it) => it.swappedFrom), l = liftLine(swapped, kit);
-  assert.match(l.note, /^instead of .* \(not in your kit\)/);
+  assert.match(l.note, /^instead of .* \(not in your gear\)/);
   assert.equal(l.brief, '');
   const it = { ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 };
   for (const o of [{ tempo: true }, { last: 'harder' }, { told: true }, { wasLight: true }, { last: 'up' }, { guess: true, like: 'incline-press' }, { swappedFrom: 'leg-curl' }]) {

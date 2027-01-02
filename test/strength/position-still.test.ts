@@ -9,8 +9,9 @@ import { LESSONS } from '../../src/strength/position.ts';
 import { stepFile, stepPic, stepUrl } from '../../src/strength/position-pics.ts';
 import { setWears } from '../../src/strength/wears.ts';
 import { stale } from '../../tools/lifter3d/position-stills.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const $ = (id) => byId[id], every = (say) => { for (const [lift, l] of Object.entries(LESSONS)) for (const [round, r] of l.rounds.entries()) for (const [step] of l.steps(r).entries()) say({ lift, round, step }, r, l.steps(r)[step]); };
 

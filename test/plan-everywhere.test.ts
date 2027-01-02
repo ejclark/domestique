@@ -209,7 +209,7 @@ test('a workout ended for good stays ended; an answered day is told to the other
   for (const d of [phone, laptop]) { const { letGo, misses } = d.store().data; assert.deepEqual([letGo, misses.map((m) => m.day)], [now - DAY, ['2026-12-14']]); }
 });
 
-for (const [first, order] of [['the laptop', (l, p) => [l, p, l, p]], ['the phone', (l, p) => [p, l, p, l]]]) test(`he lifted on the laptop signed out, at the app's weights, and signs in there for the first time after it, ${first} heard first: the workout goes up and stays, his weights stay his`, async () => {
+for (const [first, order] of [['the laptop', (l, p) => [l, p, l, p]], ['the phone', (l, p) => [p, l, p, l]]] as const) test(`he lifted on the laptop signed out, at the app's weights, and signs in there for the first time after it, ${first} heard first: the workout goes up and stays, his weights stay his`, async () => {
   const h = home(), phone = await device(h, { handheld: true }), laptop = await device(h, { signedIn: false });
   weeksIn(phone);
   const days = phone.store().data.days;

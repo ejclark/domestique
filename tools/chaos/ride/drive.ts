@@ -6,7 +6,7 @@
  * Handed over as text, so it can't import from this folder; the app's own plans and heart model it loads from the page.
  * @param o ride: seed.mts rideOf; truth: what is really so, carried over a closed page
  * */
-export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Promise<{end: 'done'|'reload'|'tab', truth: Loose, found: Loose[], log: any[]}> {
+export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Promise<{end: 'done'|'reload'|'tab', truth: Loose, found: Loose[], log: any[], t?: { kind: string }}> {
   const w = window.rehearsal;
   const c = window.chaos;
   const { PLANS, bandOf } = await import(new URL('src/plan.js', location.href).href);
@@ -43,7 +43,7 @@ export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Pr
   const words = () => {
     const out = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) { const n = walk.currentNode; if (n.data.trim() && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) out.push(n); }
+    while (walk.nextNode()) { const n = walk.currentNode as Text; if (n.data.trim() && !/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)) out.push(n); }
     return out;
   };
 
@@ -215,7 +215,7 @@ export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Pr
     const show: Loose = {};
     for (const e of document.querySelectorAll('.ov-v')) {
       if (e.classList.contains('ov-pair') || !seen(e)) continue;
-      let k = e;
+      let k: Element = e;
       while (k && !k.classList.contains('ov-k')) k = k.previousElementSibling;
       const name = /heart/i.test(k?.textContent) ? 'hr' : /power/i.test(k?.textContent) ? 'power' : null;
       if (name) show[name] = e;

@@ -7,11 +7,11 @@ import { GROUPS, pairKey } from './sets.ts';
 import { SPLITS } from '../strength/program.ts';
 import { action } from '../kit/press/button.ts';
 
-const KIT = { dumbbells: 'adjustable dumbbells', lightdb: 'light dumbbells', ezbar: 'EZ bar', bench: 'bench', legext: 'leg extension', legcurl: 'leg curl', preacher: 'preacher pad', bands: 'bands', anchor: 'door anchor', pullbar: 'pull-up bar' };
+const KIT = { dumbbells: 'adjustable dumbbells', lightdb: 'fixed dumbbells', ezbar: 'EZ bar', bench: 'bench', legext: 'leg extension', legcurl: 'leg curl', preacher: 'preacher pad', bands: 'bands', anchor: 'door anchor', pullbar: 'pull-up bar' };
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 /** Exercises named before the rest is a number. */
 const NAMED = 3;
-export const TITLES = { numbers: 'Ride numbers', weight: 'Body weight', kit: 'Equipment', weights: 'Working weights', program: 'Lifting plan' };
+export const TITLES = { numbers: 'Ride numbers', weight: 'Body weight', kit: 'Your gear', weights: 'Working weights', program: 'Lifting plan' };
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const some = (list, rest = '') => (list.length > NAMED ? [...list.slice(0, NAMED), `${list.length - NAMED} more${rest}`] : list);
@@ -25,6 +25,7 @@ function liftWords(l, o) {
     (l.high || 0) !== (o?.high || 0) && (l.high ? `up to ${l.high} reps` : 'usual reps'),
     (l.to ?? '') !== (o?.to ?? '') && (EXERCISES[l.to] ? `then ${EXERCISES[l.to].name}` : 'no change of lift'),
     (l.start || 0) !== (o?.start || 0) && (l.start ? `begun at ${l.start} lb` : 'no lighter start'),
+    (l.day || 0) !== (o?.day || 0) && (l.day ? `${l.day} lb for one workout` : 'no lighter day'),
   ].filter(Boolean);
   return [l.weight ? `${l.weight} lb` : '', l.reps ? `for ${l.reps}` : '', o && how.length ? `(${how.join(', ')})` : ''].filter(Boolean).join(' ');
 }
@@ -41,7 +42,7 @@ export function setWords(g: string, set: Loose, other: Loose): string {
     const [k, o] = [set.kit, other?.kit ?? {}];
     const ticks = Object.keys(KIT).filter((p) => Boolean(k[p]) !== Boolean(o[p])).map((p) => (k[p] ? KIT[p] : `no ${KIT[p]}`));
     const bar = k.ezBar !== o.ezBar ? [`EZ bar ${k.ezBar} lb`] : [];
-    const sizes = [['dumbbells', k.dbWeights, o.dbWeights], ['plates', k.plates, o.plates]].flatMap(([what, mine = [], its = []]) => {
+    const sizes = [['dumbbells', k.dbWeights, o.dbWeights], ['fixed pairs', k.fixed, o.fixed], ['plates', k.plates, o.plates]].flatMap(([what, mine = [], its = []]) => {
       const [top, only] = [Math.max(0, ...mine), mine.filter((x) => !its.includes(x))];
       if (same([...mine].sort(), [...its].sort())) return [];
       return [`${what} to ${top} lb${top === Math.max(0, ...its) ? (only.length ? `, with ${some(only.map(String)).join(' and ')}` : ', fewer sizes') : ''}`];

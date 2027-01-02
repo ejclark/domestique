@@ -28,7 +28,7 @@ function free(rests: boolean = true) {
 }
 
 function note(text) {
-  let n = $('local-note');
+  let n: HTMLElement = $('local-note');
   if (!text) return void n?.remove();
   if (!n) {
     n = Object.assign(document.createElement('p'), { id: 'local-note' });
@@ -44,7 +44,7 @@ function restyle(paths, version) {
   for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
     const at = new URL(link.href);
     if (at.origin !== location.origin || !paths.includes(at.pathname.slice(1))) continue;
-    const fresh = link.cloneNode();
+    const fresh = link.cloneNode() as HTMLLinkElement;
     fresh.href = `${at.pathname}?v=${version}`;
     fresh.onload = () => link.remove();
     fresh.onerror = () => fresh.remove();
@@ -164,7 +164,7 @@ async function watchLook() {
 const deaf = () => !$('buddy-bar').hidden && $('buddy-mic').dataset.state === 'off';
 addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
-  if (!['m', 'o'].includes(key) || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (!['m', 'o'].includes(key) || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as Element).tagName)) return;
   if (key === 'o') return void (look.now.size && oldLook());
   if (!$('buddy-bar').hidden && $('live').hidden === false) $('buddy-mic').click();
 });

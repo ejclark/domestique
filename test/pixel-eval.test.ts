@@ -12,6 +12,8 @@ import { parseHeartRate, parseCyclingPower } from '../src/ble-parse.ts';
 
 const bank = loadBank();
 const byId = (id) => bank.tasks.find((t) => t.id === id);
+/** What install() puts on a window. */
+type Driven = { requestAnimationFrame(go: () => void): void, speechSynthesis: { speak(line: { text: string }): void }, navigator: Navigator, __px: Loose };
 const EPOCH = Date.UTC(2026, 11, 18, 23, 0);
 const ROOT = pathToFileURL(new URL('..', import.meta.url).pathname).href;
 
@@ -22,13 +24,13 @@ function fakeWindow() {
   const els = { start: { click: () => clicks.push(win.Date.now()) }, clock: { textContent: '0:00' } };
   const win = {
     Date, setTimeout, clearTimeout, setInterval, clearInterval,
-    performance: {}, navigator: {}, EventTarget, Event, MessageChannel,
+    performance: {} as Record<string, () => void>, navigator: {}, EventTarget, Event, MessageChannel,
     location: { protocol: 'http:' },
     localStorage: { setItem: (k, v) => store.set(k, String(v)), getItem: (k) => store.get(k) ?? null },
     addEventListener() {},
     document: { baseURI: ROOT, getElementById: (id) => els[id] ?? null },
   };
-  return { win, store, clicks };
+  return { win, store, clicks } as { win: typeof win & Driven, store: typeof store, clicks: typeof clicks };
 }
 
 test('the starter five are live tasks the harness can reach, nothing skipped', () => {

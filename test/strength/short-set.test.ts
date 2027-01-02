@@ -21,12 +21,12 @@ async function after(n, o = {}) {
 const last = (g) => (({ reps, rir }) => [reps, rir])(g.session.log.at(-1));
 
 test('Q: how do people say it? And what only sounds like it', () => {
-  for (const [line, n] of [['one short', 1], ['I was two short', 2], ["couldn't get the last two", 2], ['missed the last rep', 1], ['two reps short', 2], ['negative one', 1], ['came up one short of ten', 1], ['two or more short', null], ["I couldn't finish the set", null]]) assert.deepEqual(shortIn(normal(line)), { n }, line);
+  for (const [line, n] of [['one short', 1], ['I was two short', 2], ["couldn't get the last two", 2], ['missed the last rep', 1], ['two reps short', 2], ['negative one', 1], ['came up one short of ten', 1], ['two or more short', null], ["I couldn't finish the set", null]] as const) assert.deepEqual(shortIn(normal(line)), { n }, line);
   for (const line of ['short rests', 'the rest was too short', "couldn't do another one", 'one less', 'my last two workouts', 'that is the last one', 'in short', 'a short one']) assert.equal(shortIn(normal(line)), null, line);
 });
 
 test('Q: "One short." Are the reps I really did kept, with none left?', async () => {
-  for (const [line, reps] of [['one short', 9], ["couldn't get the last two", 8], ['I was three reps short', 7]]) {
+  for (const [line, reps] of [['one short', 9], ["couldn't get the last two", 8], ['I was three reps short', 7]] as const) {
     const g = await after(1, { workout: single });
     await g.say(line);
     await g.wait(4);
@@ -121,7 +121,7 @@ test('Q: "Change that weight", and I am ready before it answers. Is it asked in 
 });
 
 test('Q: More reps on a warm-up, in two breaths. Kept with it, and nothing else moves?', async () => {
-  for (const [lines, reps] of [[['I got', '13x'], 13], [['I did 14x'], 14], [['got', 'twelve'], 12]]) {
+  for (const [lines, reps] of [[['I got', '13x'], 13], [['I did 14x'], 14], [['got', 'twelve'], 12]] as const) {
     const g = await after(1, { workout: single, warmup: true });
     assert.equal(g.session.log.at(-1).kind, 'warmup');
     for (const l of lines) { await g.say(l); await g.wait(0.5); }

@@ -92,7 +92,7 @@ export class ShowRide extends DemoRide {
    * The next 1 s reading, or null once the show is over.
    * @param target the step to follow (the replay harness passes it here; app.ts calls follow first)
    * */
-  next(target?: Loose): {hr: number, watts: number, rpm: number, leftPct: number|null}|null {
+  next(target?: Parameters<DemoRide['follow']>[0]): {hr: number, watts: number, rpm: number, leftPct: number|null}|null {
     if (target !== undefined) this.follow(target);
     if (this.sec >= SHOW_SEC) {
       this.ended = true;
@@ -135,7 +135,7 @@ export function primeSpeech(g: Loose = globalThis): boolean {
  * it comes back after (or on the next load, if the page closed mid-show).
  * @param select #coach-mode
  * */
-export function borrowPower(select: {value: string, dispatchEvent: Function}|null, storage: Storage) {
+export function borrowPower(select: {value: string, dispatchEvent: Function}|null, storage: KeepsShelf) {
   if (!select || select.value === 'power') return;
   storage.setItem(RESTORE_KEY, select.value);
   select.value = 'power';
@@ -146,7 +146,7 @@ export function borrowPower(select: {value: string, dispatchEvent: Function}|nul
  * Put back the mode borrowPower took, if any.
  * @returns true when a mode was put back
  */
-export function returnMode(select: {value: string, dispatchEvent: Function}|null, storage: Storage): boolean {
+export function returnMode(select: {value: string, dispatchEvent: Function}|null, storage: Shelf): boolean {
   const mode = storage.getItem(RESTORE_KEY);
   if (!mode) return false;
   storage.removeItem(RESTORE_KEY);

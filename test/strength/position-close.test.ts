@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId } from './page-dom.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const past = [{ hash: '', state: null }], places = [], location = { pathname: '/strength.html', search: '', get hash() { return past.at(-1).hash; } };
 const history = {
@@ -13,7 +14,7 @@ const history = {
   replaceState: (state, _, url) => { past[past.length - 1] = { hash: url.startsWith('#') ? url : '', state }; },
   back: () => places.push(() => { past.pop(); look(); }),
 };
-Object.defineProperty(globalThis, 'location', { value: location, configurable: true }); globalThis.history = history;
+Object.defineProperty(globalThis, 'location', { value: location, configurable: true }); globalThis.history = madeUp(history);
 const { go, look } = await import('../../src/strength/places.ts'), { wirePosition } = await import('../../src/strength/position-ui.ts');
 wirePosition();
 const settle = () => { while (places.length) places.shift()(); }, tap = (id) => byId[id].click();

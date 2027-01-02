@@ -12,7 +12,7 @@ const ids = ['db-bench', ...readdirSync(new URL('lifts/', dir)).filter((f) => /^
 export const facing = (round) => { const r = ((round + 540) % 360) - 180; return Math.abs(r) < 30 ? 'side' : r > 0 ? (r < 60 ? 'side, turned to the front' : r < 105 ? 'front or foot end' : 'front, other side') : r > -60 ? 'side, turned to the head end' : 'back or head end'; };
 const rows = [];
 for (const id of ids) {
-  const sheet = existsSync(new URL(`../strength/technique-sheets/${id}.ts`, dir)) ? (await import(new URL(`../strength/technique-sheets/${id}.ts`, dir))).default : null;
+  const sheet = existsSync(new URL(`../strength/technique-sheets/${id}.ts`, dir)) ? (await import(new URL(`../strength/technique-sheets/${id}.ts`, dir).href)).default : null;
   const l = SPOTS[id] ?? PLAIN, lift = id === 'db-bench' ? null : (await loadLifts([id]).catch((e) => { console.error(id, e.message); return {}; }))[id], show = lift && perform(lift, body), second = sheet?.views?.second;
   rows.push({ id, main: `${facing(l.main.round)}`, hides: second?.why ?? l.ours ?? (sheet ? 'nothing (its sheet)' : 'no sheet yet'), pauses: l.spots.map((p) => { const s = show?.by(p.when === 'start' ? 0 : 1); const seat = s ? p.seat(s) : { round: -90, up: 87 }; return { when: p.when, from: seat.up > 45 ? 'above' : facing(seat.round), round: Math.round(seat.round), up: Math.round(seat.up), lines: p.say.map((w) => w.line) }; }), hold: HOLD[id]?.keep ?? null, range: sourcedRange(id, sheet), measure: HOLD[id]?.measure ?? null, sheetSaysSecond: second ? second.view : null, gap: !!second !== l.spots.length > 0 });
 }

@@ -15,7 +15,7 @@ function talk({ tends, behind = true, slowFrom = SLOW_AFTER, says = STORY }) {
   let t = 0, id = 0, q = [];
   const setTimer = (fn, ms) => { q.push({ id: (id += 1), at: t + ms, fn }); return id; }, clearTimer = (h) => { q = q.filter((x) => x.id !== h); };
   const heard = [], states = [], sessions = [], told = { mute: 0, rested: 0, long: 0, slow: 0, dead: 0 };
-  class R {
+  class R { declare onend: () => void; declare onresult: (e?: object) => void; declare onstart: () => void;
     declare words: any[]; declare line: any[]; declare from: any; declare open: boolean; declare at: number; declare live: boolean;
     declare lastAt: number; declare stopping: boolean;
     start() { sessions.push(this); this.words = []; this.line = []; this.from = null; this.open = true; this.at = t; setTimer(() => { if (this.open) { this.live = true; this.onstart?.(); } }, 150); this.next(); }
@@ -142,7 +142,7 @@ test('Q: Another program takes the microphone for a moment, and the browser call
   r.wind(3000);
   assert.ok(r.sessions.length > n);
   assert.equal(r.states.at(-1), 'listening');
-  const never = new Listener({ Recognition: class { start() { this.onerror({ error: 'not-allowed' }); this.onend(); } abort() {} }, tends: true, onHeard() {}, onState() {} });
+  const never = new Listener({ Recognition: class { declare onend: () => void; declare onerror: (e?: object) => void; start() { this.onerror({ error: 'not-allowed' }); this.onend(); } abort() {} }, tends: true, onHeard() {}, onState() {} });
   never.start();
   assert.equal(never.on, false);
 });
@@ -151,7 +151,7 @@ test('Q: Another program takes the microphone for a moment, and the browser call
 function byHand() {
   const recs = [], heard = [], timers = []; let t = 0;
   class R {
-  declare stopped: boolean; declare cut: boolean; constructor() { recs.push(this); } start() { this.onstart?.(); } stop() { this.stopped = true; } abort() { this.cut = true; } }
+  declare onstart: () => void; declare stopped: boolean; declare cut: boolean; constructor() { recs.push(this); } start() { this.onstart?.(); } stop() { this.stopped = true; } abort() { this.cut = true; } }
   const l = new Listener({ Recognition: R, tends: true, onHeard: (text, _c, _o, when) => heard.push([text, Boolean(when.late)]), onState: () => {}, now: () => t, setTimer: (f, ms) => { const x = { at: t + ms, f }; timers.push(x); return x; }, clearTimer: (x) => { if (x) x.f = null; } });
   const wait = (ms) => { for (const end = t + ms; ;) { const x = timers.filter((o) => o.f && o.at <= end).sort((a, b) => a.at - b.at)[0]; if (!x) { t = end; return; } t = Math.max(t, x.at); const { f } = x; x.f = null; f(); } };
   const says = (rec, text, isFinal = false) => rec.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });

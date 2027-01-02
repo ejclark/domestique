@@ -132,6 +132,6 @@ test('every mistake shown can be seen from the side it is drawn from', () => {
 });
 
 test('the readers were given a key for every lift that is on, before any of them read it', () => {
-  const key = JSON.parse(readFileSync(new URL('./lesson/readers.json', import.meta.url)));
+  const key = JSON.parse(readFileSync(new URL('./lesson/readers.json', import.meta.url), 'utf8'));
   for (const ex of ON) assert.ok(key.lifts[ex] ?? key.lifts[ex.replace('-bw', '')], ex);
 });

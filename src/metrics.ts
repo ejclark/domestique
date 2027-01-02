@@ -94,7 +94,7 @@ export class RideStats {
   }
 
   /** @returns current values; null where there's not enough data yet */
-  snapshot(): Loose {
+  snapshot() {
     const mean = (x) => (x.n ? x.sum / x.n : null);
     const np = this.np4.n && this.powerSeen ? (this.np4.sum / this.np4.n) ** 0.25 : null;
     const avgHr = mean(this.hr);
@@ -129,11 +129,14 @@ export class RideStats {
   }
 }
 
+/** One second of a ride. held: the rider had paused. */
+export type Sample = {t: number, hr?: number|null, watts?: number|null, rpm?: number|null, mph?: number|null, held?: boolean};
+
 /**
  * Metrics for a whole saved ride.
  * @returns RideStats snapshot
  */
-export function summarize(samples: Array<{t: number, hr?: number|null, watts?: number|null, rpm?: number|null}>): Loose {
+export function summarize(samples: Sample[]): Loose {
   const stats = new RideStats();
   for (const s of samples) stats.add(s);
   return stats.snapshot();

@@ -25,7 +25,7 @@ const LIMBS = [
   ['triceps', 'arm', ['triceps-long', 'triceps-outer', 'triceps-deep'], false],
   ['front of the thigh', 'thigh', ['quad-front', 'quad-outer', 'quad-inner'], true],
   ['back of the thigh', 'thigh', ['ham-outer-long', 'ham-inner-round'], false],
-];
+] as const;
 const BONES = { arm: ['upperarm01.L', 'lowerarm01.L'], thigh: ['upperleg01.L', 'lowerleg01.L'] };
 
 /** The lines of the skin's shader that lit() below repeats. Changed there and not here, this check measures a body nobody sees: throwHolds() says so. */

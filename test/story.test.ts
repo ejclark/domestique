@@ -42,10 +42,10 @@ test('rows show what was ridden, what is being ridden and what is next', async (
 test('the head counts intervals on target once one is done', async () => {
   const { storyHead } = await import('../src/story.ts');
   const rows = [
-    { kind: 'work', state: 'done', verdict: 'ok' },
-    { kind: 'rest', state: 'done', verdict: 'hot' },
-    { kind: 'work', state: 'done', verdict: 'under' },
-    { kind: 'work', state: 'now', verdict: 'ok' },
+    { kind: 'work', state: 'done' as const, verdict: 'ok' },
+    { kind: 'rest', state: 'done' as const, verdict: 'hot' },
+    { kind: 'work', state: 'done' as const, verdict: 'under' },
+    { kind: 'work', state: 'now' as const, verdict: 'ok' },
   ];
   assert.equal(storyHead(rows), 'Interval 1 on target, interval 2 under target; 1 to go');
 });
@@ -92,13 +92,13 @@ test('the list reads like a feed: the one under way, then newest finished first,
   const rows = [{ name: 'a', state: 'done' }, { name: 'b', state: 'done' }, { name: 'c', state: 'now' }, { name: 'd', state: 'next' }, { name: 'e', state: 'next' }];
   const order = feed(rows).map((r) => (typeof r === 'symbol' ? '|' : r.name));
   assert.deepEqual(order, ['c', 'b', 'a', '|', 'd', 'e']);
-  assert.deepEqual(feed(rows.slice(0, 2)).map((r) => r.name), ['b', 'a']); // ride over: newest first, nothing to come
+  assert.deepEqual(feed(rows.slice(0, 2)).map((r) => (r as typeof rows[number]).name), ['b', 'a']); // ride over: newest first, nothing to come
 });
 
 test('finished steps add detail: peak power and heart rate for intervals, the fall for rests', async () => {
   const { stepDetail } = await import('../src/story.ts');
-  const work = { kind: 'work', pts: Array.from({ length: 30 }, (_, i) => [i * 1000, i === 10 ? 900 : 220 + i, 150 + i]) };
+  const work = { kind: 'work', pts: Array.from({ length: 30 }, (_, i): [number, number, number] => [i * 1000, i === 10 ? 900 : 220 + i, 150 + i]) };
   assert.equal(stepDetail(work), 'best 5 s 366 W · heart rate 152 to 177'); // a 900 W spike is damped over 5 s
-  const rest = { kind: 'rest', pts: Array.from({ length: 30 }, (_, i) => [i * 1000, 100, 175 - i]) };
+  const rest = { kind: 'rest', pts: Array.from({ length: 30 }, (_, i): [number, number, number] => [i * 1000, 100, 175 - i]) };
   assert.equal(stepDetail(rest), 'heart rate fell 25 bpm, 173 to 148');
 });

@@ -183,10 +183,10 @@ export const room = {
    * Who is it for? @param text without the coach's own words
    * @returns cmd: what it says, when it is a command
    */
-  whoFor(text: string, t): {to: 'coach'|'ask'|'other', cmd?: Loose|null} {
+  whoFor(text: string, t): {to: 'coach'|'ask'|'other', cmd?: Loose|null, unsure?: boolean; line?: string} {
     const busy = this.busy(t);
     const at = this.moment();
-    const coach = (cmd = null) => ({ to: 'coach', cmd });
+    const coach = (cmd: Loose|null = null) => ({ to: 'coach' as const, cmd });
     if (this.turn && (!busy || t - this.wordsAt < GOING_ON_MS || this.turn.texts.join(' ').split(' ').length <= 2)) return { ...coach(), unsure: Boolean(this.turn.unsure) };
     if (this.answering(text, t)) return coach(this.readsAs(text) ?? parseHeard(text));
     if (this.hurt?.open && at === 'ready') return !busy && (sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text))) || SAYS_GO.test(normal(text))) ? coach() : { to: 'other' }; // it takes any line for its answer
@@ -411,7 +411,7 @@ export const room = {
    * One finished line, with others about. @returns what they said to the coach;
    * act: heard, and nothing more to do with it; null: it wasn't for the coach
    */
-  forCoach(text, t): {text: string, cmd: Loose|null}|{act: string}|null {
+  forCoach(text, t): {text?: string, cmd?: Loose|null, unsure?: boolean, named?: boolean, act?: string}|null {
     const called = afterName(text);
     if (called !== null || t - this.calledAt < NAME_MS) {
       this.calledAt = called === '' ? t : -Infinity;

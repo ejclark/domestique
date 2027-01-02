@@ -103,7 +103,7 @@ export function wrap(text, max) {
 }
 
 /** The card's title: the step's name, or on the Don't card the fault itself. */
-export function title(move, id) {
+export function title(move: import('./technique.ts').Move, id: string|number): string {
   if (id === 'mistake') return move.mistake.fault;
   const i = stepIndex(move, id);
   if (i !== null) return `${move.cards.setup.title ?? 'Set up'} ${i + 1}`; // "Set up 1", or the move's own word: "Get in 1"
@@ -125,8 +125,13 @@ export function poseOf(move, id) {
 /** The view a card (or a rep frame: Start's) draws: 'front' or the side view. */
 export const viewOf = (move, id) => ((typeof id === 'number' ? move.cards.start : cardOf(move, id))?.view === 'front' ? 'front' : 'side');
 
+type Side = ReturnType<typeof joints>;
+type Front = ReturnType<typeof frontJoints>;
+type Limb = Partial<Side['near'] & Front['near']>;
+/** Where a body's joints are, seen from the side or from the front: one shoulder for both arms, or one for each. */
+export type Joints = Partial<Omit<Side, 'near'|'far'> & Omit<Front, 'near'|'far'>> & { view?: string, near: Limb, far: Limb };
 /** Joint positions for a card or rep frame, in the card's view (before any scale). */
-export function jointsOf(move, id) {
+export function jointsOf(move, id): Joints {
   const pose = poseOf(move, id);
   return viewOf(move, id) === 'front' ? frontJoints(pose) : joints(pose);
 }
@@ -303,7 +308,7 @@ function movingFrame(move, id, opts) {
 }
 
 /** A picture as an SVG element string. */
-export function cardSvg(move, id, opts = {}) {
+export function cardSvg(move, id, opts: Loose = {}) {
   const moving = opts.mode === 'demo' && opts.sec != null && typeof id === 'number' && !opts.more;
   return moving ? movingFrame(move, id, opts) : drawSvg(move, id, opts);
 }

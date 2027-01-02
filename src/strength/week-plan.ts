@@ -17,6 +17,9 @@ const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 
 export const longDay = (t) => LONG[dowOf(t)];
 
+/** One day of the week, and what it holds. */
+type Cell = {at: number, id: string|null, state: 'done'|'missed'|'plan'|'open', from: number|null};
+
 /** Does this split keep to a calendar? */
 export const keepsDays = (days) => Boolean(SPLITS[days]?.on);
 
@@ -39,7 +42,7 @@ function beginOf({ days, sessions, planAt }, today) {
  * @returns id: the workout done or planned that day, or on a missed day the one that was; from: the weekday it
  *   moved from; today: its cell
  */
-export const planWeek = (s: {days: number, sessions: Loose[], planAt: number, now: number}): {cells: {at: number, id: string|null, state: 'done'|'missed'|'plan'|'open', from: number|null}[], today: number,   dropped: string[]} => weekOf(s, liftDay(s.now));
+export const planWeek = (s: {days: number, sessions: Loose[], planAt: number, now: number}): {cells: Cell[], today: number,   dropped: string[]} => weekOf(s, liftDay(s.now));
 
 /** The week that holds `day`, as it stands on that day. */
 function weekOf(s, day) {
@@ -59,10 +62,10 @@ function weekOf(s, day) {
   const fresh = !did(late).some((id) => order.includes(id)) && longAway(sessions.filter((x) => liftDay(x.at) < start), noonOf(start));
   const join = !late ? 0 : fresh ? order.length : Math.min(order.length, ...first);
   let left = [...order.keys()].slice(Math.max(from, join));
-  const dropped = [];
+  const dropped: string[] = [];
   let yesterday = slot(did(-1).at(-1)); // which workout sat on the day before
-  const cells = at.map((t, n) => {
-    const cell = { at: t, id: null, state: 'open', from: null };
+  const cells = at.map((t, n): Cell => {
+    const cell: Cell = { at: t, id: null, state: 'open', from: null };
     const before = yesterday;
     yesterday = null;
     const done = did(n);
@@ -80,6 +83,19 @@ function weekOf(s, day) {
     return { ...cell, id: order[k], state: 'plan', from: on[k] < n ? on[k] : null };
   });
   return { cells, today, dropped: [...dropped, ...left.map((k) => order[k])] };
+}
+
+/**
+ * A workout stopped before half its sets has its day again, when the week has room for it. Where coming back would push another one out, it counts (`joined`), and
+ * the next one takes in what was missed (carry.ts). Asked as the week stood the morning after, so the answer stays. Nothing of it is saved.
+ * @param sessions newest first
+ */
+export function withJoined<S extends {at: number, dayId: string, setsDone: number, setsPlanned?: number}>(sessions: S[], { days, planAt }: {days: number, planAt: number}): S[] {
+  const order = SPLITS[days]?.days ?? [], open = sessions.findIndex((s) => order.includes(s.dayId) && s.setsDone > 0 && !didDay(s));
+  if (!keepsDays(days) || open < 0) return sessions;
+  const cut = sessions[open], before = withJoined(sessions.slice(open + 1), { days, planAt }), now = noonOf(dayAt(liftDay(cut.at), 1)), as = { ...cut, joined: true };
+  const lost = (one: S) => planWeek({ days, planAt, now, sessions: [one, ...before] }).dropped.length;
+  return [...sessions.slice(0, open), lost(cut) > lost(as) ? as : cut, ...before];
 }
 
 /** Today and the six days after it, however the week falls: this week's cells, then next week's own plan. */

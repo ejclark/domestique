@@ -68,7 +68,7 @@ test('Q: "How did it go?" One line: what beat last time, more weight first; else
   assert.equal(line([set('curl', 8, 13), set('db-bench', 25, 8)]), 'Bench press: 5 lb more than last time');
   assert.equal(line([set('curl', 8, 9)]), '13 sets in 34 minutes');
   assert.equal(resultLine({ setsDone: 1, minutes: 1 }), '1 set in 1 minute');
-  assert.equal(resultLine({ setsDone: 0, minutes: 0 }), '');
+  assert.equal(resultLine({ setsDone: 0, minutes: 0 }), 'Nothing counted: no working sets.', 'said, not left empty: he looked for a way to leave his try-out out (Jan 1)');
 });
 
 test('Q: "What do you say when I’m done?" One thing, and it leads somewhere', () => {
@@ -94,7 +94,7 @@ test('a lift he may be cut off in is cut the same in the rest’s rounds as in t
 });
 
 test('Q: I want to stop now and send my notes. Is the way out in sight while I lift by voice, and does it say what happens?', () => {
-  const words = endWords({ setsDone: 3, setsTotal: 13 }, '', 'Say “yes” or “no”.', 2);
+  const words = endWords({ setsDone: 3, setsTotal: 13 }, '', 'Say “yes” or “no”.');
   assert.equal(words.go.join(': '), 'End workout: Your 3 sets are kept');
   assert.equal(endWords({ setsDone: 3, setsTotal: 13 }).go[1], 'Your 3 sets are kept'); // no coach, no report
   const hides = readFileSync(new URL('../../strength.css', import.meta.url), 'utf8').split('\n').filter((l) => /data-buttons="false"/.test(l) && /visibility: hidden/.test(l)).join('\n');

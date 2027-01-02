@@ -84,7 +84,7 @@ export async function once(run, late) {
 }
 
 /** Every case on every phone; the worst of them counts. */
-export async function rough(): Promise<{name: string, felt: number, first: number, cut: number}[]> {
+export async function rough(): Promise<{name: string, felt: number, first: number, cut: number; sign?: number}[]> {
   const rows = [];
   for (const [name, run] of Object.entries(CASES)) {
     const all = await Promise.all(LATE.map((late) => once(run, late)));

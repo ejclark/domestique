@@ -3,20 +3,21 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../strength/page-dom.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 let current = null;
-globalThis.speechSynthesis = {
+globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
-  speak(u) { current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+  speak(u: Spoken) { current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-};
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
-globalThis.SpeechRecognition = class extends EventTarget {
+});
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
+globalThis.SpeechRecognition = class extends EventTarget { declare onend: () => void; declare onerror: (e?: object) => void;
   start() { setTimeout(() => { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); }, 50); }
   abort() { this.onend?.(); }
 };
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.ts');
 

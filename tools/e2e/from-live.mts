@@ -22,7 +22,7 @@ const run = promisify(execFile);
 const git = (...a) => run('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
 /** The commit that is live: $LIVE_SHA, or what the site says. A signal can fail once; not knowing is a failure, never a pass. */
-async function liveSha() {
+async function liveSha(): Promise<string> {
   if (process.env.LIVE_SHA) return process.env.LIVE_SHA;
   for (let i = 0; ; i++) {
     try {
@@ -134,6 +134,11 @@ export const fromLiveScenario = (serve) => ({
 
 /** The workout under way, as it is kept: every set so far, and where he stands. */
 const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null'); return o && { day: o.dayId, at: o.session.i, log: o.session.log.map((x) => [x.ex, x.kind, x.set, x.reps, x.weight].join(' ')) }; })()`;
+/** As he leaves it for the night, five sets in. Said again while it doesn't stand, as anyone would: the microphone can be between two of its sessions. */
+async function pause(p) {
+  await p.evaluate(`(async () => { for (let i = 0; i < 4 && document.getElementById('still').hidden; i += 1) { rehearsal.ear.say('pause'); await rehearsal.run(4000); } })()`);
+  check(await p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:open')).session.asked === true`), 'on the live version: he said "pause", and it is not written down as paused');
+}
 /**
  * The same in the middle of a workout. The page he has open goes on after the release, and still gets what it asks for by its own names; loaded again it is the new version, with every
  * set where it was; and it opens like that with no signal too.
@@ -142,7 +147,7 @@ export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null }: {
   name: onSite ? 'a whole workout on the live site' : goBack ? 'back to the live version, mid-workout' : 'from the live version, mid-workout',
   long: true,
   async run(p) {
-    const live = onSite ? { sha: await liveSha() } : await liveCheckout(), s = onSite ? await theSite(p, live, onSite) : await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const live: { sha: string, dir?: string } = onSite ? { sha: await liveSha() } : await liveCheckout(), s = onSite ? await theSite(p, live, onSite) : await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
     const worked = async () => (await p.evaluate(OPEN))?.log.filter((x) => / work /.test(x)).length;
     const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`);
       for (let i = 0; i < 40 && !((await worked()) >= sets); i++) await p.evaluate('rehearsal.run(250)'); // he counts the set as he says "done"; the page has it a moment later
@@ -162,12 +167,12 @@ export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null }: {
       await p.waitFor('navigator.serviceWorker.controller', 'the service worker'); await p.go(`${s.url}strength.html?go`); await p.waitFor(`location.search === '?go' && ${ready}`, 'the live lifting page again');
       await p.tap('#start'); await lift(2, 'on the live version');
       await s.release('bbbbbbb', {}, goBack ? live.dir : repo);
-      await lift(3, 'on the live version, after the release'); // the page is the old one, the site is not
+      await lift(5, 'on the live version, after the release'); // the page is the old one, the site is not await pause(p);
       const late = await p.evaluate(`Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(src|b)\\/.*\\.js/.test(n)))].slice(-40).map((n) => fetch(n, { cache: 'reload' }).then((r) => r.ok || n))).then((all) => all.filter((x) => x !== true))`);
       check(!late.length, `the open page can't get ${late.length} of its own scripts any more, first ${late[0]}`);
-      const was = await p.evaluate(OPEN); check(was?.log.length >= 3, `too little done before the update: ${JSON.stringify(was)}`);
+      const was = await p.evaluate(OPEN); check(was?.log.length >= 5, `too little done before the update: ${JSON.stringify(was)}`);
       same(was, await back('the new version'), 'taken in the middle of a workout'); check((await p.evaluate(bundled)) === (onSite ? true : existsSync(join(goBack ? live.dir : repo, 'tools/bundle'))), 'the page that loaded is not the new one');
-      await p.evaluate('window.lifterSets = 3'); await lift(4, 'on the new version');
+      await p.evaluate('window.lifterSets = 5'); await lift(6, 'on the new version');
       const then = await p.evaluate(OPEN); same(then, await back('the new version, loaded again'), 'loaded again'); await new Promise((r) => setTimeout(r, 12000)); // it fetches what it may ask for later once it is quiet
       if (onSite) { // to its end, by voice, and saved
         p.doing = 'to the end'; const end = await p.evaluate(`(${lifter})({ maxMin: 100, again: true })`); check(end.over && !end.timedOut, `the workout didn't end: ${end.log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); await p.evaluate('rehearsal.run(20000)'); await clean(p);
@@ -175,7 +180,7 @@ export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null }: {
         check(!saved.open && saved.workouts === 1, `not saved as one workout: ${JSON.stringify(saved)}`); return { from: live.sha, ...saved, sets: end.sets };
       }
       s.down(true); same(await p.evaluate(OPEN), await back('the new version with no signal'), 'with no signal');
-      await p.evaluate('window.lifterSets = 4'); await lift(5, 'with no signal'); s.down(false);
+      await p.evaluate('window.lifterSets = 6'); await lift(7, 'with no signal'); s.down(false);
       await clean(p);
       return { live: live.sha, sets: await worked() };
     } finally { s.close(); if (live.dir) rmSync(live.dir, { recursive: true, force: true }); }

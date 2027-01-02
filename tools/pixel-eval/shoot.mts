@@ -99,7 +99,7 @@ export const stateKey = (state: Loose) => JSON.stringify(liveState(state));
  * A task's state as the harness drives it: the live state with its defaults; on the start screen the
  * two sensors' states over the new rider's numbers; after a ride, the ride its summary comes from.
  * */
-export function screenState(task: {screen: string, state: Loose}) {
+export function screenState(task: {screen: string, state?: Loose}) {
   const st = task.state ?? {};
   if (task.screen === 'start') return { plan: 'vo2', mode: 'power', profile: st.profile ?? 'new', hr: st.hr, power: st.power };
   if (task.screen === 'summary') return { ...SUMMARY_RIDES[st.ride], profile: st.profile ?? 'owner', ride: st.ride };
@@ -138,7 +138,7 @@ export function rideSpec(state: Loose) {
  * The shots to take: one ride per distinct state and theme, each written
  * under every task that uses it.
  * */
-export function shotPlan(tasks: Loose[], themes: string[] = THEMES): Array<{key: string, theme: string, state: Loose, files: string[], tasks: string[]}> {
+export function shotPlan(tasks: Loose[], themes: string[] = THEMES): Array<{key: string, theme: string, state: Loose, files: string[], tasks: string[], screen?: string}> {
   const out = new Map();
   for (const t of tasks) {
     for (const theme of themes) {
@@ -205,7 +205,7 @@ function launch(chrome) {
       /* a temp folder left behind is harmless */
     }
   };
-  return new Promise((resolve, reject) => {
+  return new Promise<{ ws: string, stop: () => Promise<void> }>((resolve, reject) => {
     let err = '';
     const t = setTimeout(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`)), 20000);
     proc.stderr.on('data', (d) => {

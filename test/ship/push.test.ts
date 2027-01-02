@@ -69,7 +69,7 @@ test('a conflicted merge is aborted, its files named, and the push exits 1 witho
 test('a merge or rebase already stopped (left by an old crash) is refused before anything runs', () => {
   const { tmp, b } = pair();
   try {
-    for (const [start, abort] of [[['pull', '--rebase', '-q', 'origin', 'main'], 'rebase'], [['pull', '--no-rebase', '-q', 'origin', 'main'], 'merge']]) {
+    for (const [start, abort] of [[['pull', '--rebase', '-q', 'origin', 'main'], 'rebase'], [['pull', '--no-rebase', '-q', 'origin', 'main'], 'merge']] as const) {
       spawnSync('git', start, { cwd: b, env });
       const r = spawnSync('node', [PUSH, '--dry'], { cwd: b, env, encoding: 'utf8' });
       assert.equal(r.status, 1);

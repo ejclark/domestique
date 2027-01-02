@@ -28,7 +28,7 @@ const walkOf = async ({ root, page }) => {
 /** A repository with that page on main, read once. */
 async function repo() {
   const root = mkdtempSync(join(tmpdir(), 'same-test-'));
-  const put = (files) => { for (const [f, t] of Object.entries(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); } };
+  const put = (files) => { for (const [f, t] of Object.entries<string>(files)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); } };
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const commit = (m) => { git('add', '-A'); git('commit', '-qm', m); };
   /** The critics read the page as it stands: what `record` writes. */
@@ -99,8 +99,8 @@ test('planted, one at a time: other words, a page that throws, a walk that never
   assert.deepEqual((await same({ root: r.root, walkOf: async () => { throw new Error('no Chrome found'); }, say: quiet })).owes, ['lift.html'], 'nobody looked is a no');
   let n = 0;
   let k = 0;
-  assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { k += 1; if (k === 1) throw Object.assign(new Error('the page threw'), { page: true }); return walkOf(o); }, say: quiet })).owes, ['lift.html'], 'a page that throws now and then is broken: the next walk clears nothing');
-  assert.deepEqual((await same({ root: r.root, walkOf: async (o) => { n += 1; if (n === 1) throw new Error('slow machine'); return walkOf(o); }, say: quiet })).owes, [], 'one odd walk is asked again');
+  assert.deepEqual((await same({ root: r.root, walkOf: async (o: Parameters<typeof walkOf>[0]) => { k += 1; if (k === 1) throw Object.assign(new Error('the page threw'), { page: true }); return walkOf(o); }, say: quiet })).owes, ['lift.html'], 'a page that throws now and then is broken: the next walk clears nothing');
+  assert.deepEqual((await same({ root: r.root, walkOf: async (o: Parameters<typeof walkOf>[0]) => { n += 1; if (n === 1) throw new Error('slow machine'); return walkOf(o); }, say: quiet })).owes, [], 'one odd walk is asked again');
   r.done();
 });
 
@@ -123,6 +123,11 @@ test('a reading is named after what was read, so two branches never share a numb
   assert.equal(idFor([{ id: 'K-ab12cd34' }], 'ab12cd34ef567890'), 'K-ab12cd34-2');
   const got = together('{"id":"K-7","page":"p"}\n', ['{"id":"K-b","stop":1,"answer":"x","made":"2"}', '{"id":"K-b","page":"p","made":"3"}', '{"id":"K-a","page":"p","made":"4"}']).split('\n').map((l) => JSON.parse(l).id);
   assert.deepEqual(got, ['K-7', 'K-b', 'K-a', 'K-b'], 'oldest first, an answer after all it could answer');
+  // a page or none, in every pair: the order is what JavaScript made of `!a - !b` by itself
+  for (const a of ['p', '', undefined, null]) for (const b of ['p', '', undefined, null]) {
+    const order = together('', [{ id: 'K-1', page: a }, { id: 'K-2', page: b }].map((x) => JSON.stringify(x))).trim().split('\n').map((l) => JSON.parse(l).id).join();
+    assert.equal(order, !a && b ? 'K-2,K-1' : 'K-1,K-2', `${a} beside ${b}`);
+  }
 });
 
 test('a ready pull request takes main in with no reading only where main alone changed the page', () => {
@@ -174,7 +179,7 @@ test('before a reader is called for, the walk is asked for again, by itself: a w
   assert.match(ask, /said\.startsWith\(AGAIN\)\) \{[^\n]*return main\(argv, nth \+ 1\)/);
   const { WALKS } = await import('../tools/critic/critic.mts');
   const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
-  for (const [page, s] of Object.entries(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
+  for (const [page, s] of Object.entries<{ judged: string, walk: string }>(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
 });
 
 test('a reading and a free row of another page or version share an old number: the points and answers are the reading\'s, and it can be stood on', () => {

@@ -11,6 +11,7 @@
  */
 import { zoneIndex, POWER_ZONES, HR_BY_THRESHOLD } from './zones.ts';
 import { rideLength } from './kit/time/clock.ts';
+import type { Sample } from './metrics.ts';
 
 /** Glitch ceiling, the same as the summary's: no rider holds 2500 W. */
 export const SPIKE_W = 2500;
@@ -52,7 +53,7 @@ function hrLevel(hr, maxHr, lthr) {
 /**
  * @returns zones 1-based
  */
-export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples: {watts?: number|null, hr?: number|null}[], ftp: number, maxHr: number, lthr?: number|null}): {dir: 'hr-high'|'hr-low', hrZone: number, powerZone: number, minutes: number, of: number, byThreshold: boolean}|null {
+export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples: Omit<Sample, 't'>[], ftp: number, maxHr: number, lthr?: number|null}): {dir: 'hr-high'|'hr-low', hrZone: number, powerZone: number, minutes: number, of: number, byThreshold: boolean}|null {
   if (!(ftp > 0) || !(maxHr > 0)) return null;
   const byThreshold = lthr >= 80 && maxHr > lthr;
   const need = byThreshold ? 2 : 3;
@@ -70,7 +71,7 @@ export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples:
   }
   const settled = blocks.filter((b, i) => b && blocks[i - 1] && blocks[i - 1].p === b.p);
   if (settled.length < MIN_BLOCKS) return null;
-  for (const dir of ['hr-high', 'hr-low']) {
+  for (const dir of ['hr-high', 'hr-low'] as const) {
     const apart = settled.filter((b) => (dir === 'hr-high' ? b.h - b.p : b.p - b.h) >= need);
     if (apart.length >= settled.length * MOST) {
       const most = (key) => {
@@ -113,7 +114,7 @@ function worstMinute(missing) {
  * @param r
  *   samples are the ridden seconds (paused ones left out); when: the day each setting was last changed, in words (baseline.ts anchorWhen)
  * */
-export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = null, speedEst = false, hrOnlyLoad = false, when = {} }: {samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,   ftp: number, lthr?: number|null, maxHr?: number|null, speedEst?: boolean, when?: {ftp?: string, hr?: string, lthr?: string}; hrOnlyLoad?: boolean }): {kind: string, text: string}[] {
+export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = null, speedEst = false, hrOnlyLoad = false, when = {} }: {samples: Omit<Sample, 't'>[], np: number|null, movingMs: number,   ftp: number, lthr?: number|null, maxHr?: number|null, speedEst?: boolean, when?: {ftp?: string, hr?: string, lthr?: string}; hrOnlyLoad?: boolean }): {kind: string, text: string, off?: boolean}[] {
   const lines = [];
   const n = samples.length;
   const dated = (value, w) => (w ? `${value}, ${w}` : `${value}`);

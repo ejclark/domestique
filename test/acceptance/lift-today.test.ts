@@ -29,7 +29,7 @@ const state = (o) => ({ days: 4, phase: 'build', short: false, superset: true, k
 function told(s) {
   const v = programView(s), col = v.weekScreen.columns.find((c) => c.now), t = v.today;
   const say = (st, id) => (id && st !== 'open' ? `${st} ${id}` : 'off');
-  const places = { strip: say(v.seven[0].state, v.seven[0].id) };
+  const places: { strip: string, front?: string, week?: string, todayPage?: string, finish?: string } = { strip: say(v.seven[0].state, v.seven[0].id) };
   if (!v.look) places.front = t.rest ? (t.rest.did ? `done ${places.strip.split(' ')[1]}` : 'off') : `plan ${t.id}`; // what was done is in words there: that something was
   if (v.weekScreen.calendar) places.week = col.kind === 'rest' ? 'off' : say(col.state === 'done' ? 'done' : 'plan', col.id ?? v.seven[0].id);
   const own = SPLITS[s.days].on && v.seven[0].id === EASY && v.seven[0].state === 'plan';
@@ -68,7 +68,7 @@ function play(seed): {faults: string[], looked: number} {
       if (/^(Today|Tonight)/.test(l.v.today.header) || l.v.look.start === 'Start') faults.push(`${where}: ${id} reads as today's: ${l.v.today.header}, ${l.v.look.start}`);
     }
     const line = { from: localDay(at(0)), weeks: 3, perWeek: 4, goal: 9 }, p = workoutsView(s.sessions, s.now, line, 4), nights = s.sessions.filter((x) => x.dayId !== BONUS && didDay(x)); // Your progress puts each on the evening it was, and stands in the same week
-    const byNight = [0, 0, 0]; for (const k of new Set(nights.map((x) => `${Math.floor((liftDay(x.at) - at(0, 0)) / 604800000)} ${liftDay(x.at)} ${x.dayId}`))) if (Number(k.split(' ')[0]) >= 0) byNight[Number(k.split(' ')[0])] += 1;
+    const byNight = [0, 0, 0]; for (const k of new Set<string>(nights.map((x) => `${Math.floor((liftDay(x.at) - at(0, 0)) / 604800000)} ${liftDay(x.at)} ${x.dayId}`))) if (Number(k.split(' ')[0]) >= 0) byNight[Number(k.split(' ')[0])] += 1;
     const early = nights.filter((x) => liftDay(x.at) < at(0, 0) && liftDay(x.at) >= at(-2, 0) && x.dayId !== EASY).length; // the weekend before the first week is its own rule
     if (String(p.weeks) !== String([byNight[0] + early, byNight[1], byNight[2]]) || p.now !== Math.floor((liftDay(s.now) - at(0, 0)) / 604800000)) faults.push(`${where}: Your progress has ${p.weeks}, week ${p.now}; by the evenings ${byNight}`);
     return v;

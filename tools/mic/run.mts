@@ -116,14 +116,14 @@ function record(plan, dir) {
   }
   const n = at + RATE * 8, mix = new Float32Array(n), gym = Number(opt('--gym', '0')), rnd = dice(5);
   if (gym) for (let k = 0, s = 2; s * RATE < n; s += 1.5 + rnd() * 3) {
-    const what = ['breath', 'grunt', 'breath', 'clank'][(k += 1) % 4];
+    const what = (['breath', 'grunt', 'breath', 'clank'] as const)[(k += 1) % 4];
     if (said.some((l) => s < l.to + 0.2 && s + 1.6 > l.from - 0.2)) continue; // never over his words: then a line lost could be the noise's doing
     effort(what, rnd).forEach((v, i) => { if (s * RATE + i < n) mix[Math.round(s * RATE) + i] += v * gym; });
   }
   for (const [p, w] of parts) for (let i = 0; i < w.length; i += 1) mix[p + i] += w[i] / 32768;
   for (const [k, { room, from }] of rooms.entries()) { // each room has its own noise, from its first second to the next room's
     const to = rooms[k + 1]?.from ?? n, put = (f) => { for (let i = from; i < to; i += 1) mix[i] += f(i - from); };
-    if (room === 'gym') for (let s = from + RATE, j = 0; s < to - 2 * RATE; s += Math.round((1.5 + rnd() * 3) * RATE), j += 1) effort(['breath', 'grunt', 'breath', 'clank'][j % 4], rnd).forEach((v, i) => { mix[s + i] += v * 0.6; });
+    if (room === 'gym') for (let s = from + RATE, j = 0; s < to - 2 * RATE; s += Math.round((1.5 + rnd() * 3) * RATE), j += 1) effort((['breath', 'grunt', 'breath', 'clank'] as const)[j % 4], rnd).forEach((v, i) => { mix[s + i] += v * 0.6; });
     if (room === 'music') { const b = band(to - from); put((i) => b[i] * 0.18); }
     if (room === 'song') { const b = band(to - from), v = song(dir); put((i) => b[i] * 0.1 + (v[i % (v.length + RATE * 2)] ?? 0) / 32768 * 0.35); }
   }
@@ -189,6 +189,9 @@ const clean = (x) => x.replace(/key=[^&\s"]+/gi, 'key=').replace(/AIza[\w-]+/g, 
 
 /* ---------- the page ---------- */
 
+/** The browser's recogniser as we wear it. r: the real one, of which Chrome also takes a track to hear, and whether to work on the machine itself. */
+export type Worn = { r: EventTarget & { interimResults: boolean; start(track?: MediaStreamTrack): void }; processLocally?: boolean };
+
 /** Page code, before any of the page's own: the browser's recogniser, every event of it written down. on: the page's own code gets it too, not knowing. */
 function wear({ on }) {
   const log = (window.micLog = []), Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -196,14 +199,14 @@ function wear({ on }) {
   window.micMark = (k) => add(k);
   let n = 0;
   class Ears {
-    declare r: any;
+    declare r: Worn['r'];
     constructor() {
       const r = new Real(), id = (n += 1);
       this.r = r;
       for (const e of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'end', 'nomatch', 'error']) r.addEventListener(e, (x) => { add(e, { id, ...(x.error ? { error: x.error, message: x.message } : {}) }); });
       r.addEventListener('result', (e) => add('result', { id, i: e.resultIndex, n: e.results.length, got: [...e.results].slice(e.resultIndex).map((x) => [x.isFinal ? 1 : 0, Math.round(x[0].confidence * 100) / 100, x[0].transcript]) }));
       for (const e of ['start', 'result', 'soundstart', 'speechstart', 'error', 'end']) r.addEventListener(e, (x) => this[`on${e}`]?.(x));
-      return new Proxy(this, { set: (o, k, v) => { if (`${k}`.startsWith('on')) o[k] = v; else r[k] = v; return true; }, get: (o, k) => (String(k).startsWith('on') ? o[k] : typeof r[k] === 'function' ? r[k].bind(r) : r[k] ?? o[k]) });
+      return new Proxy(this, { set: (o, k: string, v) => { if (`${k}`.startsWith('on')) o[k] = v; else r[k] = v; return true; }, get: (o, k) => (String(k).startsWith('on') ? o[k] : typeof r[k] === 'function' ? r[k].bind(r) : r[k] ?? o[k]) });
     }
   }
   window.micEars = Ears;
@@ -237,12 +240,12 @@ async function listen({ way, fresh, file, ear, interim, props }) {
   const Ears = window.micEars;
   const Recognition = class extends Ears {
     constructor() {
-      const p = super();
-      if (way === 'local') p.processLocally = true;
-      for (const [k, v] of Object.entries(props)) Object.defineProperty(p.r, k, { set() {}, get: () => v }), Reflect.set(Object.getPrototypeOf(p.r), k, v, p.r);
-      if (!interim) Object.defineProperty(p.r, 'interimResults', { set() {}, get: () => false });
-      if (track) { const start = p.r.start.bind(p.r); p.r.start = () => start(track); }
-      return p;
+      const p: unknown = super(); // Ears hands back its proxy
+      if (way === 'local') (p as Worn).processLocally = true;
+      for (const [k, v] of Object.entries(props)) Object.defineProperty((p as Worn).r, k, { set() {}, get: () => v }), Reflect.set(Object.getPrototypeOf((p as Worn).r), k, v, (p as Worn).r);
+      if (!interim) Object.defineProperty((p as Worn).r, 'interimResults', { set() {}, get: () => false });
+      if (track) { const start = (p as Worn).r.start.bind((p as Worn).r); (p as Worn).r.start = () => start(track); }
+      return p as Worn;
     }
   };
   const { Listener } = await import(ear);
@@ -280,7 +283,7 @@ async function told(p) {
 }
 
 /** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
-const inPage = (name) => `window.micEngine = ${JSON.stringify(name)};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : `(() => { ${readFileSync(join(import.meta.dirname, '../../src/page-ear.ts'), 'utf8').replace(/^export /gm, '')}
+const inPage = (name) => `window.micEngine = ${JSON.stringify(name)};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : `(() => { ${String(served(join(import.meta.dirname, '../../src/page-ear.ts'))).replace(/^export /gm, '')}
 const tell = (k, d = {}) => window.micAdd(k === 'ready' || k === 'fail' ? 'engine' : k, k === 'ready' ? { name: ${JSON.stringify(name)}, took: d.took } : k === 'pass' ? { busy: Math.round(d.busy * 1000) / 1000, sound: d.sound } : d); window.SpeechRecognition = pageEar({ tell, ...${JSON.stringify({ engine: '/tools/mic/engine/index.js', size: name.split('-')[1], terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')), cut: Number(opt('--cut', '0')) })}, worker: () => new Worker('/tools/mic/page-ear-worker.js', { type: 'module' }) }).Recognition; })()`}`;
 /** The engine as its makers give it out, and our worker around it, beside the page. */
 function fit(home, dir) {
@@ -339,7 +342,7 @@ async function main() {
   console.log(sh(chrome, ['--version']), `| ${Math.round(seconds)} s of talk, ${said.length} lines`);
   const netlog = join(dir, 'net.json');
   const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), ...(has('--say') ? ['--enable-logging=stderr', '--vmodule=*speech*=2,*soda*=2'] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
+  const ws = await new Promise<string>((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
   const from = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..'), app = has('--app'), home = app && !MAC ? build(from, dir) : from; // a Mac's own sed can't bundle it: there it is the same page, file by file
   if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
   if (engine && engine !== 'none') fit(home, dir);

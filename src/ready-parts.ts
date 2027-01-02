@@ -16,7 +16,7 @@ const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : nu
  * recovery.* from readiness.ts parseWellness days.
  * @param now ms
  */
-export function recoveryData(days: {day: string, hrv: number|null, rhr: number|null, sleepSecs: number|null}[], now: number) {
+export function recoveryData(days: Parameters<typeof hrvState>[0], now: number) {
   const h = hrvState(days, now);
   const week = within(days, 'rhr', 7, now);
   const slept = sleepLastNight(days, now);
@@ -46,7 +46,7 @@ export function recoveryData(days: {day: string, hrv: number|null, rhr: number|n
  * verdict yet (too few HRV readings) it draws nothing and the lines stay.
  * @param box mount point @param lines the text list it replaces
  */
-export function mountReady(box: {innerHTML: string}, lines: {hidden: boolean}, days: Parameters<typeof recoveryData>[0], now: number, picks: Loose = {}) {
+export function mountReady(box: {innerHTML: string}, lines: HTMLElement|{hidden: boolean}, days: Parameters<typeof recoveryData>[0], now: number, picks: Loose = {}) {
   const d = recoveryData(days, now);
   const g = d.recovery.verdict ? readinessView(days, now)?.glance : null;
   if (!g) {

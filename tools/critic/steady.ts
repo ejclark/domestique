@@ -4,6 +4,8 @@
  * Here a step of our clock waits for what is under way, and every style moves by our clock.
  */
 
+/** Who watches for a size: whom it tells, and each element with the size it had. */
+type Watches = ResizeObserver & { fn: ResizeObserverCallback, on: Map<Element, string> };
 /** In the page, before the made-up world: it has to meet the browser's own timers and fetch. */
 export function steady() {
   const chan = new MessageChannel(), waits = [], later = window.setTimeout.bind(window), frame = window.requestAnimationFrame.bind(window), real = performance.now.bind(performance);
@@ -39,9 +41,9 @@ export function steady() {
   const pin = () => { if (window.rehearsal) move(); frame(pin); };
   frame(pin);
   /** Who watches for a size hears of it at our step, not at the machine's next frame: a frame takes 16 ms, and a ride has eight thousand steps. */
-  const watched = new Set();
+  const watched = new Set<Watches>();
   window.ResizeObserver = class {
-    declare fn: any; declare on: Map<any, any>;
+    declare fn: Watches['fn']; declare on: Watches['on'];
     constructor(fn) { this.fn = fn; this.on = new Map(); watched.add(this); }
     observe(e) { this.on.set(e, ''); }
     unobserve(e) { this.on.delete(e); }
@@ -77,7 +79,7 @@ export function steady() {
         move();
         if (!over) break;
         over = false;
-        await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
+        await new Promise<void>((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
         await still();
       }
     },

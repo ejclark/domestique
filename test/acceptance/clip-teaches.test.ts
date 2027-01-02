@@ -17,10 +17,11 @@ import { HOW } from '../../src/lifter3d/how/index.ts';
 import { file } from '../../src/lift-loop.ts';
 import { setWears } from '../../src/strength/wears.ts';
 import { benchFor } from '../../src/strength/bench-set.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** The most words a page may hold, all of its pictures together, less the lift's name and its buttons. */
 const WORDS = 26;
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const page = () => byId['tech-cards'], find = (f) => page().all().filter(f), ids = Object.keys(MOVES);
 const count = (s) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;

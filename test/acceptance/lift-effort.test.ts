@@ -30,7 +30,7 @@ async function room(state = {}) {
   }) });
   Object.assign(g, { seen, state: s });
   await g.wait(14);
-  return g;
+  return g as typeof g & { seen: typeof seen; state: typeof s };
 }
 const bench = (g) => g.session.steps.filter((x) => x.ex === 'db-bench').map((x) => x.weight);
 
@@ -48,7 +48,7 @@ test('Q: "The laptop is across the room. Can I just tell it what I lift?" One qu
 });
 
 test('Q: "Forty in each hand." I answered what it asked, so why would I say bench again?', async () => {
-  for (const [line, lb] of [['forty in each hand', 40], ['forty each', 40], ['forties', 40], ['the forties', 40], ['forty a side', 40], ['about forty', 40], ['forty pounds', 40], ['I usually do around forty for ten', 40], ['thirty five or forty', 35], ['twenty two and a half', 22.5], ['twenty each', 20]]) {
+  for (const [line, lb] of [['forty in each hand', 40], ['forty each', 40], ['forties', 40], ['the forties', 40], ['forty a side', 40], ['about forty', 40], ['forty pounds', 40], ['I usually do around forty for ten', 40], ['thirty five or forty', 35], ['twenty two and a half', 22.5], ['twenty each', 20]] as const) {
     const g = await room();
     await g.say(line);
     await g.wait(14);
@@ -119,7 +119,7 @@ test('Q: "Do I have to say how many were left every time?" Not a word needed: it
 
 test('Q: "That one was way off." A word about it is enough, either way', async () => {
   const usual = { at: NOW, weights: { 'db-bench': 35 } };
-  for (const [words, rir, weight] of [['coach that was easy', 4, 40], ['coach that was zero', 0, 35]]) {
+  for (const [words, rir, weight] of [['coach that was easy', 4, 40], ['coach that was zero', 0, 35]] as const) {
     const g = await room({ usual });
     await g.say('coach ready');
     while (g.session.log.every((r) => r.kind !== 'work')) {
@@ -204,7 +204,7 @@ test('Q: "It started me far too light on a lift I never told it about." The firs
 
 test('Q: "Did it ask because I was quick, or because I was still getting in place?" The seconds before the first rep don\'t count as lifting', () => {
   const steps = buildSteps(dayPlan('u4a', S({ usual: { at: NOW, weights: { 'db-bench': 35 } } })), { kit, warmup: false });
-  for (const [getIn, sec, quick] of [[10, 18, true], [10, 30, true], [10, 50, false], [0, 18, false], [0, 9, true]]) {
+  for (const [getIn, sec, quick] of [[10, 18, true], [10, 30, true], [10, 50, false], [0, 18, false], [0, 9, true]] as const) {
     const s = new Session(steps);
     s.getIn = () => getIn; // the count on, or off
     s.start(0);

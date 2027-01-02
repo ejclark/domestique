@@ -25,6 +25,8 @@ import { POWER_ZONES } from './zones.ts';
 import { bandOf, targetOf, stepName, easierOk } from './plan.ts';
 import { morph } from './svg-morph.ts';
 import { LOST, NONE } from './kit/read/reading.ts';
+import type { Step } from './plan.ts';
+import type { Fallback } from './instructions.ts';
 
 /** The view ids (views.ts) these draw, and their names. */
 export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate', dial: 'Dial', riders: 'Riders' };
@@ -37,7 +39,7 @@ const HARD_FROM = POWER_ZONES[4].lo;
  * coach speaks and the target bar shows (so a nudge moves all three), because riders shown two aims at once couldn't
  * tell which to follow (Dec 22). A rest and a cool-down have a ceiling only: anything under it is right.
  * */
-export function asksFor({ band, mode, step = null }: {band?: [number, number]|null, mode: 'power'|'hr', step?: Loose|null}): {power: {lo: number, hi: number}|null, hr: {lo: number, hi: number}|null, hard: boolean} {
+export function asksFor({ band, mode, step = null }: {band?: [number, number]|null, mode: 'power'|'hr', step?: Partial<Step>|null}): {power: {lo: number, hi: number}|null, hr: {lo: number, hi: number}|null, hard: boolean} {
   const ok = band && Number.isFinite(band[0]) && Number.isFinite(band[1]) && band[1] > 0;
   const ask = ok ? { lo: easierOk(step?.kind) ? 0 : band[0], hi: band[1] } : null;
   const hard = Boolean(step) && step.kind === 'work' && targetOf(step, 'power')[0] >= HARD_FROM;
@@ -49,7 +51,7 @@ export function asksFor({ band, mode, step = null }: {band?: [number, number]|nu
  * told how the ride is coached, its target: the band the coach asks for now, which the rider may have moved (±), or what to ride by
  * while the coached sensor is lost.
  */
-export function stepFacts(plan: Loose|null, mode: 'power'|'hr' = 'power', anchor: number|null = null, { band = null, fallback = null }: {band?: [number, number]|null, fallback?: Loose|null} = {}) {
+export function stepFacts(plan: Loose|null, mode: 'power'|'hr' = 'power', anchor: number|null = null, { band = null, fallback = null }: {band?: [number, number]|null, fallback?: Partial<Fallback>|null} = {}) {
   const step = plan && !plan.done ? plan.current() : null;
   if (!step) return null;
   const next = plan.next();
@@ -97,7 +99,7 @@ export function feed(live, elapsedMs, anchors, held = false) {
  * rising: seconds before a harder step (windingUp), so more than this step asks is right.
  * held: paused, so the stretch to aim for stays and nothing is asked: no "on target", push or ease.
  * */
-export function numbersOf(r: Ride, { band = null, ease = null, mode, step = null, held = false, rising = false }: {band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: Loose|null, held?: boolean, rising?: boolean}) {
+export function numbersOf(r: Ride, { band = null, ease = null, mode, step = null, held = false, rising = false }: {band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: Partial<Step>|null, held?: boolean, rising?: boolean}) {
   const ask = asksFor({ band, mode, step });
   const power = powerCluster(r, -1, ask.power);
   const hr = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
@@ -201,7 +203,7 @@ export function renderClusters(o) {
   if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
   const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
-  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
+  const cells = coreStrip(r).map((c): typeof c & {lost?: boolean, missing?: string|null} => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };

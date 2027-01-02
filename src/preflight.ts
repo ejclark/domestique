@@ -23,6 +23,7 @@ export const STALE_MS = 5000;
 export const QUIET_MS = 6000;
 
 /** The three checks, in the order they show. `need` ones gate "Start ride". */
+type Kind = 'hr'|'power'|'speed';
 export const CHECKS = {
   hr: { name: 'Heart rate strap', noun: 'heart rate', need: true },
   power: { name: 'Power pedals', noun: 'power', need: true },
@@ -210,7 +211,7 @@ export function ownNumbers(storage: {getItem: (k: string) => string|null}): {pow
  * our guess, and how to get a real one (sources.ts 'ftp-estimate'). The load
  * scale is said once here, not on every card (sources.ts 'training-load').
  * */
-export function numbersLine({ ftp, maxHr, own }: {ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}): string {
+export function numbersLine({ ftp, maxHr, own }: {ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}; mode?: string}): string {
   const load = 'Load 100 is an hour at FTP.';
   if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}. ${load}`;
   const tag = (mine) => (mine ? '' : ' (a starting guess)');
@@ -247,7 +248,7 @@ const $ = (id) => document.getElementById(id);
  * @param hooks
  *   onReady fires once each time every required sensor turns live
  * */
-export function setupPreflight({ isRiding, onReady = () => {} }: {isRiding: () => boolean, onReady?: () => void}): {status: Function, seen: Function, missing: () => string[]} {
+export function setupPreflight({ isRiding, onReady = () => {} }: {isRiding: () => boolean, onReady?: () => void}): {status: Function, seen: Function, live: (kind: Kind) => boolean, missing: () => string[]} {
   const s = Object.fromEntries(Object.keys(CHECKS).map((k) => [k, { status: 'off', lastAt: null, connectedAt: null, value: null, device: null }]));
   const bluetooth = Boolean(globalThis.navigator?.bluetooth);
   setupIcons(); // the hardware icons are drawn as masks (gear.css)
@@ -260,7 +261,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }: {isRiding: () =
   function paint() {
     const now = Date.now();
     const st = states(now);
-    for (const kind of Object.keys(CHECKS)) {
+    for (const kind of Object.keys(CHECKS) as Kind[]) {
       const row = $(`connect-${kind}`);
       if (!row) continue;
       const view = rowView(kind, st[kind], s[kind]);
@@ -282,7 +283,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }: {isRiding: () =
     // takes the go look, not the caution one
     const enough = document.body.dataset.sim !== 'true' && enoughToRide(st, mode);
     // Guide, don't list: only the next thing to fix shows its hint
-    for (const kind of Object.keys(CHECKS)) $(`connect-${kind}`).dataset.next = String(!enough && kind === r.missing[0]);
+    for (const kind of Object.keys(CHECKS) as Kind[]) $(`connect-${kind}`).dataset.next = String(!enough && kind === r.missing[0]);
     const numbers = { ftp: $('ftp')?.value, maxHr: $('max-hr')?.value, own: ownNumbers(phone) };
     if ($('pf-base')) $('pf-base').textContent = numbersLine(numbers);
     if ($('pf-guess')) {
@@ -318,7 +319,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }: {isRiding: () =
 
   return {
     /** A sensor's connection changed. */
-    status(kind, status, detail = {}) {
+    status(kind, status, detail: {name?: string} = {}) {
       s[kind].status = status;
       if (detail.name) s[kind].device = detail.name;
       if (status === 'connected') s[kind].connectedAt = Date.now();

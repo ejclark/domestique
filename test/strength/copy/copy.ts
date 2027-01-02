@@ -43,7 +43,7 @@ const round = (x) => (typeof x === 'number' ? Math.round(x) : Array.isArray(x) ?
 export function lookOf(id, views = KEYS[id].views) {
   setLook('ink');
   const move = MOVES[id], far = farCard(move);
-  const told = { views, pose: moments(move).map((sec) => round(jointsOf(move, repPhase(move.tempo, sec, move.starts)))), grip: gripOf(id), mark: round(move.cards[far].depthAt ?? null) };
+  const told: { views: string[], pose: unknown[], grip: unknown, mark: unknown, stand?: unknown[], panel?: unknown } = { views, pose: moments(move).map((sec) => round(jointsOf(move, repPhase(move.tempo, sec, move.starts)))), grip: gripOf(id), mark: round(move.cards[far].depthAt ?? null) };
   if (views.includes('feet')) told.stand = [STAND, move.angled];
   if (views.includes('panel')) told.panel = round(STANCES[id].stance ? stanceJoints(id) : pictures(id, 'panel'));
   return createHash('sha256').update(JSON.stringify(told)).digest('hex').slice(0, 12);

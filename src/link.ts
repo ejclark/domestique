@@ -26,10 +26,15 @@ import { compact, expand } from './link-code.ts';
 /** How long to wait for the phone to list its network addresses, in ms. */
 export const GATHER_MS = 3000;
 
+/** As much of the browser's own as a link uses. */
+type Peer = Pick<RTCPeerConnection, 'createDataChannel'|'iceGatheringState'|'localDescription'|'close'> & {
+  createOffer(): Promise<RTCLocalSessionDescriptionInit>, createAnswer(): Promise<RTCLocalSessionDescriptionInit>,
+  setLocalDescription(d: RTCLocalSessionDescriptionInit): Promise<void>, setRemoteDescription(d: RTCSessionDescriptionInit): Promise<void>,
+};
 /**
  * A phone link. Set onMessage and onState to hear from it.
  */
-export function createLink(RTC?: typeof RTCPeerConnection) {
+export function createLink(RTC?: new (how?: RTCConfiguration) => Peer) {
   let pc = null;
   let ch = null;
   const self = {
@@ -59,7 +64,7 @@ export function createLink(RTC?: typeof RTCPeerConnection) {
 
   /** Resolves once the phone has listed its addresses, or after GATHER_MS. */
   function gathered(p) {
-    return new Promise((done) => {
+    return new Promise<void>((done) => {
       if (p.iceGatheringState === 'complete') return done();
       const t = setTimeout(done, GATHER_MS);
       p.onicegatheringstatechange = () => {

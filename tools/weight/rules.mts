@@ -34,10 +34,10 @@ function png(b) {
   let best = deflateSync(raw, { level: 9 }).length;
   if (!head[12]) { // the rows as colors, then each way of guessing a dot from its neighbors
     const plain = Buffer.alloc(raw.length), rows = raw.length / row, near = (i, k, r) => [k > bpp ? plain[i - bpp] : 0, r ? plain[i - row] : 0, r && k > bpp ? plain[i - row - bpp] : 0];
-    const guess = (f, [a, u, c]) => { if (f < 2) return f ? a : 0; if (f === 2) return u; if (f === 3) return (a + u) >> 1; const p = a + u - c, x = Math.abs(p - a), y = Math.abs(p - u), z = Math.abs(p - c); return x <= y && x <= z ? a : y <= z ? u : c; };
+    const guess = (f, [a, u, c]: number[]) => { if (f < 2) return f ? a : 0; if (f === 2) return u; if (f === 3) return (a + u) >> 1; const p = a + u - c, x = Math.abs(p - a), y = Math.abs(p - u), z = Math.abs(p - c); return x <= y && x <= z ? a : y <= z ? u : c; };
     for (let r = 0; r < rows; r++) for (let k = 1; k < row; k++) { const i = r * row + k; plain[i] = raw[i] + guess(raw[r * row], near(i, k, r)); }
     const tries = [0, 1, 2, 3, 4].map((f) => { const o = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { o[r * row] = f; for (let k = 1; k < row; k++) { const i = r * row + k; o[i] = plain[i] - guess(f, near(i, k, r)); } } return o; });
-    const mix = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { const pick = tries.map((t) => t.subarray(r * row, (r + 1) * row)).map((t) => [t, t.subarray(1).reduce((a, v) => a + (v < 128 ? v : 256 - v), 0)]).sort((x, y) => x[1] - y[1])[0][0]; pick.copy(mix, r * row); }
+    const mix = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { const pick = tries.map((t) => t.subarray(r * row, (r + 1) * row)).map((t) => [t, t.subarray(1).reduce((a, v) => a + (v < 128 ? v : 256 - v), 0)] as const).sort((x, y) => x[1] - y[1])[0][0]; pick.copy(mix, r * row); }
     for (const t of [...tries, mix]) best = Math.min(best, deflateSync(t, { level: 9 }).length);
   }
   return { left: extra + Math.max(0, was.length - best), how: 'pack it again with oxipng or zopflipng --strip: the same dots' };
@@ -70,13 +70,16 @@ function mp4(b) {
 }
 
 // ---- shapes
+type Numbers = ArrayLike<number> & { BYTES_PER_ELEMENT?: number };
+type Solid = { index: Numbers; n: number; cols: [Numbers, number][] };
 /** How each file is opened: its solid parts as plain numbers, and rest: what the other parts in it take, for which nothing here knows a better way. */
-const solidOf = (p) => ({ index: p.I, n: p.P.length / 3, cols: Object.entries({ P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 }).filter(([k]) => p[k]).map(([k, w]) => [p[k], w]) });
-const man = (m, meta, b) => ({ solids: Object.values(m.parts).filter((p) => p.I).map(solidOf), rest: Object.entries(meta.parts).filter(([k]) => !m.parts[k].I).flatMap(([, p]) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).reduce((a, [at, n, w, by]) => a + flat(b.subarray(at, at + n * w * by)), 0) });
-const OPEN = [
+type Opened = { solids: Solid[]; rest: number };
+const solidOf = (p: Record<string, Numbers>): Solid => ({ index: p.I, n: p.P.length / 3, cols: Object.entries({ P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 }).filter(([k]) => p[k]).map(([k, w]) => [p[k], w]) });
+const man = (m: { parts: Record<string, Record<string, Numbers>> }, meta, b: Buffer): Opened => ({ solids: Object.values(m.parts).filter((p) => p.I).map(solidOf), rest: Object.entries(meta.parts).filter(([k]) => !m.parts[k].I).flatMap(([, p]) => Object.values(p)).filter((c) => Array.isArray(c) && c.length === 4).reduce((a, [at, n, w, by]) => a + flat(b.subarray(at, at + n * w * by)), 0) });
+const OPEN: [RegExp, (b: Buffer, near) => Opened|Promise<Opened>][] = [
   [/lifter3d\/man\/\w+\/shape\.bin$/, async (b, near) => { const meta = JSON.parse(near('shape.json')); return man(await unfold(meta, new Uint8Array(b)), meta, b); }],
   [/lifter3d\/man\/\w+\/man\.bin$/, (b, near) => { const meta = JSON.parse(near('man.json')); return man(whole(meta, new Uint8Array(b)), meta, b); }], // how he was written until Dec 30
-  [/lifter3d\/body\/body\.bin$/, (b, near) => { const info = JSON.parse(near('body.json')), u = unpack(info, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), step = Math.max(...info.hi.map((h, a) => h - info.lo[a])) / 32767; return { rest: 0, solids: [{ index: u.index, n: info.points, cols: [[Uint16Array.from(u.pos, (v, i) => Math.round((v - info.lo[i % 3]) / step)), 3], ...[u.who, u.how].map((c) => [c, 4]), [u.tone, 1]] }] }; }],
+  [/lifter3d\/body\/body\.bin$/, (b, near) => { const info = JSON.parse(near('body.json')), u = unpack(info, b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), step = Math.max(...info.hi.map((h, a) => h - info.lo[a])) / 32767; return { rest: 0, solids: [{ index: u.index, n: info.points, cols: [[Uint16Array.from(u.pos, (v, i) => Math.round((v - info.lo[i % 3]) / step)), 3], ...[u.who, u.how].map((c): [Numbers, number] => [c, 4]), [u.tone, 1]] }] }; }],
 ];
 /** What a set of numbers takes as steps from a guess, low bytes apart from high ones. */
 function steps(data, wide, order, guess) {

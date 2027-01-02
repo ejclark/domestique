@@ -9,6 +9,8 @@
 import { chance } from './chance.ts';
 import { Body, doSet } from './lifter.ts';
 import { NUMBERS } from './numbers.ts';
+import type { mainLifts, progressView } from '../../src/strength/finish-line.ts';
+import type { StrengthStore } from '../../src/strength/store.ts';
 
 const DAY = 86400000;
 
@@ -49,7 +51,7 @@ async function finish(R, store, rows, { session, workout, kit, dayId }) {
   const before = { ...store.lifts };
   const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, lifts: R.sessionLifts(sum) };
   const next = R.liftUpdates(workout, R.nextForWorkout(workout, session.log, kit), before);
-  const detail = { ...R.liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
+  const detail = { ...R.liftDetail(workout, Object.fromEntries(Object.entries<number[]>({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
   if (store.addSession(lift, next, detail)) await R.keepLift(store, rows, { ...lift, ...detail });
   return sum;
 }
@@ -112,6 +114,15 @@ function markDone(R, store, vm, at) {
 
 const parts = (day) => day.split('-').map(Number);
 
+type Progress = ReturnType<typeof progressView>;
+/** One day as the start screen had it, and what was done. */
+type Cell = { day: number, state: string, name: string, note: string, offers: boolean, start: string, did: string|null, header: string, buildUp: unknown, strip: string[], block: unknown, now: number };
+/** after, lifts, sessions, main: the morning after the last day. */
+export type Season = {
+  who: ReturnType<typeof import('./lifter.ts').draw>, workouts: (Awaited<ReturnType<typeof workOut>> & { week: number })[], calendar: Cell[], progress: (Progress & { day: number })[], truth: { day: number, strength: Record<string, number>, fits: Record<string, number> }[],
+  after?: Progress, lifts?: StrengthStore['lifts'], sessions?: StrengthStore['sessions'], main?: ReturnType<typeof mainLifts>,
+};
+
 /**
  * @param R the app's rules (rules.ts) @param o set: a lifter who does something else than doSet with a set
  */
@@ -136,7 +147,7 @@ export async function season(R: Loose, who: ReturnType<typeof import('./lifter.t
   const body = new Body(who, R);
   if (store.setUsual) store.setUsual(who.told ? Object.fromEntries(Object.entries(body.usual(R.ASKED)).map(([ex, w]) => [ex, R.atOrBelow(R.EXERCISES[ex], store.kit, w)])) : {}, at(-1)); // asked once, before the first workout; "I don't know" is an answer
   const view = (now, pick = null) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now, pick });
-  const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
+  const out: Season = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;
   for (let day = -2; day < days; day++) {
     const week = Math.floor(day / 7);

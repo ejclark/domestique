@@ -27,6 +27,7 @@ import { createRoom, makePacket, readPacket, rows } from './duo.ts';
 import { peer } from './link.ts';
 import { simPeer } from './link-sim.ts';
 import { riderName, currentLink } from './link-ui.ts';
+import type { Live } from './kit/read/reading.ts';
 
 /** The pretend headwind Simulate rides into, in mph. */
 export const SIM_WIND_MPH = 8;
@@ -73,7 +74,7 @@ export function setupLab() {
  * @returns
  *   level 0 to 3: how hard the wind is pushing, for the streaks
  */
-export function windReadout(live: {watts: number|null, mph: number|null, speedSource: string|null}, sim: boolean): {text: string, note: string, level: number}|null {
+export function windReadout(live: Live, sim: boolean): {text: string, note: string, level: number}|null {
   const actual = sim ? speedFor(live.watts, SIM_WIND_MPH) : live.speedSource === 'wheel' ? live.mph : null;
   if (actual === null) return { text: 'Wind: needs a wheel sensor', note: '', level: 0 };
   const c = windCost(live.watts, actual);
@@ -124,7 +125,7 @@ export const groupRows = (now: number = Date.now()) => (globalThis.document?.bod
 /**
  * Once a second: fill the Lab pieces that are switched on.
  */
-export function renderLab(live: {watts: number|null, hr: number|null, mph: number|null, speedSource: string|null}, coach?: {anchors: {power: number, hr: number}}) {
+export function renderLab(live: Live, coach?: {anchors: {power: number, hr: number}}) {
   showLive(live);
   const body = globalThis.document?.body;
   const group = body?.dataset?.labPartner === 'on' || currentLink().open;

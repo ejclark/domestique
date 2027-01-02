@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 
 const TOOL = fileURLToPath(new URL('../lifter3d/skin.mts', import.meta.url));
 /** Two halves, each a check of its own: all six in one took 168 to 286 s and was cut off at 280 with nothing wrong (Dec 31). Each half looks at its three from every side and draws the other three once, so his usual skin is the same six pictures in both. */
-export const HALVES = [['standing and on the bench', ['bodyweight-squat', 'db-bench', 'row']], ['leaning, curling and on the floor', ['incline-press', 'curl', 'push-up']]];
+export const HALVES = [['standing and on the bench', ['bodyweight-squat', 'db-bench', 'row']], ['leaning, curling and on the floor', ['incline-press', 'curl', 'push-up']]] as const;
 
 export const oneSkinScenarios = HALVES.map(([how, lifts], at) => ({
   name: `one skin on the lifter, working or not, from every side: ${how}`,

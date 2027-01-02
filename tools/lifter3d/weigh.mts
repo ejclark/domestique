@@ -23,9 +23,9 @@ export function weigh(needs = NEEDS) {
 }
 if (process.argv[1]?.endsWith('weigh.mts')) {
   const site = await serve(), out = { downloadKB: Object.fromEntries(Object.entries(weigh()).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v])) };
-  for (const [name, quality, w, h, slow] of [['laptop', 'laptop', 1280, 720, 1], ['phone', 'phone', 412, 732, 4]]) {
+  for (const [name, quality, w, h, slow] of [['laptop', 'laptop', 1280, 720, 1], ['phone', 'phone', 412, 732, 4]] as const) {
     const tab = await open(`${site.url}tools/lifter3d/swing.html?lift=goblet-squat&before=0&quality=${quality}`, w, h);
-    try { if (slow > 1) await tab.send('Emulation.setCPUThrottlingRate', { rate: slow }); out[name] = { size: `${w}x${h}`, slowed: slow, ...Object.fromEntries(Object.entries(JSON.parse(await tab.run('JSON.stringify(rate(16))'))).map(([k, v]) => [k, +v.toFixed(1)])), gpu: await tab.run("(()=>{const g=stage.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(e.UNMASKED_RENDERER_WEBGL)})()") }; } finally { await tab.close(); }
+    try { if (slow > 1) await tab.send('Emulation.setCPUThrottlingRate', { rate: slow }); out[name] = { size: `${w}x${h}`, slowed: slow, ...Object.fromEntries(Object.entries<number>(JSON.parse(await tab.run('JSON.stringify(rate(16))'))).map(([k, v]) => [k, +v.toFixed(1)])), gpu: await tab.run("(()=>{const g=stage.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(e.UNMASKED_RENDERER_WEBGL)})()") }; } finally { await tab.close(); }
   }
   site.close(); console.log(JSON.stringify(out, null, process.argv.includes('--json') ? 0 : 1));
 }

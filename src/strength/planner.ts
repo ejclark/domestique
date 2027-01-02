@@ -10,7 +10,8 @@
  * (supersets: about 37% less time, similar gains). An odd last item runs
  * as straight sets.
  */
-import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.ts';
+import { EXERCISES, isFixed, RIR, atOrBelow } from './library.ts';
+import { ownWeight } from './progression.ts';
 
 /**
  * Seconds of rest. DIAL (turn the adjustable dumbbells to the other lift's weight) and SETUP (after the one light set: dial the
@@ -21,6 +22,14 @@ export const TIMING = { REST_STRAIGHT: 90, REST_SMALL: 60, MOVE: 15, DIAL: 10, R
 /** The longest gap between the two lifts of a pair: up to here a rest is a move, and the next lift is named at once. */
 export const PAIR_MOVE = TIMING.MOVE + TIMING.DIAL;
 
+/** What the coach says of a light day: `usual`, the weight that comes back after one (progression.ts lightDay); `back`, the one that came back today. */
+function lightWords(it: Parameters<typeof ownWeight>[0], kit): {usual?: number, back?: number} {
+  if (EXERCISES[it.ex].load === 'band') return {};
+  if (it.last === 'light') return it.guess || it.asIs || it.had ? {} : { back: it.weight };
+  const usual = ownWeight(it, kit);
+  return usual ? { usual } : {};
+}
+
 /** One step's fields from a workout item. */
 function workStep(it, set, kit) {
   const ex = EXERCISES[it.ex];
@@ -28,6 +37,7 @@ function workStep(it, set, kit) {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
+    ...lightWords(it, kit),
     ...(it.light && { light: true }), ...(it.asIs && { asIs: true }), ...(it.told && { told: true, by: it.by }),
     ...(it.open && set === it.sets && { open: true }), // the last one: as many as they can (build-up.ts)
     ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing
@@ -61,14 +71,14 @@ const ONE_WARM = 3;
 const oneWarm = (it, kit) => {
   const ex = EXERCISES[it.ex];
   if (it.warm && it.weight > it.warm * ONE_WARM) return warmups(it, kit); // too far to go in one: half, then three quarters
-  return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
+  return it.warm && ex.load === 'each' && isFixed(kit, it.warm) ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
 };
 
 /**
  * A day's one light set was enough for the weight it was planned with. For a new one that is too far above it, the two that lead
  * there: in its place, or the second of them when the light one is done or under way. Not once they stand at the first set with the weight in hand.
  * @param i the step at hand @param ready it can still change */
-export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, weight: number, kit: Loose) {
+export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, weight: number, kit: Loose): Loose[] {
   const first = steps.findIndex((s) => s.ex === ex && s.kind === 'work');
   const light = first - 1;
   if (light < 0 || first <= i || !steps[light].fixed || steps[light].ex !== ex || weight <= steps[light].weight * ONE_WARM) return steps;
@@ -79,7 +89,7 @@ export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, we
 /** Do two lifts of a pair need the adjustable dumbbells turned between them? Two single dumbbells are one weight each, and the fixed pairs have no dial. */
 function turnsDials(a, b, kit) {
   const [la, lb] = [a, b].map((it) => EXERCISES[it.ex].load);
-  const dialled = (it, load) => ['each', 'one'].includes(load) && !(kit.lightdb && LIGHT_DB.includes(it.weight));
+  const dialled = (it, load) => ['each', 'one'].includes(load) && !isFixed(kit, it.weight);
   return dialled(a, la) && dialled(b, lb) && a.weight !== b.weight && !(la === 'one' && lb === 'one');
 }
 /** Seconds from the first lift of a pair to the second. */
@@ -94,8 +104,8 @@ const sameMuscle = (a, b) => Boolean(EXERCISES[a.ex]?.muscles.some((m) => EXERCI
 export function groups(items, superset) {
   const out = [];
   for (let i = 0; i < items.length; i += 2) {
-    const pair = items.slice(i, i + 2);
-    out.push(...(superset && !(pair[1] && sameMuscle(...pair)) ? [pair] : pair.map((it) => [it])));
+    const pair: Loose[] = items.slice(i, i + 2), [one, two] = pair;
+    out.push(...(superset && !(two && sameMuscle(one, two)) ? [pair] : pair.map((it) => [it])));
   }
   return out;
 }
@@ -112,7 +122,7 @@ const aloneRest = (it, workout) => (workout.brisk && EXERCISES[it.ex].kind === '
 export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?: boolean}, { superset = false, kit, warmup = true }: {superset?: boolean, kit: Loose, warmup?: boolean}) {
   if (workout.straight) superset = false;
   const [first, second] = workout.items;
-  const steps = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
+  const steps: Loose[] = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
   const next = warmup && !workout.straight && EXERCISES[first?.ex]?.climbs ? warmups(second, kit) : []; // a lift their gear put in front of the day's own first one: that one keeps its warm-up
   for (const g of groups(workout.items, superset)) {
     if (g.includes(second)) steps.push(...next);
@@ -134,7 +144,7 @@ export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?:
 
 /** Rest words for one group of the plan, as the week list shows them. */
 export function restText(group, superset, kit?, workout = {}) {
-  if (group.length === 2 && superset) return `rest ${moveSec(...group, kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
+  if (group.length === 2 && superset) return `rest ${moveSec(group[0], group[1], kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
   return `rest ${aloneRest(group[0], workout)} s between sets`;
 }
 

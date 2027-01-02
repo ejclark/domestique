@@ -21,6 +21,7 @@ import { settleLift, settleLifts } from '../../src/strength/settle.ts';
 import { home } from '../../tools/home/stand-in.mts';
 import { DOOR, PORT, PRACTICE_PORT, createLocal } from '../../tools/local/serve.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const T = Date.parse('2026-12-28T15:00:00Z');
 const DAY = 86400000;
@@ -29,8 +30,11 @@ const lift = (at, more = {}) => ({ id: at, at, dayId: 'f4a', name: 'Bench day', 
 const LAPTOP = { home: 'x', door: DOOR, kinds: ['lift'], place: 'laptop' };
 
 /** Every server a test started: one that fails must say so, not wait for its server for ever. */
-const running = new Set();
+const running = new Set<() => void>();
 afterEach(() => { for (const stop of running) stop(); running.clear(); });
+
+/** How a test asks: as `fetch` does, with the headers as a plain list. */
+type Asking = { method?: string; body?: string; headers?: Record<string, string> };
 
 /** The laptop's server with a home behind it; `net.on = false` is no internet. */
 async function laptop(h, o = {}) {
@@ -45,7 +49,7 @@ async function laptop(h, o = {}) {
   }
   const base = `http://localhost:${port}`;
   /** As Chrome sends it from the page itself, over the real port. */
-  const get = (url, { method = 'GET', headers = {}, body }: { method?: string; headers?: any; body?: any } = {}) => new Promise((ok, no) => {
+  const get = (url, { method = 'GET', headers = {}, body }: { method?: string; headers?: any; body?: any } = {}) => new Promise<Response>((ok, no) => {
     const u = new URL(url);
     const req = request({ host: '127.0.0.1', port, method, path: u.pathname, headers: { host: u.host, 'sec-fetch-site': 'same-origin', ...headers } }, (res) => {
       const got = [];
@@ -58,7 +62,7 @@ async function laptop(h, o = {}) {
 }
 
 /** One device: its browser's storage, its lifts, and one round of copying as the pages do it. */
-function device({ at, get, kinds = ['ride', 'lift'] }) {
+function device({ at, get, kinds = ['ride', 'lift'] }: { at: string; get?: typeof fetch; kinds?: string[] }) {
   const storage = memoryStorage();
   const rows = { lift: records('lift', { rows: memoryRows() }), ride: records('ride', { rows: memoryRows() }) };
   const used = (person) => Object.fromEntries(kinds.map((k) => [k, kinds.length === 1 ? tagged(rows[k], person) : rows[k]])); // the laptop notes which came from elsewhere
@@ -69,7 +73,7 @@ function device({ at, get, kinds = ['ride', 'lift'] }) {
     async go() {
       const me = signedIn(storage);
       const here = new Map((await rows.lift.all()).map((r) => [r.id, r]));
-      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: used(me.person), busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
+      const r = await sync({ ask: asker(at, me.token, get), storage, person: me.person, rows: madeUp(used(me.person)), busy: () => false, came: (kind, row) => { if (kind === 'lift') { here.set(row.id, row); settleLift(storage, row, [...here.values()]); } } });
       settleLifts(storage, await rows.lift.all());
       return r;
     },
@@ -278,14 +282,14 @@ test('Settling the list never brings back an old one that made room, one thrown 
 test('"Who else could get in through my laptop?" Only its own page, only with a sign-in, and only to the lifts', async () => {
   const { h, l, lap } = await both();
   const authorization = `Bearer ${signedIn(lap.storage).token}`;
-  const status = async (path, o = {}) => (await l.get(`${l.at}${path}`, { ...o, headers: { authorization, ...o.headers } })).status;
+  const status = async (path: string, o: Asking = {}) => (await l.get(`${l.at}${path}`, { ...o, headers: { authorization, ...o.headers } })).status;
   assert.equal(await status('/since/0'), 200);
   l.net.asked.length = 0;
   for (const [why, path, o] of [
     ['another site', '/since/0', { headers: { 'sec-fetch-site': 'cross-site' } }], ['another port here', '/since/0', { headers: { 'sec-fetch-site': 'same-site' } }], ['typed in', '/since/0', { headers: { 'sec-fetch-site': 'none' } }],
     ['no sign-in', '/since/0', { headers: { authorization: '' } }], ['the account', '/me', { method: 'DELETE' }], ['a ride', '/row/ride/7', {}], ['a new sign-in', '/signin', { method: 'POST', body: '{}' }],
     ['feedback from another site', '/note', { method: 'POST', body: '{}', headers: { 'sec-fetch-site': 'cross-site' } }], ['elsewhere', '/row/lift/..%2f..', {}], ['a method', '/row/lift/7', { method: 'DELETE' }],
-  ]) assert.ok([403, 404, 405].includes(await status(path, o)), why);
+  ] as [string, string, Asking][]) assert.ok([403, 404, 405].includes(await status(path, o)), why);
   assert.deepEqual(l.net.asked, [], 'none of it was passed on');
   assert.equal(await status('/row/lift/7', { method: 'PUT', body: 'x'.repeat(2_000_001), headers: { 'x-changed': '5' } }), 413);
   assert.equal(await status('/signin', { method: 'DELETE' }), 200, 'signing out goes through');
@@ -323,14 +327,17 @@ test('"Google said no on my laptop." A page there that was told no way in never 
   assert.equal(whereFor(`localhost.example.com:${PORT}`, undefined).google, WHERE.google);
 });
 
+type Hears = (e: { data: unknown; origin: string; source: object }) => void;
+/** One made-up window. face: what the window that it opened holds of it; opened: the address it opened. */
+type Pane = Pick<Window, 'addEventListener' | 'removeEventListener'> & { origin: string; hears: Set<Hears>; closed: boolean; face?: Pick<Window, 'postMessage'>; postMessage?: Window['postMessage']; open?: Window['open']; opened?: string|URL };
 /** Two windows that can send each other messages as browsers do: only to the address named, and signed with where they come from. */
 function windows(openerAt) {
-  const make = (origin) => { const hears = new Set(); return { origin, hears, addEventListener: (_, f) => hears.add(f), removeEventListener: (_, f) => hears.delete(f), closed: false }; };
+  const make = (origin: string): Pane => { const hears = new Set<Hears>(); return { origin, hears, addEventListener: (_, f) => hears.add(f), removeEventListener: (_, f) => hears.delete(f), closed: false }; };
   const [main, small] = [make(openerAt), make('https://ejclark.github.io')];
-  const post = (to, from) => (data, target) => { if (target === to.origin) queueMicrotask(() => { for (const f of [...to.hears]) f({ data: structuredClone(data), origin: from.origin, source: from === small ? small : main.face }); }); };
+  const post = (to: Pane, from: Pane) => (data: unknown, target: string | WindowPostMessageOptions) => { if (target === to.origin) queueMicrotask(() => { for (const f of [...to.hears]) f({ data: structuredClone(data), origin: from.origin, source: from === small ? small : main.face }); }); };
   main.face = { postMessage: post(main, small) }; // what the small window holds of the one that opened it
   small.postMessage = post(small, main);
-  main.open = (url) => { main.opened = url; return small; };
+  main.open = (url) => { main.opened = url; return small as Pane & Window; };
   return { main, small };
 }
 
@@ -393,7 +400,7 @@ test('Not invited, or another account than the lifts here belong to: said in the
 });
 
 test('The laptop’s page You: which lifts go, one way in, and no way to delete the account there', () => {
-  const s = { where: LAPTOP, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' };
+  const s = { where: LAPTOP, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' as const };
   const out = pageHtml({ ...s, lifts: [lift(T), lift(T - DAY, { name: 'Easy <b>', setsDone: 3, discarded: 1 })] });
   assert.match(out, /data-do="window"/);
   assert.doesNotMatch(out, /dv-google|this phone|rides/);
@@ -425,7 +432,7 @@ async function wrongPick() {
   await theirs.go();
   assert.deepEqual(theirs.listed(), [T, T - DAY, T - 5 * DAY], 'it did go wrong');
   assert.deepEqual(lap.listed(), [T, T - DAY, T - 5 * DAY]);
-  const another = (o = {}) => useAnother({ ask: asker(l.at, signedIn(lap.storage).token, l.get), storage: lap.storage, rows: lap.rows.lift, ...o });
+  const another = (o = {}) => useAnother({ ask: asker(l.at, signedIn(lap.storage).token, madeUp(l.get)), storage: lap.storage, rows: lap.rows.lift, ...o });
   return { h, l, mine, theirs, lap, another };
 }
 
@@ -466,7 +473,7 @@ test('The internet drops halfway through that. No lift is lost, wherever it stop
     const { h, l, mine, lap, another } = await wrongPick();
     const { token } = signedIn(lap.storage);
     let n = 0;
-    const r = await another({ ask: asker(l.at, token, (...a) => { if ((n += 1) > at) throw new TypeError('fetch failed'); return l.get(...a); }) });
+    const r = await another({ ask: asker(l.at, token, madeUp((...a) => { if ((n += 1) > at) throw new TypeError('fetch failed'); return l.get(...a); })) });
     assert.ok(lap.listed().includes(T) && lap.listed().includes(T - DAY), `after ${at}`);
     for (const id of [T, T - DAY]) assert.ok(!(await lap.rows.lift.get(id)).discarded);
     if (r.said) {
@@ -517,7 +524,7 @@ test('"Which account is that?" The window asks before anything is copied, and th
   await waits;
   const me = signedIn(storage);
   assert.equal(me.email, 'rider@example.com');
-  const s = { where: LAPTOP, me, mark: { at: Date.now() }, counts: { ride: 0, lift: 2 }, said: '', at: '' };
+  const s = { where: LAPTOP, me, mark: { at: Date.now() }, counts: { ride: 0, lift: 2 }, said: '', at: '' as const };
   assert.match(pageHtml(s), /Your lifts go to <b>rider@example\.com<\/b>/);
   assert.match(pageHtml({ ...s, me: { ...me, email: '<img>@x' } }), /&lt;img&gt;@x/);
   assert.match(pageHtml(s), /data-do="other"/);
@@ -547,7 +554,7 @@ test('a note about the app goes through as it was said, and a ride or a new sign
   const post = (path, more = {}) => l.get(`${l.at}${path}`, { method: 'POST', headers, body: JSON.stringify(note), ...more });
   assert.deepEqual(await (await post('/note')).json(), { ok: true });
   assert.deepEqual(await (await post('/note')).json(), { ok: true }); // asked again: the same one
-  assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body).text), ['the rest is too long']);
+  assert.deepEqual(h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body as string).text), ['the rest is too long']);
   assert.equal((await post('/note', { body: JSON.stringify({ op: 'add', id: 'ride-note-1', line: 'Bigger text' }) })).status, 403, 'nothing for the public list');
   assert.equal((await post('/note', { body: 'null' })).status, 403);
   assert.equal((await post('/signin')).status, 404);

@@ -41,6 +41,9 @@ import { hotHeart, freeEffort, STEADY_FROM_SEC } from './heart-guard.ts';
 import { DRIFT_ACT } from './zone-style.ts';
 import { REBUILD } from './state-words.ts';
 import { ran } from './kit/time/clock.ts';
+import type { Effort } from './heart-guard.ts';
+import type { Anchors, Step } from './plan.ts';
+import type { Live } from './kit/read/reading.ts';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -51,7 +54,7 @@ export const STEP = { hr: 5, power: 10 };
 // logged threshold-zone time on an as-long-as-you-like ride (F-24). Power: the same zone, Coggan's level 3 (Tempo,
 // 76 to 90% of FTP) at the starting FTP guess (200), rounded inside it (155-180): the old 140-170 crossed the
 // zone 2/3 edge (152), so one band showed two zones and a rider on both sensors read different zones (P-349).
-export const DEFAULT_BAND = { hr: [133, 151], power: [155, 180] };
+export const DEFAULT_BAND: Record<'hr'|'power', [number, number]> = { hr: [133, 151], power: [155, 180] };
 
 /** Watts from here up after a stop are pedaling again. */
 export const ROLL_WATTS = 40;
@@ -73,13 +76,15 @@ const DEFAULTS = {
 };
 
 export class Coach {
-  declare opts: any; declare ceilingOnly: boolean; declare effort: string; declare effortNow: string; declare step: any;
+  declare opts: any; declare ceilingOnly: boolean; declare effort: Effort; declare effortNow: Effort; declare step: Step|null;
   declare hr: number; declare hot: any; declare drift: any; declare phase: string; declare paused: boolean;
   declare zone: any; declare lastNow: number; declare lowSince: any; declare outSince: any; declare pushHeld: string;
   declare powerLog: any[]; declare surgeAt: number; declare rampUntil: any; declare lastCueAt: number; declare corrected: boolean;
-  declare gapAtCue: number; declare cueZone: any; declare dir: string; declare bandAt: number; declare settling: boolean;
+  declare gapAtCue: number; declare cueZone: any; declare dir: 'up'|'down'|null; declare bandAt: number; declare settling: boolean;
   declare trail: any; declare longTrail: any; declare watts: number; declare totals: any; declare mode: any;
-  declare low: number; declare high: number; declare rpm: any;
+  declare low: number; declare high: number; declare rpm: number|null;
+  /** Set from outside: coach-ui.ts loadCoach, and the settings (and when each was set). */
+  declare anchors: Anchors; declare bands?: Partial<Record<'hr'|'power', [number, number]>>; /** the numbers as this page read them (coach-ui.ts) */ declare read?: {anchors: Anchors, at: Coach['anchorsAt']}; declare anchorsAt?: {[K in keyof Anchors]?: number|null};
   constructor({ mode = 'hr', low, high, opts = {} }: {mode?: 'hr'|'power', low?: number, high?: number, opts?: Loose} = {}) {
     this.opts = { ...DEFAULTS, ...opts };
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
@@ -206,7 +211,7 @@ export class Coach {
    * @returns
    *   dir is set when the cue is a nudge: up = push harder, down = ease off
    */
-  update(now: number, live: {hr: number|null, watts: number|null, mph?: number|null, speedSource?: string|null}): {phase: string, zone: string|null, cue: string|null, dir: 'up'|'down'|null} {
+  update(now: number, live: Live): {phase: string, zone: string|null, cue: string|null, dir: 'up'|'down'|null} {
     this.dir = null;
     const dt = ran(now, this.lastNow);
     this.lastNow = now;
@@ -312,7 +317,7 @@ export class Coach {
   }
 
   /** Stop/roll state machine. @returns a cue on a change */
-  stepPhase(now, { watts, mph, speedSource }): string|undefined {
+  stepPhase(now: number, { watts, mph, speedSource }: Live): string|undefined {
     const o = this.opts;
     if (this.paused) {
       this.phase = 'stopped';

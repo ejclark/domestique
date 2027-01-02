@@ -32,6 +32,6 @@ test('a picture names its lift: when it never comes, or a lift has none, an empt
   assert.match(stillPic(moveFor('row')), /row-far\.webp" data-lift="row"/);
   assert.match(stillUrl('row'), /src\/lifter3d\/stills\/row-far\.webp$/);
   for (const html of [stillPic({ ...moveFor('row'), id: 'none' }), frame(moveFor('row'))]) { assert.match(html, /<span>One-arm dumbbell row<\/span>/); assert.doesNotMatch(html, /<svg/); }
-  let lost = null; framed({ addEventListener: (_, f) => { lost = f; } }); const n = { classList: { contains: () => true }, dataset: { lift: 'rdl' } }; lost({ target: n }); assert.match(n.outerHTML, /Romanian deadlift/);
+  let lost = null; framed({ addEventListener: (_, f) => { lost = f; } }); const n: { classList: { contains: () => boolean; }, dataset: { lift: string; }, outerHTML?: string } = { classList: { contains: () => true }, dataset: { lift: 'rdl' } }; lost({ target: n }); assert.match(n.outerHTML, /Romanian deadlift/);
   for (const f of ['strength/technique-ui.ts', 'today/main.ts']) assert.match(readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'), /framed\(document\)/, f);
 });

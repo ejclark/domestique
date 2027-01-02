@@ -19,7 +19,7 @@ export const shouldKeep = ({ demo, movingMs }: {demo: boolean, movingMs: number}
 export class History {
   declare db: any;
   /** @param backend records('ride') */
-  constructor(backend: ReturnType<typeof import('./saved.ts').records>) {
+  constructor(backend: Omit<ReturnType<typeof import('./saved.ts').records>, 'readable'> & {readable?: unknown}) {
     this.db = backend;
   }
 

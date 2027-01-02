@@ -28,7 +28,7 @@ function coach({ said, situation }) {
   return { say: 'Elbows in, wrists straight, and take your time.' };
 }
 
-export class Sim {
+export class Sim { declare sleptAt: number; declare wake: number;
   declare until: string; declare seed: any; declare dice: any; declare plan: any; declare faults: any[]; declare world: any;
   declare lifter: any; declare jobs: any[]; declare struck: any[]; declare trace: any; declare old: any;
   declare watch: any; declare gone: number; declare reopen: any; declare keptAt: number; declare seenMoment: any;
@@ -132,7 +132,7 @@ export class Sim {
     }
   }
 
-  async run(): Promise<{seed: number|string, plan: Loose, faults: Loose[], broke: Loose[], minutes: number, sets: number, over: boolean}> {
+  async run(): Promise<{seed: number|string, plan: Loose, faults: Loose[], struck: number, broke: Loose[], odd: ReturnType<Watch['odd']>, minutes: number, sets: number, over: boolean}> {
     const { world, lifter } = this;
     const t0 = world.t;
     lifter.tab = await world.open();

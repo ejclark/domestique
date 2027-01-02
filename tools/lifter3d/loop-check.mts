@@ -20,7 +20,7 @@ const mouse = (tab, x, y, type = 'mouseMoved', more = {}) => tab.send('Input.dis
 async function rules() {
   const tab = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=${EIGHT}&cols=4`, 1280, 660);
   must('of eight only the lead plays', await until(tab, `loops[0].film && !loops[0].film.paused && loops[0].film.currentTime > 0.3`) && (await tab.run('states()')) === `plays${' still'.repeat(7)}`, await tab.run('states()'));
-  await shot(tab, 'eight'); await mouse(tab, 800, 480); const box = await tab.run(`(() => { const r = loops[5].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await mouse(tab, ...box);
+  await shot(tab, 'eight'); await mouse(tab, 800, 480); const box: [number, number] = await tab.run(`(() => { const r = loops[5].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`); await mouse(tab, ...box);
   must('the one under the mouse takes over', await until(tab, `loops[5].dataset.state === 'plays' && loops[5].film && !loops[5].film.paused`)); must('the first finishes its round', (await tab.run('loops[0].dataset.state')) !== 'plays', await tab.run('states()'));
   must('and then stands at its first picture', await until(tab, `loops[0].dataset.state === 'still' && loops[0].film.paused && loops[0].film.currentTime === 0`, 8)); await tab.close();
   const quiet = await open(`${site.url}tools/lifter3d/loop-page.html?lifts=row:angles`, 480, 520, { first: (send) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }) });

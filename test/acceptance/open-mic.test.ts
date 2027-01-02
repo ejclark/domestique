@@ -39,7 +39,7 @@ function handClock() {
 /** A stand-in for the browser's recogniser, driven by the test. */
 function fake() {
   const made = [];
-  class R {
+  class R { declare onresult: (e?: object) => void; declare onend: () => void; declare onstart: () => void;
     constructor() { made.push(this); }
     start() { this.onstart?.(); }
     abort() { this.onend?.(); }
@@ -114,7 +114,7 @@ test('the coach counts as speaking until just after its line ends', () => {
 
 test('noise, the coach and the class are dropped on the phone, each with the reason in words', () => {
   const act = (t, c, o?) => judge(t, c, o).act;
-  for (const [t, c] of [['', 0.9], ['uh', 0.9], ['ha ha ha', 0.9], ['the the the', 0.9], ['what is my power', 0.2]]) assert.equal(act(t, c), 'ignore', t);
+  for (const [t, c] of [['', 0.9], ['uh', 0.9], ['ha ha ha', 0.9], ['the the the', 0.9], ['what is my power', 0.2]] as const) assert.equal(act(t, c), 'ignore', t);
   assert.equal(isDialogue('what is my power', 0), true, 'no confidence given is not held against a line');
   assert.equal(act("what's my power", 0.9, { echo: true }), 'ignore');
   for (const t of ['come on riders all the way to the top', 'add some power to that flywheel', 'take it to zone four', 'you have thirty seconds left', 'cadence eighty to ninety', 'in three two one']) assert.equal(act(t, 0.9), 'ignore', t);

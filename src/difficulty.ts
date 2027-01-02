@@ -92,12 +92,12 @@ export class Difficulty {
   }
 
   /** Level kept for a plan, 1 when none. */
-  static load(storage: Storage, plan: string) {
+  static load(storage: KeepsShelf, plan: string) {
     const v = Number(storage.getItem(KEY + plan));
     return Number.isFinite(v) && v > 0 ? clamp(v) : 1;
   }
 
-  save(storage: Storage, plan: string) {
+  save(storage: KeepsShelf, plan: string) {
     try {
       storage.setItem(KEY + plan, String(this.kept()));
     } catch { /* storage full: ending the ride matters more */ }

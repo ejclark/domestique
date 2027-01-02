@@ -2,17 +2,39 @@
  * What the made-up lifter does on a walk (walk.mts); the rider is in ride-walk.mts. Ordinary people: they look before they start, open the help
  * once, ask one question, forget to say they are done once, and go off to do something in a rest.
  */
+import type { Cdp } from '../e2e/run.mts';
+
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
 const quiet = '!speechSynthesis.speaking';
 
+/** What the walk hands whoever goes through a page (walk.mts). */
+type Walks = { p: Awaited<ReturnType<Cdp['page']>>, url: string, pass: (sec: number, more?: { until?: string }) => Promise<boolean>, take: (why: string, more?: { spoilt?: boolean }) => Promise<unknown>, add: (row: object) => object, sec: () => Promise<number>, settle: () => Promise<unknown>, minutes: number, onLaptop?: boolean, solid?: boolean, day?: string, count: () => number };
 /** Four pictures a second apart in one strip: a drawing that moves can't be judged from one. */
-async function motion({ p, pass, take }, why, n = 4) {
+async function motion({ p, pass, take }: Pick<Walks, 'p' | 'pass' | 'take'>, why: string, n = 4) {
   for (let i = 0; i < n; i += 1) { await take(`${why}, ${i + 1} of ${n}, a second apart`); await pass(1); }
 }
 
+/** What stands on the page, for the line that says why a walk stopped: the place in the address, the sheets that are open, and which of these rows show. */
+const standing = (by: string) => `(() => { const up = (e) => Boolean(e?.getClientRects().length); return 'at ' + (location.hash || 'the front') + ', open: ' + ([...document.querySelectorAll('[role=dialog]')].filter(up).map((e) => e.id).join(' ') || 'nothing') + ', rows: ' + ${by}.slice(0, 4).map((e) => (e ? (e.id || 'a lift') + (up(e) ? ' shown' : ' hidden') : 'none')).join(', '); })()`;
+
+/**
+ * Press one row after the other until the sheet is open. Back and the address move in the browser's own time, not in the walk's: a row that is on the page
+ * and not shown yet is waited for, each in its turn, or the second waits for a sheet that the first was never pressed to open.
+ */
+async function opening({ p, pass, count, opens, by }: { p: Loose, pass: (sec: number) => Promise<unknown>, count: () => unknown, opens: string, by: string }): Promise<{ named: string, m: unknown }> {
+  let named = '', m, at = 0;
+  for (let i = 0; i < 80 && !await p.evaluate(shown(opens)); i += 1) {
+    const now = await p.evaluate(`(() => { const b = ${by}[${at}]; if (!b?.getClientRects().length) return b || ${at} > 0 ? '' : null; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
+    if (now) { named = now; m = count(); await pass(1); }
+    if (now !== '') at += 1; else await new Promise((ok) => setTimeout(ok, 50));
+  }
+  if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mts): pressed ${at}, ${await p.evaluate(standing(by))}`);
+  return { named, m };
+}
+
 /** A lifting workout by voice. @param w the walk's own tools */
-export async function LIFT(w: Loose) {
+export async function LIFT(w: Walks) {
   const { p, url, pass, take, add, sec, settle, minutes, solid = false, day = 'easy' } = w;
   const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
@@ -39,12 +61,7 @@ export async function LIFT(w: Loose) {
     await pass(1);
   }
   for (const [opens, by, closes, why] of [['front-back', "[...document.querySelectorAll('#plan .st-tile-go')]", 'front-back', 'the first lift, large: he shows how it is done'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
-    let named = '', m;
-    for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
-      const now = await p.evaluate(`(() => { const b = ${by}[${i}]; if (!b?.getClientRects().length) return ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
-      if (now) { named = now; m = w.count(); await pass(1); }
-    }
-    if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mts)`);
+    const { named, m } = await opening({ p, pass, count: () => w.count(), opens, by });
     add({ s: await sec(), who: 'I TAP', what: named, m });
     await pass(2);
     await take(why);
@@ -71,7 +88,7 @@ export async function LIFT(w: Loose) {
   const answer = async () => {
     const said = await p.evaluate(`rehearsal.says.slice(${heard}).map((x) => x.text).join(' ')`);
     heard = await p.evaluate('rehearsal.says.length');
-    for (const [ask, reply] of [[/hurting/i, 'no'], [/warm-up first/i, 'go'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']]) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
+    for (const [ask, reply] of [[/hurting/i, 'no'], [/warm-up first/i, 'go'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']] as const) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
     return false;
   };
   const seen = new Set();

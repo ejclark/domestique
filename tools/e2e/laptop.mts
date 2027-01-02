@@ -13,7 +13,7 @@ const screen = (is) => `!document.getElementById('live').hidden && document.getE
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
 /** The app from the laptop's own server, the first set of the easy day on the screen. */
-async function begun(p, o: {keeper: Loose, practice?: boolean}) {
+async function begun(p, o: {keeper: Parameters<typeof createLocal>[0]['keeper'], practice?: boolean; root?: string}) {
   let port, local;
   for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
     port = 20000 + Math.floor(Math.random() * 10000);

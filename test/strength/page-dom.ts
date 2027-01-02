@@ -3,14 +3,15 @@
  * Importing it puts document and localStorage in place; import the page after it.
  */
 import { readFileSync } from 'node:fs';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 export const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 
-export class El {
+export class El { declare disabled: boolean;
   declare tagName: any; declare children: any[]; declare _text: string; declare listeners: any; declare dataset: any;
   declare attrs: any; declare className: string; declare hidden: boolean; declare type: any; declare checked: boolean;
   declare value: string; declare id: any; declare classList: any;
-  constructor(tag, attrs = {}) {
+  constructor(tag, attrs: Record<string, string> = {}) {
     this.tagName = tag.toUpperCase();
     this.children = [];
     this._text = '';
@@ -41,7 +42,7 @@ export class El {
 }
 
 export const byId: Loose = {};
-export const extra = [];
+export const extra: El[] = [];
 for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
   if (!attrs.id && !attrs['data-kit'] && !attrs['data-adj']) continue;
@@ -53,8 +54,8 @@ for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
 export const storage = new Map();
 storage.clear = () => { Map.prototype.clear.call(storage); storage.set('domestique:strength:warm-up', 'off'); };
 storage.clear();
-globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
-globalThis.document = {
+globalThis.localStorage = madeUp({ getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) });
+globalThis.document = madeUp({
   getElementById: (id) => byId[id] ?? null,
   createElement: (t) => new El(t),
   querySelectorAll: (sel) => extra.filter((e) => (sel === '[data-kit]' ? e.dataset.kit : e.dataset.adj)),
@@ -62,7 +63,7 @@ globalThis.document = {
   documentElement: { dataset: {} },
   body: { dataset: {} },
   visibilityState: 'visible',
-};
+});
 
 /** "No" to "Anything hurting?", once it has settled on the screen. */
 export function nothingHurts(mock: {timers: {tick: (ms: number) => void}}) {

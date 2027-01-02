@@ -1,4 +1,4 @@
-/** A weight made lighter on the page itself, on an ordinary day, on one where something hurts, and on one left and begun again after it was told: what the next workout begins at. Made-up numbers. */
+/** A weight made lighter on the page itself, on an ordinary day and on one where something hurts: what the next workout begins at. Made-up numbers. */
 import { execFile } from 'node:child_process';
 import { test, mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ const after = (scene: keyof typeof SCENES) => new Promise<string>((ok) => {
   execFile(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, LIGHT_SCENE: scene, NODE_TEST_CONTEXT: '' } }, (err, out, said) => ok(/^bench .*$/m.exec(out)?.[0] ?? `${err}${said}`));
 });
 
-test('Q: "I went lighter on the bench. What do I start at next time?" The lighter one, and where something hurt too, also when the workout was begun again: Start opens it', async () => {
+test('Q: "I went lighter on the bench. What do I start at next time?" The usual weight after an ordinary day; where something hurt, the lighter one stays, also when the workout was begun again', async () => {
   const [ordinary, told, again] = await Promise.all([after('ordinary'), after('told'), after('told, left before a set, and begun again')]);
-  assert.deepEqual({ ordinary, told, again }, { ordinary: `bench ${LIGHTER}`, told: `bench ${LIGHTER}`, again: `bench ${LIGHTER}` });
+  assert.deepEqual({ ordinary, told, again }, { ordinary: `bench ${USUAL}`, told: `bench ${LIGHTER}`, again: `bench ${LIGHTER}` });
 });

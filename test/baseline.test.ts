@@ -9,7 +9,7 @@ import { baselineCheck, stampAnchor } from '../src/baseline.ts';
 
 const DAY = 86400000;
 const now = Date.UTC(2026, 11, 19, 14);
-const ride = (daysAgo, bests) => ({ at: now - daysAgo * DAY, bests: Object.entries(bests).map(([sec, w]) => ({ sec: Number(sec), w })) });
+const ride = (daysAgo, bests) => ({ at: now - daysAgo * DAY, bests: Object.entries<number>(bests).map(([sec, w]) => ({ sec: Number(sec), w })) });
 const set = Date.UTC(2026, 11, 3);
 
 test('a hard 20 minutes above what FTP predicts says FTP may be set low, by name and date', () => {

@@ -10,6 +10,7 @@ import { eachLeft, moreLeft, parseHeard } from '../../src/strength/heard.ts';
 import { once } from '../../src/strength/due-word.ts';
 import { micLook } from '../../src/strength/mic-look.ts';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const PAIR = { name: 'Day T', items: [{ ex: 'incline-press', sets: 4, low: 8, high: 12, reps: 8, weight: 20 }, { ex: 'curl', sets: 4, low: 10, high: 15, reps: 10, weight: 15 }] };
 const STORY = ['so I was thinking the other day that we should paint the garage door blue', 'and then the neighbour came by with a ladder and we talked for a good while', 'anyway the whole thing took about three hours and I was wiped out after'];
@@ -134,7 +135,7 @@ test('Q: It asks both: which number goes with which lift? The question says it, 
 });
 
 test('Q: I say how many I did and how many were left, in one breath. Is that my last set, and the other one left alone?', async () => {
-  for (const [line, reps, rir] of [['eight reps and one left', 8, 1], ['seven reps and nothing left', 7, 0]]) {
+  for (const [line, reps, rir] of [['eight reps and one left', 8, 1], ['seven reps and nothing left', 7, 0]] as const) {
     const g = await resting(4);
     await g.wait(5);
     await g.say(line);
@@ -146,7 +147,7 @@ test('Q: I say how many I did and how many were left, in one breath. Is that my 
 });
 
 test('Q: I take a number back: "I mean three". Is it the one I just said that changes? And "six more" is for the lift it asks about', async () => {
-  for (const [line, n] of [['I mean three', 3], ['make that three', 3], ['no wait two', 2]]) {
+  for (const [line, n] of [['I mean three', 3], ['make that three', 3], ['no wait two', 2]] as const) {
     const g = await resting(4);
     await g.wait(5);
     await g.say('one');
@@ -192,8 +193,8 @@ test('the words by themselves: the lower of a range, and what is no answer', () 
 
 test('Q: The screen says Got “…” with a tick. Did it do something with it? Only then', () => {
   const v = { heard: 'the door is blue', heardAt: 1000 };
-  assert.deepEqual(micLook({ ...v, took: true }, 2000), { sign: 'noted', title: 'Got “the door is blue”', moving: false });
-  assert.deepEqual(micLook({ ...v, took: false }, 2000), { sign: '', title: 'Heard “the door is blue”', moving: false });
+  assert.deepEqual(micLook(madeUp({ ...v, took: true }), 2000), { sign: 'noted', title: 'Got “the door is blue”', moving: false });
+  assert.deepEqual(micLook(madeUp({ ...v, took: false }), 2000), { sign: '', title: 'Heard “the door is blue”', moving: false });
 });
 
 test('Q: I say something it can do nothing with. Is that shown as taken?', async () => {
@@ -208,7 +209,7 @@ test('Q: I say something it can do nothing with. Is that shown as taken?', async
 /* ---------- weights ---------- */
 
 test('Q: The next lift stands there in big letters, and I say a weight. Does that lift change, and the other stay?', async () => {
-  for (const [line, want] of [['make it fifteen', 15], ['fifteen pounds', 15], ['five pounds lighter', 15], ['lighter', 17.5], ['I need fifteen on each hand', 15]]) {
+  for (const [line, want] of [['make it fifteen', 15], ['fifteen pounds', 15], ['five pounds lighter', 15], ['lighter', 17.5], ['I need fifteen on each hand', 15]] as const) {
     const g = await resting(4);
     await g.wait(8);
     assert.equal(g.session.next.ex, 'incline-press');
@@ -221,7 +222,7 @@ test('Q: The next lift stands there in big letters, and I say a weight. Does tha
 });
 
 test('Q: I name the lift, or say how the last one felt. Then it is that one', async () => {
-  for (const [line, want] of [['make it ten on the curls', 10], ['too heavy', 12.5]]) {
+  for (const [line, want] of [['make it ten on the curls', 10], ['too heavy', 12.5]] as const) {
     const g = await resting(4);
     await g.wait(8);
     await g.say(line);

@@ -14,6 +14,7 @@ import { BACKUP, backupOf, swapAgain, swapDay, swapItem, swapSteps } from '../..
 import { parseHeard } from '../../src/strength/heard.ts';
 import { fitLift } from '../../src/strength/hurt-ask.ts';
 import { saveHurt } from '../../src/strength/body-log.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const day = (id, o = {}) => resolveDay(id, { kit, ...o });
 const ids = (w) => w.items.map((it) => it.ex);
@@ -86,7 +87,7 @@ test('Q: I say swap in the rest, and swap again. Does it say what to do, wait fo
     const item = state.was[ex] ?? swapItem(mine, to, { kit });
     s.swapLift(swapSteps(s.steps, s.i + 1, ex, item, kit), g.now());
     state.was = { [to]: mine };
-    state.w = swapDay(state.w, ex, item, 0);
+    state.w = madeUp(swapDay(state.w, ex, item, 0));
     return { from: name, next: s.next };
   };
   await g.wait(16);

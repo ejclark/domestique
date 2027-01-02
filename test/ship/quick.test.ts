@@ -13,10 +13,12 @@ const files = new Map([
   ['test/strength/lazy.test.ts', "const d = await import('../../src/day.ts');"],
   ['test/strength/far.test.ts', "import { main } from '../../src/app.ts';"],
   ['test/kit/press.test.ts', "readdirSync('src')"],
+  ['test/lessons.test.ts', "import { files } from '../tools/ci/files.mts';"],
   ['test/strength/slow.test.ts', "readdirSync('src')"],
 ]);
 test('the tests that import a changed file run, and with a script of the app those that read them all', () => {
-  assert.deepEqual(touched(['src/day.ts'], files).sort(), ['test/day.test.ts', 'test/kit/press.test.ts', 'test/strength/lazy.test.ts']);
+  assert.deepEqual(touched(['src/day.ts'], files).sort(), ['test/day.test.ts', 'test/kit/press.test.ts', 'test/lessons.test.ts', 'test/strength/lazy.test.ts']);
+  assert.deepEqual(touched(['test/lessons/kit/press.ts'], files), ['test/kit/press.test.ts', 'test/lessons.test.ts']);
   assert.deepEqual(touched(['tools/x.mts'], files), []);
   assert.deepEqual(touched(['test/strength/far.test.ts'], files), ['test/strength/far.test.ts']);
 });

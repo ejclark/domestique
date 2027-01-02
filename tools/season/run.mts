@@ -27,7 +27,7 @@ import { TRIES } from './tries.ts';
  * A list of lifters through one copy of the rules.
  * @param list asked: what those who do the reps on screen do, when the screen asks for something else
  */
-export async function through(list: {seed: string|number, set?: Loose, change?: Loose, asked?: string}[], dir = REPO) {
+export async function through(list: {seed: string|number, set?: Loose, change?: Loose, asked?: string, tag?: string}[], dir = REPO) {
   const R = await loadRules(dir);
   const out = [];
   for (const { seed, set, change, tag, asked } of list) {

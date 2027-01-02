@@ -13,7 +13,8 @@ import { Cdp, findChrome, launch, serve } from './run.mts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), PRESS = 'src/kit/hold/press.ts', END = 'src/kit/hold/end.ts', REPEAT = 'src/kit/hold/repeat.ts', RIDE = 'src/coach-ui.ts';
 /** [what, file, from, to, a word of what has to be said] */
-const LIES = [
+type Plant = [what: string, file: string, from: string, to: string, words?: string];
+const LIES: Plant[] = [
   ['says harder and goes easier', RIDE, 'gauge.nudge(by)', 'gauge.nudge(-by)', 'tapped'],
   ['the names of a pair changed round', REPEAT, 'const said = named(word);', 'const said = named(words[word === words[0] ? 1 : 0]); if (said) { btn.setAttribute("aria-label", said); continue; }', "its name doesn't"],
   ['says it changes something else', RIDE, "shows: 'effort-pct'", "shows: 'version'", 'This step'],
@@ -26,7 +27,7 @@ const LIES = [
   ['pressed twice it ends nothing', END, 'if (asking) return end();', 'if (asking) return;', 'second press'],
   ['it goes on saying that it ends the ride', END, 'hush() { delete btn.dataset.hold;', 'hush() {', 'nothing to end'],
 ];
-const HARMLESS = [
+const HARMLESS: Plant[] = [
   ['a little quicker', END, 'HOLD_MS = 900', 'HOLD_MS = 800'],
   ['another name round the same word', RIDE, '`This step only, ${tap} ${unit} ${word}`', '`Make it ${word}`'],
   ['two percent a step', RIDE, 'gauge.nudge(by)', 'gauge.nudge(2 * by)'],
@@ -40,7 +41,7 @@ function copy(file, from, to) {
   link('.'); writeFileSync(join(at, file), text.replace(from, () => to)); return at;
 }
 
-const b = await launch(findChrome()), cdp = await Cdp.open(b.ws), todo = [...LIES.map((x) => [true, ...x]), ...HARMLESS.map((x) => [false, ...x])]; let wrong = 0;
+const b = await launch(findChrome()), cdp = await Cdp.open(b.ws), todo = [...LIES.map((x) => [true, ...x] as const), ...HARMLESS.map((x) => [false, ...x] as const)]; let wrong = 0;
 await Promise.all([0, 1, 2].map(async () => { for (let t = todo.shift(); t; t = todo.shift()) {
   const [lie, what, file, from, to, words] = t, at = copy(file, from, to), site = await serve(at), p = await cdp.page(PIXEL_6); let said = '';
   try { await holdsScenario.run(p, site.url, PIXEL_6); } catch (e) { said = e.found ? e.message : `the walk itself broke at ${p.doing}: ${e.message}`; }

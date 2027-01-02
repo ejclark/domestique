@@ -3,18 +3,19 @@
  * line about less: a lighter day is no loss, and the page under it has every lift. Pure.
  */
 import { shortName } from '../buddy-words.ts';
+import { NOTHING_COUNTED } from '../words.ts';
 
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** The best of the lifts that beat their last time: more weight before more reps, then the most. */
-const best = (against: ReturnType<typeof import('../last-time.ts').againstLast>) => against.filter((a) => a.beat).toSorted((a, b) => (b.beat.by === 'weight') - (a.beat.by === 'weight') || b.beat.more - a.beat.more)[0] ?? null;
+const best = (against: ReturnType<typeof import('../last-time.ts').againstLast>) => against.filter((a) => a.beat).toSorted((a, b) => Number(b.beat.by === 'weight') - Number(a.beat.by === 'weight') || b.beat.more - a.beat.more)[0] ?? null;
 
 /**
  * @param against each lift beside its last time (last-time.ts againstLast)
  * @param lifts library.ts EXERCISES
  */
-export function resultLine(sum: {setsDone: number, minutes: number}, against: Loose[] = [], lifts: Record<string, {name: string}> = {}) {
+export function resultLine(sum: {setsDone: number, minutes: number}, against: Parameters<typeof best>[0] = [], lifts: Record<string, {name: string}> = {}) {
   const top = best(against);
-  if (!top) return sum.setsDone ? `${many(sum.setsDone, 'set')} in ${many(sum.minutes, 'minute')}` : '';
+  if (!top) return sum.setsDone ? `${many(sum.setsDone, 'set')} in ${many(sum.minutes, 'minute')}` : NOTHING_COUNTED;
   const name = shortName({ ex: top.ex, name: lifts[top.ex]?.name ?? top.ex });
   return `${name}: ${top.beat.by === 'weight' ? `${top.beat.more} lb` : many(top.beat.more, 'rep')} more than last time`;
 }

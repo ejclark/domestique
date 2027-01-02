@@ -7,7 +7,7 @@ function engine() {
   let t = 1000; let q = [];
   const spoke = [];
   let cur = null;
-  const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, speak(u) { spoke.push(u.text); cur = u; u.onstart?.(); }, cancel() { const u = cur; cur = null; u?.onerror?.({ error: 'interrupted' }); } };
+  const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, speak(u: Spoken) { spoke.push(u.text); cur = u; u.onstart?.(); }, cancel() { const u = cur; cur = null; u?.onerror?.({ error: 'interrupted' }); } };
   const setTimer = (fn, ms) => { q.push({ at: t + ms, fn }); return q.length; };
   const wind = (ms) => { t += ms; const due = q.filter((x) => x.at <= t); q = q.filter((x) => x.at > t); due.forEach((x) => x.fn()); };
   const v = createBuddyVoice({ synth, Utterance: class {

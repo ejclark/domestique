@@ -28,7 +28,7 @@ async function device(h, n = 0, answer: (...a: any[]) => any = () => null) {
   for (const s of Object.values(store)) s.remove = () => assert.fail('the copying took a row off the device');
   const rows = { ride: records('ride', { rows: store.ride }), lift: records('lift', { rows: store.lift }) };
   const d = { storage, store, rows, answer, purge, asked: [] };
-  const get = async (url, o = {}) => {
+  const get = async (url, o: Record<string, string> = {}) => {
     const [, kind, id] = url.slice(HOME.length).match(/^\/row\/(\w+)\/(\d+)/) ?? [];
     const which = id && (Number(id) - T) / 1e7;
     if (id) d.asked.push(`${o.method ?? 'GET'} ${kind} ${which}`);
@@ -36,18 +36,20 @@ async function device(h, n = 0, answer: (...a: any[]) => any = () => null) {
   };
   assert.equal(await takeCard(h.card('rider@example.com'), { home: HOME, storage, get }), '');
   let me = signedIn(storage);
-  d.token = () => { me = signedIn(storage); };
-  d.mark = () => markOf(storage, me.person);
-  d.go = () => sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy: () => false });
-  d.list = async () => ({ ride: await rows.ride.all(), lift: await rows.lift.all() });
-  d.only = async () => onlyHere(await d.list(), d.mark()).map((r) => (r.id - T) / 1e7).sort();
-  /** The door's button and the page, as opened after that round, or later without one. */
-  /** The browser gives this site no more room: a note may be written over, but never longer than it was then. bare: also none was kept free before. */
-  d.full = ({ bare = false }: { bare?: boolean } = {}) => { if (bare) { const { spare, ...m } = d.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; };
-  d.door = (round = null) => homeWay({ home: HOME }, me, d.mark(), round, (d.mark().at ?? 0) + 1000);
-  d.page = async (o) => { const l = await d.list(); return pageHtml({ where: { home: HOME }, me, mark: d.mark(), counts: { ride: l.ride.length, lift: l.lift.length }, said: '', at: '', only: onlyHere(l, d.mark()), ...o }); };
+  const phone = Object.assign(d, {
+    token: () => { me = signedIn(storage); },
+    mark: () => markOf(storage, me.person),
+    go: () => sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy: () => false }),
+    list: async () => ({ ride: await rows.ride.all(), lift: await rows.lift.all() }),
+    only: async () => onlyHere(await phone.list(), phone.mark()).map((r) => (r.id - T) / 1e7).sort(),
+    /** The door's button and the page, as opened after that round, or later without one. */
+    /** The browser gives this site no more room: a note may be written over, but never longer than it was then. bare: also none was kept free before. */
+    full: ({ bare = false }: { bare?: boolean } = {}) => { if (bare) { const { spare, ...m } = phone.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; },
+    door: (round = null) => homeWay({ home: HOME }, me, phone.mark(), round, (phone.mark().at ?? 0) + 1000),
+    page: async (o) => { const l = await phone.list(); return pageHtml({ where: { home: HOME }, me, mark: phone.mark(), counts: { ride: l.ride.length, lift: l.lift.length }, said: '', at: '', only: onlyHere(l, phone.mark()), ...o }); },
+  });
   for (let i = 0; i < n; i++) await rows.ride.put(ride(i));
-  return d;
+  return phone;
 }
 const online = (h) => h.db.prepare('SELECT id FROM rows WHERE gone IS NULL ORDER BY id').all().map((r) => (Number(r.id) - T) / 1e7);
 

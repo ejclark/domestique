@@ -17,6 +17,7 @@ import { takeCard } from '../src/home/signin.ts';
 import { loadBests } from '../src/summary.ts';
 import { home } from '../tools/home/stand-in.mts';
 import { liveCheckout } from '../tools/e2e/from-live.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-01T15:00:00Z');
@@ -104,7 +105,7 @@ test('a ride discarded on the other device takes its bests along; while another 
     const { storage } = await signIn(h);
     const store = rowStore();
     const heard = [];
-    [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent, globalThis.fetch] = [store, storage, (e) => void heard.push(e.type), h.fetch];
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent, globalThis.fetch] = madeUp([store, storage, (e) => void heard.push(e.type), h.fetch]);
     const go = () => copyNow({ doc: { body: { dataset: {} }, getElementById: () => null }, storage, where: { home: HOME } });
     assert.equal((await go()).did, 'all');
     assert.equal(loadBests(storage)[60], 300);
@@ -119,7 +120,7 @@ test('a ride discarded on the other device takes its bests along; while another 
     assert.equal(loadBests(storage)[60], 250);
     assert.ok(heard.includes('domestique:came'));
   } finally {
-    [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = was;
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = madeUp(was);
   }
 });
 
@@ -134,12 +135,12 @@ test('"I closed the page while my new phone was copying." What had come is in th
     await send('ride', { id: T + 6, sum: { bests: [{ sec: 60, w: 200 }] } });
     const { storage } = await signIn(h);
     const store = rowStore();
-    [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent] = [store, storage, () => {}];
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent] = madeUp([store, storage, () => {}]);
     let asked = 0;
     let reached;
     const last = new Promise((r) => { reached = r; });
     // the fifth row never comes: the page is closed while it is on its way
-    globalThis.fetch = (url, o) => (url.includes('/row/') && (asked += 1) === 5 ? new Promise(() => reached()) : h.fetch(url, o));
+    globalThis.fetch = (url, o) => (url.includes('/row/') && (asked += 1) === 5 ? new Promise<Response>(() => reached()) : h.fetch(url, o));
     copyNow({ doc: { body: { dataset: {} }, getElementById: () => null }, storage, where: { home: HOME } });
     await last;
     const lifting = new StrengthStore(storage);
@@ -149,7 +150,7 @@ test('"I closed the page while my new phone was copying." What had come is in th
     assert.equal(loadBests(storage)[60], 240);
     assert.ok(storage.getItem(K.homeMark));
   } finally {
-    [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = was;
+    [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = madeUp(was);
   }
 });
 

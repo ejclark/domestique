@@ -16,10 +16,10 @@ const ANSWER_MS = 5000;
  * @param {{home: string, laptop: string, opener: Window, get?: typeof fetch, win?: Window, waitMs?: number}} o
  * @returns '' when the laptop has it, else what to say
  */
-export async function handOver(credential, { home, laptop, opener, get, win = globalThis, waitMs = ANSWER_MS }): Promise<string> {
+export async function handOver(credential, { home, laptop, opener, get, win = globalThis, waitMs = ANSWER_MS }: {home: string, laptop: string, opener: Pick<Window, 'postMessage'>, get?: typeof fetch, win?: Pick<Window, 'addEventListener'|'removeEventListener'>, waitMs?: number}): Promise<string> {
   const got = await swapCard(credential, { home, get });
   if (got.said) return got.said;
-  const said = await new Promise((ok) => {
+  const said = await new Promise<string|null>((ok) => {
     let timer;
     const end = (answer) => {
       clearTimeout(timer);
@@ -46,7 +46,7 @@ const isSignIn = (d) => d?.domestique === SIGN_IN && /^\w{20,200}$/.test(typeof 
  * On the laptop's page: open that window and keep what it hands over. Call it in the tap itself, or the browser blocks the window.
  * @returns '' when signed in, null when the window was closed first, else what to say
  */
-export function signInByWindow({ where, storage, win = globalThis, get, every = 500 }: {where: {home: string, door: string}, storage: Storage, win?: Window, get?: typeof fetch, every?: number}): Promise<string|null> {
+export function signInByWindow({ where, storage, win = globalThis, get, every = 500 }: {where: {home: string, door: string}, storage: ReadsShelf, win?: Pick<Window, 'addEventListener'|'removeEventListener'> & {open?: Window['open']}, get?: typeof fetch, every?: number}): Promise<string|null> {
   const from = new URL(where.door).origin;
   const small = win.open(where.door, 'domestique-sign-in', 'popup,width=500,height=720');
   if (!small) return Promise.resolve('Chrome blocked the window. Allow pop-ups for this page, at the right of the address, and press it again.');

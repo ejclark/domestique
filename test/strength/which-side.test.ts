@@ -25,7 +25,7 @@ const CLAIMS = [
   ['front', /\b(left|right) foot a long step forward|forward with your (left|right) foot|ball of your (left|right) foot/gi],
   ['front', /\b(?:standing|stand|start) on your (left|right) foot/gi],
   ['hand', /\bdumbbell in (?:the|your) (left|right) hand|\btake it in your (left|right) hand|\btake the dumbbell in your (left|right) hand|\bwith the (left|right) arm/gi],
-];
+] as const;
 /** What a line claims, with whether it speaks of the second side. */
 export function claims(text: string) {
   const turn = text.search(/\bswitch\b|\bpass it to\b/i);

@@ -26,7 +26,7 @@ const HUSH = {
     const cuts = cutsOf(row.log ?? []);
     return {
       ...row,
-      ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
+      ...(row.items && { items: row.items.map(({ asIs, stays, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
       // like any set that ended early and was told: fewer reps that nobody had told, or that nobody was sure of, would stand out too
       ...(row.log && { log: row.log.map(({ cut, unsure, ...set }) => (cut ? { ...set, toldReps: true, told: true } : { ...set, ...(unsure !== undefined && { unsure }) })) }),
       ...(row.lifts && cuts.size && { lifts: row.lifts.map((l) => (cuts.has(l.ex) && l.sets ? { ...l, sets: answered(l.sets, cuts.get(l.ex)) } : l)) }),
@@ -48,7 +48,7 @@ export const pack = async (row) => through(new TextEncoder().encode(JSON.stringi
 export const unpack = async (bytes) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
 /** This device's sign-in, or null. */
-export function signedIn(storage: Storage): {token: string, person: number, who: string}|null {
+export function signedIn(storage: KeepsShelf): {token: string, person: number, who: string, email?: string}|null {
   try {
     const s = JSON.parse(storage.getItem(K.homeSignIn) ?? 'null');
     return s?.token ? s : null;
@@ -98,7 +98,7 @@ export function writeMark(storage, mark): boolean {
 }
 
 /** Is this row, as it is now, known to be online? */
-const isOnline = (mark: {sent?: Loose}, kind: string, row: {id: number, changed?: number}) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
+const isOnline = (mark: {sent?: Loose}, kind: string, row: {id?: number, changed?: number}) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
 
 /**
  * The workouts that are on this device and, as far as anyone looked, nowhere else: newest first. One thrown away isn't one.
@@ -116,7 +116,7 @@ export function onlyHere(here: Record<string, Loose[]>, mark: Loose): {kind: str
  * May what was thrown away a week ago leave this device? Not before the last look found all settled: with the row gone and its copy still
  * online, or no note of it, the workout would come back, or stay online with nobody left to say so. Signed out, nobody can look: it waits
  * for the next sign-in, if there ever was one here. */
-export function mayForget(storage: Storage) {
+export function mayForget(storage: KeepsShelf) {
   const me = signedIn(storage);
   if (!me) return !storage.getItem(K.homeWas) && !storage.getItem(K.homeMark);
   const { at, unsure } = markOf(storage, me.person);
@@ -127,7 +127,7 @@ export function mayForget(storage: Storage) {
 export class SignedOut extends Error {}
 
 /** Ask the home one thing. */
-export const asker = (home: string, token: string, get: typeof fetch = globalThis.fetch.bind(globalThis)) => async (path, { headers, ...o } = {}) => {
+export const asker = (home: string, token: string, get: typeof fetch = globalThis.fetch.bind(globalThis)) => async (path: string, { headers, ...o }: RequestInit = {}) => {
   const res = await get(home + path, { ...o, headers: { authorization: `Bearer ${token}`, ...headers }, signal: AbortSignal.timeout(20_000), credentials: 'omit' });
   if (res.status === 401) throw new SignedOut('signed out');
   if (!res.ok) throw Object.assign(new Error(`the home said ${res.status}`), { status: res.status });
@@ -162,7 +162,7 @@ export async function look(ask): Promise<Map<string, {kind: string, id: string, 
  * @returns part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
-export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: Storage; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
+export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: KeepsShelf; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
   const mark = markOf(storage, person);
   mark.had ??= {};
   const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };
@@ -224,7 +224,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     believe(); // also when this round goes no further: what was thought copied, and isn't there, is said
     /** One that didn't get through steps back behind the others: whichever it is, it can't keep them waiting round after round. */
     const stepsBack = (name, why) => {
-      mark.failed = { ...mark.failed, [name]: Math.max(0, ...Object.values(mark.failed ?? {})) + 1 }; // a count, not the time: a phone's clock jumps
+      mark.failed = { ...mark.failed, [name]: Math.max(0, ...Object.values<number>(mark.failed ?? {})) + 1 }; // a count, not the time: a phone's clock jumps
       left.push(why);
       soon = true;
       keep();

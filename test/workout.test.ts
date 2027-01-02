@@ -42,7 +42,7 @@ test('level lifts work steps still to come, heart rate by half', () => {
 test('pivots: empty reserve, strong finish, hot rest, high heart rate', () => {
   const p = vo2();
   p.tick(600000 + 60000, true); // 1 min into interval 1
-  const base = { plan: p, live: { watts: 230, hr: 170 }, anchors, hotMs: 0, offered: new Set() };
+  const base = { plan: p, live: { watts: 230, hr: 170 }, anchors, hotMs: 0, offered: new Set<string>() };
   assert.equal(pivotFor({ ...base, reservePct: 10 }).id, 'empty');
   assert.equal(pivotFor({ ...base, reservePct: 60 }), null);
   p.tick(100000, true); // 20 s left

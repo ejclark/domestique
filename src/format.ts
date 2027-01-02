@@ -10,7 +10,7 @@
  * A day: "Dec 19", or "Sat, Dec 19" with weekday.
  * @param at ms or Date
  */
-export function dayLabel(at: number|Date, timeZone: string|undefined, { weekday = false }: {weekday?: boolean} = {}) {
+export function dayLabel(at: number|Date, timeZone?: string, { weekday = false }: {weekday?: boolean} = {}) {
   return new Date(at).toLocaleDateString('en-US', { ...(weekday ? { weekday: 'short' } : {}), month: 'short', day: 'numeric', timeZone });
 }
 
@@ -25,7 +25,7 @@ export function isoDayLabel(iso: string, o: {weekday?: boolean} = {}) {
 /**
  * A clock time: "7:05 PM", or "7:05:09 PM" with seconds.
  */
-export function clockLabel(at: number|Date, timeZone: string|undefined, { seconds = false }: {seconds?: boolean} = {}) {
+export function clockLabel(at: number|Date, timeZone?: string, { seconds = false }: {seconds?: boolean} = {}) {
   return new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), timeZone });
 }
 

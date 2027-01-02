@@ -203,7 +203,7 @@ test('Q: "What is today?" The top line names the day it is for, the week names e
 });
 
 test('Q: "It is Saturday, why does it show me Monday?" The week is Monday to Sunday while it has work left, and starts at today once it has none', () => {
-  const week = (...o) => toText(pick(...o)).match(/^\[Week[^\]]*\] (.*)$/m)[1];
+  const week = (...o: Parameters<typeof pick>) => toText(pick(...o)).match(/^\[Week[^\]]*\] (.*)$/m)[1];
   assert.equal(week(-2), 'Sat (today) Easy · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips', 'two days before the plan, with the easy day on Rester');
   assert.equal(week(-2, [did('easy', -2)]), 'Sat (today) Easy ✓ · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips');
   assert.equal(week(-1, [did('easy', -2)]), 'Sun (today) Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips · Sat Rest');

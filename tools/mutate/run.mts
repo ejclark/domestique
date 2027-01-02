@@ -33,14 +33,14 @@ process.on('SIGINT', () => (restore(), process.exit(130)));
 const OPS = [
   [/(?<![=!<>])<(?![=<])/g, '<='], [/<=/g, '<'], [/(?<![=>-])>(?![=>])/g, '>='], [/>=/g, '>'],
   [/===/g, '!=='], [/!==/g, '==='], [/&&/g, '||'], [/\|\|/g, '&&'],
-  [/(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])/g, (n) => String(Number(n) + (Number(n) % 1 ? 0.1 : 1))],
+  [/(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])/g, (n: string) => String(Number(n) + (Number(n) % 1 ? 0.1 : 1))],
   [/\bMath\.max\b/g, 'Math.min'], [/\bMath\.min\b/g, 'Math.max'],
   [/\bMath\.round\b/g, 'Math.floor'],
-];
+] as const;
 
 const lines = original.split('\n');
-const skip = (line) => /^\s*(\/\/|\*|\/\*\*|import |export \{)/.test(line) || /^\s*$/.test(line);
-const mutants = [];
+const skip = (line: string) => /^\s*(\/\/|\*|\/\*\*|import |export \{)/.test(line) || /^\s*$/.test(line);
+const mutants: { i: number, next: string, what: string }[] = [];
 // template state carries across lines: a template string can span many lines of markup
 let inTpl = false;
 let depth = 0;

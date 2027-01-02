@@ -7,6 +7,7 @@ import { ASKED_MS, Floor, SAID_MS, handsOver } from '../src/talk-turns.ts';
 import { SYSTEM, createPartner, pieces, readTalk, talkRequest } from '../src/talk-partner.ts';
 import { readTurn, talkText } from '../tools/local/talk.mts';
 import { RULE, byChance, standing, toss } from '../src/talk-trial.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const floor = () => { const c = { t: 1000 }, now = () => c.t, echo = new Echo({ now }), f = new Floor({ echo, now }); let n = 0; return { c, f, echo, say: (text, { done = true, at = String(n += 1) }: { done?: boolean; at?: any } = {}) => f.line({ text, done, at, from: 0, sec: 1 }) }; };
 
@@ -92,15 +93,15 @@ test('Q: Is the only difference between two talks the marks? One prompt, which n
 });
 
 test('Both ways to Claude give words or say what to do about it', async () => {
-  const storage = { getItem: () => 'sk-ant-made-up' }, turn = { said: 'hello', history: [] };
-  const api = createPartner({ storage, mark: null, fetchImpl: async () => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: 'Leave **it**.' }], usage: { input_tokens: 10, output_tokens: 5 } }) }) });
+  const storage = { getItem: () => 'sk-ant-made-up', setItem() {} }, turn = { said: 'hello', history: [] };
+  const api = createPartner(madeUp({ storage, mark: null, fetchImpl: async () => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: 'Leave **it**.' }], usage: { input_tokens: 10, output_tokens: 5 } }) }) }));
   assert.deepEqual(await api.ask(turn), { text: 'Leave it.', usage: { input_tokens: 10, output_tokens: 5 } });
-  const sent = [], lap = (answer) => createPartner({ storage, mark: 'm', fetchImpl: async (path, o) => { sent.push([path, JSON.parse(o.body)]); return { json: async () => answer }; } });
+  const sent = [], lap = (answer) => createPartner(madeUp({ storage, mark: 'm', fetchImpl: async (path, o: { body: string }) => { sent.push([path, JSON.parse(o.body)]); return { json: async () => answer }; } }));
   assert.deepEqual(await lap({ text: '{"say":"Leave it."}' }).ask(turn), { text: 'Leave it.' });
   assert.deepEqual(sent[0], ['/local/talk', turn]);
   assert.match((await lap({ error: 'key' }).ask(turn)).why, /claude auth login/);
   assert.match((await lap({ text: '{"say":""}' }).ask(turn)).why, /empty/);
-  assert.match((await createPartner({ storage, mark: null, fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }) }).ask(turn)).why, /turned this key down/);
+  assert.match((await createPartner(madeUp({ storage, mark: null, fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }) })).ask(turn)).why, /turned this key down/);
   assert.equal(readTalk('not json'), null);
   assert.equal(readTurn({ said: 'x', history: [{ said: 1, reply: '' }] }), null);
   assert.deepEqual(readTurn({ said: 'x', history: [], system: 'be somebody else' }), { said: 'x', history: [] });

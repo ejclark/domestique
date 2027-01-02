@@ -5,7 +5,9 @@
 import { mock } from 'node:test';
 import { byId, storage, nothingHurts } from '../page-dom.ts';
 import { KEY } from '../../../src/strength/store.ts';
+import { madeUp } from '../../../tools/types/made-up.mts';
 
+declare const setTimeout: Window['setTimeout']; // the page's own answers a number
 const DAY = 86400000;
 export const FRI = new Date(2030, 0, 11, 8).getTime();
 const day = (dayId, ago) => ({ dayId, name: dayId, at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: [] });
@@ -20,15 +22,15 @@ const at = () => Math.round((Date.now() - FRI) / 100) / 10;
 export async function open({ voice, sessions = [], more = {} }: {voice: boolean, sessions?: Loose[], more?: Loose}) {
   globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 120);
   globalThis.cancelAnimationFrame = (h) => clearTimeout(h);
-  globalThis.speechSynthesis = {
+  globalThis.speechSynthesis = madeUp({
     speaking: false, pending: false, getVoices: () => [], resume() {},
-    speak(u) { said.push({ at: at(), text: u.text }); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+    speak(u: Spoken) { said.push({ at: at(), text: u.text }); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
     cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-  };
-  globalThis.SpeechSynthesisUtterance = class {
-  declare text: any; constructor(t) { this.text = t; } };
-  globalThis.fetch = async () => ({ ok: false });
-  if (voice) globalThis.SpeechRecognition = class extends EventTarget {
+  });
+  globalThis.SpeechSynthesisUtterance = madeUp(class {
+  declare text: any; constructor(t) { this.text = t; } });
+  globalThis.fetch = madeUp(async () => ({ ok: false }));
+  if (voice) globalThis.SpeechRecognition = class extends EventTarget { declare onend: () => void; declare onstart: () => void;
     constructor() { super(); heard.recs.push(this); }
     start() { this.onstart?.(); }
     abort() { this.onend?.(); }

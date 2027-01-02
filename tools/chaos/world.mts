@@ -149,7 +149,7 @@ export class World {
 }
 
 /** One browser tab with the page in it. */
-export class Tab {
+export class Tab { declare setLabel: string; declare search: string; declare opening: object|null;
   declare world: any; declare hidden: boolean; declare session: Map<any, any>; declare closed: boolean; declare loads: number;
   declare timers: Map<any, any>; declare nextId: number; declare frames: any[]; declare rec: any; declare loadedAt: any;
   declare page: any; declare byId: any; declare document: any; declare win: any; declare alive: any; declare hiddenAt: any;
@@ -160,9 +160,6 @@ export class Tab {
     this.closed = false;
     this.loads = 0;
   }
-
-  /** Draw what waits for the next frame, the moving figure too: only before a picture, since no rule looks at it. */
-  paint() { for (const fn of this.frames.splice(0)) fn(1e9); }
 
   /** (Re)load the page: every timer, line and microphone of the old one is gone. */
   async load() {
@@ -243,12 +240,12 @@ export class Tab {
     const { world } = this;
     const fetch = (url, init) => world_fetch(world, tab, String(url), init, alive);
     class PageDate extends Date {
-      constructor(...a) { a.length ? super(...a) : super(world.now()); }
+      constructor(...a: ConstructorParameters<typeof Date>) { a.length ? super(...a) : super(world.now()); }
       static now() { return world.now(); }
     }
     class Utterance {
     declare text: any; declare tab: any; constructor(text) { this.text = text; this.tab = tab; } call(k, e) { if (alive()) tab.try(() => this[k]?.(e)); } }
-    class Recognition {
+    class Recognition { declare onresult: (e?: object) => void; declare onend: () => void; declare onerror: (e?: object) => void; declare onstart: () => void;
       declare live: boolean; declare quietBy: any; declare gone: boolean;
       start() {
         if (tab.rec || tab.opening) throw new Error('InvalidStateError: recognition has already started');
@@ -300,7 +297,7 @@ export class Tab {
       key: (i) => [...map.keys()][i] ?? null,
       get length() { return map.size; },
     });
-    const win = {
+    const win: Record<string, unknown> = {
       document: tab.document, console: { log() {}, warn() {}, error() {}, info() {} },
       Date: PageDate, performance: { now: () => world.t - tab.loadedAt },
       setTimeout: (fn, ms, ...a) => tab.add(() => fn(...a), ms, 0), setInterval: (fn, ms, ...a) => tab.add(() => fn(...a), ms, 1),
@@ -331,7 +328,7 @@ function world_fetch(world, tab, url, init, alive) {
   const settle = (ms, fn) => new Promise((ok, fail) => { tab.later(() => { if (alive()) fn(ok, fail); }, ms); });
   if (!url.endsWith('/local/coach')) return settle(20, (ok) => ok({ ok: false, status: 404, json: async () => null, text: async () => '' }));
   const turn = JSON.parse(init.body);
-  const ask = { at: world.t, said: turn.said, back: null };
+  const ask: { at: number, said: string, back: number | null, failed?: boolean } = { at: world.t, said: turn.said, back: null };
   world.asks.push(ask);
   ask.failed = Boolean(!world.on.coach || world.coachSays);
   if (!world.on.coach) return settle(30, (_, fail) => fail(new TypeError('Failed to fetch')));

@@ -19,9 +19,14 @@ import { bandOf } from './plan.ts';
 import { feelCue, HR_SHORT_SEC } from './instructions.ts';
 import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.ts';
 import { driftLine, DRIFT_ACT } from './zone-style.ts';
+import type { Fallback } from './instructions.ts';
+import type { Step } from './plan.ts';
 
 
 const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
+/** A thing to watch on the ride, where it shows, and what is said of it. act: it asks something of him; urgent: now; high: far over; again: the words when it still stands. */
+export type Item = {key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean, urgent?: boolean, high?: boolean, again?: string};
+
 const CADENCE = { low: 70, high: 115 };
 const PEDALING_W = 40;
 
@@ -49,7 +54,7 @@ const BY = { power: 'power', hr: 'heart rate', feel: 'feel' };
  * @returns
  *   null when the lost sensor isn't the coached one; detail is the short target ("about 128 W")
  */
-export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }: {mode: 'hr'|'power', kind: string, step?: Loose|null, ftp: number, powerOk?: boolean, recentW?: number|null,   hrOk?: boolean, recentHr?: number|null, anchors?: Loose|null}): {by: 'power'|'hr'|'feel', detail: string, screen: string, say: string}|null {
+export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }: {mode: 'hr'|'power'|'speed', kind: string, step?: Partial<Step>|null, ftp: number, powerOk?: boolean, recentW?: number|null,   hrOk?: boolean, recentHr?: number|null, anchors?: Loose|null}): Fallback|null {
   if (kind !== mode || kind === 'speed') return null;
   const verb = mode === 'power' ? 'keep the effort by' : 'ride by';
   const make = (by, detail, said) => ({ by, detail, screen: `${verb} ${BY[by]}, ${detail}`, say: `Go by ${BY[by]}: ${said}` });
@@ -121,7 +126,7 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * @returns
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind: 'power'|'hr'|'speed', change: 'lost'|'back', { mode, planned, fallback = null, reads = null, target = '' }: {mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}): {screen: string, say: string|null, kind: Kind, tone: 'warn'|'bad', act?: boolean} {
+export function lossLine(kind: string, change: 'lost'|'back', { mode, planned, fallback = null, reads = null, target = '' }: {mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}): {screen: string, say: string|null, kind: Kind, tone: 'warn'|'bad', act?: boolean} {
   const n = NAME[kind];
   const coached = kind === mode;
   const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
@@ -160,7 +165,7 @@ export function lossLine(kind: 'power'|'hr'|'speed', change: 'lost'|'back', { mo
  * @returns
  *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
-export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null, asked = null }: {live: Loose, snap: Loose, mode: 'hr'|'power', zone: string|null, phase: string,   lost?: string[], planned?: boolean, anchors?: Loose|null, step?: Loose|null, fallback?: ReturnType<typeof fallbackTarget>; held?: any; effort?: any; hrReads?: any; asked?: any }): {key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[] {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null, asked = null }: {live: Loose, snap: Loose, mode: 'hr'|'power', zone: string|null, phase: string,   lost?: string[], planned?: boolean, anchors?: Loose|null, step?: Partial<Step>|null, fallback?: ReturnType<typeof fallbackTarget>; held?: any; effort?: any; hrReads?: any; asked?: any }): Item[] {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
   // heart rate near max, whatever is coached (heart-guard.ts): ease off on a steady effort, to a number
@@ -169,7 +174,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
   // held: the coach's near-max judgment this second (coach.hot), so the watch line lets go when the coach does (P-192)
   // effort: coach.effortNow, which reads a free ride's own surge as a hard effort (heart-guard.ts freeEffort, P-209)
   const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, step, was: held, free: !step, asked }) : null;
-  const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
+  const byWeight = [...lost].sort((a, b) => Number(b === mode) - Number(a === mode));
   for (const kind of byWeight) {
     // the coached sensor lost with heart rate near max: one instruction, the near-max line's easy spin, not
     // a by-feel effort beside it (F-36); the row and the blinking dot still say the signal is gone
@@ -220,7 +225,7 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
 /**
  * The words to say for a watch item, or null for the band (the coach's).
  * */
-export function spokenFor(item: {key: string, text?: string}, live: Loose, snap: Loose): string|null {
+export function spokenFor(item: Partial<Item>, live: Loose, snap: Loose): string|null {
   // heart-guard.ts hotLine, the action first; a calm one (a hard interval, a rest) stays on screen only: the
   // voice is busy with the steps there, and nothing needs doing
   if (item.key === 'near-max') return item.act ? item.say ?? null : null;
@@ -279,7 +284,7 @@ const RETRY_MS = 10000;
  * @param say true when it was spoken
  * @returns the words spoken
  */
-export function spotlightSpeech(items: ReturnType<typeof watchItems>, mem: {shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>, hrAt?: Record<string, number>}, t: number, live: Loose|null, snap: Loose|null, say: (words: string, kind: 'warn'|'info') => boolean): string[] {
+export function spotlightSpeech(items: ReturnType<typeof watchItems>, mem: {shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>, hrAt?: Record<string, number>, times?: Record<string, number>}, t: number, live: Loose|null, snap: Loose|null, say: (words: string, kind: 'warn'|'info') => boolean): string[] {
   const out = [];
   mem.hrAt ??= {};
   mem.times ??= {};
@@ -308,7 +313,7 @@ export function spotlightSpeech(items: ReturnType<typeof watchItems>, mem: {show
 }
 
 /** A fresh memory for spotlightSpeech. */
-export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {}, times: {} });
+export const speechMemory = (): Parameters<typeof spotlightSpeech>[1] => ({ shown: new Set(), saidAt: {}, triedAt: {}, hrAt: {}, times: {} });
 
 /**
  * The status line's words: the top item whole, then any others by name
@@ -317,7 +322,7 @@ export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, 
  * letter lowered: "Heart rate over your band · also drink" (the drift line, "Drink: heart rate +6% at the same power").
  * @param idle what the line says when nothing needs watching
  */
-export function watchText(items: ReturnType<typeof watchItems>, idle: string = 'All clear') {
+export function watchText(items: Partial<Item>[], idle: string = 'All clear') {
   if (!items.length) return idle || 'All clear';
   const name = (i) => {
     const t = i.text.split(':')[0];

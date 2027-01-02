@@ -85,7 +85,7 @@ export function seer() {
     const front = document.querySelector('[role="dialog"]:not([hidden])');
     const walker = document.createTreeWalker(front?.getClientRects().length ? front : document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange(), got = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (let n = walker.nextNode() as Text; n; n = walker.nextNode() as Text) {
       const t = n.data.replace(/\s+/g, ' ').trim(), e = n.parentElement;
       if (!t || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE|OPTION|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e) || /^Practice: nothing is saved/.test(t)) continue; // the walk's own note, not the page's
       range.selectNodeContents(n);
@@ -133,7 +133,7 @@ export function seer() {
   };
   /** A style's own fading runs on the real clock and ours on another: seen where it ends, and put back at once, or the page takes it for ended and goes on sooner than it did for the readers. */
   window.seer = () => {
-    const fading = document.getAnimations().filter((a) => /^CSS/.test(a.constructor.name) && (a.playState === 'running' || (window.steady && a.playState === 'paused')) && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => [a, a.currentTime]);
+    const fading = document.getAnimations().filter((a) => /^CSS/.test(a.constructor.name) && (a.playState === 'running' || (window.steady && a.playState === 'paused')) && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => [a, a.currentTime] as const);
     for (const [a] of fading) a.currentTime = a.effect.getComputedTiming().endTime;
     try { look(); } finally { for (const [a, was] of fading) a.currentTime = was; }
   };

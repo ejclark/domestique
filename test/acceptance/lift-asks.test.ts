@@ -159,7 +159,7 @@ test('Q: Does the screen say how to answer out loud too?', async () => {
 
 test('Q: Is there any question I only hear? Not in a whole workout, answered or not, on pace or in a hurry', async () => {
   const heard = new Set();
-  for (const [workout, superset] of [[known, false], [guessed, true], [guessed, false]]) {
+  for (const [workout, superset] of [[known, false], [guessed, true], [guessed, false]] as const) {
     const g = gym({ workout, superset, warmup: true, key: null });
     let seen = 0;
     const go = async (sec) => {

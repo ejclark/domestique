@@ -4,6 +4,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,6 +27,7 @@ import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn, sound } from '../.
 import { forLaptop } from '../../tools/local/for-laptop.mts';
 import { served } from '../../tools/ts/js.mts';
 import { freePort } from './free-port.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mts', import.meta.url));
 const TURN = { said: 'that was easy', situation: 'Workout: Day T, 1 of 4 sets done.\nNow: resting, 60 seconds left.', history: [{ said: '', reply: 'How did that go?' }, { said: 'fine', reply: '' }] };
@@ -40,7 +42,7 @@ async function serve(o = {}) {
   const keeper = createKeeper(folder());
   const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
   await local.listen();
-  const send = (method, path, { headers = {}, body }: { headers?: any; body?: any } = {}) => new Promise((ok, no) => {
+  const send = (method, path, { headers = {}, body }: { headers?: any; body?: any } = {}) => new Promise<{ status: number, text: string, headers: Loose }>((ok, no) => {
     const req = request({ host: '127.0.0.1', port, method, path, headers: { host: `localhost:${port}`, ...headers } }, (res) => {
       let text = '';
       res.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => ok({ status: res.statusCode, headers: res.headers, text }));
@@ -56,8 +58,8 @@ test('Q: The API or my laptop answers. Does the coach get the same thing either 
   const sent = [];
   const storage = memoryStorage();
   saveClaude(storage, 'sk-ant-made-up');
-  const api = createMind({ storage, mark: null, fetchImpl: async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; } });
-  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; } });
+  const api = createMind({ storage, mark: null, fetchImpl: madeUp(async (url, o) => { sent.push({ url, o }); return { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(words) }] }) }; }) });
+  const laptop = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: madeUp(async (url, o) => { sent.push({ url, o }); return { json: async () => ({ text: JSON.stringify(words), parts: { allMs: 9 } }) }; }) });
   const [a, b] = [await api.ask(api.key(), TURN), await laptop.ask(laptop.key(), TURN)];
   assert.deepEqual(readBuddy(a.text), readBuddy(b.text));
   assert.match(sent[0].url, /^https:\/\/api\.anthropic\.com\//);
@@ -69,10 +71,10 @@ test('Q: The API or my laptop answers. Does the coach get the same thing either 
 });
 
 test('Q: Can the public site reach a helper on my laptop, or on anyone’s?', () => {
-  const doc = { querySelector: () => ({ content: 'mark' }) };
-  assert.equal(laptopMark(doc, { hostname: 'ejclark.github.io' }), null);
-  assert.equal(laptopMark({ querySelector: () => null }, { hostname: 'localhost' }), null);
-  assert.equal(laptopMark(doc, { hostname: 'localhost' }), 'mark');
+  const doc: Document = madeUp({ querySelector: () => ({ content: 'mark' }) });
+  assert.equal(laptopMark(doc, madeUp({ hostname: 'ejclark.github.io' })), null);
+  assert.equal(laptopMark(madeUp({ querySelector: () => null }), madeUp({ hostname: 'localhost' })), null);
+  assert.equal(laptopMark(doc, madeUp({ hostname: 'localhost' })), 'mark');
   assert.doesNotMatch(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /coach-laptop|\/local\//);
 });
 
@@ -118,7 +120,7 @@ test('Q: It can’t answer. Do I hear why, and what to do?', async () => {
   assert.equal((await none.ask('hi')).error, 'missing');
   none.close();
   assert.equal(reason('API Error: 529 overloaded'), 'busy');
-  const mind = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) });
+  const mind = createMind(madeUp({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => ({ json: async () => ({ error: 'key' }) }) }));
   assert.match((await mind.ask('m', TURN)).why, /claude auth login/);
   const off = createMind({ storage: memoryStorage(), mark: 'm', fetchImpl: async () => { throw new TypeError('no'); } });
   assert.equal((await off.ask('m', TURN)).error, 'offline');
@@ -134,9 +136,9 @@ test('Q: Claude Code isn’t on this machine. Does stopping it stop something el
 
 test('Q: Who can ask the helper anything? Only the page it served', async () => {
   const s = await serve();
-  assert.equal(s.local.server.address().address, '127.0.0.1', 'nothing else on the network can connect');
+  assert.equal((s.local.server.address() as AddressInfo).address, '127.0.0.1', 'nothing else on the network can connect');
   assert.match((await s.post('/local/coach', TURN)).text, /Heard that was easy/);
-  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]]) {
+  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]] as [string, Record<string, string>][]) {
     assert.equal((await s.post('/local/coach', TURN, headers)).status, 403, why);
   }
   const pre = await s.send('OPTIONS', '/local/coach', { headers: { origin: 'https://ejclark.github.io' } });
@@ -185,7 +187,7 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
   assert.deepEqual(files(), [`lift 2026-01-02T03-04-05 ${row.id}.json`, 'under way.json']);
   await k.save({ lifts: [{ ...row, log: [] }] });
   assert.equal(files().length, 3, 'a changed one goes beside the first');
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`), 'utf8')), row);
   assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
   assert.equal(files().length, 3);
 });
@@ -281,7 +283,7 @@ test('Q: "Isn’t signed in." Is it ever that when signing in wouldn’t help?',
 });
 
 test('Q: Do I find out before the workout, not in the middle of a set?', async () => {
-  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise(() => {}) }) => {
+  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise<void>(() => {}) }: { states: { loggedIn?: boolean; missing?: boolean }[]; answers?: { text?: string; error?: string; detail?: string; parts?: { allMs: number } }[]; skip?: Promise<void>|null }) => {
     const said = [];
     const end = await coachReady({ status: async () => (states.length > 1 ? states.shift() : states[0]), ask: async () => (answers.length > 1 ? answers.shift() : answers[0]), trouble: { limit: 'at its limit' }, say: (s) => said.push(s), skip, pause: async () => {} });
     return { end, said: said.join('\n') };
@@ -346,7 +348,7 @@ test('Q: Its own “coach, done” comes out of the TV and back into the microph
   await g.wait(0.5);
   g.buddy.cue(() => 'Still going? Say done when you finish.');
   await g.wait(12);
-  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]]) {
+  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]] as const) {
     g.buddy.heard(w, 0.9, over);
     assert.equal(g.session.phase, 'set', w);
   }
@@ -373,7 +375,8 @@ test('Q: The update that comes in as I start it is an update of this very progra
   const [one, two, origin] = ['one', 'two', 'origin.git'].map((d) => join(at, d));
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(one);
-  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(repo, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
+  // the code alone: with the films it was 170 MB to copy, pack and hand round, and no server reads one
+  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(repo, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)|\.(mp4|webm|webp|jpg|png)$/.test(f) });
   git(one, 'init', '-q', '-b', 'gym');
   git(one, 'add', '-A');
   git(one, 'commit', '-qm', 'the old one');
@@ -387,7 +390,7 @@ test('Q: The update that comes in as I start it is an update of this very progra
   const run = spawn(process.execPath, ['tools/local/serve.mts', '--follow', '--no-claude', '--practice', '--port', String(port)], { cwd: two, env: { ...process.env, HOME: at }, detached: true });
   let out = '';
   try {
-    await new Promise((ok, no) => {
+    await new Promise<void>((ok, no) => {
       for (const s of [run.stdout, run.stderr]) s.on('data', (d) => { out += d; if (/Leave this window open/.test(out)) ok(); });
       run.on('exit', () => no(new Error(`it stopped: ${out}`)));
     });
@@ -443,7 +446,7 @@ test('Q: I talk with Claude from my laptop. Does only that page get to ask, and 
     for (const headers of [{ ...s.good, origin: 'https://evil.example' }, { ...s.good, origin: `http://localhost:${s.port + 1}` }, { ...s.good, origin: `https://localhost:${s.port}` }, { ...s.good, origin: `http://127.0.0.1:${s.port}` }, { ...s.good, origin: 'null' }, without('origin'), { ...s.good, 'x-coach-laptop': 'guess' }, without('x-coach-laptop'), { ...s.good, 'content-type': 'text/plain' }, { ...s.good, host: `evil.example:${s.port}` }, { ...s.good, host: `192.168.1.20:${s.port}` }]) assert.equal((await all(headers)).status, 403, JSON.stringify(headers));
     for (const method of ['GET', 'PUT', 'OPTIONS']) assert.notEqual((await s.send(method, '/local/talk', { headers: s.good })).status, 200, method);
     assert.equal(asked.length, 1, 'none of them reached Claude');
-    assert.equal(s.local.server.address().address, '127.0.0.1', 'no other device on the network gets as far as the door');
+    assert.equal((s.local.server.address() as AddressInfo).address, '127.0.0.1', 'no other device on the network gets as far as the door');
     const page = (await s.send('GET', '/how-said-talk.html', { headers: { origin: 'https://evil.example' } })).headers;
     assert.deepEqual([page['access-control-allow-origin'], page['x-frame-options'], page['cross-origin-resource-policy']], [undefined, 'DENY', 'same-origin'], 'the mark in the page is read by nobody else, and the page stands in nobody else’s');
     assert.equal((await s.send('GET', '/voice/reader.onnx', { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);

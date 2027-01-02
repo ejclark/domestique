@@ -30,7 +30,7 @@ function heart(watts, ftp, prev, minute) {
  */
 export function freeRide(t0: number, ftp: number = 200) {
   const r = rng(7);
-  const plan = [[600, (i) => 110 + (i / 600) * 40]];
+  const plan: [number, (i: number) => number][] = [[600, (i) => 110 + (i / 600) * 40]];
   for (let k = 0; k < 6; k++) {
     plan.push([240, () => ftp * (1.18 - (k >= 4 ? (k - 3) * 0.04 : 0))]); // the last two fade
     plan.push([180, () => ftp * 0.62]);
@@ -73,9 +73,9 @@ export function strapOnlyRide(t0: number) {
  * watts, as the workout would have saved them.
  * @param t0 start, Unix ms
  * */
-export function vo2Workout(t0: number, ftp: number = 200): {samples: Loose[], intervals: number[]} {
+export function vo2Workout(t0: number, ftp: number = 200): {samples: {t: number, watts?: number, hr?: number, rpm?: number}[], intervals: number[], inTargetPct: number|null} {
   const r = rng(13);
-  const plan = [[600, (i) => ftp * (0.55 + (i / 600) * 0.15), false]];
+  const plan: [number, (i: number) => number, boolean][] = [[600, (i) => ftp * (0.55 + (i / 600) * 0.15), false]];
   for (let k = 0; k < 5; k++) {
     plan.push([180, () => ftp * (1.19 - k * 0.01), true]);
     plan.push([180, () => ftp * 0.5, false]);

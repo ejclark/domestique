@@ -24,8 +24,10 @@ const LIKE = {
 /** Bands as a load. A guess. */
 const BAND = [0, 1, 1.6, 2.4];
 
+/** What only a lifter with a name has (people.ts), or one that a test makes. */
+type Named = { kit?: Record<string, boolean>, pulls?: number, ease?: boolean, byHand?: boolean };
 /** Draw a lifter. @param set traits to fix, for a lifter with a name (people.ts) @param change numbers to change */
-export function draw(seed: number|string, set: Loose = {}, change: Record<string, number> = {}) {
+export function draw(seed: number|string, set: Loose & Named = {}, change: Record<string, number> = {}) {
   const c = chance(seed);
   const n = numbers(change);
   return {
@@ -62,7 +64,7 @@ export const tenFrom = (reps, load, curve) => (load * (curve + reps)) / (curve +
 export class Body {
   declare who: any; declare R: any; declare n: any; declare c: any; declare ten: any; declare gained: any; declare did: any;
   declare tiredOf: any; declare acute: any; declare first: any; declare day: number; declare bad: boolean;
-  declare today: number; declare work: any;
+  declare today: number; declare work: Record<string, { effect: number, hard: number }>;
   constructor(who, R) {
     Object.assign(this, { who, R, n: who.n, c: chance(who.seed) });
     this.ten = {}; // fresh, on the first day

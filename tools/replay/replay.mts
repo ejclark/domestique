@@ -33,14 +33,17 @@ import { watchItems, spotlightSpeech, speechMemory } from '../../src/spotlight.t
 
 const START = Date.UTC(2026, 0, 1, 12);
 
-export type ReplayOptions = { persona?: string; log?: {samples: Loose[]}; source?: {next: Function, hear: Function}; plan?: keyof PLANS; mode?: 'hr'|'power'; opts?: Loose; quick?: boolean; ftp?: number; maxHr?: number; lthr?: number|null; heart?: {driftPct?: number, hrShift?: number}; cueSec?: number; seconds?: number; seed?: number };
+/** What the rider sees as a line is said: the zone and the band shown, a rest ridden hot, the easy number near max. */
+type Shown = {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null};
+
+export type ReplayOptions = { persona?: string; log?: {samples: Loose[]}; source?: {next: Function, hear: Function}; plan?: string; mode?: 'hr'|'power'; opts?: Loose; quick?: boolean; ftp?: number; maxHr?: number; lthr?: number|null; heart?: {driftPct?: number, hrShift?: number, from?: number}; cueSec?: number; seconds?: number; seed?: number };
 
 /**
  * Ride once and return what was said and how it scored.
  * @returns
  *   ridden: the reading of each second, for a group replay (group.mts) to share between riders
  */
-export function replay(o: ReplayOptions = {}): {lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, chimes: Array<{t: number, kind: string}>, score: Loose, ridden: Loose[]} {
+export function replay(o: ReplayOptions = {}): {lines: Array<{t: number, text: string, kind: string, spoken: boolean, chime?: boolean, screen?: Shown}>, chimes: Array<{t: number, kind: string}>, score: Loose, ridden: {hr: number|null, watts: number|null, rpm: number|null}[]} {
   const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 0, seed = 7 } = o;
   const lthr = o.lthr === undefined ? Math.round(maxHr * LTHR_OF_MAX) : o.lthr;
   const restoreDom = installFakeDom();
@@ -104,7 +107,7 @@ export function replay(o: ReplayOptions = {}): {lines: Array<{t: number, text: s
       // easier than a rest asks is fine, and so is under a power band with heart rate near max on a steady
       // effort: the coach said ease off (heart-guard.ts)
       zones.push(z === 'below' && (coach.ceilingOnly || (mode === 'power' && coach.hot?.kind === 'ease')) ? 'in' : z);
-      settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z, v)));
+      settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z as 'below'|'above', v)));
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
     }
     return { lines, chimes, score: score(lines, zones, total, settled), ridden };
@@ -153,7 +156,7 @@ function targetFor(workout, coach, rider) {
  * @returns
  *   ahead: a heads-up about the next step ("in 10 seconds"), not about now
  */
-export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean} {
+export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean; floor?: number|null, edge?: { side: string, at: number }|null} {
   const ahead = /\bin \d+ seconds\b/.test(text);
   const nudge = /\b(Push|Ease) \d+ (watts|beats?)\b/.exec(text);
   const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
@@ -161,8 +164,8 @@ export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, nu
   const b = /\b(\d+) to (\d+) (watts|beats)\b/.exec(text);
   const under = /\b(?:Ease|Stay|Keep) under (\d+) (watts|beats)\b|\bEase to about (\d+) (watts|beats)\b/.exec(text);
   const above = /\bPush above (\d+) (watts|beats)\b/.exec(text);
-  const band = b ? [Number(b[1]), Number(b[2])] : null;
-  const unit = (b?.[3] ?? under?.[2] ?? under?.[4] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null;
+  const band: [number, number]|null = b ? [Number(b[1]), Number(b[2])] : null;
+  const unit = ((b?.[3] ?? under?.[2] ?? under?.[4] ?? above?.[2] ?? nudge?.[2])?.replace(/beat$/, 'beats') ?? null) as 'watts'|'beats'|null;
   return { dir: dir ?? (above ? 'up' : under?.[3] ? 'down' : null), band, ceiling: under ? Number(under[1] ?? under[3]) : null, floor: above ? Number(above[1]) : null, edge: edge ? { side: edge[1], at: Number(edge[2]) } : null, unit, ahead };
 }
 
@@ -175,7 +178,7 @@ export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, nu
  * it agrees, and one naming another number doesn't.
  * @returns why it contradicts, or null
  */
-export function contradiction(line: {text: string, screen?: {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null}}): string|null {
+export function contradiction(line: {text: string, screen?: Shown; kind?: string}): string|null {
   const s = line.screen;
   if (!s) return null;
   const c = readCue(line.text);
@@ -206,7 +209,7 @@ export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 
  * @param total seconds ridden
  * @param settled zones as settledZone judges them; inBandSettledPct is null without
  */
-export function score(lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, zones: Array<string|null>, total: number, settled: Array<string|null> = null) {
+export function score(lines: Array<{t: number, text: string, kind: string, spoken: boolean; chime?: boolean}>, zones: Array<string|null>, total: number, settled: Array<string|null> = null) {
   const heard = lines.filter((l) => l.spoken);
   const spoken = heard.filter((l) => !l.chime); // words; a chime takes no airtime
   const byKind: Loose = {};

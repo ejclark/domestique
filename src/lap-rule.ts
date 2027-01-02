@@ -15,7 +15,7 @@ export const OFF = Object.freeze({ every: 0, unit: 'mi' });
 export const LIMITS = { mi: [0.25, 100], min: [1, 180] };
 
 /** The rule if it is one we'd keep, else null. */
-export function lapRule(every: number, unit: string): {every: number, unit: string}|null {
+export function lapRule(every: number, unit?: string): {every: number, unit: string}|null {
   const n = Math.round(Number(every) * 100) / 100;
   if (n === 0) return OFF;
   const [lo, hi] = LIMITS[unit] ?? [Infinity, 0];
@@ -91,7 +91,7 @@ const BARE = /^((ok|okay|so|yes|yeah|no|actually|coach) )*((make|change|set|swit
  * What a line asks of the lap setting, or null when it asks nothing of it.
  * @param o about: laps are already the subject, so "every two miles" is enough
  * */
-export function lapWords(text: string, { about = false }: {about?: boolean} = {}): {rule: {every: number, unit: string}}|{ask: 'unit', every: number}|{ask: 'amount'|'range'|'metric'}|{tell: true}|null {
+export function lapWords(text: string, { about = false }: {about?: boolean} = {}): {rule?: {every: number, unit: string}, ask?: 'unit'|'amount'|'range'|'metric', every?: number, tell?: true}|null {
   const t = plain(text);
   const every = numberIn(t);
   const bare = about && every !== null && BARE.test(t);

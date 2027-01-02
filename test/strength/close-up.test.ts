@@ -7,8 +7,9 @@ import { byId, storage } from './page-dom.ts';
 import { open } from './address-bar.ts';
 import { CLOSE, CREDIT } from '../../src/lifter3d/close/index.ts';
 import { file, hasLoop } from '../../src/lift-loop.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const cards = () => byId['tech-cards'], loops = () => cards().all().filter((c) => c.tagName === 'LIFT-LOOP'), at = (f) => new URL(`../../src/${f}`, import.meta.url);
 
@@ -18,7 +19,7 @@ test('Q: what does a curl look like from close by? A small picture beside the li
   cards().all().find((e) => e.dataset.kind === 'close').click(); assert.deepEqual(loops().map((l) => l.attrs.view), ['close'], 'one thing moves at a time');
 });
 test('Q: whose work is in it? Said on the page, with the license and that it was changed', () => {
-  const said = cards().all().map((c) => c.innerHTML ?? '').join(' '); for (const c of CREDIT) for (const w of [c.from, c.by, c.license, c.url ?? c.at]) assert.ok(said.includes(w), w); assert.equal(said.match(/changed\./g).length, CREDIT.length);
+  const said = cards().all().map((c) => c.innerHTML ?? '').join(' '); for (const c of CREDIT as { from: string, by: string, license: string, at: string, url?: string }[]) for (const w of [c.from, c.by, c.license, c.url ?? c.at]) assert.ok(said.includes(w), w); assert.equal(said.match(/changed\./g).length, CREDIT.length);
 });
 test('no other lift has one, and it is only asked for on the how-to', async () => {
   await open(mock, '#how-ez-rdl'); assert.deepEqual(loops().map((l) => l.attrs.view), ['pair']); assert.ok(!cards().all().some((c) => c.className === 'st-show-credits')); assert.equal(hasLoop('ez-rdl', { view: 'close' }), false);

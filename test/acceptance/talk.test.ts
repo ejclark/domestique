@@ -14,11 +14,12 @@ import { Reserve } from '../../src/zones.ts';
 import { Plan } from '../../src/plan.ts';
 import { diagnostics } from '../../src/diag.ts';
 import { redact } from '../../src/shape.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const FAKE_KEY = 'sk-ant-fake-not-a-real-key-0000'; // made up; no real key ever goes in a test
 
 /** A steady free ride: 182 W on an FTP of 200, heart rate 151 of 190. */
-const steady = (over = {}) => talkFacts({
+const steady = (over: Partial<Parameters<typeof talkFacts>[0]> & { hot?: object } = {}) => talkFacts({
   live: { watts: 182, hr: 151, rpm: 88, ...over.live }, watts5: over.watts5 ?? null, ftp: over.ftp ?? 200, maxHr: 190,
   reserve: new Reserve(200), snap: { elapsedMs: 12 * 60000, avgWatts: 170, avgHr: 140 }, coach: { mode: 'power', low: 155, high: 180, hot: over.hot ?? null },
   plan: over.plan ?? null, lost: over.lost ?? [], paused: over.paused ?? false,
@@ -255,7 +256,7 @@ test('replies: refusals, cut-off answers, errors and timeouts are never read out
   const at = (status) => askClaude(FAKE_KEY, {}, { fetchImpl: async () => ({ ok: false, status, json: async () => ({}) }) });
   assert.equal((await at(401)).error, 'key'); assert.equal((await at(403)).error, 'key');
   assert.equal((await at(429)).error, 'limit'); assert.equal((await at(529)).error, 'busy'); assert.equal((await at(400)).error, 'request');
-  assert.equal((await askClaude(FAKE_KEY, {}, { fetchImpl: async () => { throw new TypeError('x'); } })).error, 'offline');
+  assert.equal((await askClaude(FAKE_KEY, {}, { fetchImpl: async (): Promise<never> => { throw new TypeError('x'); } })).error, 'offline');
 });
 
 test('an empty balance arrives as a 400 and is said as money, not as a bug', async () => {
@@ -282,10 +283,10 @@ test('a pasted key is tested before it is kept: a refused one is not, one with n
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, false, FAKE_KEY], 'the key before it stays'); assert.match(r.text, /turned this key down.*wasn't kept/);
   r = await tryClaude(s, 'sk-ant-empty', answer(400, { error: { message: 'Your credit balance is too low' } }));
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, 'sk-ant-empty']); assert.match(r.text, /no credit left/);
-  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } });
+  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async (): Promise<never> => { throw new TypeError('Failed to fetch'); } });
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, FAKE_KEY]); assert.match(r.text, /Couldn't reach Claude/);
   let asked = 0;
-  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; } });
+  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; return new Response('{}'); } });
   assert.deepEqual([asked, loadClaude(s)], [0, FAKE_KEY], 'nothing that is no Claude key is sent or kept');
   assert.ok(!r.text.includes('madeup0'));
 });
@@ -311,7 +312,7 @@ const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? 
 test('the key is kept in one place, can be forgotten, and never reaches diagnostics', () => {
   const s = store(); saveClaude(s, `  ${FAKE_KEY} `);
   assert.equal(loadClaude(s), FAKE_KEY); assert.deepEqual([...s.m.keys()], [CLAUDE_KEY]);
-  const blob = JSON.stringify(diagnostics({ nav: { userAgent: 'x' }, win: {}, storage: s, version: 'dev', log: [], now: 0 }));
+  const blob = JSON.stringify(diagnostics({ nav: madeUp({ userAgent: 'x' }), win: {}, storage: s, version: 'dev', log: [], now: 0 }));
   assert.ok(!blob.includes('sk-ant'));
   assert.ok(!redact(`oops ${FAKE_KEY}`).includes('fake'), 'and the last guard knows its shape');
   forgetClaude(s); assert.equal(loadClaude(s), null);

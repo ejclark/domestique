@@ -42,7 +42,7 @@ export const ALLOWED = [
   ['time', /^"Say “ready” to go now, or “options”" is gone after 0\.\d s/, 'flickers for a third of a second before the question comes: to be mended with the rest screen, which another change has in hand'],
   ['agree', /^goes on, and still says "Paused\. Say carry on\."/, 'found by the workout with detours on its first day: the coach\'s last line stays in the rest after "carry on". To be mended with the next change of the lifting page'],
   ['see', /^the button "(Last set|\d+\?? reps|Say “yes” or .*|Fix: “I got \d+”)" is 20 px high/, 'the last set\'s answer in a phone\'s rest, folded up: to be mended with the same change'],
-];
+] as const;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const secOf = (t) => t.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
 /** The lines of one moment as blocks of words, as a person takes them in. */
@@ -157,8 +157,8 @@ export function agree({ rows, moments }) {
     const clocks = [...new Set([...text.matchAll(/\b(\d+:\d\d)\b/g)].map((m) => secOf(m[1])))];
     const wants = [...r.what.matchAll(/\b(\d+) (reps|watts|beats|pounds)\b|\b(\d+) to (?=\d+ watts)/g)].map((m) => m[1] ?? m[3]);
     for (const n of new Set(wants)) if (all.length && !/averaged|ten reps|best|record/i.test(sentenceWith(r.what, n)) && !has(n)) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${n} and the screen never does: "${cutTo(sentenceWith(r.what, n))}"` });
-    const left = /^Rest (\d+)\./.exec(r.what)?.[1] ?? /\b(\d+) minutes left in this/.exec(r.what)?.[1] * 60;
-    if (left && clocks.length && !clocks.some((c) => Math.abs(c - left) <= (left >= 120 ? 65 : LIMITS.clocks))) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${clock(Number(left))} and no clock on the screen does` });
+    const left = Number(/^Rest (\d+)\./.exec(r.what)?.[1] ?? Number(/\b(\d+) minutes left in this/.exec(r.what)?.[1]) * 60);
+    if (left && clocks.length && !clocks.some((c) => Math.abs(c - left) <= (left >= 120 ? 65 : LIMITS.clocks))) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${clock(left)} and no clock on the screen does` });
   }
   out.push(...standing(moments, (m) => {
     const t = m.lines.filter((l) => !l.off).map((l) => l.t), bad = [];
@@ -188,13 +188,13 @@ export function agree({ rows, moments }) {
 const sentenceWith = (t, n) => t.split(/(?<=[.?!]) /).find((x) => new RegExp(`\\b${n}\\b`).test(x)) ?? t;
 
 /** Does what was announced come? */
-export function promise({ moments }) {
+export function promise({ moments }: { moments: Loose[], rows?: unknown[] }) {
   const out = [];
   for (let i = 1; i < moments.length; i += 1) {
     const [a, b] = [moments[i - 1], moments[i]];
     if (a.state !== 'lift rest' || b.state !== 'lift set') continue;
     const said = blocks(a).join(' | '), is = near(moments, b.s + 0.5, b.s + 3).map(textOf).join(' | ') || textOf(b);
-    for (const [what, re] of [['set', /\b(?:set (\d+) of \d+)\b/i], ['reps', /\b(\d+) reps\b/], ['weight', /\b(\d+(?:\.\d+)?) (?:\| )?lb\b/]]) {
+    for (const [what, re] of [['set', /\b(?:set (\d+) of \d+)\b/i], ['reps', /\b(\d+) reps\b/], ['weight', /\b(\d+(?:\.\d+)?) (?:\| )?lb\b/]] as const) {
       const now = (t) => t.replace(/\bthen [|−\s]*\d+(\.\d+)?( lb)?/g, ''); // what comes after this set isn't this set's
       const [x, y] = [re.exec(now(nextIn(a) || said))?.[1], re.exec(now(is))?.[1]];
       if (x && y && x !== y) out.push({ s: b.s, state: b.state, what: `the rest announced ${what} ${x}, and ${what} ${y} came` });
@@ -278,7 +278,7 @@ export function kept({ rows, moments, kept: store }) {
     const next = moments.slice(i).find((m) => m.state === 'lift set')?.s ?? Infinity, fewer = rows.find((r) => r.who === 'I SAY' && r.s > b.s && r.s < next && /^I got \d+$/.test(r.what)); // what he said he did counts, not what was asked
     did.push({ warm: /\bwarm-up\b/i.test(t), reps: Number(fewer?.what.slice(6) ?? goal?.[1] ?? goal?.[2]), lb: /\b(\d+(?:\.\d+)?) lb\b/.exec(t)?.[1] ?? null });
   }
-  const said = Object.values(store).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => Array.isArray(v?.sessions))?.sessions.at(-1);
+  const said = Object.values<string>(store).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => Array.isArray(v?.sessions))?.sessions.at(-1);
   const end = moments.at(-1)?.s ?? 0, work = did.filter((d) => !d.warm);
   if (did.length) {
     if (!said) out.push({ s: end, state: 'saved', what: `${work.length} sets were done, and no workout is kept` });

@@ -65,7 +65,7 @@ test('Q: "When do your shoulders hurt?" I read out what the button says, without
 });
 
 test('Q: Somebody beside me says "it doesn\'t hurt" while it asks what hurts. Is that taken for my all clear? And does "nowhere else" end it?', async () => {
-  const open = () => { const hurt = new HurtAsk({ storage: memoryStorage(), workout: WORKOUT, kit: DEFAULT_KIT, onClose: () => {} }); return [hurt, gym({ workout: WORKOUT, named: true, room: true, hurt })]; };
+  const open = () => { const hurt = new HurtAsk({ storage: memoryStorage(), workout: WORKOUT, kit: DEFAULT_KIT, onClose: () => {} }); return [hurt, gym({ workout: WORKOUT, named: true, room: true, hurt })] as const; };
   const [hurt, g] = open();
   await g.wait(20);
   await g.say("it doesn't hurt");
@@ -113,8 +113,22 @@ async function unanswered() {
 test('Q: Nobody knows how many I did, and I tap how many I had left. Are ten called certain, and does the next weight go up on them?', async () => {
   const g = await unanswered();
   g.session.pending = 0;
-  g.session.rir(4, g.t);
+  g.session.rir(4, g.now());
   assert.deepEqual([g.session.log[0].rir, g.session.log[0].unsure], [4, true]);
+});
+
+test('Q: I say "yes, all of them" a moment late, as the next set is counted in. Does it count for the set I did, and for no later one (issue 334)?', async () => {
+  const late = async (sec: number) => {
+    const g = await unanswered();
+    for (let i = 0; i < 200 && g.session.phase !== 'set'; i++) await g.wait(1);
+    assert.deepEqual([g.session.phase, g.session.log[0].unsure], ['set', true]);
+    await g.wait(sec);
+    await g.say('yes');
+    await g.wait(3);
+    return [g.session.log[0].reps, Boolean(g.session.log[0].unsure), g.session.phase];
+  };
+  assert.deepEqual(await late(1), [10, false, 'set'], 'while they are still getting in');
+  assert.deepEqual(await late(16), [10, true, 'set'], 'with the set under way a yes is nobody\'s answer');
 });
 
 test('Q: I say "no" once the question has gone, and then no number. Do the ten I denied still stand?', async () => {

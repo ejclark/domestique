@@ -82,7 +82,7 @@ export async function listen({ show, heard, line, voice, title }: {show: (...kid
       small = reader((d) => share('reader', d), no);
       ears = pageEar({ engine: ENGINE, worker, sound: async () => track, every: 0.3, heard: (x) => { ear?.give(x); heard(x); }, tell: (k, d) => {
         if (k === 'loading' && d.all) share('listener', d);
-        if (k === 'line') line(d);
+        if (k === 'line') line(d as Parameters<typeof line>[0]);
         if (k === 'fail') no(new Error(d.why));
       } });
     });

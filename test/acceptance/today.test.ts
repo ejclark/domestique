@@ -17,6 +17,7 @@ import { aimText } from '../../src/today/ride.ts';
 import { PLANS } from '../../src/plan.ts';
 import { ICU_LAST } from '../../src/icu.ts';
 import { KEY, memoryStorage } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** Tuesday Dec 22 2026, 7:00 in the morning, by this machine's clock. */
 const at = (h, m = 0, d = 22) => new Date(2026, 11, d, h, m).getTime();
@@ -172,7 +173,7 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(plannedOn(loadWeek(s), 'ride', 1), true);
   assert.equal(timeOn(loadWeek(s), 'ride', 1), 1080);
   assert.equal(timeOn(loadWeek(s), 'ride', 5), 600, 'weekends have their own time');
-  assert.equal(saveWeek({ setItem() { throw new Error('full'); } }, WEEK), false);
+  assert.equal(saveWeek({ getItem: () => null, setItem() { throw new Error('full'); } }, WEEK), false);
   assert.match(drawWeek(WEEK, { failed: true }), /data-urgent="true" data-said/);
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);
 });
@@ -199,7 +200,7 @@ test('the ride’s aim uses the number the coach uses, and a starting guess says
   const plan = Object.values(PLANS).find((p) => p.steps.some((x) => x.kind === 'work'));
   assert.match(aimText(plan, { mode: 'power', anchor: 200, own: true }), /^Aim \d+ to \d+ W$/);
   assert.match(aimText(plan, { mode: 'hr', anchor: 160, own: false }), /bpm, a starting guess$/);
-  assert.equal(aimText(plan, { mode: 'power', anchor: null }), '');
+  assert.equal(aimText(plan, madeUp({ mode: 'power', anchor: null })), '');
 });
 
 test('the body shows what this lift trains, most lit first, not what the week is short of', () => {

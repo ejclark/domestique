@@ -128,7 +128,7 @@ function plain(mobile) {
 }
 
 /** The page open at a moment, with what was saved before. */
-export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark', warmUp = false }) {
+export async function open(cdp, base, { device, now, saved = {} as Record<string, string|object>, path = 'strength.html', deaf = false, theme = 'dark', warmUp = false }) {
   const p = await cdp.page(device, { warmUp });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');
@@ -677,7 +677,7 @@ async function shoot(cdp, bases, walk, sizeName, out, only) {
   p.again = async (later) => {
     const [kept, now] = await p.evaluate('[{ ...localStorage }, rehearsal.now()]');
     const was = p.close;
-    Object.assign(p, await open(cdp, base, { ...walk, device, now: now + later * 1000, saved: Object.fromEntries(Object.entries(kept).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } })) }));
+    Object.assign(p, await open(cdp, base, { ...walk, device, now: now + later * 1000, saved: Object.fromEntries(Object.entries<string>(kept).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } })) }));
     await was();
   };
   const rows = [];
@@ -707,7 +707,7 @@ export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'si
   for (const s of sizes) mkdirSync(join(out, s), { recursive: true });
   const site = await serve(root);
   const lap = await laptop(root, { practice: false }); // a real workout: nothing on it says "nothing is saved"
-  const queue = sizes.flatMap((s) => walks.map((w) => [w, s])).sort((a, b) => (b[0].name === 'finish') - (a[0].name === 'finish'));
+  const queue = sizes.flatMap((s) => walks.map((w) => [w, s])).sort((a, b) => Number(b[0].name === 'finish') - Number(a[0].name === 'finish'));
   const got = [];
   const worker = async () => { // a Chrome each: one renders for one walk at a time
     const browser = await launch(chrome);

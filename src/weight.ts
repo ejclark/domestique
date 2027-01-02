@@ -19,7 +19,7 @@ export function toKg(value: number, unit: 'kg'|'lb') {
 }
 
 /** The saved weight, or null. */
-export function loadWeight(storage: Storage) {
+export function loadWeight(storage: KeepsShelf) {
   try {
     const w = JSON.parse(storage.getItem(KEY) ?? 'null');
     if (!w || !Number.isFinite(w.value) || !['kg', 'lb'].includes(w.unit)) return null;
@@ -34,7 +34,7 @@ export function loadWeight(storage: Storage) {
  * Save a weight, or clear it with an empty value: that is kept too, as a choice, so the one online doesn't come back.
  * @returns whether a weight is saved now
  */
-export function saveWeight(storage: Storage, value: number|null, unit: 'kg'|'lb'): boolean {
+export function saveWeight(storage: KeepsShelf, value: number|null, unit: 'kg'|'lb'): boolean {
   const kg = Number.isFinite(value) ? toKg(value, unit) : null;
   if (kg === null || kg < KG_RANGE[0] || kg > KG_RANGE[1]) {
     if (storage.getItem(KEY) !== null) storage.setItem(KEY, JSON.stringify({ value: null, unit }));

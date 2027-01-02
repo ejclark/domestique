@@ -11,7 +11,7 @@ const BYE = 'Good work. Tomorrow is bench and row.';
 const AGAIN = 'Good work. Next up is bench and row.';
 /** One set done, and its answer: the coach is at its goodbye. */
 async function ended() {
-  const did = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
+  const did: { rated: number[], not?: number } = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
   g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 || did.not, not: async (on) => { did.not = on; return true; } }, () => (did.not ? AGAIN : BYE));
   await g.wait(12);
   await g.say('ready');
@@ -70,12 +70,12 @@ test('a tap on the number gets the goodbye too, and so does a no', async () => {
 test('a set nobody spoke for: "I got six" puts it right, and a bare number still says how hard it was', async () => {
   const { g, did } = await ended();
   const fixed = [];
-  Object.assign(g.buddy.how, { open: () => (fixed.length ? null : { i: 0, reps: 10 }), fix: (i, reps) => { fixed.push([i, reps]); return true; } });
+  Object.assign(g.buddy.how, { open: () => (fixed.length ? null : { i: 0, reps: 10 }), fix: (i, reps) => { fixed.push([i, reps]); return { next: null }; }, log: () => [{ kind: 'work', ex: 'curl', set: 1, reps: 10 }] });
   await g.wait(9);
   await g.say('I got six');
   await g.wait(4);
   assert.deepEqual([fixed, did.rated], [[[0, 6]], []]);
-  assert.equal(g.last(), '6 reps.');
+  assert.equal(g.last(), 'Curl, set 1: 6 reps.');
   await g.say('seven');
   await g.wait(4);
   assert.deepEqual([fixed.length, did.rated], [1, [7]]);

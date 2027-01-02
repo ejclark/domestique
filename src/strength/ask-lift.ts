@@ -47,7 +47,7 @@ const STRETCH = { bottom: 0.12, up: 0.16, top: 0.1, lowering: 0.02, start: 0.08,
 /** How much of the question a note has to be about. */
 const ENOUGH = 0.7;
 
-export function answerIn(notes: {phases: Loose, ask: Loose[], map?: Loose}, text: string): {say: string, from: string, score: number}|null {
+export function answerIn(notes: {phases: Loose, ask: Loose[], map?: Loose}, text: string): {say: string, from: string, score: number; short?: string}|null {
   const t = normal(text); if (!notes || !ASKS.test(t)) return null;
   if (MUSCLE.test(t) && notes.map?.main?.length) { const say = `Mostly in ${list(notes.map.main.map((m) => NAMES[m] ?? m))}.${notes.map.helpers?.length ? ` ${list(notes.map.helpers.slice(0, 2).map((m) => NAMES[m] ?? m)).replace(/^./, (c) => c.toUpperCase())} ${notes.map.helpers.length > 1 || /s$/.test(NAMES[notes.map.helpers[0]] ?? '') ? 'help' : 'helps'}.` : ''}`; return { say, short: say, from: 'map', score: 1 }; }
   const found = about(t), mine = found.includes('where') ? found.filter((k) => !['lean', 'hips', 'shoulder', 'top'].includes(k)) : found, whole = weigh(mine); // "to my chest" is a place there, not the way he leans
@@ -84,7 +84,7 @@ export class Asker {
   /** @param ids today's lifts */
   prepare(ids: string[]) { return Promise.all([...new Set(ids)].filter((id) => !this.notes.has(id)).map(async (id) => this.notes.set(id, await notesOf(id)))); }
   /** @param lifts the one it is likeliest about first */
-  answer(text: string, lifts: string[]): {say: string, from: string, score: number, ex: string}|null {
+  answer(text: string, lifts: string[]): {say: string, from: string, score: number, ex: string; short?: string}|null {
     let best = null; for (const ex of new Set(lifts)) { const a = answerIn(this.notes.get(ex), text); if (a && (!best || a.score > best.score + 0.1)) best = { ...a, ex }; }
     if (best) this.shorts.set(best.say, best.short);
     return best;

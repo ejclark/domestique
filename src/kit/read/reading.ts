@@ -5,7 +5,7 @@
  * - No reading is `null` and is written `NONE`, never 0. Nought watts is a reading: the legs are still. A heart at nought is a strap that isn't on the skin (`beats`).
  * - `sits` says where it is against its target, and by how much. The words for it, and what to do, belong to the view (state-words.ts, clusters.ts askOf).
  * - Silent for a screen reader at every beat: a view puts it in its picture's name, not in a live region.
- * test/kit/read.test.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
+ * test/lessons/kit/read.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
  */
 
 /** In the place of a number that isn't there. */
@@ -24,6 +24,9 @@ export const shown = (v: number|null|undefined, digits: number = 0) => (Number.i
 
 /** What a strap sent: 0 comes from one that isn't on the skin, and is no heartbeat. */
 export const beats = (bpm: number|null|undefined): number|null => (bpm > 0 ? bpm : null);
+
+/** What the sensors say this second: null or left out is not reading. */
+export type Live = {hr?: number|null, watts?: number|null, rpm?: number|null, mph?: number|null, speedSource?: string|null};
 
 /**
  * Where a number sits against its target, and how far outside it.

@@ -53,17 +53,19 @@ export const MIN_STRONG = 40;
  * (run.mts --control) must keep nothing.
  * @param diff comparePng's result
  */
-export function visible(diff: {strong?: number, dh?: number, width?: number, sizeChanged?: boolean}|null) {
+export function visible(diff: {strong?: number, dh?: number, width?: number, sizeChanged?: boolean; changed?: number}|null) {
   if (!diff) return false;
   return (diff.strong ?? 0) >= MIN_STRONG || Math.abs(diff.dh ?? 0) > 4 || Boolean(diff.sizeChanged && !diff.dh);
 }
 
+/** One screen on both sides. */
+type Pair<Shot> = { screen: string, theme: string, before: Shot|null, after: Shot|null, diff?: Loose|null };
 /**
  * Keep only the pairs with a visible difference (visible()); a screen only one side has is kept as new or gone.
  * @param shots
  *   before/after: the shot (null when that commit has no such screen); diff: comparePng's result
  * */
-export function keepPairs(shots: Array<{screen: string, theme: string, before: Loose|null, after: Loose|null, diff?: Loose|null}>): Array<Loose & {status: 'changed'|'new'|'gone'}> {
+export function keepPairs<Shot>(shots: Array<Pair<Shot>>): Array<Pair<Shot> & {status: 'changed'|'new'|'gone'}> {
   const out = [];
   for (const s of shots) {
     if (s.before && s.after) {
@@ -77,7 +79,7 @@ export function keepPairs(shots: Array<{screen: string, theme: string, before: L
 /**
  * Where on the screen a change sits, in words.
  * */
-export function whereChanged(diff: {box: {y0: number, y1: number}|null, height: number, changed: number, total: number}) {
+export function whereChanged(diff: {box: {y0: number, y1: number}|null, height: number, changed: number, total: number; strong?: number; dh?: number}) {
   if (!diff?.box) return '';
   const third = (y) => ['top', 'middle', 'bottom'][Math.min(2, Math.floor((3 * y) / diff.height))];
   const a = third(diff.box.y0);
@@ -155,7 +157,7 @@ export function numbersDiff(before: Record<string, string>|null, after: Record<s
 /**
  * NOTE.md: one line on what changed and what to look at, then the range.
  * */
-export function noteText({ before, after, subjects, kinds, pairs = [], voice = null, numbers = null, skipped = [] }: {before: string, after: string, subjects: string[], kinds: {visual: boolean, voice: boolean, numbers: boolean},   pairs?: Array<{screen: string, theme: string, status: string, diff?: Loose}>, voice?: {changed: number, rides: number}|null,   numbers?: {changed: number}|null, skipped?: string[]}): string {
+export function noteText({ before, after, subjects, kinds, pairs = [], voice = null, numbers = null, skipped = [] }: {before: string, after: string, subjects: string[], kinds: {visual: boolean, voice: boolean, numbers: boolean},   pairs?: Array<{screen: string, theme: string, status: string, diff?: Parameters<typeof whereChanged>[0]}>, voice?: {changed: number, rides: number}|null,   numbers?: {changed: number}|null, skipped?: string[]}): string {
   const what = subjects.length ? subjects.slice(0, 3).join('; ') + (subjects.length > 3 ? `; +${subjects.length - 3} more` : '') : 'no commits';
   const look = [];
   if (pairs.length) look.push(`screens: ${pairs.map((p) => `${p.screen}${p.theme === 'night' ? ' (night)' : ''}${p.status === 'changed' ? '' : ` (${p.status})`}`).join(', ')}`);

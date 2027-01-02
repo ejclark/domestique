@@ -6,8 +6,9 @@ import { back, depth, everySeen, forward, later, line, open, refresh, seen, type
 import { PLACES, placeFor, placeOf } from '../../src/strength/places.ts';
 import { KEY } from '../../src/strength/store.ts';
 import { K } from '../../src/saved-keys.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const $ = (id) => byId[id];
 const saved = () => JSON.parse(storage.get(KEY)).sessions;
@@ -19,7 +20,7 @@ const phone = () => { storage.clear(); storage.set(KEY, JSON.stringify({ startAt
 const oneSet = () => { startWell(mock); pass(5); $('done').click(); pass(3); };
 /** Two to warm up and one that counts. */
 const threeSets = () => { oneSet(); for (let i = 0; i < 2; i += 1) { $('skip').click(); pass(60); $('done').click(); pass(3); } };
-const clock = () => { const [m, s] = /(\d+):(\d\d)/.exec($('clock').textContent).slice(1); return m * 60 + Number(s); };
+const clock = () => { const [m, s] = /(\d+):(\d\d)/.exec($('clock').textContent).slice(1); return +m * 60 + Number(s); };
 
 test('what an address names: each screen, a lift, and the first screen for anything else', () => {
   for (const p of PLACES) assert.deepEqual(placeOf(`#${p}`), { name: p, lift: null });

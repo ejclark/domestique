@@ -5,7 +5,7 @@ import { REPS } from '../part-gauges.ts';
 /**
  * strength.* from a strength session view: the reps just logged and the range they were meant for.
  * */
-function strengthData(v: {step: Loose, asking?: Loose|null}) {
+function strengthData(v: {step?: Loose, asking?: Loose|null}) {
   const s = v.step ?? {};
   const a = v.asking ?? null;
   const range = Number.isFinite(s.low) && Number.isFinite(s.high) && (!a || a.ex === s.ex) ? [s.low, s.high] : null;

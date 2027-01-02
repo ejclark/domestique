@@ -9,7 +9,7 @@
  * grouping is friction.mts's (aggregate); intervals are stats.mts's. Nothing
  * is re-implemented, so a round read here and one read by hand agree.
  */
-import { scoreRound, headline, byPersona } from './score.mts';
+import { scoreRound, headline, byPersona, type Answer, type Row } from './score.mts';
 import { aggregate } from './friction.mts';
 import { heldoutOf } from '../metrics/rounds.mts';
 import { binomTail, pooledMean } from './stats.mts';
@@ -22,7 +22,7 @@ export const HARD_EASE = 4;
  * code fence or a sentence; take the outermost [...] and parse that.
  * @returns throws when no JSON array can be read
  */
-export function parseAnswers(text: string): Loose[] {
+export function parseAnswers(text: string): Answer[] {
   const s = String(text ?? '');
   const a = s.indexOf('['), b = s.lastIndexOf(']');
   if (a < 0 || b < a) throw new Error('no JSON array in the reply');
@@ -37,7 +37,7 @@ export function parseAnswers(text: string): Loose[] {
  * friction.mts ignore.
  * @param replies text null: the file is missing
  * */
-export function joinReplies(replies: Array<{rider: string, text: string|null}>): {answers: Loose[], missing: string[], broken: Array<{rider: string, error: string}>} {
+export function joinReplies(replies: Array<{rider: string, text: string|null}>): {answers: Answer[], missing: string[], broken: Array<{rider: string, error: string}>} {
   const answers = [], missing = [], broken = [];
   for (const { rider, text } of replies) {
     if (text == null) { missing.push(rider); continue; }
@@ -52,7 +52,7 @@ export function joinReplies(replies: Array<{rider: string, text: string|null}>):
  * @param tasks the bank's tasks that were rendered for this part
  * @param answers joinReplies' answers
  */
-export function gradePart(tasks: Loose[], answers: Loose[]) {
+export function gradePart(tasks: Loose[], answers: Answer[]) {
   const r = scoreRound(tasks, answers);
   const byId = new Map();
   for (const a of answers) byId.set(a.id, [...(byId.get(a.id) ?? []), a]);
@@ -113,7 +113,7 @@ const hardText = (h) => (h ? `blind ${[h.fails ? `${h.fails}/${h.n} fail` : '', 
  * @param expertAnswers joinReplies' answers for the expert part
  * @param hard hardTasks()
  */
-export function expertSev3(expertAnswers: Loose[], hard: Map<any, any>) {
+export function expertSev3(expertAnswers: Pick<Answer, 'id'|'persona'|'rider'|'friction'>[], hard: Map<any, any>) {
   return aggregate(expertAnswers).filter((g) => g.maxSeverity >= 3).map((g) => {
     const riders = new Set(expertAnswers.filter((a) => g.tasks.includes(a.id) && (a.friction ?? []).some((f) => Number(f.severity) >= 3)).map((a) => a.rider));
     const corroborated = g.tasks.filter((t) => hard.has(t)).map((t) => `${t}: ${hardText(hard.get(t))}`);
@@ -288,7 +288,7 @@ const pts = (x) => Math.round(x * 100);
  * binomial tail under ALPHA. Real tasks differ in difficulty, which lowers
  * true disagreement, so the line is conservative.
  * */
-export function agreement(panelRows: Array<{task, pass}>, sepRows: Array<{task, pass}>): {n: number, disagree: number, share: number|null, expected: number|null, p: number|null, flag: boolean} {
+export function agreement(panelRows: Array<{task, pass; rider?: string}>, sepRows: Array<{task, pass; rider?: string}>): {n: number, disagree: number, share: number|null, expected: number|null, p: number|null, flag: boolean} {
   const panel = byTask(panelRows), sep = byTask(sepRows);
   let n = 0, disagree = 0, passes = 0, answers = 0, size = 0;
   for (const [task, ss] of sep) {
@@ -348,7 +348,8 @@ const COMPARE = { matched: 'the matched panel rider (same reading habit)', mean:
  */
 export function pooledGaps(history: Loose[], current: {matched?: Loose|null, mean?: Loose|null}) {
   const parts = [...history.map((r) => r?.independence?.gaps).filter(Boolean), current].filter(Boolean);
-  const out = { flags: [] };
+  type Pooled = Record<'success'|'ease', ReturnType<typeof pooledMean> & {rounds: number}>;
+  const out: {flags: string[], matched?: Pooled, mean?: Pooled} = { flags: [] };
   for (const c of Object.keys(COMPARE)) {
     out[c] = {};
     for (const m of ['success', 'ease']) {
@@ -364,6 +365,8 @@ export function pooledGaps(history: Loose[], current: {matched?: Loose|null, mea
   return out;
 }
 
+/** What is read of a graded row to hold one rider against others. */
+type Compared = Pick<Row, 'task'|'pass'|'ease'|'rider'>;
 /**
  * The round's independence check: each panel's word overlap (information
  * only), and the separate rider against the panel on its batch: pass/fail
@@ -372,7 +375,7 @@ export function pooledGaps(history: Loose[], current: {matched?: Loose|null, mea
  * flagged from one round). A missing separate reply is a gap to rerun.
  * @param o check.panel: the panel agent's name; check.matched: the rider tag whose habit the separate rider wears
  * */
-export function independence({ panels, check }: {panels: Array<{name: string, part: string, overlap: number|null}>, check: {name?: string, part: string, panel: string, matched?: string|null, panelRows: Loose[], sepRows: Loose[]}|null}): {panels: Loose[], check: Loose|null, flags: string[]} {
+export function independence({ panels, check }: {panels: Array<{name: string, part: string, overlap: number|null}>, check: {name?: string, part: string, panel: string, matched?: string|null, panelRows: Compared[], sepRows: Compared[]}|null}): {panels: Loose[], check: Loose|null, flags: string[]} {
   const flags = [];
   if (!check) return { panels, check: null, flags };
   if (!check.sepRows.length) return { panels, check: { name: check.name, part: check.part, panelName: check.panel, missing: true }, flags };

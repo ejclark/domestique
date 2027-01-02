@@ -66,12 +66,12 @@ function bar(spec) {
     const band = spec.band(d);
     const scale = spec.scale(d);
     const j = judge(spec, d);
-    const x = (n) => (at(n, scale) * 296 + 2).toFixed(1);
-    const bandRect = band ? `<rect class="pt-band" x="${x(band[0])}" y="6" width="${(x(band[1]) - x(band[0])).toFixed(1)}" height="16" rx="3"/>` : '';
-    const mark = Number.isFinite(v) ? `<rect class="pt-marker" x="${(x(v) - 3).toFixed(1)}" y="1" width="6" height="26" rx="3"/>` : '';
+    const px = (n: number) => Number((at(n, scale) * 296 + 2).toFixed(1)), x = (n: number) => px(n).toFixed(1);
+    const bandRect = band ? `<rect class="pt-band" x="${x(band[0])}" y="6" width="${(px(band[1]) - px(band[0])).toFixed(1)}" height="16" rx="3"/>` : '';
+    const mark = Number.isFinite(v) ? `<rect class="pt-marker" x="${(px(v) - 3).toFixed(1)}" y="1" width="6" height="26" rx="3"/>` : '';
     const u = band ? null : usualOf(spec, d);
-    const usualTick = u != null ? `<rect class="pt-usual" x="${(x(u) - 1.5).toFixed(1)}" y="4" width="3" height="20" rx="1.5"/>` : '';
-    const fill = !band && u == null && Number.isFinite(v) ? `<rect class="pt-fill" x="2" y="10" width="${(x(v) - 2).toFixed(1)}" height="8" rx="4"/>` : '';
+    const usualTick = u != null ? `<rect class="pt-usual" x="${(px(u) - 1.5).toFixed(1)}" y="4" width="3" height="20" rx="1.5"/>` : '';
+    const fill = !band && u == null && Number.isFinite(v) ? `<rect class="pt-fill" x="2" y="10" width="${(px(v) - 2).toFixed(1)}" height="8" rx="4"/>` : '';
     const svg = `<svg class="pt-svg" viewBox="0 0 300 28" aria-hidden="true"><rect class="pt-track" x="2" y="10" width="296" height="8" rx="4"/>${bandRect}${usualTick}${fill}${mark}</svg>`;
     return wrap(spec, 'bar', j, size, `${head(spec, j, ctx)}<span class="pt-row">${number(spec, v, ctx, size)}</span>${svg}${bandWords(spec, band, d)}`);
   };

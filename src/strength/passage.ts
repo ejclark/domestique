@@ -19,6 +19,7 @@ import { moveFor } from './technique.ts';
 import { scaled, poseOf, viewOf, reach, toCard, toSvg, esc, repBox, PIC } from './card.ts';
 import { wayIn, wayPose, wayScene, wayWorld } from './getin.ts';
 import { fromStart } from './leadin.ts';
+import type { Pose } from './figure.ts';
 
 /** Our own numbers, seconds: a look at the finished lift, a step of getting up (and the most for all of it), and the walk. */
 const HOLD_SEC = 0.7;
@@ -53,7 +54,7 @@ const stand = (x, face) => ({
 });
 
 /** Getting up where nobody drew a way in: from the rep's start to standing, by how the body lies. @returns poses, standing first */
-function UP(pose): Loose[] {
+function UP(pose: Pose): Pose[] {
   const face = pose.face ?? 1;
   const at = (x, y) => [pose.hip[0] + x * face, y];
   const feet = (x, y = 177, foot = face > 0 ? 0 : 180) => ({ ankle: at(x, y), foot, bend: -face });
@@ -76,7 +77,7 @@ const places = new WeakMap();
 /**
  * A lift's place: how to get from standing in it (0) to its first rep (n).
  * */
-function placeOf(move): {n: number, lead: Loose|null, face: number, k: number, pose: (at: number) => Loose, world: (at: number) => Loose[]}|null {
+function placeOf(move): {whole?: (at: number) => Loose[], n: number, lead: Loose|null, face: number, k: number, pose: (at: number) => Pose, world: (at: number) => Loose[]}|null {
   if (!places.has(move)) places.set(move, viewOf(move, 'start') === 'front' ? null : make(move));
   return places.get(move);
 }
@@ -124,7 +125,7 @@ function walk(x, face) {
   const [near, back] = [foot(NEAR), foot(BACK)];
   const swing = Math.sin(Math.PI * (x * STEPS)) * 15 * Math.sin(Math.PI * x) ** 0.5;
   const p = stand(0, face);
-  const at = (o, [dx, y]) => ({ ...o, ankle: [dx * face + (o === p.legs.far ? -4 * face : 0), y] });
+  const at = (o, [dx, y]: number[]) => ({ ...o, ankle: [dx * face + (o === p.legs.far ? -4 * face : 0), y] });
   const reachOf = Math.max(Math.abs(near[0]), Math.abs(back[0]));
   return {
     ...p, hip: [-2 * face, 98 + Math.min(reachOf * 0.12, 4)], lean: 3 * face * Math.sin(Math.PI * x),
@@ -218,7 +219,7 @@ export function passage(from, to, down: number = 0) {
   const upAt = (t) => left * (1 - glide(clamp((t - t1) / up), left));
   const inAt = (t) => glide(clamp((t - t4) / (inSec || 1)), B.n) * B.n;
   /** Everyone's place in the next picture. */
-  const who = (t): {move: Loose, pose: Loose, dx: number, k: number, wide: number, c: number} => {
+  const who = (t): {move?: Loose, pose: Pose, dx: number, k?: number, wide: number, round?: number, front?: boolean} => {
     if (t < tu) return { move: a, pose: A.pose(upAt(t)), dx: off, wide: 1 };
     if (t < t2) return { move: a, pose: tween(from0, moved(stand(0, A.face), from0.legs.near.ankle[0]), (t - tu) / off0), dx: off, wide: 1 };
     if (t < t3) { const u = clamp((t - t2) / WALK_SEC); const x = lerp(u, ease(u), 0.35); return { pose: walk(x, A.face), dx: xa + off + A.face * FAR * x, k: lerp(A.k, B.k, x), wide: 1 }; }

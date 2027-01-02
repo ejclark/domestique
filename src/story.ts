@@ -98,7 +98,7 @@ export class StepLog {
    * @param band the step's power target in watts
    * @param at time into the step, ms (for the row's lines)
    */
-  add(idx: number, live: {watts?: number|null, hr?: number|null}, band: [number, number], kind: string, at: number = null) {
+  add(idx: number, live: {watts?: number|null, hr?: number|null; t?: number}, band: [number, number], kind: string, at: number = null) {
     const s = this.steps.get(idx) ?? { w: 0, wn: 0, h: 0, hn: 0, inn: 0, n: 0, pts: [] };
     s.n += 1;
     if (at !== null) s.pts.push([at, Number.isFinite(live.watts) ? live.watts : null, Number.isFinite(live.hr) ? live.hr : null]);
@@ -135,7 +135,7 @@ export class StepLog {
  * The rows to draw, from the plan and the log.
  * @param maxHr for each step's heart-rate guide
  * */
-export function storyRows(plan: import('./plan.ts').Plan, log: StepLog, ftp: number, maxHr: number = 0, live = null): {name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null}[] {
+export function storyRows(plan: import('./plan.ts').Plan, log: StepLog, ftp: number, maxHr: number = 0, live = null): {name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null, t0: number, pts: number[][], now: {watts: number|null, hr: number|null}|null}[] {
   let t0 = 0;
   return plan.steps.map((step, i) => {
     const start = t0;
@@ -177,7 +177,7 @@ const repNo = (r, i) => r.name?.match(/^Interval (\d+)/)?.[1] ?? String(i + 1);
  * group it counts ("4 intervals on target"): a long list is read, not glanced.
  * Near misses keep their own words, never folded into "on target" (live-12).
  * */
-export function storyHead(rows: ReturnType<typeof storyRows>) {
+export function storyHead(rows: Partial<ReturnType<typeof storyRows>[number]>[]) {
   if (rows.length && rows[0].kind === 'free') {
     const last = rows[rows.length - 1];
     return `${gone(last.t0 + last.ms - last.left)} so far`;
@@ -204,7 +204,7 @@ const MARK = { ok: '\u2713', low: '\u25BC', high: '\u25B2', under: '!', over: '!
  * "!" says which side when only one side is shown, else "well off target".
  * '' on a free ride (no intervals, no marks).
  * */
-export function chartMarks(rows: ReturnType<typeof storyRows>) {
+export function chartMarks(rows: Partial<ReturnType<typeof storyRows>[number]>[]) {
   const work = rows.filter((r) => r.kind === 'work');
   if (!work.length) return '';
   const nos = work.map((r, i) => repNo(r, i)).join(' ');
@@ -228,7 +228,7 @@ export const BLOCK_MS = 10 * 60 * 1000;
  * @param log blocks by index, points by ms into the block
  * @param elapsed ms ridden
  * */
-export function freeRows(log: StepLog, elapsed: number, live: Loose|null = null) {
+export function freeRows(log: StepLog, elapsed: number, live: Loose|null = null): Partial<ReturnType<typeof storyRows>[number]>[] {
   const n = Math.max(1, Math.ceil((elapsed + 1) / BLOCK_MS));
   return Array.from({ length: n }, (_, i) => {
     const state = i === n - 1 ? 'now' : 'done';
@@ -268,14 +268,14 @@ const f = (n) => n.toFixed(1);
 /**
  * The whole ride as one chart: zone stripes, the workout corridor, your lines.
  * */
-export function rideSvg(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: number) {
+export function rideSvg(rows: Partial<ReturnType<typeof storyRows>[number]>[], ftp: number, maxHr: number) {
   const total = rows.reduce((t, r) => t + r.ms, 0) || 1;
   const x = (ms) => (ms / total) * CW;
-  const ly = ([top, bottom], [lo, hi], v) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
+  const ly = ([top, bottom]: number[], [lo, hi]: number[], v: number) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
   const py = (w) => ly(P, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], w);
   const hy = (h) => ly(HRL, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], h);
   const now = rows.find((r) => r.state === 'now');
-  const live = now?.now ?? {};
+  const live: Partial<typeof now.now> = now?.now ?? {};
   const parts = [
     zoneStripes('power', ftp, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], py, 0, CW, zoneOf('power', live.watts, ftp)?.i ?? -1, CW - 4),
   ];
@@ -308,7 +308,7 @@ export function rideSvg(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: 
  * @param lead the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
  * @param held paused: the step under way gets no word on how it is going
  */
-export function storyHtml(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: number = 0, lead: 'hr'|'power' = 'hr', held: boolean = false) {
+export function storyHtml(rows: Partial<ReturnType<typeof storyRows>[number]>[], ftp: number, maxHr: number = 0, lead: 'hr'|'power' = 'hr', held: boolean = false) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';

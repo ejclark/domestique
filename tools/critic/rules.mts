@@ -55,7 +55,7 @@ export function motionRules(m, role) {
     if (!early || (hue === 'green' && early < LIMITS.start)) out.push({ rule: 'the muscle shows from the start', why: early ? `the color starts at ${Math.round(early * 100)} of 100: too faint to tell which muscle this is for` : 'no muscle color in the first half second: nobody can tell which muscle this is for' });
     if (span < LIMITS.grows) out.push({ rule: 'color follows the load', why: `the muscle's color stays the same all along (${Math.round(span * 100)} of 100 between easy and hard)` });
   }
-  for (const [name, row] of Object.entries(m.table)) {
+  for (const [name, row] of Object.entries<Parameters<typeof switches>[0]>(m.table)) {
     const s = switches(row, m.fps);
     if (s) out.push({ rule: 'color follows the load', why: `${name} goes from ${s.lo} to ${s.hi} (of 100) in a third of a second, first at ${s.first} s: it switches on, it doesn't grow with the work` });
   }
@@ -90,14 +90,14 @@ export function facts() {
   const seen = (e) => !hushed(e) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (() => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; })();
   const part = (r) => Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) * Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / (innerWidth * innerHeight);
   const linesOf = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((r) => r.width > 2).map((r) => Math.round(r.top / 8))).size; };
-  const buttons = [...document.querySelectorAll('button,[role="button"],a.button,summary')].filter((e) => seen(e) && !/mic/i.test(`${e.id} ${e.className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''}`)).map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' ').trim() || e.getAttribute('aria-label') || '', lines: linesOf(e), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }; });
+  const buttons = [...document.querySelectorAll('button,[role="button"],a.button,summary')].filter((e) => seen(e) && !/mic/i.test(`${e.id} ${(e as Element as SVGElement).className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''}`)).map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' ').trim() || e.getAttribute('aria-label') || '', lines: linesOf(e), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top) }; });
   const letters = (e) => { const size = parseFloat(getComputedStyle(e).fontSize); return e.offsetHeight ? size * (e.getBoundingClientRect().height / e.offsetHeight) : size; }; // as drawn: a zoomed page's own sizes are smaller
   const ink = (e) => { try { if (e.tagName !== 'svg') return e.getBoundingClientRect(); const b = e.getBBox(), m = e.getScreenCTM(); return new DOMRect(m.e + b.x * m.a, m.f + b.y * m.d, b.width * m.a, b.height * m.d); } catch { return e.getBoundingClientRect(); } };
   const drawings = [...document.querySelectorAll('svg,canvas,video,img')].filter((e) => seen(e) && !e.closest('button')).map((e) => Math.round(part(ink(e)) * 1000) / 1000).sort((a, b) => b - a);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const words = [], small = [];
   let beside = buttons.reduce((n, b) => n + (b.w * b.h) / (innerWidth * innerHeight), 0);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+  for (let n = walker.nextNode() as Text; n; n = walker.nextNode() as Text) {
     const t = n.data.trim(), e = n.parentElement;
     if (!t || !e || /^(SCRIPT|STYLE|TITLE)$/i.test(e.tagName) || !seen(e)) continue;
     const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
@@ -107,20 +107,20 @@ export function facts() {
     small.push([Math.round(size * (1080 / innerHeight) * 10) / 10, t.slice(0, 40)]);
   }
   const cut = [...document.querySelectorAll('button,p,h1,h2,h3,li,svg')].filter((e) => seen(e) && !e.parentElement.closest('svg')).filter((e) => { const b = e.getBoundingClientRect(), k = ink(e), r = { left: Math.max(b.left, k.left), right: Math.min(b.right, k.right), top: Math.max(b.top, k.top), bottom: Math.min(b.bottom, k.bottom) }, slack = e.tagName === 'svg' ? 12 : 2; return r.right > innerWidth + slack || r.left < -slack || (r.bottom > innerHeight + slack && r.top < innerHeight - 4); }).map((e) => (e.innerText ?? 'a drawing').replace(/\s+/g, ' ').trim().slice(0, 40) || 'a drawing');
-  const lines = [...document.querySelectorAll('body *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), mid = (b.top + b.bottom) / 2, tall = letters(e), half = 0.36 * tall + (b.height - Math.min(b.height, 1.3 * tall)) / 2, r = { left: b.left, right: b.right, top: mid - half, bottom: mid + half, height: 2 * half }; return { e, r, text: e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40) }; });
+  const lines = [...document.querySelectorAll('body *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && (n as Text).data.trim())).map((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), mid = (b.top + b.bottom) / 2, tall = letters(e), half = 0.36 * tall + (b.height - Math.min(b.height, 1.3 * tall)) / 2, r = { left: b.left, right: b.right, top: mid - half, bottom: mid + half, height: 2 * half }; return { e, r, text: e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40) }; });
   const over = [];
   for (const [i, a] of lines.entries()) for (const b of lines.slice(i + 1)) if (!a.e.contains(b.e) && !b.e.contains(a.e)) { const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top); if (w > 6 && h > 0.25 * Math.min(a.r.height, b.r.height)) over.push(`"${a.text}" and "${b.text}"`); }
-  const scrolls = [document.scrollingElement, ...document.querySelectorAll('body *')].filter((e) => (e === document.scrollingElement || (seen(e) && /auto|scroll/.test(getComputedStyle(e).overflowY))) && e.scrollHeight > (e === document.scrollingElement ? innerHeight : e.clientHeight) + 4 && e.clientHeight > 40 && !(e === document.scrollingElement && getComputedStyle(document.body).overflow === 'hidden')).map((e) => (e === document.scrollingElement ? 'the page' : e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)));
-  const steps = [...document.querySelectorAll('ol')].filter(seen).map((o) => [...o.children].filter(seen).map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+  const scrolls = [document.scrollingElement as HTMLElement, ...document.querySelectorAll('body *')].filter((e) => (e === document.scrollingElement || (seen(e) && /auto|scroll/.test(getComputedStyle(e).overflowY))) && e.scrollHeight > (e === document.scrollingElement ? innerHeight : e.clientHeight) + 4 && e.clientHeight > 40 && !(e === document.scrollingElement && getComputedStyle(document.body).overflow === 'hidden')).map((e) => (e === document.scrollingElement ? 'the page' : e.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)));
+  const steps = [...document.querySelectorAll('ol')].filter(seen).map((o) => ([...o.children] as HTMLElement[]).filter(seen).map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   const loud = [...document.querySelectorAll('audio[autoplay],video[autoplay]')].filter((e) => !e.muted).length;
   const says = lines.map((x) => x.text), week = says.map((t) => /^(?:today|(sun|mon|tue|wed|thu|fri|sat)[a-z]*)$/i.exec(t)?.[0].slice(0, 5).toLowerCase()).filter(Boolean);
-  const mic = [...document.querySelectorAll('button,[role="button"],svg,img,i,span')].some((e) => seen(e) && /\bmic|microphone|listen/i.test(`${e.id} ${e.className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('alt') ?? ''}`));
+  const mic = [...document.querySelectorAll('button,[role="button"],svg,img,i,span')].some((e) => seen(e) && /\bmic|microphone|listen/i.test(`${e.id} ${(e as Element as SVGElement).className?.baseVal ?? e.className} ${e.getAttribute('aria-label') ?? ''} ${e.getAttribute('alt') ?? ''}`));
   const back = [...document.querySelectorAll('a,button')].filter((e) => seen(e) && (/^[‹<←]/.test(e.innerText.trim()) || /\b(back|all apps|home)\b/i.test(`${e.innerText} ${e.getAttribute('aria-label') ?? ''}`) && e.querySelector('svg'))).map((e) => { const r = e.getBoundingClientRect(), left = [...document.querySelectorAll('body *')].find((x) => x !== e && !e.contains(x) && !x.contains(e) && seen(x) && !x.children.length && (x.textContent.trim() || x.tagName === 'svg') && (() => { const b = x.getBoundingClientRect(); return b.right <= r.left + 2 && b.right > 4 && Math.abs((b.top + b.bottom) / 2 - (r.top + r.bottom) / 2) < r.height / 2 && r.top < innerHeight / 4; })()); return left ? `"${e.innerText.trim()}" stands to the right of "${left.textContent.trim() || 'a picture'}"` : null; }).filter(Boolean);
   return { back, mic, over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
 }
 
-/** A screen's rules. */
-export function screenRules(f: ReturnType<typeof facts>, role: string) {
+/** A screen's rules. opens: did anything come at all (clip.mts). */
+export function screenRules(f: ReturnType<typeof facts> & { opens?: boolean }, role: string) {
   const out = [];
   const most = LIMITS.buttons[role];
   if (f.buttons.length > most) out.push({ rule: 'few buttons', why: `${f.buttons.length} buttons on a ${role} screen, ${most} at most: ${f.buttons.map((b) => b.text).join(', ')}` });

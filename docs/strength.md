@@ -20,11 +20,12 @@ and the body map; below those what is read once. A phone held upright has the sa
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb
 steps to 25 then 5 lb), fixed pairs of 8 and 15 lb, an EZ curl bar with one
 pair each of 45, 25, 10, 5, 2.5 lb plates (bar weight 20 lb is an estimate:
-weigh yours and set it in Equipment), an adjustable bench with a plate-loaded
+weigh yours and set it in Your gear), an adjustable bench with a plate-loaded
 leg attachment (leg extension; leg curl and a preacher pad are "if yours has
 it" boxes, off by default), two bands. No rack, so bar lifts start from the
 floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
-Every lift has a swap (`alt`) for a missing piece, down to bodyweight. The one that stands in keeps a weight of its own, like any other.
+Every lift has a swap (`alt`) for a missing piece, down to bodyweight, and the one that stands in keeps a weight of its own, like any other. That is only where it starts: whose gear it is, and what a change
+of it does, is on Your gear (`#gear`; `kit.ts`, `gear-words.ts`, `gear-change.ts`, ADR 0161).
 
 ## The program
 - **Days a week** is a setting: 3 full-body days (a new phone's start, about 37 to
@@ -54,7 +55,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight. The one t
   With nothing due it says so, and Start becomes "Start ... early".
 - **The first two weeks are lighter** (`build-up.ts`, four days only): fewer sets, fewest for the arms, all of them from week 3; again after
   two weeks away. Counted from workouts done. The switch is in Plan settings. ADR 0074.
-- **A pull-up bar** (Equipment, off until ticked, or "I have a pull-up bar now"; `JOINS` in `program.ts`, ADR 0138): pull-ups first on both upper
+- **A pull-up bar** (Your gear, off until ticked, or "I have a pull-up bar now"; `JOINS` in `program.ts`, ADR 0138): pull-ups first on both upper
   days, 4 sets of 3. On Incline and curls they replace the supported rows. All sets with two left: a rep more in each next time, up to 10. A set
   that falls short turns the rest into three slow lowerings off a chair ("slow lowers", or its button). Chin-ups are the swap.
 - **Tuesday opens with a dumbbell in each hand** (`db-squat`): a hand each side, nothing to cup under the chin. Goblet squat is its backup.
@@ -97,6 +98,11 @@ back to the bottom; otherwise same weight, one more rep. The EZ bar climbs by
 plate pairs and skips totals one plate of each size can't make (60 and 65 lb;
 a second pair of 10s would fill that gap).
 
+**A light day is that day's only** (ADR 0157, `ownWeight`): next time starts at the weight they had lifted before; the coach
+says why, once. Lighter again the next time, or "stay at 30", and it is theirs at once. Set lighter on the list before Start it is kept as `day` beside the weight.
+Only a tap or a plain order
+makes a light day: on one where anything may hurt no weight comes back by it (`maybe-hurt.ts`).
+
 **The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
 is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
 harder version (split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
@@ -113,7 +119,7 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 
 ## The coach
 One screen that never scrolls (ADR 0040; drawing in `live-ui.ts`). Set (`strength-set.css`: which set it is, the one
-big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`), rest (the clock over a bar
+big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`; from the last planned rep on, “Done” and “Keep going” stand there as buttons, `ends.ts`), rest (the clock over a bar
 that wears away on the left, the next set on the
 right, the next lift moving between them, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
@@ -169,6 +175,8 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - **The end** (`finish/scene-end.ts`): his side is given to the day's lifts in pictures, done or skipped (`finish/recap.ts`, the tiles of the day's own list, `lift-tile.ts`; every screen size): picture and name, a word only when there is news, the rest on a tap; three fifths of a big screen, "Easy day done", one line of result (`finish/line.ts`: what beat last time, else how much was done, never what was
   less), what is next, a tap away in the same pictures, how hard it was. The climb and each lift are under it, behind "Details". The coach asks how hard it was first,
   and the goodbye is the last thing said: "7. Good work. Monday is ...". What to change next time is asked on the screen only, and still heard.
+- **A count that went in wrong** (`finish/sets.ts`, `fix-set.ts`): any set, by tap (the lift's picture, its set, the right number) or by voice ("the second set of rows was eight", "it was 13, not 16", "go back"). Next time's weight follows it
+  (`watch-save.ts`), and the coach says both back. Nothing stands on the page until a lift is pressed. A line with one word in it that isn't about a lift, a set or a number is a remark and changes nothing.
 - **"Don't count this workout"** (`not-counted.ts`) stands small in the corner where "End workout" was. Pressed, how hard it was and "Each lift" go, and the goodbye names what comes next now.
   `tools/e2e/lift-end.mts` reads every word on the finish for cut edges and overlaps, on days 1, 25 and 61, and holds the button in view, over nothing and far from Done.
 - **Stopped with lifts left** (`visits.ts`, ADR 0109): "Done for now", how many are left and "open today" or "through tomorrow", and the tiles say how many sets each still has. The start screen opens on the same tiles with

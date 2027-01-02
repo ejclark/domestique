@@ -104,12 +104,12 @@ export async function stage(p, serve: Function, first: string = repo, world: Loo
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
   /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null: a script that this page can't start without, and that the phone doesn't have from the release before, isn't there. */
   const release = async (sha, broken = {}, from = repo) => {
-    const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
+    const ours = Object.entries<string>(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|\.github|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
     const made = await build(other ?? from, sha), had = new Set(filesIn(out).map((f) => relative(out, f)));
     await keep(made, async (f) => (existsSync(join(out, f)) ? readFileSync(join(out, f)) : null), sources); // as deploy.yml does it
     if (other) rmSync(other, { recursive: true, force: true });
-    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(made, [...readFileSync(join(made, file), 'utf8').matchAll(/modulepreload" href="([^"]+)/g)].map((m) => m[1]).find((f) => !had.has(f)))); else if (!file.startsWith('src/')) writeFileSync(join(made, file), text);
+    for (const [file, text] of Object.entries<string>(broken)) if (text === null) rmSync(join(made, [...readFileSync(join(made, file), 'utf8').matchAll(/modulepreload" href="([^"]+)/g)].map((m) => m[1]).find((f) => !had.has(f)))); else if (!file.startsWith('src/')) writeFileSync(join(made, file), text);
     live(made, out);
   };
   await release('aaaaaaa', {}, first);
@@ -416,7 +416,7 @@ export const swapDemoScenario = (serve) => ({
     try {
       let sha = 'aaaaaaa';
       const done = [];
-      for (const [id, next, secs] of [['demo-workout', 'bbbbbbb', 70000], ['demo', 'ccccccc', 40000], ['show-ride', 'ddddddd', 70000]]) {
+      for (const [id, next, secs] of [['demo-workout', 'bbbbbbb', 70000], ['demo', 'ccccccc', 40000], ['show-ride', 'ddddddd', 70000]] as const) {
         await p.evaluate('window.started = false').catch(() => {});
         await p.go(`${s.url}ride.html?${id}`);
         await p.waitFor(`window.started`, 'the page');

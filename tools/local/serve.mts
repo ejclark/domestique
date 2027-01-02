@@ -82,7 +82,7 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
 export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears = fetch, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }: {root?: string, port?: number, ask: ((turn: Loose) => Promise<Loose>)|null, keeper: {save: (o: Loose) => Promise<Loose>}, mark?: string, practice?: boolean, home?: {url: string, door: string, get?: typeof fetch}|null, say?: (s: string) => void; talk?: any; ears?: any; behind?: (...a: any[]) => any }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
-  const waiting = new Set();
+  const waiting = new Set<() => void>();
   const loaded = new Set(['strength.html']);
 
   const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -207,7 +207,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears =
     mark,
     server,
     /** This machine only. */
-    listen: () => new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
+    listen: () => new Promise<void>((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
     /** Files changed: tell the page, when it uses one of them. @param paths from the root */
     touch(paths: string[]) {
       const ours = paths.map((p) => p.replace(/\.ts$/, '.js')).filter((p) => loaded.has(p)); // the page knows a script by its browser's name
@@ -239,7 +239,7 @@ export async function sound(paths: string[], root): Promise<string|null> {
 
 /** Tell the page about saved files, a moment after the last of them. */
 function watchFiles(local, root, onPath) {
-  let paths = new Set();
+  let paths = new Set<string>();
   let timer = null;
   const flush = async () => {
     const now = [...paths];
@@ -320,7 +320,7 @@ async function main(argv) {
     local.server.closeAllConnections();
     await new Promise((ok) => { local.server.close(ok); });
     const again = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GYM_AGAIN: '1' } });
-    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => again.kill(sig));
+    for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => again.kill(sig));
     return void again.on('exit', (code) => process.exit(code ?? 0));
   }
   keepAwake(); // after any starting over, so there is only ever one
@@ -331,7 +331,7 @@ async function main(argv) {
   process.on('SIGINT', stop).on('SIGTERM', stop);
   if (claude) {
     const status = () => run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout)).catch((e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
-    const skip = has('--open') && process.stdin.isTTY ? new Promise((ok) => { process.stdin.once('data', () => ok()); }) : null;
+    const skip = has('--open') && process.stdin.isTTY ? new Promise<void>((ok) => { process.stdin.once('data', () => ok()); }) : null;
     await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(onlyTalk(argv) ? s.replace(/\bthe coach\b/gi, 'Claude') : s), skip });
     process.stdin.pause();
   }

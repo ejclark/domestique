@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.ts';
 import { HOLD_SEC } from '../../src/strength/buddy.ts';
-import { clock } from '../../src/strength/words.ts';
+import { clock, NOTHING_COUNTED } from '../../src/strength/words.ts';
 import { CUT } from './words.mts';
 
 /** px: rounding in a zoomed page. */
@@ -22,10 +22,12 @@ export const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClie
     out[k] = { x: r.x, y: r.y, b: r.bottom, r: r.right, box: e.matches('.st-stage, .st-demo-fig, button:not(.st-kept), .st-track, .st-rest-line'), size: parseFloat(getComputedStyle(e).fontSize) }; }
   return { screen: document.getElementById('live').hidden ? 'end' : document.getElementById('live').dataset.screen, held: document.getElementById('live').dataset.held === 'true', gate: document.getElementById('live').dataset.wait === 'true', clock: document.getElementById('clock').textContent, count: document.getElementById('live').dataset.count, mic: document.getElementById('buddy-mic').dataset.state, says: document.getElementById('buddy-state').textContent, page: document.documentElement.scrollHeight - innerHeight, low: innerHeight, blocked: ['buddy-mic', 'done', 'options', 'more', 'skip', 'finish'].map((id) => document.getElementById(id)).map(hit).filter(Boolean), out }; })()`;
 
+/** One thing in PLACES: its four sides, drawn as a box or as words of this size. */
+type Place = { x: number, y: number, b: number, r: number, box: boolean, size: number };
 /** What stands elsewhere now, of all that is there both times. */
 export function moved(a, b) {
   const bad = [];
-  for (const [k, p] of Object.entries(a.out)) {
+  for (const [k, p] of Object.entries<Place>(a.out)) {
     const q = b.out[k];
     if (!q || (a.screen === 'end' && p.y > a.low)) continue; // the end goes on under the window
     const by = p.box ? Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y), Math.abs(p.b - q.b), Math.abs(p.r - q.r)) : Math.max(Math.min(Math.abs(p.y - q.y), Math.abs((p.y + p.b) - (q.y + q.b)) / 2), Math.abs(p.size - q.size));
@@ -207,5 +209,23 @@ export const liftStopScenario = {
       must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: what was said isn't in what was copied`);
     }
     return { ways: 4 };
+  },
+};
+
+/** A try-out on a phone, ended in its first set: the page says it counted for nothing, in the window, not only the coach. */
+export const liftNothingScenario = {
+  name: 'a try-out on a phone says that nothing counted',
+  async run(p, base) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height: 844, deviceScaleFactor: 1, mobile: true });
+    await fresh(p, base);
+    const tap = async (id, ms) => { await p.evaluate(`document.getElementById('${id}').click()`); await p.evaluate(`rehearsal.run(${ms})`); };
+    await tap('start', 12000);
+    await p.evaluate(`rehearsal.ear.say('no')`); await p.evaluate('rehearsal.run(6000)');
+    await p.evaluate(`rehearsal.ear.say('ready')`); await p.evaluate('rehearsal.run(6000)');
+    await tap('finish', 700); await tap('sure-go', 2500);
+    if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/nothing-counted.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+    const line = await p.evaluate(`(() => { const e = document.getElementById('sum-line'), b = e.getBoundingClientRect(); return e.getClientRects().length && b.top >= 0 && b.bottom < innerHeight ? e.textContent : 'nothing in sight'; })()`);
+    if (line !== NOTHING_COUNTED) throw new Error(`it ends on: ${line}`);
   },
 };

@@ -89,7 +89,7 @@ test('F-46: near max, the plan stays in view, secondary and on hold', () => {
 });
 
 test('F-46: plannedLine only under a near-max ease on a plan step, never in a rest', () => {
-  const coach = { mode: 'power', low: 190, high: 210 };
+  const coach = { mode: 'power' as const, low: 190, high: 210 };
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'work' }, coach), 'Planned 190–210 W, on hold');
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'warmup' }, { mode: 'hr', low: 118, high: 145 }), 'Planned 118–145 bpm, on hold');
   assert.equal(plannedLine({ kind: 'ease' }, { kind: 'rest' }, coach), '');
@@ -116,7 +116,7 @@ test('F-47: a heart-rate ride shows time in your band, the same minutes the voic
 });
 
 test('F-47: time in band leads, zone minutes follow only when both fit, labelled as heart-rate zones', () => {
-  const base = { live: { watts: 150, hr: 150, rpm: 88 }, ftp: 200, maxHr: 190, band: { hr: [145, 160] }, lead: 'hr' };
+  const base = { live: { watts: 150, hr: 150, rpm: 88 }, ftp: 200, maxHr: 190, band: { hr: [145, 160] as [number, number] }, lead: 'hr' as const };
   const zoneMs = { power: new Array(7).fill(0), hr: [0, 0, 0, 120000, 0] };
   assert.match(zoneBarsSvg({ ...base, zoneMs, inBandMs: 720000 }).html, />Time in your band: 12 min · HR Z4 2 min</);
   assert.match(zoneBarsSvg({ ...base, zoneMs, inBandMs: 30000 }).html, />Time in your band: 30 s · HR Z4 2 min</);

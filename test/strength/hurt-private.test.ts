@@ -21,6 +21,7 @@ import { K, mayTravel } from '../../src/saved-keys.ts';
 import { TRAVELS, asker, forTheRoad, pack, sync, unpack } from '../../src/home/sync.ts';
 import { home } from '../../tools/home/stand-in.mts';
 import { takeCard } from '../../src/home/signin.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** What was said, and every word the app has for it. The lifts' own cues say "elbows" and "arms", so those alone are no leak. */
 const TOLD = /left elbow|hurt|\bpain|sore|running, so|looked at|to move your|out today/i;
@@ -31,7 +32,7 @@ async function told() {
   const workout = resolveDay('u4a', { kit });
   let g;
   const hurt = new HurtAsk({ storage, workout, kit, now: 1_000_000,
-    onDay: (w) => { g.session.replan(buildSteps(w, { superset: true, kit })); g.workout = w; g.limits.plan(w); g.limits.sore = hurt.sore; },
+    onDay: (w) => { g.session.replan(buildSteps(madeUp(w), { superset: true, kit })); g.workout = w; g.limits.plan(w); g.limits.sore = hurt.sore; },
     onClose: ({ go }) => g.b.hurtDone(go) });
   g = gym({ workout, superset: true, warmup: true, hurt, reply: () => says('Fair enough.') });
   await g.wait(6);
@@ -92,7 +93,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   const send = async () => {
     const sent = [];
     const ask = async (path, o) => { if (o?.body) sent.push(await unpack(o.body)); return { json: async () => [] }; };
-    await sync({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false });
+    await sync(madeUp({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false }));
     return JSON.stringify(sent);
   };
   const online = await send();
@@ -140,7 +141,7 @@ test('a copy an older page sent with such a mark is replaced online, once; the d
   const mark = JSON.parse(storage.getItem(K.homeMark));
   delete mark.hushed; // as an older page left it
   storage.setItem(K.homeMark, JSON.stringify(mark));
-  const online = async () => JSON.stringify(await unpack(new Uint8Array(h.db.prepare("SELECT body FROM rows WHERE id = '777'").get().body)));
+  const online = async () => JSON.stringify(await unpack(new Uint8Array(h.db.prepare("SELECT body FROM rows WHERE id = '777'").get().body as Uint8Array)));
   assert.match(await online(), /pain/);
   assert.equal((await round()).did, 'all');
   assert.doesNotMatch(await online(), /pain|asIs/);
@@ -166,7 +167,7 @@ test('the cleaning takes out those marks and nothing else: reps, weights, dates,
   await rows.ride.put({ id: 700, sum: { moving: '20:00', np: 171 }, samples: [{ t: 700, watts: 150, hr: 130 }], events: [{ t: 1, type: 'talk-asked', intent: 'unwell' }, { t: 2, type: 'speech-start', text: 'Stop.' }, { t: 3, type: 'pause' }, { t: 4, type: 'coach-cue', text: 'Ease to 165 watts' }] }, { changed: 902 });
   const all = { 500: await rows.lift.get(500), 600: await rows.lift.get(600), 700: await rows.ride.get(700) };
   await round();
-  const online = async () => Object.fromEntries(await Promise.all(h.db.prepare('SELECT id, changed, gone, body FROM rows ORDER BY id').all().map(async (r) => [r.id, { stamp: r.changed, gone: r.gone, row: await unpack(new Uint8Array(r.body)) }])));
+  const online = async () => Object.fromEntries(await Promise.all(h.db.prepare('SELECT id, changed, gone, body FROM rows ORDER BY id').all().map(async (r) => [r.id, { stamp: r.changed, gone: r.gone, row: await unpack(new Uint8Array(r.body as Uint8Array)) }])));
   // as a page from before this left them
   for (const [kind, id] of [['lift', 500], ['lift', 600], ['ride', 700]]) h.db.prepare('UPDATE rows SET body = ? WHERE id = ?').run(new Uint8Array(await pack(Object.fromEntries(TRAVELS[kind].filter((f) => f in all[id]).map((f) => [f, all[id][f]])))), String(id));
   const mark = JSON.parse(storage.getItem(K.homeMark));

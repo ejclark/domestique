@@ -17,8 +17,12 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { MARK, VERSION, cubes, hairs, solid, unfold, walk } from '../../../src/lifter3d/film-man-file.ts';
 
 const WIDE = { P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 };
+/** Where a column stands in the file: from which byte on, its rows, how wide one is, and bytes a number. */
+type Col = [at: number, rows: number, wide: number, bytes: number];
+/** JSON.parse takes a file's bytes as they come, too. */
+type Reads = { parse(text: string | Buffer): Parameters<typeof whole>[0] };
 /** A column as the maker's scripts write it. */
-export function column(b, [at, n, wide, bytes]) {
+export function column(b, [at, n, wide, bytes]: number[]) {
   const out = bytes === 2 ? new Uint16Array(n * wide) : new Uint8Array(n * wide), all = n * wide;
   for (let c = 0; c < wide; c++) for (let i = 0, v = 0, k = at + c * n; i < n; i++, k++) {
     if (bytes === 1) v = (v + b[k]) & 255; else { const z = b[k] | (b[k + all] << 8); v = (v + ((z >>> 1) ^ -(z & 1))) & 65535; }
@@ -60,7 +64,7 @@ function trail(tri, V, n) {
 /** Everything that is written: add(numbers, wide, bytes) for a column with nothing to guess from, writer(col) for one that film-man-file.ts guesses along. */
 function sheaf() {
   const all = []; let at = 0;
-  const keep = (list, wide, bytes) => { const col = [at, list.length / wide, wide, bytes], b = new Uint8Array(list.length * bytes); at += b.length; all.push(b); return { col, b }; };
+  const keep = (list, wide, bytes) => { const col: Col = [at, list.length / wide, wide, bytes], b = new Uint8Array(list.length * bytes); at += b.length; all.push(b); return { col, b }; };
   /** The same as reader() in film-man-file.ts, the other way round: it knows the number and writes down how far off the guess was. */
   const next = ({ col: [, n, wide, bytes], b }, truth) => ({ out: truth, next(i, c, guess) {
     const v = truth[i * wide + c], d = v - guess, k = c * n + i; if (bytes === 1) b[k] = d; else { const s = (d << 16) >> 16, z = (s << 1) ^ (s >> 15); b[k] = z; b[k + n * wide] = z >> 8; } return v;
@@ -72,8 +76,11 @@ const rows = (a, wide, order) => { const out = new a.constructor(order.length * 
 function packSolid(part, f) {
   const has = Object.keys(WIDE).filter((k) => part[k]), once = has.filter((k) => k !== 'U'), count = part.P.length / 3, V = new Int32Array(count), first = [], ids = new Map();
   for (let i = 0; i < count; i++) { const k = once.map((c) => part[c].slice(i * WIDE[c], (i + 1) * WIDE[c]).join()).join(';'); if (!ids.has(k)) ids.set(k, first.push(i) - 1); V[i] = ids.get(k); } // points on a seam are there twice
-  const { I, J, K, points, corners } = trail(part.I, V, first.length), meta = { lo: part.lo, step: part.step, n: first.length, t: part.I.length / 3, w: count };
-  meta.I = f.add(Uint8Array.from(I), 1, 1); meta.J = f.add(Uint16Array.from(J), 1, 2); if (first.length < count) meta.K = f.add(Uint8Array.from(K), 1, 1);
+  const { I, J, K, points, corners } = trail(part.I, V, first.length), meta: { lo: number[], step: number, n: number, t: number, w: number, I: Col, J: Col, K?: Col } = {
+    lo: part.lo, step: part.step, n: first.length, t: part.I.length / 3, w: count,
+    I: f.add(Uint8Array.from(I), 1, 1),
+    J: f.add(Uint16Array.from(J), 1, 2),
+  }; if (first.length < count) meta.K = f.add(Uint8Array.from(K), 1, 1);
   const cols: Loose = {}; for (const k of has) { const wide = WIDE[k], bytes = part[k].BYTES_PER_ELEMENT; cols[k] = f.guessed(k === 'U' ? rows(part.U, 2, corners) : rows(part[k], wide, points.map((p) => first[p])), wide, bytes); meta[k] = cols[k].col; }
   const back = new Map(Object.values(cols).map((c) => [c.col, c])), path = walk(meta, I, J, meta.K && K);
   solid(meta, (col) => back.get(col), path); return meta;
@@ -81,7 +88,7 @@ function packSolid(part, f) {
 
 /** Near hairs one after the other, that lie the same way: from each to the nearest one left. */
 function chain(list, feature) {
-  const CELL = 1500, room = new Map(), cell = (f) => f.slice(0, 3).map((v) => Math.floor(v / CELL)), key = ([x, y, z]) => (x * 1024 + y) * 1024 + z, F = new Map(list.map((k) => [k, feature(k)]));
+  const CELL = 1500, room = new Map(), cell = (f) => f.slice(0, 3).map((v) => Math.floor(v / CELL)), key = ([x, y, z]) => (x * 1024 + y) * 1024 + z, F = new Map<number, number[]>(list.map((k) => [k, feature(k)]));
   for (const k of list) { const c = key(cell(F.get(k))); if (room.has(c)) room.get(c).push(k); else room.set(c, [k]); }
   const out = [], left = new Set(list); let now = list[0];
   while (now !== undefined) {
@@ -110,7 +117,7 @@ function packHairs(part, f) {
     const line = chain(kind.all, (k) => { const i = start[k] * 3; return [p[i], p[i + 1], p[i + 2], 2 * (p[i + 3] - p[i]), 2 * (p[i + 4] - p[i + 1]), 2 * (p[i + 5] - p[i + 2])]; });
     kinds.push({ many: line.length, long: kind.long, tone: fits.tone.one, taper: fits.taper.one }); for (const k of line) { order.push(k); strong.push(fits.tone.at.get(k), fits.taper.at.get(k)); }
   }
-  const every = order.flatMap((k) => Array.from({ length: part.L[k] }, (_, q) => start[k] + q)), P = rows(p, 3, every), S = rows(part.S, 4, every), n = every.length, meta = { lo: part.lo, step: part.step, wide: part.wide, m, n, kinds, cube: 0.002 / part.step, off: [0, 0, 0] };
+  const every = order.flatMap((k) => Array.from({ length: part.L[k] }, (_, q) => start[k] + q)), P = rows(p, 3, every), S = rows(part.S, 4, every), n = every.length, meta: { lo: number[], step: number, wide: number, m: number, n: number, kinds: object[], cube: number, off: number[], V?: Col, D?: Col } = { lo: part.lo, step: part.step, wide: part.wide, m, n, kinds, cube: 0.002 / part.step, off: [0, 0, 0] };
   // where the little cubes lie: two points of a hair beside each other with the same light are in one cube, so no wall runs between them
   for (let a = 0; a < 3; a++) { const walls = new Float64Array(2000); for (let i = 1; i < n; i++) { if ([0, 1, 2, 3].some((k) => S[i * 4 + k] !== S[i * 4 - 4 + k])) continue; const [x, y] = [P[i * 3 - 3 + a] / meta.cube, P[i * 3 + a] / meta.cube].sort((u, v) => u - v); if (y - x < 1) for (let q = Math.ceil((x % 1) * 2000); q < ((x % 1) + y - x) * 2000; q++) walls[q % 2000]++; }
     const least = Math.min(...walls), good = [...walls.keys()].filter((q) => walls[q] <= least + 3); meta.off[a] = good[good.length >> 1] / 2000; }
@@ -123,7 +130,7 @@ function packHairs(part, f) {
 }
 
 /** @param man every column whole @param unseen parts that no picture is laid on: their places in it aren't kept */
-export function pack(man: { head: number, parts: Loose }, unseen: string[] = ['white', 'dome']) {
+export function pack(man: { head: number, parts: Loose }, unseen: string[] = ['white', 'dome']): { meta: { v: number, id: string, head: number, parts: Loose, sum?: string, of?: string, skins?: string }, bytes: Buffer } {
   const f = sheaf(), parts: Loose = {}; for (const [k, p] of Object.entries(man.parts)) parts[k] = p.L ? packHairs(p, f) : packSolid(unseen.includes(k) ? { ...p, U: undefined } : p, f);
   const bytes = f.bytes(), id = createHash('sha256').update(`${VERSION} ${JSON.stringify(parts)}`).update(bytes).digest().subarray(0, MARK);
   return { meta: { v: VERSION, id: id.toString('hex'), head: man.head, parts }, bytes: Buffer.concat([bytes, id]) };
@@ -133,7 +140,7 @@ export function pack(man: { head: number, parts: Loose }, unseen: string[] = ['w
 export function same(a, b, unseen = ['white', 'dome']) {
   const digest = (list) => { const h = createHash('sha256'); for (const l of list.sort()) h.update(l).update('\n'); return h.digest('hex'); };
   const list = (name, p) => {
-    if (p.L) { let i = 0; return Array.from(p.L, (l, k) => { const at = i; i += l; return [p.D[k], ...[['P', 3], ['R', 1], ['S', 4], ['C', 3]].map(([c, w]) => p[c].subarray(at * w, i * w).join())].join(';'); }); }
+    if (p.L) { let i = 0; return Array.from<number, string>(p.L, (l, k) => { const at = i; i += l; return [p.D[k], ...([['P', 3], ['R', 1], ['S', 4], ['C', 3]] as const).map(([c, w]) => p[c].subarray(at * w, i * w).join())].join(';'); }); }
     const cols = Object.entries(WIDE).filter(([c]) => p[c] && !(c === 'U' && unseen.includes(name))), at = (i) => cols.map(([c, w]) => `${c}${p[c].subarray(i * w, (i + 1) * w).join()}`).join(' '), out = [];
     for (let t = 0; t < p.I.length; t += 3) { const v = [at(p.I[t]), at(p.I[t + 1]), at(p.I[t + 2])], low = v.indexOf([...v].sort()[0]); out.push([...v.slice(low), ...v.slice(0, low)].join('|')); } return out;
   };
@@ -151,12 +158,12 @@ export function gzip(bytes, quick = process.env.QUICK) {
 
 if (process.argv[1]?.endsWith('squeeze.mts')) {
   const [from, to] = process.argv.slice(2); if (!from || !to || !existsSync(join(from, 'man.bin'))) { console.error('usage: squeeze.mts <folder with man.json and man.bin> <out folder>'); process.exit(2); }
-  const man = whole(JSON.parse(readFileSync(join(from, 'man.json'))), gunzipSync(readFileSync(join(from, 'man.bin')))), { meta, bytes } = pack(man), back = await unfold(JSON.parse(JSON.stringify(meta)), bytes), wrong = same(man, back);
+  const man = whole((JSON as Reads).parse(readFileSync(join(from, 'man.json'))), gunzipSync(readFileSync(join(from, 'man.bin')))), { meta, bytes } = pack(man), back = await unfold(JSON.parse(JSON.stringify(meta)), bytes), wrong = same(man, back);
   if (wrong.length) { console.error(`not the same numbers: ${wrong.join(', ')}. Nothing was written.`); process.exit(1); }
   meta.sum = sum(back);
   // who he is, whatever way he is written down: a picture made ahead has it in its name (tools/lifter3d/stills.mts), and only another man asks for new pictures
   const pictures = [['pores.webp', join(from, '../pores.webp')], ...readdirSync(from).filter((x) => /^man\.|webp$/.test(x)).sort().map((x) => [x, join(from, x)])]; meta.of = createHash('sha256').update(Buffer.concat(pictures.map(([, x]) => readFileSync(x)))).digest('hex');
   meta.skins = skins(from); // a picture changed without this step would leave `of` as it was: a test compares them
   const small = gzip(bytes); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'shape.bin'), small); writeFileSync(join(to, 'shape.json'), JSON.stringify(meta));
-  console.log(`${readFileSync(join(from, 'man.bin')).length} -> ${small.length} bytes, the same numbers`); if (process.env.COLS) for (const [k, p] of Object.entries(meta.parts)) console.log(k, Object.entries(p).filter(([, c]) => Array.isArray(c) && c.length === 4 && typeof c[3] === 'number' && c[3] < 3).map(([c, [at, n, w, b]]) => `${c}:${gzipSync(bytes.subarray(at, at + n * w * b), { level: 9 }).length}`).join(' '));
+  console.log(`${readFileSync(join(from, 'man.bin')).length} -> ${small.length} bytes, the same numbers`); if (process.env.COLS) for (const [k, p] of Object.entries(meta.parts)) console.log(k, Object.entries<Col>(p).filter(([, c]) => Array.isArray(c) && c.length === 4 && typeof c[3] === 'number' && c[3] < 3).map(([c, [at, n, w, b]]) => `${c}:${gzipSync(bytes.subarray(at, at + n * w * b), { level: 9 }).length}`).join(' '));
 }

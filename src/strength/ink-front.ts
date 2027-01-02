@@ -13,6 +13,7 @@ import { smooth, along, limb } from './anatomy.ts';
 import { path, brush, press, edged, solid, grain } from './ink-brush.ts';
 import { wake, TAIL_LAG } from './ink-cloth.ts';
 import { FRONT } from './figure-views.ts';
+import type { Told } from './figure.ts';
 
 /** +1 for the lifter's side on the right of the picture, -1 for the left: the way "out" points. */
 const OUT = { near: 1, far: -1 };
@@ -166,7 +167,7 @@ function tails(j, motion) {
   return [path(brush(smooth(pts, 3), () => 3.2), 'mood')];
 }
 
-export function frontInk(j, { tone = 'body', ...told } = {}) {
+export function frontInk(j, { tone = 'body', ...told }: Told = {}) {
   const T = trunkFront(j);
   const H = headFront(j);
   const sides = ['far', 'near'];
@@ -175,7 +176,7 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
   if (tone === 'ghost') return { farArm: [], farLeg: legs, trunk: [H.neck, T.outline, H.skull].map((p) => path(p, tone)), nearLeg: [], nearArm: arms };
   const loaded = ['near', 'far', 'over'].some((s) => told.load?.[s]?.length);
   const strokes = told.motion && loaded ? sides.flatMap((s) => wake((t) => told.motion.at(t)[s].wrist, told.motion.sec)) : [];
-  const s = (list, w, peak) => ink(list.map((q) => T.at(...q)), w, peak);
+  const s = (list, w, peak) => ink(list.map(([u, o]) => T.at(u, o)), w, peak);
   const both = (list, w, peak?) => [1, -1].map((o) => s(list.map(([v, x, u]) => [v, x * o, u]), w, peak));
   return {
     farArm: [], farLeg: legs,

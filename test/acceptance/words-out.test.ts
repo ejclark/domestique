@@ -44,7 +44,7 @@ test('whoever reads it has every word, the moment it was about, the workout and 
 for (const [said, stays] of [
   ['the rest is too long', false], ['the button is stuck', false], ['go back does nothing', false], ['his hands go through the bar', false], ['the heart rate is hard to read', false], ['the page died on me', false],
   ['the rest is too long and my back is sore', true], ['my left knee clicks on the way down', true], ['i got dizzy reading the screen', true], ['i can’t breathe', true], ['my shoulder feels off', true], ['i took a pill for it', true],
-]) test(`"${said}" ${stays ? 'is about them, and stays' : 'goes'}`, () => assert.equal(aboutThem(said), stays));
+] as const) test(`"${said}" ${stays ? 'is about them, and stays' : 'goes'}`, () => assert.equal(aboutThem(said), stays));
 
 test('130 made-up lines by a writer who never saw the words: none about a body goes, few about the app stay, nothing said to the room is taken for the app', () => {
   const { body, app, room } = JSON.parse(readFileSync(new URL('../fixtures/remarks/lines.json', import.meta.url), 'utf8'));
@@ -59,7 +59,7 @@ const KINDS = {
   lift: { Log: BuddyLog, begin: (log, i = 0) => log.begin({ name: `Day ${i}`, build: 'x' }) },
   ride: { Log: TalkLog, begin: (log) => log.begin('ride', { build: 'x', openMic: true }) },
 };
-async function phone({ kind = 'lift', signedIn = true, h = home({ invited: 'lifter@example.com, other@example.com' }), who = 'lifter@example.com', door }: { kind?: string; signedIn?: boolean; h?: any; who?: string; door?: any } = {}) {
+async function phone({ kind = 'lift' as 'lift'|'ride', signedIn = true, h = home({ invited: 'lifter@example.com, other@example.com' }), who = 'lifter@example.com', door }: { kind?: 'lift'|'ride'; signedIn?: boolean; h?: any; who?: string; door?: any } = {}) {
   let t = 1_000_000_000;
   const storage = memoryStorage(), disk = memoryRows(), net = { up: true, asked: 0 };
   const card = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card(who) }) })).json();

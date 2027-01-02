@@ -87,12 +87,12 @@ test('a draft with a broken part ends on a red check: GitHub calls a part that w
     return spawnSync('bash', ['-e', '-c', step], { cwd: dir, env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, encoding: 'utf8' });
   };
   const part = (name, conclusion = 'success') => ({ name, status: conclusion ? 'completed' : 'in_progress', conclusion });
-  const all = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'reading', 'e2e (1/5)', 'e2e (2/5)', 'e2e (3/5)', 'e2e (4/5)', 'e2e (5/5)', 'questions', 'faults', 'home', 'inside'].map((n) => part(n));
+  const all = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'reading', 'e2e (1/6)', 'e2e (2/6)', 'e2e (3/6)', 'e2e (4/6)', 'e2e (5/6)', 'e2e (6/6)', 'questions', 'faults', 'home', 'inside'].map((n) => part(n));
   const rest = [part('held, still a draft', null), part('ship', 'skipped')];
   assert.equal(ends([...all, ...rest]).status, 0, 'all passed');
   for (const how of ['failure', 'cancelled', 'timed_out']) {
-    const r = ends([...all.with(4, part('e2e (1/5)', how)), ...rest]);
-    assert.notEqual(r.status, 0, how); assert.match(r.stdout, /e2e \(1\/5\)/, 'and says which');
+    const r = ends([...all.with(4, part('e2e (1/6)', how)), ...rest]);
+    assert.notEqual(r.status, 0, how); assert.match(r.stdout, /e2e \(1\/6\)/, 'and says which');
   }
   assert.notEqual(ends([...all.slice(1), ...rest]).status, 0, 'a part that is not there');
   assert.notEqual(ends(all, false).status, 0, 'GitHub gave no answer');

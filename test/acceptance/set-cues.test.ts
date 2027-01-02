@@ -79,7 +79,7 @@ const DIR = new URL('../../src/lifter3d/body/', import.meta.url), raw = readFile
 const nothing = () => new Proxy(function () {}, { get: (t, p) => (p === Symbol.toPrimitive ? () => 0 : p === Symbol.iterator ? function* () {} : p === 'then' ? undefined : nothing()), apply: nothing, construct: nothing, set: () => true });
 
 test('Q: "Does the picture show what the words say?" The knee is over the toes of the same foot whenever its line is drawn, and the line under the heel lies flat on the floor', async () => {
-  const body = unpack(JSON.parse(readFileSync(new URL('body.json', DIR))), await opened(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)));
+  const body = unpack(JSON.parse(readFileSync(new URL('body.json', DIR), 'utf8')), await opened(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)));
   const lift = await liftFor('bodyweight-squat', body, nothing(), 'dial'), { tempo, starts } = moveFor('bodyweight-squat'), app = parts(starts, { ...tempo, turn: 0.5, top: 0.5 });
   const step = stepOf('bodyweight-squat', 2), { knee, heel } = SET_SPOTS['bodyweight-squat']; let drawn = 0;
   for (let t = 0; t < 4; t += 0.04) {
@@ -103,7 +103,7 @@ test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far 
 
 test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {
   const main = readFileSync(new URL('../../src/strength/main.ts', import.meta.url), 'utf8');
-  assert.match(main, /const own = lifting && [^;]*shownOn3d\(v\.step\.ex\) \? setCueOf\(v\.step\) : null/);
+  assert.match(main, /const own = told\.length && shownOn3d\(step\.ex\) \? setCueOf\(step\) : null/);
   assert.match(main, /if \(cueSet\.run !== run \|\| cueSet\.key !== key\) cueSet = \{ run, key, on: in3d\(ex\) \}/, 'asked once a set: he may come in the middle of one');
 });
 

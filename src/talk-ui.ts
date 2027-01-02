@@ -104,7 +104,7 @@ export function coachVoice({ director, speaking, now = () => Date.now() }: {dire
 
 /** A step line that waited for the rider to finish: as it was for a few seconds, then where the ride is now, because
  * "in 10 seconds" goes stale. A choice waits as it is. @param f talkFacts */
-export const freshLine = (h: {text: string, kind: string, ageMs: number}, f: Loose|null) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
+export const freshLine = (h: {text: string, kind: string, ageMs: number}, f: Parameters<typeof answer>[1]|null) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
 
 /** What the open mic's trouble means, in words. */
 const MIC = {
@@ -121,7 +121,7 @@ const $ = (id) => document.getElementById(id);
  *   laps: the ride's laps (laps-ui.ts), so the coach can set and mark them
  *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.ts)
  */
-export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }: {storage: Storage, director: Loose, facts: () => Loose|null, note: Function, laps?: Loose, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void; onUpdate?: (...a: any[]) => any; sign?: (...a: any[]) => any; hold?: (...a: any[]) => any }) {
+export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }: {storage: Shelf, director: Loose & {until: number}, facts: () => ReturnType<typeof import('./talk.ts').talkFacts>|null, note: (type: string, detail?: Loose) => void, laps?: ConstructorParameters<typeof VoiceSettings>[0]['laps']|null, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void; onUpdate?: (...a: any[]) => any; sign?: (...a: any[]) => any; hold?: (...a: any[]) => any }) {
   const bar = $('talk-bar');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };

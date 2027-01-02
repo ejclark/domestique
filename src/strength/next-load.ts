@@ -12,6 +12,7 @@ import { EXERCISES, RIR, atOrBelow, nextWeight, prevWeight, weightsFor } from '.
 import { MOST as FAR } from './program.ts';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.ts';
 import { warmTo, warmWeight } from './planner.ts';
+import { climbing } from './warm-weight.ts';
 
 /** Nobody is sent past the top of the program's widened range (progression.ts CEILING). */
 const MOST = 20;
@@ -23,7 +24,7 @@ const fits = (ex) => ['each', 'one', 'ez'].includes(ex.load) && !ex.muscles.some
 /**
  * Reps to shoot for at another weight, or null when it can't be said (no reps-left answer, legs, bands, the attachment).
  * @param row the set just done */
-export function repsAt(row: {ex: string, reps: number, rir: number|null, weight: number}, to: number) {
+export function repsAt(row: {ex?: string, reps?: number, rir?: number|null, weight?: number, unsure?: boolean, aim?: number[]}, to: number) {
   const ex = EXERCISES[row.ex];
   if (row.rir == null || row.unsure || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
   const most = Math.min(row.reps + row.rir, 30); // the equation runs out at 37
@@ -110,9 +111,24 @@ export function putOn(session, ex, lb, kit, { tap = false }: { tap?: boolean } =
   if (step && lb > step.weight) session.raised.add(ex);
   if (back && !session.log.some((r) => r.ex === ex && r.kind === 'work')) session.raised.delete(ex);
   session.setWeight(ex, lb, (n) => warmWeight(ex, kit, lb, n), { now });
-  session.steps = warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit)
-    .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })); // limits.ts cameFrom
+  session.steps = climbing(warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit)
+    .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })), ex); // limits.ts cameFrom
 }
+
+/** What a weight was put on the steps with, by hand or by word, and what was heard beside it (session.ts stays, doubt). */
+type Theirs = {ex: string, kind: string, weight: number, told?: boolean, stays?: boolean, doubt?: boolean};
+/** The workout is laid out anew before its first set ("What do you usually lift?" is answered): a weight they said meanwhile stays, with what was heard beside it. On a day something hurts a heavier one doesn't. */
+export function keepTheirs(session, was: Theirs[], kit) {
+  for (const s of new Map(was.filter((x) => x.kind === 'work' && x.told).map((x) => [x.ex, x] as const)).values()) {
+    const now = session.steps.find((x) => x.ex === s.ex && x.kind === 'work');
+    if (!now || (session.sore && s.weight > now.weight)) continue;
+    putOn(session, s.ex, s.weight, kit);
+    if (s.stays) session.stays(s.ex);
+    if (s.doubt) session.doubt(s.ex);
+  }
+}
+/** They name what they usually lift, by word or by pick: the newest counts, so a weight said for it before that is over. One said after it is theirs again. */
+export const nameAgain = (session, lifts: string[]) => { session.steps = session.steps.map((s) => (lifts.includes(s.ex) ? { ...s, told: false } : s)); };
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */
 function aimAt(row, step, weight, kit = null) {
@@ -135,8 +151,10 @@ export function takeLoad(session, row, weight: number, kit: Loose = null) {
 /** A first set that finds the weight: nobody has told us one, so it goes on until they are where they always stop, and the count says the rest. */
 export const finds = (step) => Boolean(step?.assume && step.guess && !step.told && step.kind === 'work' && step.set === 1 && step.load !== 'body' && step.load !== 'band');
 
-/** Does this set go on past its number: the last one of a lift some days (build-up.ts), and one that finds the weight. The count goes on with them. */
-export const goesOn = (step) => Boolean(step?.open) || finds(step);
+/** A set whose reps are the one thing asked for after it: an open one, and one they went on in. */
+export const asksReps = (step) => Boolean(step?.open || step?.more);
+/** Does this set go on past its number: the last one of a lift some days (build-up.ts), and one that finds the weight, and one they said "keep going" in (ends.ts). The count goes on with them. */
+export const goesOn = (step) => asksReps(step) || finds(step);
 
 /**
  * What that count makes the next sets, the same day: the weight the planned reps would have ended at the same place with

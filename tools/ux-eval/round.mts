@@ -80,6 +80,7 @@ export const PANEL = 3;
 /** Each panel rider's reading habit, in turn (repeats past five). */
 export const PANEL_STYLES = ['skims', 'reads every word', 'is impatient', 'is new to the jargon', 'glances between efforts'];
 export const PARTS = ['tuned', 'experts', 'heldout'];
+/** One bank to ride in a round. slice: only some of its tasks; selection: which, when they were picked by what changed. */
 
 /** The one-file rider prompt (blind-rider agent): read one batch, write one JSON file, say done. habit: a panel rider's reading habit to wear (the check rider). */
 export const riderPrompt = (batch, answer, habit = null) => `Read the file ${batch} and do exactly what it says${habit ? `, as a rider who ${habit}` : ''}. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. Write the JSON array your answer calls for to ${answer} using the Write tool, then make your final message only the word done.`;
@@ -101,6 +102,9 @@ export function panelPrompt(batch: string, answers: string[]) {
   return `Read the file ${batch} and do what it says ${n} times, as ${n} different riders in turn: ${who}. Each rider answers every task on their own: vary the wording and the ease where a real person would, and never copy an earlier rider's answer. Read no other file, run no other command, and don't search the web. Do not call any mcp__hearthbot__ tools. With the Write tool, write each rider's JSON array as the file asks: ${to}. Then make your final message only the word done.`;
 }
 
+/** One part to render. selection: what --changed-since left of it. */
+type Part = { part: string, bank: string, args: string[], riders: number, panel?: number, slice?: boolean, selection?: { since: string, changed: number, sample: string[], skipped: number } };
+
 /**
  * What to render for each part: render.mts arguments, riders per batch and
  * panel size. Tuned and held-out ride as one panel agent per batch (panel
@@ -109,10 +113,10 @@ export function panelPrompt(batch: string, answers: string[]) {
  * Held-out runs a slice on odd rounds and the full set on even ones
  * (slice.mts FULL_EVERY), unless --full or --slice says otherwise.
  * */
-export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, panel = PANEL, full = false, slice = false }: {round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, panel?: number, full?: boolean, slice?: boolean}) {
+export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, panel = PANEL, full = false, slice = false }: {round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, panel?: number, full?: boolean, slice?: boolean}): Part[] {
   const b = ['--batch', String(batch)];
   const blind = panel > 0 ? { riders: panel, panel } : { riders, panel: 0 };
-  const parts = [
+  const parts: Part[] = [
     { part: 'tuned', bank: tuned, args: [...b, '--bank-personas', '--ask'], ...blind },
     { part: 'experts', bank: tuned, args: ['--mode', 'expert', '--ask', ...b], riders: 1, panel: 0 },
   ];
@@ -129,7 +133,7 @@ export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, ride
  * @param changes changed.mts changedTasks()
  * @param n unchanged tasks sampled per bank
  */
-export function narrow(parts: ReturnType<typeof plan>, changes: {from: string, to: string, banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>}, round: number, n: number = SAMPLE) {
+export function narrow(parts: Part[], changes: {from: string, to?: string, banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>}, round: number, n: number = SAMPLE): Part[] {
   return parts.map((p) => {
     if (p.part === 'experts') return p;
     // a full held-out round (even round or --full) stays full: it is the honest bar (review of 167ad5e)
@@ -144,13 +148,16 @@ export function narrow(parts: ReturnType<typeof plan>, changes: {from: string, t
   });
 }
 
+/** One agent of a round. answers: a panel's, one a rider; answer: a rider's who works alone. */
+type Agent = {name: string, part: string, kind: string, batch: string, answers?: string[], answer?: string, prompt: string};
+
 /**
  * spawn.json's agents for one rendered part: with a panel, one agent per
  * batch ({kind: 'panel', answers: [b<i>-p1-r1.json ...]}); without, riders
  * separate agents per batch ({kind: 'separate', answer}).
  * @param o batches: batch file names in order
  */
-export function agentsFor({ round, part, dir, batches, riders, panel = 0 }: {round: number, part: string, dir: string, batches: string[], riders: number, panel?: number}) {
+export function agentsFor({ round, part, dir, batches, riders, panel = 0 }: {round: number, part: string, dir: string, batches: string[], riders: number, panel?: number}): Agent[] {
   if (panel > 0) {
     return batches.map((file, i) => {
       const batch = join(dir, file);
@@ -221,7 +228,7 @@ export function checkOut(out: string, root: string = ROOT, ignored: (p: string) 
 const gitIgnored = (p) => { try { execFileSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
 
 /** prep: render every part and write spawn.json. Returns the spawn object. */
-export function prep(o, io = {}) {
+export function prep(o, io: { changes?: typeof changedTasks } = {}) {
   const round = Number(o.round);
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
@@ -302,7 +309,7 @@ export function explicitBanks({ date, commit, blind, independence = null }): Rec
  * part's agents and panel size and the round's independence record.
  * @returns what it did, one line each
  */
-export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }: {date: string, commit: string, round: any, blind: Array<{part: string, rows: Loose[], agents?: number, panel?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|Loose|null, independence?: Loose|null}, io: {csv?: string, costFile?: string, fold?: () => string} = {}): string[] {
+export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }: {date: string, commit: string, round: number|string, blind: Array<{part: string, rows: Loose[], agents?: number, panel?: number, slice?: boolean, bank_size?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|Loose|null, independence?: Loose|null}, io: {csv?: string, costFile?: string, fold?: (e?: object) => string} = {}): string[] {
   const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
   const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
   const fold = io.fold ?? ((ex) => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mts'), '--explicit', JSON.stringify(ex)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
@@ -322,7 +329,7 @@ export function logRound({ date, commit, round, blind, cost, tokens = null, inde
 }
 
 /** report: join, grade, write report.md and findings-draft.jsonl; with --log, log. */
-export function report(o, io = {}) {
+export function report(o, io: { csv?: string, costFile?: string, findings?: string, fold?: (e?: object) => string } = {}) {
   if (!o.out) throw new Error('report needs --out <dir> (the folder prep wrote spawn.json to)');
   const out = resolve(o.out);
   const spawn = JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8'));

@@ -13,7 +13,7 @@ import { settleLift } from '../strength/settle.ts';
  */
 export const tagged = (rows: ReturnType<typeof import('../saved.ts').records>, person: number) => ({
   ...rows,
-  async put(row, o = {}) {
+  async put(row, o: {came?: boolean} = {}) {
     const was = o.came ? await rows.get(row.id) : null;
     const from = was ? was.cameFrom : person; // one of this laptop's own stays its own, also when it was put right elsewhere
     const { cameFrom, ...plain } = row;
@@ -27,7 +27,7 @@ export const tagged = (rows: ReturnType<typeof import('../saved.ts').records>, p
  * round brings it back to the account rather than taking it from here, and so does signing in there again.
  * @returns said: '' when done, else why not
  */
-export async function useAnother({ ask, storage, rows, now = Date.now() }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: Storage, rows: ReturnType<typeof import('../saved.ts').records>, now?: number}): Promise<{said: string, lifts?: number}> {
+export async function useAnother({ ask, storage, rows, now = Date.now() }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: Shelf, rows: ReturnType<typeof import('../saved.ts').records>, now?: number}): Promise<{said: string, lifts?: number}> {
   if (!signedIn(storage)) return { said: 'You’re signed out here already.' };
   if (storage.getItem(K.liftOpen)) return { said: 'A lift is still open. Save or finish it first.' };
   const all = await rows.readable().catch(() => ({ rows: [], unread: 1 }));

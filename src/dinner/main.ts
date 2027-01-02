@@ -24,7 +24,7 @@ import { gone } from '../kit/time/clock.ts';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = (name?) => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
-const fresh = () => ({ v: 1, step: 'start', who: 0, i: 0, solo: false, players: [player(), player()], picks: null, got: [], sides: {}, touched: false, mood: 'any', time: 'plan', bags: {}, places: [], deals: false, way: 'delivery', spot: 0, crave: null, kind: {}, hot: {}, dip: {} });
+const fresh = () => ({ v: 1, step: 'start', who: 0, i: 0, solo: false, players: [player(), player()], picks: null, got: [], sides: {}, touched: false, mood: 'any', time: 'plan', bags: {}, places: [], deals: false, way: 'delivery', spot: 0, crave: null, kind: {}, hot: {}, dip: {} as {chip?: string, salsa?: string} });
 const PLATES = ['Peach plate', 'Blue plate'], SAY = ['nope', 'maybe', 'yum'];
 // S is what's on screen. In a test round it is a practice copy and the real picks wait, untouched, in REAL.
 let S = fresh(), last = 0, lock = 0, TEST = false, REAL = null, PRACTICE = null, asked = null;
@@ -115,7 +115,7 @@ const VIEW = {
       ${out ? '' : `<div class="moods pair" ${group({ named: 'Cooking time' })}>${few('time', 't-', ['plan', 'quick'].map(k => [k, TIMES[k]]), S.time)}</div>`}</details></section>`;
     // One plate, one name, how to get it, one thing to press. Cooking and ordering share this shape.
     const ways = `<div class="ways" ${group({ named: 'How to get it' })}>${few('way', 'w-', [['cook', 'Cook it'], ['delivery', 'Delivered'], ['pickup', 'Pick it up']], out ? S.way : 'cook')}</div>`;
-    const plain = (h, p) => `<div class="res"><header class="cloth both plainhead"><h1 tabindex="-1">${h}</h1><p>${p}</p>${ways}</header>${tools}`, end = VIEW.end();
+    const plain = (h, p?) => `<div class="res"><header class="cloth both plainhead"><h1 tabindex="-1">${h}</h1><p>${p}</p>${ways}</header>${tools}`, end = VIEW.end();
     const big = (why, pic, name, meta, act, under = '') => `<div class="res"><header class="cloth both hero${reveal ? ' reveal' : ''}"><p class="why">${why}</p><div class="big" style="--rim:var(--red)">${pic}<svg class="cover" viewBox="0 0 320 320" aria-hidden="true">${LID}</svg></div>
       <div class="name"><h1 tabindex="-1">${name}</h1><p>${meta}</p></div>${ways}<div class="two">${act}</div></header>${under}${tools}`;
     if (out) {
@@ -153,7 +153,7 @@ const VIEW = {
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];
-    const top = !hero ? plain(...(R.match.length ? ['Pick a dinner', 'Everything you’d both eat is just below.'] : rows.length ? ['No match yet', 'One of you loved these, though. Worth a talk?'] : none)) : big(why(hero), dish(hero.d.id, hero.d.name), hero.d.name, `${mins(hero.d.min)}, makes ${hero.d.makes}${shows(hero.d)}`,
+    const top = !hero ? plain(...((R.match.length ? ['Pick a dinner', 'Everything you’d both eat is just below.'] : rows.length ? ['No match yet', 'One of you loved these, though. Worth a talk?'] : none) as [string, string])) : big(why(hero), dish(hero.d.id, hero.d.name), hero.d.name, `${mins(hero.d.min)}, makes ${hero.d.makes}${shows(hero.d)}`,
       `${action(cooking === hero.d.id ? 'Hide the recipe' : 'See the recipe', { does: 'open', class: 'go', 'data-act': 'cook', 'data-k': hero.d.id, open: cooking === hero.d.id })}${more ? action('Something else', { does: 'run', 'data-act': 'other' }) : ''}`,
       cooking === hero.d.id ? `<section class="band"><article class="din on solo" id="tonight"><h2 tabindex="-1">${hero.d.name}</h2>${notes(hero)}${inside(hero, true)}</article></section>` : '') + `
 `;
@@ -224,7 +224,7 @@ const ACT = {
   // Swaps the big dinner for the next one on neither list, or walks through the chosen ones when nothing is left.
   other() { const { R, rows, B, hero } = tonight(), pool = R.match.length ? R.match : rows, at = pool.indexOf(hero), turn = [...pool.slice(at + 1), ...pool.slice(0, Math.max(at, 0))], next = turn.find(r => !B.picks.includes(r.d.id));
     if (next) { B.picks = B.picks.map(id => id === hero.d.id ? next.d.id : id); B.hero = next.d.id; } else if (turn.length) B.hero = turn[0].d.id; else return; B.touched = true; draw(); },
-  cook(b) { cooking = cooking === b.dataset.k ? null : b.dataset.k; draw(true); const e = $('tonight'); if (!e) return; e.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches ? 'auto' : 'smooth' }); e.firstElementChild.focus({ preventScroll: true }); },
+  cook(b) { cooking = cooking === b.dataset.k ? null : b.dataset.k; draw(true); const e = $('tonight'); if (!e) return; e.scrollIntoView?.({ behavior: window.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches ? 'auto' : 'smooth' }); (e.firstElementChild as HTMLElement).focus({ preventScroll: true }); },
   kind(b) { S.kind[b.dataset.d] = b.dataset.k; draw(true); },
   heat(b) { S.hot[b.dataset.d] = b.dataset.k === 'hot'; draw(true); },
   chip(b) { S.dip.chip = b.dataset.k; draw(true); },

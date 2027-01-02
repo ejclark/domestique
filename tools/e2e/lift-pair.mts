@@ -70,10 +70,12 @@ export const liftPairRestScenario = {
     }
     await tap(0); must(!(await at()).shown, 'the next line brings him back');
     // Chrome closes the microphone after 8 quiet seconds and opens it again 0.25 s later. A word said in between is heard by nobody, and then this waited for an answer to half a question: he speaks when it listens
-    const until = async (open) => { for (let i = 0; i < 400 && await p.evaluate('rehearsal.ear.open') !== open; i += 1) await run(50); must(await p.evaluate('rehearsal.ear.open') === open, `the microphone never ${open ? 'opened' : 'closed'}`); };
+    const until = async (open) => { let is; for (let i = 0; i < 400 && (is = await p.evaluate('rehearsal.ear.open')) !== open; i += 1) await run(50); must(is === open, `the microphone never ${open ? 'opened' : 'closed'}`); };
+    await p.evaluate('rehearsal.held = true'); // or the page's clock goes on between our look and his first word, and the microphone has closed again: 13 of 263 runs, and 0 of 186 with it held
     if (process.argv.includes('--unheard')) await until(false);
     await until(true); await say('what should I avoid');
     const then = await p.evaluate(`JSON.stringify({ lost: rehearsal.ear.lost.slice(-6).join(' '), said: rehearsal.says.slice(-5).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), heard: rehearsal.heard.slice(-3).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), clock: document.getElementById('clock')?.innerText, on: document.querySelector('#steps li.on, #steps [data-on="true"]')?.innerText })`);
+    await p.evaluate('rehearsal.held = false');
     await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice: ${then}`); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
   },
@@ -109,6 +111,7 @@ export const liftPairWideScenario = {
 };
 
 /** By itself, with pictures. Not awaited at the top: run.mts reads this file too. */
+declare namespace pictures { let on: boolean; }
 async function pictures() {
   pictures.on = true;
   const { Cdp, findChrome, launch, serve } = await import('./run.mts');

@@ -2,6 +2,8 @@
  * The 3D lifter on a phone: he stands soon on a slow one, however the day is picked (his first evening on a phone, Dec 26: forty seconds and
  * more, and the flat figure swapped for him while it was being read), and what a screen began with it keeps.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { visit, SOON } from '../lifter3d/phone.mts';
 import { open } from '../lifter3d/film.mts';
 import { serve } from './run.mts';
@@ -10,9 +12,10 @@ export const lifterPhoneScenario = {
   name: 'the 3D lifter stands soon on a slow phone, whatever day is picked',
   alone: true, // it is timed: beside five other pages it read 21 s on GitHub, alone 15
   async run() {
-    const r = await visit({ net: 'slow', day: '', change: true }), sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
+    const at = process.argv.indexOf('--root'), root = at > 0 ? process.argv[at + 1] : undefined, soon = SOON.stands + (root && existsSync(join(root, 'b')) ? 0 : SOON.source); // the app as released, where that is what is walked (as-released.mts)
+    const r = await visit({ net: 'slow', day: '', change: true, root }), sec = (ms) => `${(ms / 1000).toFixed(1)} s`;
     if (!r.there) throw new Error(`he never stood: ${r.why || 'two minutes gone'}`);
-    const over = [r.there > SOON.stands && `he stands after ${sec(r.there)}, the limit is ${sec(SOON.stands)}`, r.longest > SOON.still && `the page stands still for ${sec(r.longest)}, the limit is ${sec(SOON.still)}`, r.loads > 1 && `he was loaded ${r.loads} times`, r.kb.solid > SOON.kb && `he is ${r.kb.solid} KB, the limit is ${SOON.kb}`, r.kb.pics > SOON.pics && `his pictures on the page are ${r.kb.pics} KB, the limit is ${SOON.pics}`].filter(Boolean);
+    const over = [r.there > soon && `he stands after ${sec(r.there)}, the limit is ${sec(soon)}`, r.longest > SOON.still && `the page stands still for ${sec(r.longest)}, the limit is ${sec(SOON.still)}`, r.loads > 1 && `he was loaded ${r.loads} times`, r.kb.solid > SOON.kb && `he is ${r.kb.solid} KB, the limit is ${SOON.kb}`, r.kb.pics > SOON.pics && `his pictures on the page are ${r.kb.pics} KB, the limit is ${SOON.pics}`].filter(Boolean);
     if (over.length) throw new Error(over.join('; '));
     return { stands: sec(r.there), afterStart: sec(r.afterTap), still: sec(r.longest), kb: r.kb.solid, pics: r.kb.pics, ...(r.froze && { again: 'the first Chrome\'s network hung' }) };
   },

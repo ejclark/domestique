@@ -28,7 +28,7 @@ const into=(p,at,ax)=>{const q=sub(p,at),z=dot(q,ax),rho=len(sub(q,mul(ax,z)));l
 export function cost(v,say=false){
   const {s,at,ax,p}=build(v); let c=0,wrap=0,worst=0,palmGap=0,nP=0,tipGap=[9,9,9,9],armIn=0;
   const r0=plates[0].r;
-  handSkin.at(s).forEach((q,i)=>{const [m,z,rho]=into(q,at,ax); worst=Math.max(worst,m); c+=Math.max(0,m-.0015)**2*4e4; const f=/finger([2-5])-([123])/.exec(names[i]); if(z>Z0-.02&&z<Z0+.03&&rho>r0) if(f) {if(rho-r0<.012&&f[2]>'1')wrap++; tipGap[f[1]-2]=Math.min(tipGap[f[1]-2],rho-r0);} if(/wrist|finger[2-5]-1/.test(names[i])&&rho<r0&&z<=Z0+.002){const g=Z0-z; if(g<.012){palmGap+=1;} nP++;} if(q[2]<0.001) c+=q[2]<0?(q[2])**2*4e3:0;});
+  handSkin.at(s).forEach((q,i)=>{const [m,z,rho]=into(q,at,ax); worst=Math.max(worst,m); c+=Math.max(0,m-.0015)**2*4e4; const f=/finger([2-5])-([123])/.exec(names[i]); if(z>Z0-.02&&z<Z0+.03&&rho>r0) if(f) {if(rho-r0<.012&&f[2]>'1')wrap++; tipGap[+f[1]-2]=Math.min(tipGap[+f[1]-2],rho-r0);} if(/wrist|finger[2-5]-1/.test(names[i])&&rho<r0&&z<=Z0+.002){const g=Z0-z; if(g<.012){palmGap+=1;} nP++;} if(q[2]<0.001) c+=q[2]<0?(q[2])**2*4e3:0;});
   armSkin.at(s).forEach((q)=>{const [m]=into(q,at,ax); armIn=Math.max(armIn,m); c+=Math.max(0,m-.001)**2*2e4;});
   let near=9,tin=0; trunk.forEach((q)=>{const [m,z,rho]=into(q,at,ax); tin=Math.max(tin,m); c+=Math.max(0,m-.004)**2*2e4; if(z>Z0&&z<Z0+.015) near=Math.min(near,rho-r0);});
   const j=s.joints.L, fore=unit(sub(j.wrist,j.elbow)), bend=deg(Math.acos(clamp(dot(fore,p),-1,1)));

@@ -12,7 +12,7 @@ import { ridePick } from './ride-pick.ts';
 import { K } from './saved-keys.ts';
 import { savedPicks } from './lab-state.ts';
 
-export function loadCarry(storage: Storage): {always: boolean, use: Record<string, boolean>} {
+export function loadCarry(storage: KeepsShelf): {always: boolean, use: Record<string, boolean>} {
   let kept = null;
   try { kept = JSON.parse(storage?.getItem?.(K.carry) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   if (!kept || typeof kept !== 'object') return { always: savedPicks(storage).carry === true, use: {} };
@@ -33,32 +33,32 @@ export function carryAsk(level: number) {
 }
 
 /** Whether the next ride of it starts where the last one ended. */
-export function takes(storage: Storage, plan: string) {
+export function takes(storage: KeepsShelf, plan: string) {
   const c = loadCarry(storage);
   return c.use[plan] ?? c.always;
 }
 
 /** The level the next ride of a workout starts at. */
-export function startLevel(storage: Storage, plan: string) {
+export function startLevel(storage: KeepsShelf, plan: string) {
   const level = Difficulty.load(storage, plan);
   return carryAsk(level) && takes(storage, plan) ? level : 1;
 }
 
 /** The rider's answer. */
-export function answerCarry(storage: Storage, plan: string, yes: boolean) {
+export function answerCarry(storage: KeepsShelf, plan: string, yes: boolean) {
   const c = loadCarry(storage);
   save(storage, { always: c.always && yes, use: { ...c.use, [plan]: yes } });
 }
 
 /** A ride of it has started: the next one is asked about again. */
-export function useCarry(storage: Storage, plan: string) {
+export function useCarry(storage: KeepsShelf, plan: string) {
   const c = loadCarry(storage);
   delete c.use[plan];
   save(storage, c);
 }
 
 /** Draw the question under the picked workout. */
-export function setupCarry(doc: Document = globalThis.document, storage: Storage = phone) {
+export function setupCarry(doc: Document = globalThis.document, storage: KeepsShelf = phone) {
   const box = doc.getElementById('carry-q');
   const cards = doc.getElementById('wk-cards');
   if (!box || !cards) return;

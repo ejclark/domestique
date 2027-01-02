@@ -37,7 +37,7 @@ export type Offer = {id: string, title: string, say: string,   options: [Choice,
  * @param s
  *   offered holds the ids already offered in this step
  * */
-export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }: {plan: import('./plan.ts').Plan, live: {hr: number|null, watts: number|null},   anchors: {hr: number, power: number}, reservePct: number, hotMs: number, offered: Set<string>}): Offer|null {
+export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }: {plan: import('./plan.ts').Plan, live: {hr?: number|null, watts?: number|null},   anchors: {hr: number, power: number}, reservePct: number, hotMs: number, offered: Set<string>}): Offer|null {
   const step = plan.current();
   if (!step) return null;
   const left = plan.left();
@@ -111,7 +111,7 @@ export function hotInRest(step: import('./plan.ts').Step|null, live: {hr: number
  */
 export function legsAnswer(offer: Offer, held: number[], watts: number|null, stepEnding: boolean): 0|1|null {
   if (watts === null || watts === undefined || !offer.legs) return null;
-  for (const i of [0, 1]) {
+  for (const i of [0, 1] as const) {
     const leg = offer.legs[i];
     const ok = leg.test(watts);
     held[i] = ok ? held[i] + 1 : 0;

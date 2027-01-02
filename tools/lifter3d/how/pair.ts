@@ -33,7 +33,7 @@ const SIDES = ['L', 'R'];
 export { PAIRS };
 
 /** How far he is into the mistake at a second of the rep, 0..1: he starts exactly as the right one does, folds into it on this part of the way out, and comes out of it on the way back. */
-export const FOLDS = [0.35, 0.7];
+export const FOLDS = [0.35, 0.7] as const;
 export const foldAt = (move, sec) => smooth(...FOLDS, repPhase(move.tempo, sec, move.starts));
 
 const EDGE = 1; // degrees of the picture inside its edge at which a slice is all lit; at the edge itself it is still pale
@@ -58,7 +58,7 @@ export async function pairOf(id: string, body) {
   const eye = new T.PerspectiveCamera(cam.fov, 1, 0.05, 40); eye.position.set(...cam.from); eye.lookAt(...cam.to); eye.updateMatrixWorld(); eye.updateProjectionMatrix();
   const on = (p) => { const v = new T.Vector3(...p).project(eye); return [(v.x + 1) / 2, (1 - v.y) / 2]; }, sec = tempo.down + tempo.up + 2 * tempo.hold, start = momentOf(move, { at: 'far', say: '' }), app = parts(rep.starts, { ...tempo, turn: tempo.hold, top: tempo.hold }), mine = parts(rep.starts, rep.beat);
   const wide = (p) => { const a = on(p), b = on(add(p, mul(new T.Vector3(1, 0, 0).applyQuaternion(eye.quaternion).toArray(), room))); return Math.abs(b[0] - a[0]); }, box = [1, 1, 0, 0], two = (v) => Math.round(clamp(v) * 1000) / 1000, out = { right: [], wrong: [] }, on1000 = (pts) => pts.flatMap((p) => on(p).map((v) => Math.round(v * 1000)));
-  const sheet = (SHEETS[id]?.checks ?? [CHECKS[id]]).filter((c) => c.measure === measure && c.max != null && typeof c.at !== 'string').sort((x, y) => (y.aim != null) - (x.aim != null))[0], good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
+  const sheet = (SHEETS[id]?.checks ?? [CHECKS[id]]).filter((c) => c.measure === measure && c.max != null && typeof c.at !== 'string').sort((x, y) => Number(y.aim != null) - Number(x.aim != null))[0], good = [sheet.min ?? -Infinity, sheet.max], check = { good, at: sheet.at, way: [], right: [], wrong: [] }, slices = slice && { right: [], wrong: [] };
   for (const name of ['right', 'wrong']) for (let i = 0; i < SAMPLES; i++) {
     const at = start + (i / SAMPLES) * sec, fold = name === 'wrong' ? foldAt(move, at) : null, s = rep.solved(warp(at, app, mine), fold ?? 0);
     const drawn = lines(s, fold, own, rep.lift); out[name].push(drawn.map(on1000));

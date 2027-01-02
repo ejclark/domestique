@@ -32,7 +32,7 @@ function shuffled(list, seed) {
 export function fit(to: string[], not: string[], most = MOST): {bias: number, weights: Record<string, number>} {
   const seen = new Map();
   for (const l of [...to, ...not]) for (const p of parts(l)) seen.set(p, (seen.get(p) ?? 0) + 1);
-  const rows = [...to.map((l) => [l, 1]), ...not.map((l) => [l, 0])].map(([l, y]) => [parts(l).filter((p) => seen.get(p) > 1), y]);
+  const rows = [...to.map((l) => [l, 1] as const), ...not.map((l) => [l, 0] as const)].map(([l, y]) => [parts(l).filter((p) => seen.get(p) > 1), y]);
   const w: Loose = {};
   let bias = 0;
   for (let e = 0; e < PASSES; e += 1) {
@@ -54,7 +54,9 @@ const ABOUT = { next: ['talk', 'done', 'ready'], talk: [], done: ['talk'], ready
 const teaches = (all, kind) => all.filter((s) => !s.only || s.only.includes(kind)); // only: lines said in a set, their own small talk too, which says nothing about "done" or "ready"
 export const learn = (all, kind, from = teaches(all, kind)) => fit(from.flatMap((s) => s.to[kind]), from.flatMap((s) => [...s.not, ...ABOUT[kind].flatMap((k) => s.to[k].filter((l) => !s.to[kind].includes(l)))]), kind === 'next' ? 300 : MOST);
 const run = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-const { sources } = run ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
+/** Lines by where they come from. to: said to a trainer, by what each is about; not: to somebody else; only: what they teach, if not all. */
+type Source = { to: Record<string, string[]>; not: string[]; only?: string[] };
+const { sources }: { sources?: Record<string, Source> } = run ? JSON.parse(readFileSync(FILE, 'utf8')) : {};
 if (run && process.argv.includes('--check')) {
   for (const kind of Object.keys(ABOUT)) for (const [name, held] of Object.entries(sources)) {
     if (held.to[kind].length < 20) continue;

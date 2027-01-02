@@ -14,6 +14,7 @@ import { tourOf } from '../../src/lifter3d/tour.ts';
 import { MOVES } from '../../src/strength/technique.ts';
 import { filmFor } from '../../src/strength/film.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const FLAT = { rounds: () => null, lesson: () => null }, SOLID = { rounds: roundsOf, lesson: tourOf }, LIFTS = Object.keys(MOVES);
 const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
@@ -26,7 +27,7 @@ const walk = (f, dt = 1 / 30) => {
 
 test('Q: "Show me just that part." On every one of the lifts each step and the mistake can be gone to, drawn in 3D or flat, and the figure never jumps there', () => {
   assert.ok(LIFTS.length >= 48);
-  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
+  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]] as const) for (const ex of LIFTS) {
     const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
     assert.ok(avoid && avoid.length <= 22, `${ex}: "Avoid: ${avoid}" stands on one line`);
     for (const n of [0, 1, 2, AVOID_AT]) {
@@ -62,7 +63,7 @@ test('Q: "Can I hit it with my thumb?" On a phone each is as large as a finger; 
 });
 
 // The page itself, with the flat figure: a made-up lifter in the first rest of the easy day
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 const { startWell, storage } = await import('../strength/page-dom.ts');
 storage.set('domestique:strength:v2', JSON.stringify({ usual: { at: 0, weights: {} } }));
@@ -103,7 +104,7 @@ test('Q: "Is that a burn on his shoulder?" The mistake is said by the line, the 
   assert.doesNotMatch(from('lifter3d/live'), /sore/, 'the 3D lifter has no red spot'); assert.match(from('lifter3d/tour-marks'), /fills: \[\]/, 'nor a red patch over him');
   // the light itself: with the mistake on, nothing is filled and nothing glows where it lies over him
   const { drawWire, drawLanding, route } = await import('../../src/wire.ts'); const drawn = [];
-  const pen = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
+  const pen = new Proxy({} as { globalCompositeOperation?: string }, { get: (o, k) => (k in o ? o[k] : k === 'createRadialGradient' ? () => { drawn.push('glow'); return { addColorStop() {} }; } : (...a) => { if (k === 'stroke') drawn.push(o.globalCompositeOperation); return a; }), set: (o, k, v) => { o[k] = v; return true; } });
   drawWire(pen, route([[0, 0], [100, 0]]), { color: [255, 0, 0], bare: Infinity }); assert.ok(!drawn.includes('lighter')); drawLanding(pen, [5, 5], { color: [255, 0, 0], bare: true }); assert.ok(!drawn.includes('glow'));
 });
 test('Q: "Where did his head go?" Seen from near, he is still whole under the lift\'s name; and where no wire says it (a phone), a cross in no color of its own marks the mistake', async () => {
@@ -116,7 +117,7 @@ test('Q: "Where did his head go?" Seen from near, he is still whole under the li
 });
 test('Q: "I asked what to avoid, why is he doing it right?" On every lift the mistake is on within five seconds of the tap', () => {
   for (const ex of LIFTS) {
-    const t3 = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
+    const t3: ReturnType<typeof tourOf> & { wrongStep?: number } = tourOf(ex, {}); if (!t3 || t3.wrongStep < 0 || roundsOf(ex, {})) continue;
     const f = partFilm(ex, AVOID_AT, { room: 50, ask: { rounds: () => null, lesson: tourOf } }); let on = 0; while (on < f.sec && !(f.solid(on).look?.drift > 0.5)) on += 0.05;
     assert.ok(on < 5, `${ex}: ${on.toFixed(1)} s`); assert.ok(walk(f).jump < 0.09, `${ex} never jumps`);
   }

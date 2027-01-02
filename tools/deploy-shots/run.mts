@@ -47,6 +47,13 @@ async function voices(roots) {
   return { before: join2(res[0], res[1]), after: join2(res[2], res[3]) };
 }
 
+type Kept = { screen: string, theme: string, kept: boolean, changed: number|null, strong: number|null, dh: number|null, box: ReturnType<typeof comparePng>['box'] };
+/** meta.json: what was looked at, and how long it took. */
+type Meta = {
+  before: string, after: string, paths: number, kinds: ReturnType<typeof classify>, themes: string[], ms: Record<string, number>, skipped: string[],
+  screens?: Kept[], voice?: { harness: { before: string, after: string }, rides: number, changed: number }, kept?: string[],
+};
+
 /**
  * Make the folder for a range.
  * @param o
@@ -63,7 +70,7 @@ export async function deployShots({ before, after, out, chrome = findChrome(), c
   if (control) Object.assign(kinds, { visual: true, voice: true }); // a self-check: the same commit both sides must keep nothing
   const styled = paths.filter((p) => /\.(css|html)$/.test(p) || p === 'src/theme.ts');
   const themes = control ? ['day', 'night'] : themesFor(paths, styled.length ? git('diff', before, after, '--', ...styled) : '');
-  const meta = { before, after, paths: paths.length, kinds, themes, ms: {}, skipped: [] };
+  const meta: Meta = { before, after, paths: paths.length, kinds, themes, ms: {} as Record<string, number>, skipped: [] };
   let pairs = [];
   let voice = null;
   let numbers = null;

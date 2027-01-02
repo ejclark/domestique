@@ -103,7 +103,7 @@ export function waitLine(v) {
 /**
  * @param o wanted: is the buddy switched on
  */
-export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice: ReturnType<typeof import('./buddy-voice.ts').createBuddyVoice>, wanted: () => boolean, onTap?: () => void}) {
+export function setupBuddy({ storage, voice, wanted }: {storage: Shelf, voice: ReturnType<typeof import('./buddy-voice.ts').createBuddyVoice>, wanted: () => boolean, onTap?: () => void}) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const log = new BuddyLog({ storage, figures });
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from
@@ -272,7 +272,7 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice:
     /** What they have said about the app in this workout, to go with its report. @returns {number} */
     log,
     /** From the Start tap. @param o again: carry on a workout the page closed on @returns false: off, or nothing to listen with */
-    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }: {session: Loose, name: string, kit: Loose, play: Function, onStart: Function, preflight?: string, again?: {brief: Loose|null}|null}): boolean {
+    start({ session, name, kit, play, onStart, preflight = '', again = null, ...hooks }: {session: import('./session.ts').Session, name: string, kit: Loose, play: (events: import('./session.ts').Moment[]) => void, onStart: () => void, preflight?: string, again?: {brief: Loose|null}|null} & Partial<ConstructorParameters<typeof Buddy>[0]>): boolean {
       if (buddy) close();
       if (!wanted() || !Recognition) return false;
       micOff = false;
@@ -331,6 +331,7 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice:
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),
+    wentOn: () => buddy?.wentOn(),
     after: (lines) => buddy?.after(lines),
     /** "Not sure", by tap, to what they usually lift. */
     unsure: () => buddy?.checked('not sure'),

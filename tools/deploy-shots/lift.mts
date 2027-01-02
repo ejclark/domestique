@@ -141,7 +141,7 @@ export async function liftTapsJob(t, base) {
   out['lift-taps-rest'] = await t.shot();
   const tight = [];
   const days = ['Easy day', 'Day A', 'Day B', 'Day C', 'Bench and rows', 'Thighs and calves', 'Incline and curls', 'Hips and core', 'Bonus'];
-  for (const [day, side] of [...days.map((d) => [d]), ...['Easy day', 'Day A', 'Bench and rows', 'Thighs and calves', 'Incline and curls', 'Hips and core', 'Bonus'].map((d) => [d, SIDEWAYS])]) {
+  for (const [day, side] of [...days.map((d): [day: string, side?: typeof SIDEWAYS] => [d]), ...['Easy day', 'Day A', 'Bench and rows', 'Thighs and calves', 'Incline and curls', 'Hips and core', 'Bonus'].map((d): [day: string, side?: typeof SIDEWAYS] => [d, SIDEWAYS])]) {
     await open(t, base, side);
     await t.evaluate("(document.getElementById('open-lift')?.hidden === false && (document.getElementById('open-drop').click(), document.getElementById('sure-go').click()), true)"); // the one photographed before it was left open: Start is only for somebody with none
     if (/ and /.test(day) && !(await t.evaluate("([...document.querySelectorAll('#days :is(label, button)')].find((b) => b.textContent.startsWith('4'))?.click(), true)"))) continue; // a checkout from before the four short days

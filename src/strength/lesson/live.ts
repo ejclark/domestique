@@ -25,14 +25,14 @@ const TURN_MS = 20000;
 const ASK_SEC = 8;
 
 export class Lessons {
-  declare session: any; declare sessions: any; declare storage: any; declare kit: any; declare at: any; declare now: any;
+  declare session: any; declare sessions: any; declare storage: KeepsShelf; declare kit: any; declare at: any; declare now: any;
   declare still: any; declare solid: any; declare voice: any; declare asking: any; declare fixing: any;
   declare drop: any; declare question: any; declare due: any; declare last: string; declare asks: any; declare seen: Set<string>;
   /**
    * @param o
    *   sessions: saved workouts; at: when this one began; still: the figure can't move here; solid: is this lift drawn by the 3D lifter, who has only the right rep; voice.own: never written down; voice.ask: a question opened; voice.last: its last word, before anything else waiting, never written down; asking: is the set just done being asked about on the screen; fixing: did they open it themselves, to put it right; drop: take a lift out of today
    */
-  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, solid = () => false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }: {session: Loose, sessions: Loose[], storage: Storage, kit: Loose, at?: number, now?: () => number, still?: boolean, solid?: (ex: string) => boolean,   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, fixing?: () => boolean, drop?: (ex: string) => void}) {
+  constructor({ session, sessions, storage, kit, at = Date.now(), now = Date.now, still = false, solid = () => false, voice, asking = () => false, fixing = () => false, drop = (ex) => session.skipLift(ex, now()) }: {session: Loose, sessions: Loose[], storage: KeepsShelf, kit: Loose, at?: number, now?: () => number, still?: boolean, solid?: (ex: string) => boolean,   voice: {say: (line: string, own?: boolean) => void, ask: (question: FeltAsk) => void, last: (line: string) => void, free: () => boolean}, asking?: () => boolean, fixing?: () => boolean, drop?: (ex: string) => void}) {
     Object.assign(this, { session, sessions, storage, kit, at, now, still, solid, voice, asking, fixing, drop, question: null, due: null, last: '', asks: 0 });
     /** Lessons seen today: not played again by themselves, and worth a question after. */
     this.seen = new Set(Object.keys(session.taught ?? {}).filter((ex) => session.taught[ex].lesson && ON.includes(ex)));
@@ -152,6 +152,7 @@ export class Lessons {
   /** What is left of the day, around what hurts. @returns what comes next, when that changed */
   fit({ out, held }): string {
     const was = this.session.next?.ex;
+    this.session.sore = true;
     this.session.holdLight(held);
     for (const ex of out) this.drop(ex);
     const { next } = this.session;

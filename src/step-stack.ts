@@ -17,7 +17,7 @@ export const SOON_MS = 10000;
 const MAX_TICKS = 12;
 /** Heights: the step you are in, the least and most it takes; a row; the line for the rest of the ride. */
 const NOW_H = [108, 128];
-export const ROW_H = [42, 54];
+export const ROW_H: [number, number] = [42, 54];
 /** With every step in sight and room to spare, the step you are in takes it: its time left is the number to read from afar. */
 const NOW_MOST = 188;
 export const GAP = 5;
@@ -62,7 +62,7 @@ export const targetText = (b, unit) => b.standIn ?? (b.open ? `under ${b.hi} ${u
  * voice said it once (spotlight.ts fallbackTarget; critics, ADR 0094).
  * @returns "Feel 6–7 of 10", "about 165 bpm"
  */
-export const standIn = (f?: {by: string, detail: string}|null): string|undefined => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);
+export const standIn = (f?: {by?: string, detail?: string}|null): string|undefined => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);
 
 /** A step's name, with its number when the ride has several: "Interval 3", "Rest", "Easy spin". */
 const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.kind === 'work' && !b.named && reps > 1 ? `${n} ${b.rep}` : n.length > most ? `${n.slice(0, most - 1)}\u2026` : n; };

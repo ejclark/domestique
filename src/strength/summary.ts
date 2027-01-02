@@ -11,11 +11,11 @@ const OVER_MIN = 5;
 /**
  * Where the extra time went, in minutes that add up to it: their pace in sets, rests and changes, and what was neither. '' when near the plan.
  * */
-export function spentLine({ minutes, spent }: {minutes: number, spent?: ReturnType<import('./pace.ts').Pace['spent']>}) {
+export function spentLine({ minutes, spent }: {minutes?: number, spent?: ReturnType<import('./pace.ts').Pace['spent']>}) {
   const over = spent?.planned ? minutes - spent.planned : 0;
   if (over < OVER_MIN) return '';
   const stops = Math.min(over, Math.round(spent.stops / 60));
-  const of = [['slower sets', spent.set], ['longer rests', spent.rest], ['setting up the next lift', spent.change]].filter(([, k]) => k.n * k.each >= 60).map(([w]) => w);
+  const of = ([['slower sets', spent.set], ['longer rests', spent.rest], ['setting up the next lift', spent.change]] as [string, {n: number, each: number}][]).filter(([, k]) => k.n * k.each >= 60).map(([w]) => w);
   const parts = [over - stops > 0 && of.length && `${over - stops} in ${of.join(', ').replace(/, ([^,]*)$/, ' and $1')}`, stops > 0 && `${stops} in long stops`].filter(Boolean);
   return `${over} min over the plan${parts.length ? `: ${parts.join(', ')}` : ''}.`;
 }
@@ -59,7 +59,7 @@ function workedMuscles(lifts: {ex: string, done: number}[]): Record<string, 'mai
  * @param log Session.log
  * @param t awayMs: time the page was closed, not lifted
  */
-export function summarize(workout: {name?: string, items: Loose[]}, log: Loose[], kit: Loose, { startedAt, endedAt, setsPlanned, awayMs = 0 }: {startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}) {
+export function summarize(workout: {name?: string, items: import('./progression.ts').Planned[]}, log: Loose[], kit: Loose, { startedAt, endedAt, setsPlanned, awayMs = 0 }: {startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}) {
   const work = log.filter((l) => l.kind === 'work');
   const next = nextForWorkout(workout, log, kit);
   const lifts = workout.items.map((it, k) => {

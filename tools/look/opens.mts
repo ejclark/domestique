@@ -21,7 +21,7 @@ const LINE = { offline: false, latency: 60, downloadThroughput: 10e6 / 8, upload
 export const middle = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)];
 
 /** One row per size and side: the middle of each number over its loads. */
-export function table(loads: {size: string, side: string}[]) {
+export function table(loads: {size: string, side: string; moved?: boolean}[]) {
   const rows = new Map();
   for (const { size, side, moved, ...n } of loads) rows.set(`${size} ${side}`, [...(rows.get(`${size} ${side}`) ?? []), n]);
   return Object.fromEntries([...rows].map(([k, all]) => [k, Object.fromEntries(Object.keys(all[0]).map((f) => [f, middle(all.map((x) => x[f]))]))]));
@@ -34,7 +34,7 @@ new PerformanceObserver((l) => l.getEntries().forEach((e) => { __o.busy += e.dur
 const READ = `(() => { const n = performance.getEntriesByType('navigation')[0], r = Math.round; return { first: r(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1), largest: r(__o.lcp), ready: r(n.domContentLoadedEventEnd), loaded: r(n.loadEventEnd), busy: r(__o.busy), shift: Number(__o.shift.toFixed(4)), kb: r(performance.getEntriesByType('resource').reduce((s, e) => s + e.transferSize, 0) / 1024), moved: __o.moved }; })()`;
 
 /** One load. With a folder it also keeps the picture each time the page draws. */
-async function open(cdp, url, { size, part, seed, film }) {
+async function open(cdp, url, { size, part, seed, film }: {size: string, part: string|null, seed: object, film?: string}) {
   const p = await cdp.page(deviceOf(size));
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(seed)})) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));${WATCH}` });
   await p.send('Network.emulateNetworkConditions', LINE);

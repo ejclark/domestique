@@ -136,7 +136,7 @@ export class VoiceCheck {
 }
 
 /** The Preflight line at rest: [word, what a tap does, tone]. */
-export function voiceRow({ key, on, canHear }: {key: boolean, on: boolean, canHear: boolean}) {
+export function voiceRow({ key, on, canHear }: {key: boolean, on: boolean, canHear: boolean}): [state: string, hint: string, tone: string] {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
   if (!key) return ['Optional, add a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
   if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
@@ -144,7 +144,7 @@ export function voiceRow({ key, on, canHear }: {key: boolean, on: boolean, canHe
 }
 
 /** The same line once a check has ended. */
-const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["Can't hear you", 'bad'], mic: ['No mic', 'bad'], voice: ['No sound', 'bad'] };
+const ENDED: Record<string, [string, string]> = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["Can't hear you", 'bad'], mic: ['No mic', 'bad'], voice: ['No sound', 'bad'] };
 
 /**
  * The voice line in Preflight, beside the strap and pedals. It always shows, because hiding it without a key hid the
@@ -155,13 +155,13 @@ const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["C
  *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
  * @returns draw: the key or the switch changed
  */
-export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }: {Recognition: Function|null, director: Loose, coachTalking: () => boolean, getKey: () => string|null, tryKey: (raw: string) => Promise<{ok: boolean, kept: boolean, text: string}>, dropKey: () => void,   isOpen: () => boolean, ask: Function, log: Loose, about: () => Loose,   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}): {stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void} {
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }: {Recognition: Function|null, director: Loose, coachTalking: () => boolean, getKey: () => string|null, tryKey: (raw: string) => Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}>, dropKey: () => void,   isOpen: () => boolean, ask: Function, log: Loose, about: () => Loose,   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}): {stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void} {
   const [btn, word, out] = ['voice-check', 'voice-check-word', 'voice-check-state'].map((id) => doc.getElementById(id));
   const $ = (id) => doc.getElementById(id);
   if (!btn || !word || !out) return { stop() {}, voice() {}, draw() {} };
   let ears = null;
   let beat = null;
-  const paint = (state, hint, tone) => {
+  const paint = (state: string, hint: string, tone: string) => {
     word.textContent = state;
     out.textContent = hint;
     btn.dataset.tone = tone;

@@ -13,7 +13,7 @@ import { fmt, esc } from '../../src/part-atoms.ts';
 import { savedPicks } from '../../src/part-picks.ts';
 
 const gauges = Object.values(PARTS).filter((p) => p.level === 'molecule');
-const looks = gauges.flatMap((p) => Object.keys(p.variants).map((name) => [p, name]));
+const looks = gauges.flatMap((p) => Object.keys(p.variants).map((name) => [p, name] as const));
 /** An invented lifter in four states. */
 const STATES = {
   on: { recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingUsual: 52, sleep: 7.6, sleepNeed: [7, 9] }, strength: { reps: 10, repTarget: [8, 12] } },
@@ -32,7 +32,7 @@ test('a part is handed only the data it declares, and reads all of it in some st
     const seen = new Set();
     for (const s of Object.keys(STATES)) {
       const data = Object.fromEntries(Object.entries(view(STATES[s], p.reads)).map(([g, o]) => [g, new Proxy(o, { get: (t, k) => { seen.add(`${g}.${String(k)}`); return t[k]; } })]));
-      for (const v of Object.values(p.variants)) v.render(data, { atom: () => '' }, {});
+      for (const v of Object.values<{ render: (...a: object[]) => string }>(p.variants)) v.render(data, { atom: () => '' }, {});
     }
     assert.deepEqual([...seen].sort(), [...p.reads].sort(), p.id);
   }
@@ -66,7 +66,7 @@ test('"Am I where I should be?" Every state comes with words, and the words matc
 });
 
 test('state edges: 179.9 under, 180 on, 200 on, 200.1 over a 180-200 band; no reading is missing; no band is none', () => {
-  const b = [180, 200];
+  const b = [180, 200] satisfies [number, number];
   assert.deepEqual([179.9, 180, 200, 200.1, null, NaN].map((v) => stateOf(v, b)), ['under', 'on', 'on', 'over', 'missing', 'missing']);
   assert.equal(stateOf(190, null), 'none');
 });
@@ -87,12 +87,12 @@ test('esc makes text safe for HTML', () => {
 });
 
 test('a phone that saved a look keeps it; an unknown one, a part that is gone and a broken store fall back to the default', () => {
-  const store = (text) => ({ getItem: (k) => (k === 'domestique:parts-picks' ? text : null) });
+  const store = (text) => ({ getItem: (k) => (k === 'domestique:parts-picks' ? text : null), setItem() {} });
   const picks = savedPicks(store(JSON.stringify({ 'gauge.sleep': 'ring', 'gauge.hrv': 'nope', 'gauge.reps': 'toString', 'gauge.power': 'arc', 'cluster.ship': 'stack', 'atom.state': 'dot' })));
   assert.match(draw(PARTS['gauge.sleep'], STATES.on, { picks }), /pt-gauge pt-ring[\s\S]*pt-ring-fill/);
   assert.match(draw(PARTS['gauge.reps'], STATES.on, { picks }), /pt-gauge pt-bar[\s\S]*pt-state pt-dot/, 'a pick of an atom shows on every gauge');
   assert.match(draw(PARTS['gauge.hrv'], STATES.on, { picks }), /pt-gauge pt-bar/);
-  for (const s of [store('{oops'), store('null'), store(null), null, { getItem() { throw new Error('private'); } }]) assert.deepEqual(savedPicks(s), {});
+  for (const s of [store('{oops'), store('null'), store(null), null, { getItem() { throw new Error('private'); }, setItem() {} }]) assert.deepEqual(savedPicks(s), {});
 });
 
 test('parts.css uses theme tokens only, so day mode darkens every part', () => {

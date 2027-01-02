@@ -43,7 +43,7 @@ function onBody(j) {
   const t = [(j.shoulder[0] - j.hip[0]) / L, (j.shoulder[1] - j.hip[1]) / L];
   const n = [t[1], -t[0]];
   return {
-    at: ([x, y, z]) => [j.hip[0] + t[0] * (x - 78) + n[0] * (128 - y), j.hip[1] + t[1] * (x - 78) + n[1] * (128 - y), z],
+    at: ([x, y, z]: number[]) => [j.hip[0] + t[0] * (x - 78) + n[0] * (128 - y), j.hip[1] + t[1] * (x - 78) + n[1] * (128 - y), z],
     thick: (h) => [n[0] * h, n[1] * h, 0],
   };
 }

@@ -23,34 +23,44 @@ const HOME = 'http://home.test';
 const T = Date.parse('2026-12-01T15:00:00Z');
 const ME = 'rider@example.com';
 
+type SetsRound = Awaited<ReturnType<typeof syncSets>>;
+/** laptop: it sends no weights. */
+type Device = {
+  storage: ReturnType<typeof memoryStorage>, h: ReturnType<typeof home>, used: boolean, email: string, busy: boolean, laptop?: boolean, signIn: () => Promise<void>, me: () => { token: string, person: number }, get: typeof fetch,
+  round: (o?: Partial<Parameters<typeof syncSets>[0]>) => Promise<Omit<SetsRound, 'toSend' | 'lifts'>>, rows: Record<'ride' | 'lift', ReturnType<typeof records>>, all: (o?: Partial<Parameters<typeof oneRound>[0]>) => ReturnType<typeof oneRound>,
+  lift: (at: number, weights: Record<string, number>) => Promise<void>, bench: () => number, news: () => ReturnType<typeof setsNews>, note: () => ReturnType<typeof setsNote>, ftp: (w: number, at?: number) => void,
+  numbers: () => ReturnType<typeof loadCoach>['anchors'], store: () => StrengthStore,
+};
 /** One browser of one person. used: rides or lifts are on it. */
 async function device(h, { used = false, email = ME }: { used?: boolean; email?: any } = {}) {
-  const d = { storage: memoryStorage(), h, used, email, busy: false };
-  d.signIn = async () => assert.equal(await takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch }), '');
-  d.me = () => JSON.parse(d.storage.getItem(K.homeSignIn));
-  d.get = h.fetch;
-  d.round = async (o = {}) => {
-    const { toSend, lifts, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
-    assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
-    return r;
+  const d: Device = {
+    storage: memoryStorage(), h, used, email, busy: false,
+    signIn: async () => assert.equal(await takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch }), ''),
+    me: () => JSON.parse(d.storage.getItem(K.homeSignIn)),
+    get: h.fetch,
+    round: async (o = {}) => {
+      const { toSend, lifts, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a: Parameters<typeof fetch>) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
+      assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
+      return r;
+    },
+    rows: { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) },
+    /** The whole of it, as every page does it: numbers, rides and lifts, numbers. kinds without the numbers: the laptop. */
+    all: (o = {}) => oneRound({ ask: asker(HOME, d.me().token, (...a: Parameters<typeof fetch>) => d.get(...a)), storage: d.storage, person: d.me().person, rows: d.rows, busy: () => d.busy, both: !d.laptop, handheld: true, ...o }),
+    /** A workout finished here, that leaves these weights. */
+    lift: async (at, weights) => {
+      const left = Object.fromEntries(Object.entries(weights).map(([ex, weight]) => [ex, { weight, reps: 8, guess: false }]));
+      const sum = { at, dayId: 'f3a', name: 'Pretend day', setsDone: 3, lifts: Object.keys(weights).map((ex) => ({ ex })) };
+      const store = d.store();
+      store.addSession(sum, left, { weights: left, items: [] });
+      await keepLift(store, d.rows.lift, { ...sum, weights: left, items: [] });
+    },
+    bench: () => d.store().lifts['db-bench']?.weight,
+    news: () => setsNews(d.storage, d.me().person),
+    note: () => setsNote(d.storage, d.me().person),
+    ftp: (w, at = Date.now()) => { const c = loadCoach(d.storage); c.anchors.power = w; c.anchorsAt.power = at; saveCoach(d.storage, c); },
+    numbers: () => loadCoach(d.storage).anchors,
+    store: () => new StrengthStore(d.storage),
   };
-  d.rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
-  /** The whole of it, as every page does it: numbers, rides and lifts, numbers. kinds without the numbers: the laptop. */
-  d.all = (o = {}) => oneRound({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, rows: d.rows, busy: () => d.busy, both: !d.laptop, handheld: true, ...o });
-  /** A workout finished here, that leaves these weights. */
-  d.lift = async (at, weights) => {
-    const left = Object.fromEntries(Object.entries(weights).map(([ex, weight]) => [ex, { weight, reps: 8, guess: false }]));
-    const sum = { at, dayId: 'f3a', name: 'Pretend day', setsDone: 3, lifts: Object.keys(weights).map((ex) => ({ ex })) };
-    const store = d.store();
-    store.addSession(sum, left, { weights: left, items: [] });
-    await keepLift(store, d.rows.lift, { ...sum, weights: left, items: [] });
-  };
-  d.bench = () => d.store().lifts['db-bench']?.weight;
-  d.news = () => setsNews(d.storage, d.me().person);
-  d.note = () => setsNote(d.storage, d.me().person);
-  d.ftp = (w, at = Date.now()) => { const c = loadCoach(d.storage); c.anchors.power = w; c.anchorsAt.power = at; saveCoach(d.storage, c); };
-  d.numbers = () => loadCoach(d.storage).anchors;
-  d.store = () => new StrengthStore(d.storage);
   await d.signIn();
   return d;
 }
@@ -162,7 +172,7 @@ test('a change on one device is on the other, both ways, and clearing the weight
 });
 
 test('"My two phones differ" Nothing moves on either side until he chooses; the choice reaches both, and can be taken back', async () => {
-  for (const [which, now, back] of [['online', 231, 250], ['here', 250, 231]]) {
+  for (const [which, now, back] of [['online', 231, 250], ['here', 250, 231]] as const) {
     const h = home();
     const a = await device(h, { used: true });
     a.ftp(231);
@@ -416,7 +426,7 @@ test('only what is named goes online: a new field beside the numbers stays here'
   const h = home();
   const a = await device(h);
   setAll(a);
-  a.store().edit((d) => { d.kit.note = 'said'; d.hand = { ...d.hand, x: 'said' }; d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; d.hurt = 'said'; });
+  a.store().edit((d) => { (d.kit as typeof d.kit & { note?: string }).note = 'said'; Object.assign(d, { hand: { ...d.hand, x: 'said' }, hurt: 'said' }); d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; });
   await a.round();
   for (const { id } of rowsOf(h)) assert.doesNotMatch(JSON.stringify(await bodyOf(h, id)), /said/, id);
 });
@@ -546,7 +556,7 @@ test('stopped at any request, or as any value is written, the next round ends th
     const b = await device(h);
     if (stop % 2) openPages(b);
     let n = 0;
-    b.get = async (...o) => { if ((n += 1) === stop) throw new TypeError('Failed to fetch'); return h.fetch(...o); };
+    b.get = async (...o: Parameters<typeof fetch>) => { if ((n += 1) === stop) throw new TypeError('Failed to fetch'); return h.fetch(...o); };
     await b.round();
     b.get = h.fetch;
     const c = await device(h);
@@ -712,7 +722,7 @@ test('a button gives what it says: tapped after the value online has changed, it
 });
 
 test('answered while a round is fetching that very value: the answer holds, with its way back', async () => {
-  for (const [which, has, no] of [['here', 250, 231], ['online', 231, 250]]) {
+  for (const [which, has, no] of [['here', 250, 231], ['online', 231, 250]] as const) {
     const { h, a, b, pick, ways } = await differ();
     let tapped = false;
     a.get = async (u, o) => { const r = await h.fetch(u, o); if (/set\/numbers$/.test(u) && !tapped) { tapped = true; pick(a, which); } return r; };
@@ -732,13 +742,13 @@ test('the two sides never read the same, and say nothing that isn’t so', () =>
   for (const [g, x, y] of [
     ['weights', l({ tempo: true }), l({ addSets: 1 })], ['weights', l({ high: 20 }), l({})], ['weights', l({}, 50), l({}, 60)], ['weights', l({ to: 'incline-press' }), l({})],
     ['program', plan(4), plan(4, false)], ['kit', kit([5, 10, 45]), kit([2.5, 45])], ['kit', kit([5, 45]), kit([45])],
-  ]) {
+  ] as const) {
     assert.equal(GROUPS[g].same(x, y), false);
     assert.notEqual(setWords(g, x, y), setWords(g, y, x), setWords(g, x, y));
   }
   for (const [g, x, y] of [
     ['weights', l({ last: 'up', guess: true }), l({ last: 'hold' })], ['program', plan(4), plan(4, true)], ['program', plan(3, false), plan(3)], ['weight', { value: null, unit: 'lb' }, { value: null, unit: 'kg' }],
-  ]) assert.equal(GROUPS[g].same(x, y), true, `${g}: nothing a person could choose by`);
+  ] as const) assert.equal(GROUPS[g].same(x, y), true, `${g}: nothing a person could choose by`);
   assert.doesNotMatch(setWords('program', plan(3, false), plan(4)), /lighter start/, 'a three-day plan has none');
 });
 

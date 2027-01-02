@@ -18,6 +18,26 @@
 
 import { gear } from './rig.ts';
 
+/** One mark of a picture, drawn by its kind (figure.ts): a line or an outline (pts), a limb (cap: a to b), a circle, a box, a word. */
+export type Mark = {
+  k: string, c?: string, w?: number, pts?: number[][], a?: number[], b?: number[], at?: number[], r?: number, x?: number, y?: number, h?: number, rx?: number, ry?: number,
+  lead?: boolean, s?: string, size?: number, anchor?: string, weight?: number, stroke?: string, sw?: number, dash?: string|number|number[], cap?: string, d?: string, o?: number, deg?: number,
+};
+
+/** One leg, one arm, of a pose: where it ends, which way its hinge goes. */
+type Leg = { ankle: number[], foot: number, bend: number, free?: boolean };
+type Arm = { wrist: number[], bend: number, free?: boolean, press?: Parameters<typeof openArm>[3], elbow?: number[] };
+/** How a body stands, lies or sits, as a move file writes it (what each number means: joints). */
+export type Pose = {
+  hip: number[], lean: number, head?: number, upper?: number, face?: number, edge?: number[], nod?: number, round?: number, legs: { near: Leg, far: Leg }, arms: { near: Arm, far: Arm },
+};
+
+/** How a body is to be drawn, past where its joints are. */
+export type Told = {
+  tone?: string, tuck?: boolean, c?: string, facing?: boolean|object, band?: object|null, grip?: string, bar?: object|null,
+  load?: { near?: Mark[], far?: Mark[] }|null, motion?: { sec: number, at: (sec: number) => ReturnType<typeof joints> }|null,
+};
+
 /** Segment lengths in view-box units (floor at y 182). */
 export const SEG = { torso: 24, neck: 15, thigh: 40, shin: 40, foot: 15, upper: 28, fore: 27 };
 /** Thickness of each body part: the silhouette. */
@@ -145,7 +165,7 @@ export function footAngle(foot, knee, ankle, face) {
  *   face: +1 the belly faces +x when upright, -1 mirrored
  *   leg: { ankle, foot (deg on screen: 0 = +x, 90 = down), bend }; arm: { wrist, bend }
  */
-export function joints(pose) {
+export function joints(pose: Pose) {
   const face = pose.face ?? 1;
   const hip = pose.hip;
   const mid = add(hip, mul(dirOf(pose.lean), SEG.torso));
@@ -306,7 +326,7 @@ const KIT_W = 2.6;
  * attach: 'left' | 'right' adds the leg attachment's post and roller pads
  * at that end (for leg extensions and curls).
  */
-export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
+export function bench({ x0, x1, y, incline = 0, hinge, attach = null }: {x0: number, x1: number, y: number, incline?: number, hinge?: number, attach?: string|null}) {
   const p = [];
   const legY = FLOOR - 3;
   for (const x of [x0 + 12, x1 - 12]) {
@@ -384,7 +404,7 @@ export function ezFront(cx, cy, w, { hands = true }: { hands?: boolean } = {}) {
   const z = w * 0.07;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
     [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
-  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  const p: Mark[] = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
   for (const s of [-1, 1]) {
     p.push({ k: 'rect', x: cx + s * h * 0.78 - 3, y: cy - 14, w: 6, h: 28, rx: 2, c: 'panel', stroke: 'kit', sw: 2 });
     p.push({ k: 'rect', x: cx + s * h * 0.66 - 2, y: cy - 9, w: 4, h: 18, rx: 1.5, c: 'panel', stroke: 'kit', sw: 1.6 });

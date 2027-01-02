@@ -20,7 +20,7 @@ export const MAP = { hue: 0x9a6cff, skin: 0x747a8a, cloth: 0x303850, band: 0x394
  * (muscle-parts' own shades); what only braces keeps a trace. day: [[lift id, sets], ..].
  */
 export function dayLevels(day, lifts, trace = 0.06) {
-  const got: Loose = {}; for (const [id, sets] of day) for (const [part, shade] of Object.entries(lifts[id]?.shades ?? {})) got[part] = (got[part] ?? 0) + (shade >= 0.5 ? sets * shade : 0);
+  const got: Loose = {}; for (const [id, sets] of day) for (const [part, shade] of Object.entries<number>(lifts[id]?.shades ?? {})) got[part] = (got[part] ?? 0) + (shade >= 0.5 ? sets * shade : 0);
   const most = Math.max(...Object.values(got), 1e-9); return Object.fromEntries(Object.entries(got).map(([p, v]) => [p, v ? v / most : trace]));
 }
 

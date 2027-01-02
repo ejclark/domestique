@@ -22,7 +22,7 @@ import { sizeChecks, layoutChecks, zoneContrast, zoneTokens, instructionChecks }
 import { targetChecks } from './targets.mts';
 
 const css = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const coach = (over = {}) => ({ mode: 'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
+const coach = (over = {}) => ({ mode: 'power' as 'hr'|'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
 const now = 1e6;
 const hist = (w, h, r) => Array.from({ length: 91 }, (_, k) => ({ t: now - (90 - k) * 1000, watts: w + 12 * Math.sin(k / 4), hr: h - (90 - k) / 9, rpm: r }));
 const planAt = (key, ms) => { const p = new Plan(PLANS[key].steps); p.tick(ms, true); return p; };
@@ -121,7 +121,7 @@ export function audit() {
   const zt = zoneTokens(th);
   for (const mode of ['night', 'day']) {
     const jobs = [...(mode === 'night' ? zt.night : zt.day).map(([z, c]) => [`Z${z}`, c]), ['power', tk(mode, 'power')], ['heart rate', tk(mode, 'hr')]];
-    const pairs = jobs.flatMap(([j, c]) => ['ok', 'warn', 'bad', 'accent'].map((st) => [`${j}↔${st}`, c && tk(mode, st) ? deltaE(c, tk(mode, st)) : 0]));
+    const pairs = jobs.flatMap(([j, c]) => ['ok', 'warn', 'bad', 'accent'].map((st) => [`${j}↔${st}`, c && tk(mode, st) ? deltaE(c, tk(mode, st)) : 0] as const));
     const [what, worst] = pairs.sort((a, b) => a[1] - b[1])[0];
     rows.push({ persona: mode, what: 'zone and metric colours stay off the status colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: worst >= 20, sev: 3, where: 'theme.css' });
   }

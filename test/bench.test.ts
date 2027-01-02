@@ -8,12 +8,13 @@ import { join } from 'node:path';
 import { ASK_AFTER, fold, isLifting, load, ownLines, picked, question, sit, spotCheck, text, tryRow } from '../tools/loop/bench.mts';
 import { loadLenses, route, text as say } from '../tools/loop/reviewers.mts';
 import { alike, ASKED, HIS, repeats, settled } from '../tools/critic/repeat.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const registry = loadLenses();
 const items = fold('{"id":"self-review","state":"benched","at":"2026-12-27","name":"own walk","why":"w","run":"r"}');
 const keys = Array.from({ length: 4000 }, (_, i) => `commit-${i}`);
 const no = keys.find((k) => !picked(k)), yes = keys.find(picked);
-const go = (files, o = {}) => sit(route(files, o.added ?? [], registry), { files, items, key: no, lenses: registry.lenses, ...o });
+const go = (files, o: { added?: string[] } & Partial<Parameters<typeof sit>[1]> = {}) => sit(route(files, o.added ?? [], registry), { files, items, key: no, lenses: registry.lenses, ...o });
 
 test('Q: a lifting change, nothing special: does the builder still grade itself? No, and it is told so', () => {
   const r = go(['src/strength/live-ui.ts', 'strength-set.css', 'test/strength/live-ui.test.ts']);
@@ -92,7 +93,7 @@ test('Q: ten misses and nothing: is he asked, and only asked?', () => {
 });
 
 test('a try names the version with the fault, what was run, and a check that is on the bench', () => {
-  assert.throws(() => tryRow({ miss: 'm', caught: 'none', how: 'walked the checklist' }, items), /--sha/);
+  assert.throws(() => tryRow(madeUp({ miss: 'm', caught: 'none', how: 'walked the checklist' }), items), /--sha/);
   assert.throws(() => tryRow({ miss: 'm', sha: 'abc1234', caught: 'nobody', how: 'walked the checklist' }, items), /isn't on the bench/);
   assert.deepEqual(tryRow({ miss: 'm', sha: 'abc1234', caught: 'none', how: 'walked the checklist' }, items).caught, []);
 });

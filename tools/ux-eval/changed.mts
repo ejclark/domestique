@@ -137,7 +137,7 @@ export function renderAt(root: string, sha: string, banks: string[]) {
  * Changed tasks per bank between two commits.
  * @param io injectable for tests
  * */
-export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }: {from: string, to?: string, banks?: string[], root?: string}, io: {render?: (root: string, sha: string, banks: string[]) => Record<string, Record<string, string>|null>, resolve?: (root: string, ref: string) => string, unseen?: (root: string, a: string, b: string) => string[]} = {}): {from: string, to: string, unseen: string[], banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>} {
+export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }: {from: string, to?: string, banks?: string[], root?: string}, io: {render?: (root: string, sha: string, banks: string[]) => Record<string, Record<string, string>|null>, resolve?: (root: string, ref: string) => string, unseen?: (root: string, a: string, b: string) => string[], idsAt?: typeof idsAt} = {}): {from: string, to: string, unseen: string[], banks: Array<{bank: string, changed: string[], unchanged: string[], total: number; added?: string[]}>} {
   if (!from) throw new Error('--from <sha> is required');
   const rs = io.resolve ?? resolveSha, render = io.render ?? renderAt;
   const paths = banks.map((b) => resolve(b));
@@ -186,7 +186,7 @@ export function unseen(files: string[], closure: Set<string>): string[] {
 
 /** Repo paths screens.mts imports, directly or not, at one commit (read with git show). */
 export function closureAt(root, sha, start = SCREENS_REL) {
-  const seen = new Set(), todo = [start];
+  const seen = new Set<string>(), todo = [start];
   while (todo.length) {
     const f = todo.pop();
     if (seen.has(f)) continue;
@@ -212,8 +212,10 @@ export function siteCommits(root, n) {
 /** One line per bank: "changed 4 of 30 (13%): live-01, ...". */
 export const line = (r) => `changed ${r.changed.length} of ${r.total} (${r.total ? Math.round((r.changed.length / r.total) * 100) : 0}%)${r.changed.length ? `: ${r.changed.join(', ')}` : ''}`;
 
+/** What was asked for: a flag with nothing after it is true. */
+type Asked = { bank: string[], dump?: string, from?: string, to?: string|true, root?: string|true, history?: string|true, json?: string|true };
 function argsOf(argv) {
-  const f = { bank: [] };
+  const f: Asked = { bank: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (!k.startsWith('--')) continue;

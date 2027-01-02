@@ -18,8 +18,8 @@ const REPO = process.env.GITHUB_REPOSITORY || 'ejclark/domestique';
  * Green push runs on main, newest first, skipping any sha in `exclude`.
  * @param exclude full or short shas to skip
  * */
-export function greenBuilds(runs: {head_sha: string, conclusion: string, event: string, head_branch: string, created_at: string}[], exclude: string[] = []): {sha: string, at: string}[] {
-  const skip = (sha) => exclude.some((x) => x && sha.startsWith(x));
+export function greenBuilds(runs: {head_sha: string, conclusion: string, event: string, head_branch: string, created_at: string}[], exclude: (string|undefined)[] = []): {sha: string, at: string}[] {
+  const skip = (sha: string) => exclude.some((x) => x && sha.startsWith(x));
   const seen = new Set();
   return [...runs]
     .filter((r) => r.conclusion === 'success' && r.event === 'push' && r.head_branch === 'main' && !skip(r.head_sha))
@@ -36,7 +36,7 @@ export function fetchRuns(perPage = 30) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2);
-  const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
+  const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
   const list = Number(opt('--list') || 0);
   const builds = greenBuilds(fetchRuns(Math.max(30, list)), [opt('--exclude')]);
   if (!builds.length) {
