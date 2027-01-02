@@ -9,7 +9,6 @@
  * loops the lift's rep (technique-ui.ts); "Your gear" names the kit's parts (gear-ui.ts).
  * With the gym buddy on (buddy-ui.ts, ADR 0038) it does all the talking and listening; the taps always work.
  */
-import { drawNeeds } from './need-ui.ts';
 import { enterPicks } from '../kit/pick/pick.ts';
 import { keepNumbers, numberNode } from '../kit/number/number.ts';
 import { tickNode } from '../kit/switch/switch.ts';
@@ -304,7 +303,6 @@ function drawToday(open: Loose|null) {
   drawStart(on ? open : null);
   days.draw({ rows: vm.rows, row, look, minutes, pulled: Boolean(looked.pulled), extras: vm.extras });
   $('week-sub').textContent = on ? `${vm.weekSub.split(' · ')[0]} · ${on.name} today, then ${vm.workout.name}` : vm.weekSub;
-  drawNeeds($('day-needs'), lifts && !on ? vm.today.needs : [], store.kit);
   drawFront({ on, open, row, minutes, name: bigName(name)[0], whose: when.split(',')[0], lifts });
 }
 
