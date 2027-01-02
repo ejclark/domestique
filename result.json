@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/critic/walk.mts",
+  "--out",
+  "{out}",
+  "--as",
+  "lift",
+  "--size",
+  "1512x860",
+  "--laptop",
+  "--solid",
+  "--ask"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 451
+}
