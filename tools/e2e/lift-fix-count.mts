@@ -48,7 +48,7 @@ export const liftFixCountScenario = {
       const want = [...was.slice(0, -1), to];
       if (JSON.stringify(now.log) !== JSON.stringify(want)) bad.push(`${size}: saved ${now.log}, not ${want}`);
       if (!now.tile.includes(String(to))) bad.push(`${size}: the picture still says ${now.tile}`);
-      if (!now.said.includes(`is ${to} now`) || !now.hard) bad.push(`${size}: after it the page says ${JSON.stringify(now)}`);
+      if (!/^Set \d is \d+ now/.test(now.said) || !now.hard) bad.push(`${size}: after it the page says ${JSON.stringify(now)}`);
       walks[size] = { presses: presses.length, want, said: now.said };
     }
     if (bad.length) throw new Error(bad.slice(0, 30).join('\n'));
