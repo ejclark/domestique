@@ -27,7 +27,7 @@ function voices() {
   execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils']);
   return Object.fromEntries(LINES.map((l) => { execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
 }
-const browser = await launch(findChrome());
+const browser = await launch(findChrome(), { solid: true });
 try {
   const p = await (await Cdp.open(browser.ws)).page(PRIMARY);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: mic(voices()) });
