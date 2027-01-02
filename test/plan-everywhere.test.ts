@@ -90,7 +90,7 @@ test('a workout looked at on the phone stays there, and the laptop opens on its 
   assert.deepEqual(laptop.sees(), phone.sees());
   assert.deepEqual(laptop.store().data.misses.map((m) => m.day), ['2026-12-14'], 'it isn’t asked again there');
   assert.doesNotMatch(laptop.storage.getItem(K.strength), /sore/, 'why stays on the phone');
-  for (const d of [phone, laptop]) assert.equal(d.store().data.pick, undefined);
+  for (const d of [phone, laptop]) assert.equal('pick' in d.store().data, false);
   assert.equal(phone.store().data.misses[0].why, 'sore', 'and the phone keeps its own answer');
 });
 
@@ -214,7 +214,7 @@ for (const [first, order] of [['the laptop', (l, p) => [l, p, l, p]], ['the phon
   weeksIn(phone);
   const days = phone.store().data.days;
   laptop.store(now - DAY / 12).setPrefs({ days: 4, ease: false }, now - DAY / 12); // he picked four days there, to find his bench
-  laptop.store().setPrefs({ pick: 'u4a' });
+  laptop.store().setPrefs({ pick: 'u4a' } as object);
   await lifted(laptop, now, 20);
   assert.equal(await takeCard(h.card('rider@example.com'), { home: HOME, storage: laptop.storage, get: h.fetch }), '');
   for (const d of order(laptop, phone)) await d.go();

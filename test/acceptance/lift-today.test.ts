@@ -172,7 +172,7 @@ test('Q: "It opened on yesterday\'s workout by itself." A workout looked at is n
   phone.setItem(KEY, JSON.stringify({ ...state({ now: undefined, sessions: [did('u4b', at(2, 19, 10))] }), pick: 'u4b', pickAt: at(3) }));
   const store = new StrengthStore(phone, at(3));
   assert.equal(programView({ ...store.data, now: at(3) }).look, null);
-  store.setPrefs({ pick: 'u4a' }, at(3));
+  store.setPrefs({ pick: 'u4a' } as object, at(3));
   assert.ok(!('pick' in JSON.parse(phone.getItem(KEY))));
   store.setPrefs({ days: 3 }, at(3)); store.setPrefs({ days: 4 }, at(3));
   assert.equal(store.data.planAt, liftDay(at(3)), 'a plan begins the day it is picked');

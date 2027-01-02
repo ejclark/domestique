@@ -70,7 +70,7 @@ test('planted, each is caught: a script, an export and a gauge nobody uses, a ba
   put('src/app.js', "import { used } from './parts.js';\nimport { near } from './door.js';\nconst lazy = () => import('./later.js');\ndocument.title = used() + near; lazy();");
   put('src/parts.js', "/** other() is spoken of here, which is no use of it */\nexport const used = () => tested();\nexport const other = () => 'nobody';\nexport const tested = () => 'by a test, and used above';\nexport const GAUGE = /* #__PURE__ */ Object.freeze({ id: 'gauge.new' });");
   put('src/door.js', "import { near } from './near.js';\nexport { near };\nexport { far } from './near.js';"); put('src/near.js', "export const near = 'n', far = 'f';\nimport { used, other } from './parts.js';\nexport const ALL = { used, other };\nconsole.log(ALL);");
-  put('src/later.js', "export default 'asked for while it runs';"); put('src/alone.js', 'export const forgotten = 1;');
+  put('src/later.js', "export default 'asked for while it runs';"); put('src/alone.js', 'export const forgotten = 1;'); put('src/words.js', '/** Types alone: nothing of it runs. */\nexport {};\n');
   const files = readdirSync(join(plant, 'src')).map((f) => `src/${f}`), text = Object.fromEntries(files.map((f) => [f, readFileSync(join(plant, f), 'utf8')]));
   assert.deepEqual(dead(await bundle(plant, 'planted'), (f) => text[f], files), ['src/alone.js: file', 'src/door.js: barrel far', 'src/door.js: barrel near', 'src/near.js: catalog ALL', 'src/near.js: export far', 'src/parts.js: export GAUGE']); // other(): the glued list keeps it, so the bundler can't say
 });

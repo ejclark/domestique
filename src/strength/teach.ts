@@ -17,6 +17,7 @@ import { EXERCISES } from './library.ts';
 import { isSetup } from './card.ts';
 import { moveFor } from './technique.ts';
 import { liftDay } from '../day.ts';
+import type { Step } from './shapes.ts';
 
 const DAY_MS = 86400000;
 
@@ -104,7 +105,7 @@ export const weightOf = (steps, ex) => Math.max(0, ...steps.filter((s) => s.ex =
  * A workout's steps, with the lifts done often enough marked to go at their own pace (count.ts, pace.ts). Not the ones done face
  * up or face down: there the spoken count is all they have of the screen, however well they know the lift (out-of-sight.ts).
  * */
-export const atOwnPace = (steps: Loose[], sessions: Loose[], now: number) => {
+export const atOwnPace = (steps: Step[], sessions: Loose[], now: number) => {
   const own = new Set([...new Set(steps.map((s) => s.ex))].filter((ex) => !OUT_OF_SIGHT.has(ex) && teachLevel(ex, sessions, now, { weight: weightOf(steps, ex) }).level === 3));
   return own.size ? steps.map((s) => (own.has(s.ex) ? { ...s, own: true } : s)) : steps;
 };

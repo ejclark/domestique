@@ -94,7 +94,7 @@ test('Q: Heavier dumbbells came. Does that shuffle my lifts?', () => {
 test('Q: "Just today": is tomorrow’s plan untouched, and does a lighter day leave my number alone?', () => {
   const store = new StrengthStore(memoryStorage(), NOW - 28 * 864e5);
   store.setPrefs({ days: 4 }); store.setLifts(LIFTS);
-  const view = (now) => programView({ ...store.data, kit: store.kitAt(now), own: store.data.kit, away: store.away(now), lifts: store.lifts, sessions: store.sessions, now, pick: 'u4a', pickAt: now });
+  const view = (now) => programView({ ...store.data, kit: store.kitAt(now), own: store.data.kit, away: store.away(now), lifts: store.lifts, sessions: store.sessions, now, pick: 'u4a' });
   store.setGear(changed(store.data.kit, [{ id: 'dumbbells', on: false }, { id: 'lightdb', set: [10, 20, 30] }]), { today: true, now: NOW });
   const today = view(NOW).workout;
   assert.equal(it(today.items, 'db-bench').weight, 30);
