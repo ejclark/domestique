@@ -133,6 +133,8 @@
     & :is(#front-line, #day-undo) { min-height: 26px; margin-top: 7px; }
     & > .st-week-days { align-self: end; }
     & .st-wd { grid-template-columns: 50px minmax(0, 1fr); align-items: center; min-height: 32px; padding: 0 8px; }
+    & > .st-needs { gap: 3px 12px; margin-top: 10px; & .st-need-face { gap: 6px; } & b { font-size: 14px; } & .st-load-pic { --tall: 18px; } }
+    &:has(> .st-needs:not([hidden])) .st-wd { min-height: 26px; }
     /* two in turn stand one over the other, and the pairs side by side; lifts one by one fill rows of three */
     & .st-plan[data-pairs="true"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     & .st-plan[data-pairs="true"] > li { grid-auto-rows: minmax(0, 1fr); }

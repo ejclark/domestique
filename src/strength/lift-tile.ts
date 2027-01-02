@@ -64,8 +64,8 @@ export function weightNews(aim) {
 /** A short word with a hyphen stays in one piece: "One-arm", not "One-" and "arm". */
 const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.includes('-') && w.length <= 11 ? el('span', 'st-whole', w) : w));
 
-/** The warm-ups and the weight they lead to: 17.5 › 25 › 35. */
-const stepsUp = (list) => list.flatMap((w, i) => [i ? el('i', '', '›') : null, el(i === list.length - 1 ? 'b' : 'span', '', String(w))]);
+/** The warm-ups and the weight they lead to: 17.5 → 25 → 35. */
+const stepsUp = (list) => list.flatMap((w, i) => [i ? el('i', '', '→') : null, el(i === list.length - 1 ? 'b' : 'span', '', String(w))]);
 
 /** The line under the name: what a change of weight leaves, the steps up to the weight, or a word or two. */
 function newsOf(l: {steps?: number[], brief?: string, up?: boolean}, aim) {
