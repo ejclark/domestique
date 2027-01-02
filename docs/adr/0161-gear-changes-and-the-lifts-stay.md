@@ -18,8 +18,7 @@ says before a change what it does to a plan under way, and one makes a new worko
 4. **Shown first**: which lifts go, what comes in, why, and how many stay, worked out by laying the week out twice (`gear-change.ts`). It counts on a press or a yes.
    A change that moves no lift needs no yes by voice.
 5. **Just today, or until I change it** is asked unless they said so (a bench lent out for a week is the second: "from now on" read as sold, a fresh reader, Dec 31). Today's exception (`away`) is kept beside the gear and is over by itself the next day; a weight
-   used because theirs was away changes nothing about their number (`asIs`), and what comes next time is worked out with the gear of every day (`main.ts` end, Jan 2): a
-   day with dumbbells up to 30 doesn't hold a lift at 30.
+   used because theirs was away changes nothing about their number (`asIs`).
 6. **One way back**: the gear before the last change is kept until the next.
 7. **No places yet** (a hotel, a gym). "Just today" covers them; a list with a name is `away` with one, when somebody needs the same one twice.
 

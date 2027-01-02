@@ -2189,8 +2189,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!run) return;
   sheetOff();
   goOff();
-  const { session, demo, dayId, watch: counted, past = [] } = run, kit = gearNext(run),
-    workout = { ...heldToday(run.workout, session), earlier: lastDone(goneToday()) };
+  const { session, kit, demo, dayId, watch: counted, past = [] } = run, workout = { ...heldToday(run.workout, session), earlier: lastDone(goneToday()) };
   clearInterval(run.timer);
   releaseWakeLock();
   const { partOf = null } = run;
@@ -2234,8 +2233,6 @@ function end({ not = false }: {not?: boolean} = {}) {
   updates.look(); // nothing looked during the lift
 }
 
-/** What next time's weights are worked out with: the gear of every day, also after a day with other dumbbells (ADR 0161). */
-const gearNext = ({ demo, kit }: { demo: boolean, kit: import('./shapes.ts').Kit }) => (demo ? kit : store.data.kit);
 /** The workout with what was told of it late, that it hurt: a page loaded again then says the same weights. */
 const asTold = (workout: object, ending: Pending|null) => (ending?.sore ? { ...workout, items: ending.items, sore: true } : workout);
 /** They tell on the finish page that something hurt (buddy-doubt.ts). */

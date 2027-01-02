@@ -9,9 +9,7 @@ import { KEY } from '../../src/strength/store.ts';
 globalThis.fetch = async () => { throw new Error('offline'); };
 const MON = new Date(2030, 0, 7, 7).getTime(), USUAL = 30, LIGHTER = 20;
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: MON });
-/** Dumbbells up to 30 for today alone, and the bench at the top of its reps for the second time: with their own there is a 35. */
-const TODAY = 'other dumbbells today', borrowed = process.env.LIGHT_SCENE === TODAY;
-storage.set(KEY, JSON.stringify({ ...(borrowed && { away: { at: MON, kit: { dbWeights: [10, 20, USUAL] } } }), startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, superset: false, lifts: { 'db-bench': { weight: USUAL, ...(borrowed ? { reps: 12, last: 'again' } : { reps: 10, own: true }), guess: false } }, sessions: [] }));
+storage.set(KEY, JSON.stringify({ startAt: MON - 20 * 86400000, planAt: MON, days: 4, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, superset: false, lifts: { 'db-bench': { weight: USUAL, reps: 10, guess: false, own: true } }, sessions: [] }));
 await import('../../src/strength/main.ts');
 const $ = (id: string) => byId[id];
 const bench = () => JSON.parse(storage.get(KEY)).lifts['db-bench'];
@@ -28,8 +26,7 @@ function benchLighter() {
     $('done').click(); advance(750);
     if ($('ask').hidden && !$('set-was').hidden) $('set-was').click();
     advance(750);
-    if (/bench/i.test(on) && !borrowed) for (let n = 0; n < 8 && Number($('log-weight').textContent) > LIGHTER; n += 1) extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
-    if (/bench/i.test(on) && borrowed) for (const by of ['1', '-1']) extra.find((e) => e.dataset.adj === 'reps' && e.dataset.by === by)?.click(); // the number is theirs, not the clock's
+    if (/bench/i.test(on)) for (let n = 0; n < 8 && Number($('log-weight').textContent) > LIGHTER; n += 1) extra.find((e) => e.dataset.adj === 'weight' && e.dataset.by === '-1').click();
     if (!$('ask').hidden) $('rir-row').children[2].click();
     advance(750);
   }
@@ -39,7 +36,6 @@ const legsHurt = () => { tap('Leg'); tap('Any time'); tap('No'); }; // nothing t
 /** A page each: what the lifting page holds can't be put back to its first day. */
 const SCENES = {
   ordinary: () => { $('start').click(); tap('No'); },
-  [TODAY]: () => { $('start').click(); tap('No'); },
   told: () => { $('start').click(); legsHurt(); },
   'told, left before a set, and begun again': () => {
     $('start').click(); legsHurt(); advance(750);
@@ -63,8 +59,4 @@ const after = (scene: keyof typeof SCENES) => new Promise<string>((ok) => {
 test('Q: "I went lighter on the bench. What do I start at next time?" The usual weight after an ordinary day; where something hurt, the lighter one stays, also when the workout was begun again', async () => {
   const [ordinary, told, again] = await Promise.all([after('ordinary'), after('told'), after('told, left before a set, and begun again')]);
   assert.deepEqual({ ordinary, told, again }, { ordinary: `bench ${USUAL}`, told: `bench ${LIGHTER}`, again: `bench ${LIGHTER}` });
-});
-
-test('Q: "The dumbbells stopped at 30 today, and I had earned a step." Next time they are mine again: 35', async () => {
-  assert.equal(await after(TODAY), 'bench 35');
 });

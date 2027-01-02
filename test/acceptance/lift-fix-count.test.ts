@@ -9,7 +9,7 @@ import { fixIn, near, whichIn } from '../../src/strength/fix-set.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
 import { summarize, sessionLifts } from '../../src/strength/summary.ts';
 import { heldToday, nextForWorkout, liftUpdates } from '../../src/strength/progression.ts';
-import { pendingFrom, saveHurt, saveReps, saveSet } from '../../src/strength/watch-save.ts';
+import { pendingFrom, saveHurt, saveReps, saveSet, type Pending } from '../../src/strength/watch-save.ts';
 import { liftDetail } from '../../src/strength/lift-rows.ts';
 import { EXERCISES } from '../../src/strength/library.ts';
 import { settleLift } from '../../src/strength/settle.ts';
@@ -76,12 +76,12 @@ test('Q: A set that was sure of its number was still wrong. Does next time follo
 
 type Day = { items: Item[], log: Row[], lifts?: NumbersByLift, easy?: boolean, sore?: boolean, earlier?: Record<string, number>, today?: Kit, awayMs?: number };
 const AT = Date.UTC(2026, 11, 30, 18);
-/** That workout, ended as main.ts end() does it: next time has the gear of every day. */
+/** That workout, ended as main.ts end() does it. */
 function ended({ items, log, lifts = {}, easy = false, sore = false, earlier, today, awayMs = 0 }: Day) {
   const phone = memoryStorage(), store = new StrengthStore(phone);
   store.edit((d) => { d.lifts = structuredClone(lifts); });
   if (today) store.setGear({ ...store.kit, ...today }, { today: true });
-  const session = { startedAt: AT, endedAt: AT + 36e5, log, awayMs }, before = { ...store.lifts }, kit = store.data.kit;
+  const session = { startedAt: AT, endedAt: AT + 36e5, log, awayMs }, before = { ...store.lifts }, kit = store.kit;
   const workout = { ...heldToday({ name: 'Day T', items, easy }, { steps: [], log, sore }), earlier }, sum = summarize(workout, log, kit, { ...session, setsPlanned: log.length });
   const next = liftUpdates(workout, nextForWorkout(workout, log, kit), before), detail = liftDetail(workout, { ...before, ...next }, session, before), lift = { at: AT, name: 'Day T', reps: sum.reps, setsPlanned: log.length, lifts: sessionLifts(sum) };
   store.addSession(lift, next, detail);
@@ -114,6 +114,15 @@ test('Q: I put one count right. Is everything else as if the workout had ended w
     assert.equal(numbers(mine.store), was, `${say}, and back`);
     saveHurt(mine.store, p);
     assert.equal(numbers(mine.store), numbers(ended({ ...day, sore: true }).store), `${say}, back, and it hurt`);
+    {
+      const old = ended({ ...day, easy: false, today: undefined, awayMs: 0 }), own = (of: Pending['after']) => Object.fromEntries(Object.entries(of).filter(([ex]) => day.items.some((it) => it.ex === ex) || JSON.stringify(old.p.before[ex]) !== JSON.stringify(old.p.after[ex])));
+      const { kit, awayMs, ...had } = old.p, before = { ...had, before: own(had.before), after: own(had.after) }, mine = numbers(old.store); // as the version before this one saved it
+      saveSet(old.store, before, i, reps);
+      saveSet(old.store, before, i, first.reps, first);
+      if (!day.items.some((it) => it.ex === 'rdl')) assert.equal(numbers(old.store), mine, `${say}, and back, by what an older version kept`); // that one can lead to a lift it didn't keep
+      saveHurt(old.store, before);
+      if (!day.items.some((it) => it.ex === 'rdl')) assert.equal(numbers(old.store), numbers(ended({ ...day, easy: false, today: undefined, awayMs: 0, sore: true }).store), `${say}, and it hurt, by what an older version kept`);
+    }
     const watch = ended(day);
     watch.store.setPrefs({ watched: again(watch.p) });
     saveReps(watch.store, [{ i, reps, logged: day.log[i].reps }]);

@@ -21,15 +21,17 @@ const copy = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)
  * is in here, so that working it out again with one count changed gives the same for everything else. One saved by an older version has less: no gear, and only its own lifts.
  */
 export type Pending = { at: number, end: number|null, name: string, items: Planned[], log: Row[], before: Record<string, Numbers|null>, after: Record<string, Numbers|null>, sore?: boolean, easy?: boolean, earlier?: Record<string, number>, kit?: Kit, awayMs?: number };
-/** Kept when a workout ends: enough to redo its ending. before: the lifts' numbers it started from; kit: the gear the next weights were worked out with. */
+/** Kept when a workout ends: enough to redo its ending. before: the lifts' numbers it started from; kit: the gear it was done with, which can have been another just that day. */
 export function pendingFrom({ session, workout, sum, before, after, kit }: { session: Pick<Session, 'startedAt'|'endedAt'|'log'> & { awayMs?: number }, workout: { items: Planned[], sore?: boolean, easy?: boolean, earlier?: Record<string, number>|null }, sum: { name: string, at: number }, before: NumbersByLift, after: NumbersByLift, kit: Kit }): Pending {
   const all = [...new Set([...Object.keys(before), ...Object.keys(after), ...workout.items.map((it) => it.ex)])];
   const pick = (from: NumbersByLift) => Object.fromEntries(all.map((ex: string) => [ex, copy(from[ex]) ?? null]));
   return { at: session.startedAt ?? sum.at, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), kit: copy(kit), awayMs: session.awayMs ?? 0, ...(workout.sore && { sore: true }), ...(workout.easy && { easy: true }), ...(workout.earlier && { earlier: workout.earlier }) };
 }
 
-/** The lifts whose numbers are no longer what it left them at: set by hand since, or lifted again. */
-const movedSince = (d: Saved, p: Pending) => [...new Set([...Object.keys(p.after), ...Object.keys(d.lifts)])].filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex] ?? null));
+/** The lifts it can speak for: every one there is, or only its own where an older version saved it. */
+const knownTo = (d: Saved, p: Pending) => [...new Set([...Object.keys(p.after), ...(p.kit ? Object.keys(d.lifts) : [])])];
+/** Those whose numbers are no longer what it left them at: set by hand since, or lifted again. */
+const movedSince = (d: Saved, p: Pending) => knownTo(d, p).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex] ?? null));
 /** These numbers, with those lifts as they stand in `from`: gone where it has none. */
 function withThose(lifts: NumbersByLift, those: string[], from: Record<string, Numbers|null>): NumbersByLift {
   const out = { ...lifts };
@@ -67,8 +69,7 @@ function redo(d: Saved, p: Pending, rows: Right[], extra?: { counted: string }):
 
 /** The lifts' numbers as this left them: the next set put right starts from here. One moved since keeps what the workout had left it, so it goes on counting as moved. */
 function afterOf(d: Saved, p: Pending, moved: string[]): Pending['after'] {
-  const all = [...new Set([...Object.keys(p.after), ...Object.keys(d.lifts)])].filter((ex) => ex in p.after || !moved.includes(ex));
-  return Object.fromEntries(all.map((ex) => [ex, moved.includes(ex) ? p.after[ex] : copy(d.lifts[ex]) ?? null]));
+  return Object.fromEntries(knownTo(d, p).filter((ex) => ex in p.after || !moved.includes(ex)).map((ex) => [ex, moved.includes(ex) ? p.after[ex] : copy(d.lifts[ex]) ?? null]));
 }
 
 /**
