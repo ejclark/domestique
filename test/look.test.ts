@@ -12,6 +12,7 @@ import { look } from '../tools/look/run.mts';
 import { keepLook, pick } from '../tools/look/keep.mts';
 import { deviceOf, pictureName } from '../tools/look/shots.mts';
 import { middle, table } from '../tools/look/opens.mts';
+import { spread, summed } from '../tools/look/feel.mts';
 import { takeWalk } from '../tools/critic/critic.mts';
 import { unreadOnly, unreadProblem } from '../tools/ci/push.mts';
 
@@ -157,4 +158,14 @@ test('with a part and without it: one slow load can\'t carry a side, and the sid
   const load = (side, first, shift = 0) => ({ size: 'phone', side, first, shift });
   assert.deepEqual(table([load('with', 100), load('without', 90), load('without', 5000), load('with', 110, 0.2), load('with', 9000), load('without', 95)]),
     { 'phone with': { first: 110, shift: 0 }, 'phone without': { first: 95, shift: 0 } });
+});
+
+test('the phone feel: each name has its lowest, middle and highest, a side for itself, and time is added up by function', () => {
+  const t = (side: string, v: number) => ({ side, what: 'Start', v });
+  assert.deepEqual(spread([t('was ', 30), t('was ', 10), t('was ', 20), t('now ', 7)]), { 'was Start': { n: 3, low: 10, mid: 20, high: 30 }, 'now Start': { n: 1, low: 7, mid: 7, high: 7 } });
+  const at = (id: number, functionName: string, children: number[] = []) => ({ id, children, callFrame: { functionName, url: 'https://127.0.0.1:1/src/a.js', lineNumber: 4 } });
+  // tick calls draw, and draw calls itself: counted once in what draw took
+  const { own, whole } = summed({ nodes: [at(1, 'tick', [2]), at(2, 'draw', [3]), at(3, 'draw')], samples: [1, 2, 3], timeDeltas: [1000, 2000, 4000] });
+  assert.deepEqual(own, [['draw src/a.js:5', 6], ['tick src/a.js:5', 1]]);
+  assert.deepEqual(whole, [['tick src/a.js:5', 7], ['draw src/a.js:5', 6]]);
 });
