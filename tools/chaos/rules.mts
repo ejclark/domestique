@@ -147,7 +147,7 @@ export class Watch { declare gated: boolean;
       if (gone.length > 1) this.fail('counted', 'lost-many', `${gone.length} sets gone: ${gone.map(rowText).join('; ')}`);
       else if (!this.acted(5 * S, (a) => ['undo'].includes(a.cmd ?? a.what))) this.fail('counted', 'lost', `${rowText(gone[0])} is gone, and he undid nothing`);
     }
-    for (const r of now.slice(old.length)) this.added(r, now.length);
+    for (const r of now.slice(old.length)) this.added(r);
     if (now.length !== old.length) this.progressAt = this.t;
     this.rows = now.map((r) => ({ ...r }));
   }

@@ -77,7 +77,8 @@ test('taskTable puts the lowest ease first and gradePart keeps each row\'s rider
 test('draftStatus follows the severity rule: one rider stays a candidate; two riders, a held-out miss or severity 4 open it', () => {
   assert.equal(draftStatus({ riders: 1, severity: 3 }), 'candidate');
   assert.equal(draftStatus({ riders: 2, severity: 3 }), 'open');
-  assert.equal(draftStatus({ riders: 1, corroborated: true, severity: 3 }), 'candidate', 'blind corroboration alone does not confirm (ADR 0015, review 8104a0e)');
+  const agreed = { riders: 1, corroborated: true, severity: 3 };
+  assert.equal(draftStatus(agreed), 'candidate', 'blind corroboration alone does not confirm (ADR 0015, review 8104a0e)');
   assert.equal(draftStatus({ riders: 1, heldoutMiss: true }), 'open');
   assert.equal(draftStatus({ riders: 1, severity: 4 }), 'open');
 });

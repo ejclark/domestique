@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.ts';
 import { fresh } from './lift-mic.mts';
 
-const RESTS = JSON.parse(readFileSync(new URL('../../test/fixtures/lift/messy-rests.json', import.meta.url))).rests;
+const RESTS = JSON.parse(readFileSync(new URL('../../test/fixtures/lift/messy-rests.json', import.meta.url), 'utf8')).rests;
 const SIZES = [['phone', 412, 780], ['address bar gone', 412, 844], ['small phone', 360, 640]] as const;
 /** Capitals of 16 arcmin (legible.css) at 1.2 m are 5.6 mm: 50 px of these letters on his phone. A long name or weight is smaller, never under this. */
 const LEAST = 33;

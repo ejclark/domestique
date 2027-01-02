@@ -79,7 +79,7 @@ export function trouble() {
     s.dev = dev;
     const give = (v, n) => { if (!s.live) return; s.sent.push({ at: w.now(), v: n }); if (s.sent.length > 400) s.sent.shift(); ch.value = v; ch.dispatchEvent(new Event('characteristicvaluechanged')); };
     setInterval(() => {
-      if (!s.live || s.want === null || s.asleep || s.how === 'quiet') return;
+      if (!s.live || s.want === null || s.how === 'quiet') return;
       let n = Math.round(s.want);
       if (s.how === 'frozen') n = s.last ?? n;
       else if (s.how === 'zeros') n = 0;

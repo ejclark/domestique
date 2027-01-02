@@ -3,6 +3,7 @@
  * Cloudflare's, and sign-in cards signed by a made-up Google. No account, no network, invented people only.
  */
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { createSign, generateKeyPairSync } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
@@ -56,9 +57,9 @@ export async function serveHome(site, invited?) {
     const body = [];
     for await (const c of req) body.push(c);
     const has = !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && body.length;
-    const r = await h.fetch(`http://${req.headers.host}${req.url}`, { method: req.method, headers: Object.fromEntries(Object.entries(req.headers).filter(([k]) => k !== 'connection')), ...(has && { body: Buffer.concat(body) }) });
+    const r = await h.fetch(`http://${req.headers.host}${req.url}`, { method: req.method, headers: Object.fromEntries(Object.entries(req.headers).filter(([k]) => k !== 'connection')) as Record<string, string>, ...(has && { body: Buffer.concat(body) }) });
     res.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
   });
-  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
-  return { ...h, url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() };
+  await new Promise<void>((ok) => s.listen(0, '127.0.0.1', ok));
+  return { ...h, url: `http://127.0.0.1:${(s.address() as AddressInfo).port}`, close: () => s.close() };
 }

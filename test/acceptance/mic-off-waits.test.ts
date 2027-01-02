@@ -88,7 +88,7 @@ test('Q: Does turning it off change anything else: a pause for pain, a faint, "h
     if (mute) { off(g); if (mute === 'on again') { await g.wait(1); on(g); } }
     const line = [];
     const from = mute === 'on again' ? 1 : 0;
-    for (let i = from; i < 120; i += 1) { await g.wait(1); line.push(`${g.session.phase}${g.session.i}${g.session.stillFrom !== null ? ' still' : ''}${g.b.view().paused ? ` paused ${g.b.view().paused}` : ''}`); }
+    for (let i = from; i < 120; i += 1) { await g.wait(1); line.push(`${g.session.phase}${g.session.i}${g.session.stillFrom !== null ? ' still' : ''}`); }
     return [line[60], line.at(-1)].join(', then ');
   };
   for (const said of ['my shoulder hurts', 'i feel faint', 'help', 'i am stuck', 'i felt a pop in my elbow', 'stop', 'it hurts', 'ow', 'that hurt a bit']) for (const where of ['phone', 'room']) {

@@ -157,12 +157,12 @@ export function trouble(lift, v, base?) {
   for (const d of SIDES) if ((lift.still ?? ['feet']).some((w) => w === 'feet' || w === `${d} foot`)) { const slip = (f) => Math.max(...S.map((s) => len(sub(f(s), f(S[0]))))), m = Math.min(slip((s) => s.s.joints[d].ankle), slip((s) => s.limbs[d].ball)); if (m > 0.004) hit('contact', 'a foot slides', m / 0.01, `${(m * 100).toFixed(1)} cm`); }
   if (!base) for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) passing(solid(show.by(k), now), now, k, (what, d) => { if (d > 0.012) hit('contact', what, d / 0.02, `${(d * 100).toFixed(1)} cm`); }); // the lift as written is held to the ruler's own finer look
   const { s: skin, bones } = skins(one, lift.gear?.some((g) => g.kind === 'bar') ? 6 : 17); for (const i of [0, 5, 11, 16]) passing(S[i], now, KS[i] * deep, (what, d) => { if (d > 0.016) hit('contact', what, d / 0.02, `${(d * 100).toFixed(1)} cm`); }, skin, bones);
-  for (const [n, d] of Object.entries(facts.limbs)) { const more = d - Math.max(base?.facts.limbs[n] ?? 0, 0); if (more > 0.015) hit('contact', n, more / 0.015, `${(more * 100).toFixed(1)} cm deeper`); }
+  for (const [n, d] of Object.entries(facts.limbs)) { const more = d - Math.max(base?.facts?.limbs[n] ?? 0, 0); if (more > 0.015) hit('contact', n, more / 0.015, `${(more * 100).toFixed(1)} cm deeper`); }
   // ---- the way of the weight
   const g = (lift.gear ?? []).find((x) => ['bell', 'bar'].includes(x.kind)), hand = lift.near ?? S[0].names.near, P = S.map((s, i) => (g ? whereIs(g, s.s, KS[i] * deep).at : lift.track ? lift.track(s.s) : s.s.grip[hand].at));
   const way = sub(P[16], P[0]), dir = unit(way), steps = P.slice(1).map((p, i) => len(sub(p, P[i]))); facts.way = mul(way, 1 / deep); facts.path = steps.reduce((a, b) => a + b, 0) / deep; facts.stepMost = Math.max(...steps) / facts.path;
   let far = -Infinity; for (const p of P) { const a = dot(p, dir); far = Math.max(far, a); facts.back = Math.max(facts.back, far - a); }
-  if (base) {
+  if (base?.facts) { // the lift as written fell apart: nothing to hold this one against
     const b = base.facts; if (facts.stepMost > b.stepMost * 1.8) hit('path', 'the weight jumps', facts.stepMost / b.stepMost, `${(facts.stepMost / b.stepMost).toFixed(1)} times the usual step`);
     if (facts.back > b.back + 0.015) hit('path', 'the weight goes back on itself', (facts.back - b.back) / 0.015, `${((facts.back - b.back) * 100).toFixed(1)} cm more`);
     const end = len(sub(facts.way, b.way)); if (end > 0.06 + 0.12 * b.path) hit('path', 'the weight ends somewhere else', end / 0.06, `${(end * 100).toFixed(0)} cm off`);
@@ -185,7 +185,7 @@ function shrink(lift, v, name, base) {
 }
 /** One lift over all its seeds. */
 export function tryLift(id, seeds) {
-  const lift = LIFTS[id], base = trouble(lift, {}), kinds: Loose = {}, names: Loose = {}, bad = [], t0 = performance.now(); base.facts ??= {};
+  const lift = LIFTS[id], base = trouble(lift, {}), kinds: Loose = {}, names: Loose = {}, bad = [], t0 = performance.now();
   for (let seed = 1; seed <= seeds; seed++) {
     const v = draw(seed), { out } = trouble(lift, v, base); if (!out.size) continue;
     const all = [...out].map(([name, x]) => ({ name, ...x })).sort((a, b) => b.by - a.by); for (const k of new Set(all.map((x) => x.kind))) kinds[k] = (kinds[k] ?? 0) + 1;
@@ -207,7 +207,7 @@ if (!isMainThread && workerData?.chaos) {
     const seed = +val('--show'), v = draw(seed), rows = ids.map((id) => { const lift = LIFTS[id], base = trouble(lift, {}); return { id, seed, change: said(v), wrong: [...trouble(lift, v, base).out].map(([name, x]) => ({ name, kind: x.kind, reads: x.reads })), already: [...base.out.keys()] }; });
     if (json) console.log(JSON.stringify(rows)); else for (const r of rows) console.log(`${r.id} seed ${seed}: ${r.change}\n  ${r.wrong.map((w) => `${w.kind}: ${w.name} ${w.reads}`).join('\n  ') || 'holds'}`);
   } else {
-    const queue = ids.slice().sort((a, b) => !!LIFTS[b].rest - !!LIFTS[a].rest), done = [];
+    const queue = ids.slice().sort((a, b) => Number(!!LIFTS[b].rest) - Number(!!LIFTS[a].rest)), done = [];
     await Promise.all(Array.from({ length: Math.min(availableParallelism(), ids.length) }, () => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { chaos: true, ids, seeds } }); w.on('message', (r) => { if (r) done.push(r); w.postMessage(queue.shift() ?? null); }); w.on('error', no); w.on('exit', ok); })));
     done.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); const secs = Math.round((performance.now() - t0) / 100) / 10;
     if (json) console.log(JSON.stringify({ seeds, secs, cant, ranges: RANGES, lifts: done })); else {

@@ -14,7 +14,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** @param site one that was built with maps @param place b/file.js:line:column, as Chrome says it @returns src/file.js:line */
 export function where(site: string, place: string): string {
   const [, file, line, col] = /([\w-]+\.[jt]s)(?:\?[^:]*)?:(\d+):(\d+)/.exec(place) ?? []; if (!file) return `not a place: ${place}`;
-  const at = new SourceMap(JSON.parse(readFileSync(join(site, 'b', `${file}.map`), 'utf8'))).findEntry(line - 1, col - 1) as SourceMapping;
+  const at = new SourceMap(JSON.parse(readFileSync(join(site, 'b', `${file}.map`), 'utf8'))).findEntry(Number(line) - 1, Number(col) - 1) as SourceMapping;
   return at.originalSource ? `${at.originalSource.replace(/^webpack:\/\/\/(\.\/)?/, '')}:${at.originalLine + 1}` : `nothing at ${place}`;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

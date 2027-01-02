@@ -109,7 +109,7 @@ const reader = (p, bundled: boolean, ex: string) => ({
 export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, root = ROOT, change = false, ex = 'bodyweight-squat', froze = 0, list = false }: { net?: string, day?: string, cpu?: number, wait?: number, root?: string, ex?: string; change?: boolean; froze?: number; list?: boolean } = {}) {
   const site = await host(root), bundled = existsSync(join(root, 'b')), { down, wait: latency } = NETS[net], t = traffic();
   const p = await open(`${site.url}strength.html${day ? `?look=${day}` : ''}`, 412, 915, {
-    heard: t.heard, before: CARD.replace('SLOWER', cpu), ready: `document.documentElement?.dataset.ready === 'strength'`, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
+    heard: t.heard, before: CARD.replace('SLOWER', String(cpu)), ready: `document.documentElement?.dataset.ready === 'strength'`, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
     first: async (send) => {
       await send('Network.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
       await send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput: down / 8, uploadThroughput: down / 16 });

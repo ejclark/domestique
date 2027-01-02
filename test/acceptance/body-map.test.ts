@@ -155,7 +155,7 @@ test('"What about my core?" It has two lifts of its own; where the week gives it
 const PTS = { shoulders: [[55, 86], [145, 86], [40, 92]], arms: [[49, 120], [151, 120], [32, 196], [60, 125], [43, 160]], legs: [[80, 215], [100, 230], [120, 300], [100, 350], [81, 265]] };
 const MID = { behind: { back: [[100, 80], [85, 120], [100, 155]] }, front: { chest: [[82, 92], [100, 90], [118, 100]], core: [[100, 135], [88, 150]] } };
 test('a thumb anywhere on the body picks the nearest area, front and back: gaps, hands and edges too', () => {
-  for (const side of ['front', 'behind']) for (const [area, pts] of Object.entries({ ...PTS, ...MID[side] })) for (const [x, y] of pts) assert.equal(areaAt(x, y, side), area, `${side} ${x},${y}`);
+  for (const side of ['front', 'behind']) for (const [area, pts] of Object.entries<number[][]>({ ...PTS, ...MID[side] })) for (const [x, y] of pts) assert.equal(areaAt(x, y, side), area, `${side} ${x},${y}`);
   for (let x = 0; x <= 200; x += 5) for (let y = 0; y <= 364; y += 5) for (const side of ['front', 'behind']) assert.ok(areaAt(x, y, side), 'never nowhere');
 });
 

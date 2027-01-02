@@ -143,7 +143,7 @@ const scenario = {
     let srv;
     let url;
     if (has('--laptop')) {
-      const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mts')));
+      const { createLocal } = await import(pathToFileURL(join(root, 'tools/local/serve.mts')).href);
       const port = 20000 + Math.floor(Math.random() * 10000);
       const reply = JSON.stringify({ say: PRETEND, sets: [], weight: 'same', act: 'none' });
       const local = createLocal({ root, port, practice: true, keeper: { save: async () => ({}) }, ask: async () => ({ text: reply, parts: { allMs: 2500 } }) });

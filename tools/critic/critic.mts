@@ -320,7 +320,7 @@ export async function hold({ root, ledger, page, full = false, walked, dir = nul
  */
 export function heldTo(judged, { kept, sig, text, heard, ride, bySize }) {
   // the ride's clock and legs make noise of their own, so there phrases decide, and among equals the newest that said and showed the same
-  const like = (r) => (r.talk === sig.talk) + (r.looks === sig.looks);
+  const like = (r) => Number(r.talk === sig.talk) + Number(r.looks === sig.looks);
   const of = ride ? closest(judged.map((r, i) => ({ r, i })).sort((x, y) => like(y.r) - like(x.r) || y.i - x.i).map((x) => x.r), kept, text, (was, is) => share(was.split('\nROOM ON THE SCREEN')[0], is)) : closest(judged, kept, heard);
   return bySize && !of.shots?.length ? { kind: 'full', of: undefined } : { kind: 'recheck', of };
 }

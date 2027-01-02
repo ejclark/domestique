@@ -157,8 +157,8 @@ export function agree({ rows, moments }) {
     const clocks = [...new Set([...text.matchAll(/\b(\d+:\d\d)\b/g)].map((m) => secOf(m[1])))];
     const wants = [...r.what.matchAll(/\b(\d+) (reps|watts|beats|pounds)\b|\b(\d+) to (?=\d+ watts)/g)].map((m) => m[1] ?? m[3]);
     for (const n of new Set(wants)) if (all.length && !/averaged|ten reps|best|record/i.test(sentenceWith(r.what, n)) && !has(n)) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${n} and the screen never does: "${cutTo(sentenceWith(r.what, n))}"` });
-    const left = /^Rest (\d+)\./.exec(r.what)?.[1] ?? /\b(\d+) minutes left in this/.exec(r.what)?.[1] * 60;
-    if (left && clocks.length && !clocks.some((c) => Math.abs(c - left) <= (left >= 120 ? 65 : LIMITS.clocks))) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${clock(Number(left))} and no clock on the screen does` });
+    const left = Number(/^Rest (\d+)\./.exec(r.what)?.[1] ?? Number(/\b(\d+) minutes left in this/.exec(r.what)?.[1]) * 60);
+    if (left && clocks.length && !clocks.some((c) => Math.abs(c - left) <= (left >= 120 ? 65 : LIMITS.clocks))) out.push({ s: r.s, state: all.at(-1).state, what: `the voice says ${clock(left)} and no clock on the screen does` });
   }
   out.push(...standing(moments, (m) => {
     const t = m.lines.filter((l) => !l.off).map((l) => l.t), bad = [];

@@ -16,6 +16,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { emit, onDisk, served } from '../ts/js.mts';
 import { bundle } from './bundle.mts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), OLD = new URL('old.json', import.meta.url);

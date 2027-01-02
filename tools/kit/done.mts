@@ -151,7 +151,7 @@ export function cameBack(change, verdict, why, file = LEDGER, now = new Date()) 
 export function trend(rows) {
   const weeks = new Map(), seen = new Set();
   for (const r of rows) {
-    const d = new Date(r.at), monday = new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    const d = new Date(r.at), monday = new Date(+d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     const w = weeks.get(monday) ?? weeks.set(monday, { week: monday, asked: 0, notYet: 0, fixed: 0, skipped: 0, back: 0, backAfterDone: 0 }).get(monday);
     for (const sha of r.shas ?? []) {
       const once = (k) => { if (seen.has(`${k} ${sha}`)) return; seen.add(`${k} ${sha}`); w[k]++; };

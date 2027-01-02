@@ -35,6 +35,8 @@ interface Window { steady?: { step(): Promise<void>; now(): void; rest(): void }
 interface BroadcastChannel { unref?(): void }
 /** The body map, as a page of tools/ asks for it: by its address on the site. */
 declare module '*/tools/lifter3d/body-map.js' { export const dayLevels: typeof import('../tools/lifter3d/body-map.ts').dayLevels, makeBodyMap: typeof import('../tools/lifter3d/body-map.ts').makeBodyMap, MAP: typeof import('../tools/lifter3d/body-map.ts').MAP; }
+/** Not installed here: tools/lifter3d/vendor.mts is told where it is when it packs the parts the lifter uses. */
+declare module 'three';
 /** Our own element that loops a lift, with the picture that stands there until it moves. */
 interface HTMLElementTagNameMap { 'lift-loop': HTMLElement & { still?: HTMLImageElement } }
 interface Navigator { userAgentData?: any; connection?: any; bluetooth?: any; standalone?: boolean }

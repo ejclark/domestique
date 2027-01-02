@@ -115,8 +115,8 @@ test('"does my workout still start?" without his files, or with a broken one, th
 });
 test('his two files belong together, in both sizes: one left over from an older version is no film man, never a garbled one', async () => {
   const read = (f) => readFileSync(new URL(`../../src/lifter3d/man/${f}`, import.meta.url)), real = globalThis.fetch;
-  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(read(`${size}/shape.json`))) + MARK, size);
-  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(read(`${size}/shape.json`)); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)');
+  for (const size of ['phone', 'laptop']) assert.equal(gunzipSync(read(`${size}/shape.bin`)).length, long(JSON.parse(String(read(`${size}/shape.json`)))) + MARK, size);
+  for (const size of ['phone', 'laptop']) { const meta = JSON.parse(String(read(`${size}/shape.json`))); assert.equal(sum(await unfold(meta, new Uint8Array(gunzipSync(read(`${size}/shape.bin`))))), meta.sum, 'read as it was written: a changed guess needs new files (squeeze.mjs)');
     assert.equal(skins(fileURLToPath(new URL(`../../src/lifter3d/man/${size}`, import.meta.url))), meta.skins, 'a new picture on him goes through squeeze.mjs too, or the pictures made ahead stay old'); }
   try { globalThis.createImageBitmap = madeUp(async () => ({ width: 1, height: 1 }));
     const from = (json) => async (url) => new Response(read(/shape\.json$/.test(url) ? json : String(url).split('/man/')[1]));

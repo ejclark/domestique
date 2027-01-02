@@ -21,7 +21,7 @@ import { skinOf } from '../../src/lifter3d/lifts/skin.ts';
 
 /** A pad of the bench: where it begins, which way it runs, and its size. */
 type Slab = { from: number[], along: number[], up: number[], long: number, wide: number, mid: number };
-const at = (f) => readFileSync(new URL(`../../src/lifter3d/man/phone/${f}`, import.meta.url)), { parts } = await unfold(JSON.parse(at('shape.json')), new Uint8Array(gunzipSync(at('shape.bin'))));
+const at = (f) => readFileSync(new URL(`../../src/lifter3d/man/phone/${f}`, import.meta.url)), { parts } = await unfold(JSON.parse(String(at('shape.json'))), new Uint8Array(gunzipSync(at('shape.bin'))));
 const read = (p) => ({ ...p, P: points(p), N: facing(p) });
 const body = await readBody(), file = read(parts.skin), skin = finer(file, body), cloth = read(parts.shorts), down = lain(cloth, skin), n = cloth.P.length / 3;
 const LIFTS = Object.fromEntries(Object.entries(await loadLifts()).map(([id, l]) => [id, onLegPiece(l)])), heads = body.info.bones.map((b) => b.head);

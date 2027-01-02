@@ -48,7 +48,7 @@ export class Lifter { declare mute: boolean; declare paused: { till: number, ove
     if (forCoach && !as && this.next.noName) { heard = heard.replace(/^(okay )?coach,? */, ''); this.next.noName = false; }
     else if (forCoach && !as && this.next.misheard) { heard = garble(heard, this.roll, `${world.t}`); this.next.misheard = false; }
     const right = heard === text;
-    if (this.digits) heard = heard.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 })[w]);
+    if (this.digits) heard = heard.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g, (w) => String({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 }[w]));
     const { over, row } = world.hear(heard);
     this.busyTill = over;
     const act = { at: world.t, kind: 'said', what: text, heard, row, lands: over, forCoach, cmd: right ? cmd : null, n, screen: this.s };

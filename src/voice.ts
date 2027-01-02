@@ -155,7 +155,7 @@ export function createSpeaker({
   }
 
   function start(text, p, at = now(), tries = 0) {
-    const u = new Utterance(text);
+    const u = new (Utterance as typeof SpeechSynthesisUtterance)(text);
     u.rate = 1.05;
     const other = tries === RETRY_MS.length ? otherVoice(synth) : null;
     if (other) Object.assign(u, { voice: other, lang: other.lang });

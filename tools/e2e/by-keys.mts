@@ -18,7 +18,8 @@ async function press(p, key) {
 }
 const lift = `document.documentElement.dataset.ready === 'strength'`, there = `document.readyState === 'complete'`;
 /** Where, and when it stands; how to get further in, when that stands, and the one button walked there: in a workout most of the others are the workout itself. */
-export const SCREENS = [
+type Screen = [name: string, at: string, ready: string, further?: { then?: string, stands?: string, only?: string, round?: string, out?: string }];
+export const SCREENS: Screen[] = [
   ['today', 'today.html', there], ['lifting', 'strength.html?look=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
   ['your gear', 'strength.html#gear', `${lift} && !document.getElementById('gear').hidden`],
   ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?look=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }],
@@ -46,8 +47,8 @@ const EYES = `(() => {
   }; return true; })()`;
 
 /** @returns every fault of one screen, in words */
-async function walk(p, base, [where, at, ready, { then, stands, only, round, out } = {}], plant, last): Promise<string[]> {
-  const bad = new Set(), url = `${base}${at}`;
+async function walk(p, base, [where, at, ready, { then, stands, only, round, out } = {}]: Screen, plant, last): Promise<{ bad: string[], missed: string[] }> {
+  const bad = new Set<string>(), url = `${base}${at}`;
   /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
   const open = async () => {
     const bare = (u) => u.split('#')[0], now = await p.evaluate('window.__old = 1, location.href');

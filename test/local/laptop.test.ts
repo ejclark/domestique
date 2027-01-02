@@ -187,7 +187,7 @@ test('Q: The browser loses everything. Are my lifts still on the laptop, whole, 
   assert.deepEqual(files(), [`lift 2026-01-02T03-04-05 ${row.id}.json`, 'under way.json']);
   await k.save({ lifts: [{ ...row, log: [] }] });
   assert.equal(files().length, 3, 'a changed one goes beside the first');
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`))), row);
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'Domestique lifts', `lift 2026-01-02T03-04-05 ${row.id}.json`), 'utf8')), row);
   assert.deepEqual((await k.save({ lifts: [{ id: '../../x' }, { id: -1 }, null] })).kept, []);
   assert.equal(files().length, 3);
 });
