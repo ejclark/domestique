@@ -23,9 +23,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   mkdirSync(out, { recursive: true });
   const site = await serve(fileURLToPath(new URL('../../', import.meta.url))), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
   try {
-    for (const size of opt('--size', '412x785,360x740,laptop').split(',')) for (const day of ['u4a', 'u4b', 'l4a']) for (const [name, off] of Object.entries(VERSIONS)) {
+    for (const size of opt('--size', '412x785,360x740,laptop').split(',')) for (const day of ['u4b', 'l4a', 'f3a']) for (const [name, off] of Object.entries(VERSIONS)) {
       const p = await cdp.page(deviceOf(size));
-      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(MADE_UP(Date.now())))})` });
+      await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify({ ...MADE_UP(Date.now()), days: day === 'f3a' ? 3 : 4 }))})` });
       await p.go(`${site.url}strength.html?look=${day}`);
       await p.waitFor(READY, 'the lifting page');
       await new Promise((ok) => { setTimeout(ok, 1500); });
