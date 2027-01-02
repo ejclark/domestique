@@ -9,7 +9,8 @@
 import { shareModel } from './share-card.ts';
 import { dayLabel, clockLabel } from './format.ts';
 import { drawOnly } from './home/follow.ts';
-import { action } from './kit/press/button.ts';
+import { drawn, saidLine } from './kit/say/said.ts';
+import { action, type Does } from './kit/press/button.ts';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -62,7 +63,7 @@ function shapeSvg({ bars, by }) {
 export function finishHtml(m: ReturnType<typeof finishModel>) {
   const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { does: a === 'done' && !m.read ? 'open' : DOES[a], type: 'button', class: cls, 'data-finish-act': a });
   const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
-  return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
+  return `${saidLine(m.status, { class: 'fin-status', 'data-waited': String(m.waited) })}
     <h2 class="fin-title">${esc(m.title)}</h2>
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
@@ -78,12 +79,12 @@ export function finishHtml(m: ReturnType<typeof finishModel>) {
  * @param what unkept: part of it is only in this page @param time the ride's time
  */
 export function noteHtml(what: 'saved'|'failed'|'unkept'|'discarded', time: string) {
-  const [text, act, word, does] = {
+  const [text, act, word, does] = ({
     saved: [`${time} ride saved.`, 'see', 'See it', 'open'],
     failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file', 'send'],
     unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file', 'send'],
     discarded: [`${time} ride discarded.`, 'undo', 'Undo', 'undo'],
-  }[what];
+  } satisfies Record<typeof what, [string, string, string, Does]>)[what];
   return `<p data-what="${what}">${text}</p>${action(word, { does, type: 'button', 'data-note-act': act })}`;
 }
 
@@ -92,7 +93,7 @@ export function noteHtml(what: 'saved'|'failed'|'unkept'|'discarded', time: stri
  * @param o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }: {onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}) {
+export function setupFinish({ notes, onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }: {notes: {set: (key: 'ride', node: HTMLElement|null) => void}, onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
@@ -102,6 +103,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
     drawOnly(); // whether anybody copies it
+    drawn(box);
     if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {
@@ -117,7 +119,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   const close = () => {
     shown = null;
     view(null);
-    note.hidden = true;
+    notes.set('ride', null);
   };
   const leave = (then) => () => {
     leftAt = Date.now();
@@ -157,21 +159,21 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   note.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.noteAct;
     if (!act) return;
-    if (act !== 'file') note.hidden = true;
+    if (act !== 'file') notes.set('ride', null);
     ({ undo: onUndo, see: onSee, file: onFile })[act]();
   });
   return {
     open(o: Parameters<typeof finishModel>[0]) {
       shown = o;
       openedAt = Date.now();
-      note.hidden = true;
-      draw();
+      notes.set('ride', null);
       view('card');
+      draw();
       scrollTo({ top: 0, behavior: 'instant' });
     },
     say(what: Parameters<typeof noteHtml>[0], time: string) {
       note.innerHTML = noteHtml(what, time);
-      note.hidden = false;
+      notes.set('ride', note, { asked: true });
     },
     close,
     /** Discard from elsewhere on the page: the button at the end of the summary. */

@@ -21,6 +21,7 @@
  */
 
 import { targetOf } from './plan.ts';
+import { lengthSaid } from './kit/time/clock.ts';
 
 /**
  * A power rule for one answer: true when the watts say so; held for sec
@@ -42,7 +43,7 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }: {p
   const left = plan.left();
   // timings shrink with the quick demo's pace, but never below what a spoken offer needs
   const scaled = (sec, floor) => Math.max(sec * 1000 * plan.pace, floor * 1000);
-  const more = plan.pace === 1 ? '1 minute' : `${Math.round(plan.stretchMs(60) / 1000)} seconds`;
+  const more = lengthSaid(plan.stretchMs(60));
   const once = (offer) => (offered.has(offer.id) ? null : offer);
   const ftp = anchors.power;
   const work = [step, plan.next()].find((s) => s?.kind === 'work');
@@ -110,7 +111,7 @@ export function hotInRest(step: import('./plan.ts').Step|null, live: {hr: number
  */
 export function legsAnswer(offer: Offer, held: number[], watts: number|null, stepEnding: boolean): 0|1|null {
   if (watts === null || watts === undefined || !offer.legs) return null;
-  for (const i of [0, 1]) {
+  for (const i of [0, 1] as const) {
     const leg = offer.legs[i];
     const ok = leg.test(watts);
     held[i] = ok ? held[i] + 1 : 0;

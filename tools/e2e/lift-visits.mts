@@ -51,24 +51,23 @@ export const liftVisitsScenario = {
 
     const kept = `localStorage.getItem('${KEY}')`, was = await p.evaluate(kept);
     await p.tap('#left-later');
-    const at = await p.evaluate(`({ row: ${shown('left-row')} && document.getElementById('left-row').innerText.replace(/\\s+/g, ' ').trim(), over: ${shown('left-title')}, live: ${shown('live')}, line: ${shown('front-line')} && document.getElementById('front-line').innerText })`);
-    must(/left in .* Open (today|through tomorrow)$/.test(at.row) && !at.over && !at.live && /^\d+ sets? left/.test(at.line), `Later: ${JSON.stringify(at)}`);
+    const at = await p.evaluate(`({ over: ${shown('left-title')}, live: ${shown('live')}, line: ${shown('front-line')} && document.getElementById('front-line').innerText })`);
+    must(!at.over && !at.live && /^\d+ sets? left/.test(at.line), `Later: ${JSON.stringify(at)}`);
     must(await p.evaluate(kept) === was, 'Later wrote something down');
     const big = await p.evaluate(`document.getElementById('start').innerText.replace(/\\s+/g, ' ').trim()`);
-    const spills = await p.evaluate(`['start', 'start-day'].filter((id) => { const b = document.getElementById(id); return b.checkVisibility() && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); }).join()`);
+    const spills = await p.evaluate(`['start', 'day-do'].filter((id) => { const b = document.getElementById(id); return b.checkVisibility() && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1); }).join()`);
     must(!spills, `after Later the words spill out of ${spills}`);
     must(/^Carry on \S/.test(big), `after Later the big button says: ${big}`); // it began another workout, with the unfinished one a line above it
-    await p.tap('#left-row'); await p.waitFor(shown('left-title'), 'back from the row');
-    await p.tap('#left-later'); await p.tap('#front-line'); await p.waitFor(shown('left-title'), 'back from the line on top');
+    await p.tap('#front-line'); await p.waitFor(shown('left-title'), 'back from the line on top');
     await p.tap('#left-later'); await refresh(); await lands('opened again after Later');
 
     await p.tap('#left-end'); await p.waitFor(shown('sure-title'), 'the question before it ends');
     await p.tap('#sure-stay'); must(await p.evaluate(shown('left-title')), 'kept open, and it is gone');
     await p.tap('#left-end'); await p.waitFor(shown('sure-title'), 'the question before it ends');
     await p.tap('#sure-go'); await p.waitFor(shown('today-title'), 'the first screen');
-    must(!(await p.evaluate(`${shown('left-title')} || ${shown('left-row')}`)), 'ended, and still offered');
+    must(!(await p.evaluate(`${shown('left-title')} || /left/.test(document.getElementById('front-line').checkVisibility() && document.getElementById('front-line').innerText)`)), 'ended, and still offered');
     await refresh(); await p.waitFor(READY, 'the page after it ended'); await p.waitFor(shown('today-title'), 'the first screen again');
-    must(!(await p.evaluate(shown('left-row'))), 'ended, and back after a refresh');
+    must(!(await p.evaluate(`/left/.test(document.getElementById('front-line').checkVisibility() && document.getElementById('front-line').innerText)`)), 'ended, and back after a refresh');
     return { ways: 4 };
   },
 };

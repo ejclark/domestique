@@ -8,8 +8,8 @@ export const html = readFileSync(new URL('../../strength.html', import.meta.url)
 
 export class El {
   declare tagName: any; declare children: any[]; declare _text: string; declare listeners: any; declare dataset: any;
-  declare attrs: any; declare hidden: boolean; declare type: any; declare checked: boolean; declare value: string;
-  declare id: any; declare classList: any;
+  declare attrs: any; declare className: string; declare hidden: boolean; declare type: any; declare checked: boolean;
+  declare value: string; declare id: any; declare classList: any;
   constructor(tag, attrs = {}) {
     this.tagName = tag.toUpperCase();
     this.children = [];
@@ -17,6 +17,7 @@ export class El {
     this.listeners = {};
     this.dataset = {};
     this.attrs = {};
+    this.className = '';
     this.hidden = 'hidden' in attrs;
     this.type = attrs.type ?? '';
     this.checked = false;
@@ -29,11 +30,12 @@ export class El {
   set textContent(t) { this._text = String(t); this.children = []; }
   get textContent() { return this._text + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join(''); }
   append(...k) { this.children.push(...k); }
+  get control() { return this.children.find((c) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(c?.tagName)) ?? null; } // a label's own box, as in the browser
   replaceChildren(...k) { this.children = k; this._text = ''; }
   get childElementCount() { return this.children.filter((c) => typeof c !== 'string').length; }
   setAttribute(k, v) { this.attrs[k] = v; }
   addEventListener(t, fn) { (this.listeners[t] ??= []).push(fn); }
-  click() { for (const fn of this.listeners.click ?? []) fn({ target: this }); }
+  click() { if (this.tagName === 'LABEL' && this.control) return this.control.click(); for (const fn of this.listeners.click ?? []) fn({ target: this }); }
   change() { for (const fn of this.listeners.change ?? []) fn({ target: this }); }
   all() { return [this, ...this.children.filter((c) => typeof c !== 'string').flatMap((c) => c.all())]; }
 }

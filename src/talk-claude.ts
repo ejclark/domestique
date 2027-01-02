@@ -9,7 +9,7 @@
  * no dependencies (ADR 0008).
  */
 import { POWER_ZONES } from './zones.ts';
-import { saidTime } from './talk.ts';
+import { lengthSaid } from './kit/time/clock.ts';
 import { notForClaude } from './key-kind.ts';
 import { K } from './saved-keys.ts';
 
@@ -23,14 +23,14 @@ const TIMEOUT_MS = 12000;
 /** Exchanges sent along: enough to hold a conversation and the numbers read out in it, without growing all ride. */
 export const KEEP = 12;
 
-export const loadClaude = (storage: Storage): string|null => storage.getItem(CLAUDE_KEY) || null;
+export const loadClaude = (storage: ReadsShelf): string|null => storage.getItem(CLAUDE_KEY) || null;
 /** @param key an empty key keeps nothing */
-export function saveClaude(storage: Storage, key: string) {
+export function saveClaude(storage: Shelf, key: string) {
   const k = String(key ?? '').trim();
   if (k) storage.setItem(CLAUDE_KEY, k);
   else storage.removeItem(CLAUDE_KEY);
 }
-export const forgetClaude = (storage: Storage) => storage.removeItem(CLAUDE_KEY);
+export const forgetClaude = (storage: Shelf) => storage.removeItem(CLAUDE_KEY);
 
 export const SYSTEM = `You are Domestique, a calm cycling coach talking out loud with a rider in the middle of an indoor ride. Your words are read by a phone's voice into a headset.
 
@@ -62,10 +62,10 @@ export function factsLine(f: ReturnType<typeof import('./talk.ts').talkFacts>) {
     f.hr === null ? `heart rate: no reading; max ${f.maxHr}` : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
     f.rpm === null ? '' : `cadence ${f.rpm}`,
     f.avgWatts === null ? '' : `average power ${f.avgWatts} W`,
-    `ridden ${saidTime(f.elapsedMs)}`,
-    f.step ? `now ${f.step.name}, ${saidTime(f.stepLeftMs)} left; workout ${saidTime(f.planLeftMs)} left` : 'no workout set',
+    `ridden ${lengthSaid(f.elapsedMs)}`,
+    f.step ? `now ${f.step.name}, ${lengthSaid(f.stepLeftMs)} left; workout ${lengthSaid(f.planLeftMs)} left` : 'no workout set',
     `target ${f.band.join(' to ')} ${f.mode === 'hr' ? 'bpm' : 'W'}`,
-    f.next ? `next ${f.next.name}, ${saidTime(f.next.ms)}` : '',
+    f.next ? `next ${f.next.name}, ${lengthSaid(f.next.ms)}` : '',
     f.paused ? 'paused' : '',
   ];
   return bits.filter(Boolean).join('; ');
@@ -77,7 +77,7 @@ export function factsLine(f: ReturnType<typeof import('./talk.ts').talkFacts>) {
  * @param o aside: lines heard since
  *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first; unheard: the last reply was cut off before he heard it
  */
-export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }: {said: string, facts: Loose, history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]; unheard?: any }) {
+export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }: {said: string, facts: Parameters<typeof factsLine>[0], history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]; unheard?: any }) {
   const also = aside.length ? `Heard just before, and not answered (maybe not meant for you): ${aside.join('. ')}.\n` : '';
   const lost = unheard ? 'The rider never heard your last answer: you stopped when they went on talking. If it still matters, give it now with this one.\n' : '';
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
@@ -107,7 +107,7 @@ const STATUS = { 401: 'key', 403: 'key', 402: 'limit', 429: 'limit', 400: 'reque
 /**
  * One call, never retried: a late answer is no use mid-ride.
  * */
-export async function askClaude(key: string, body: Loose, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS }: {fetchImpl?: typeof fetch, timeoutMs?: number} = {}): Promise<{text?: string, error?: string, status?: number, usage?: Loose}> {
+export async function askClaude(key: string, body: Loose, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS }: {fetchImpl?: Asks, timeoutMs?: number} = {}): Promise<{text?: string, error?: string, status?: number, usage?: Loose}> {
   try {
     const res = await fetchImpl(URL_, {
       method: 'POST',
@@ -130,7 +130,7 @@ export async function askClaude(key: string, body: Loose, { fetchImpl = globalTh
 /**
  * "Test the connection": one tiny question, and the result in words.
  * */
-export async function testClaude(key: string, o?: {fetchImpl?: typeof fetch}): Promise<{ok: boolean, text: string, usage?: Loose}> {
+export async function testClaude(key: string, o?: {fetchImpl?: Asks}): Promise<{ok: boolean, text: string, usage?: Loose, error?: string}> {
   const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
   return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, error: r.error, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
 }
@@ -139,7 +139,7 @@ export async function testClaude(key: string, o?: {fetchImpl?: typeof fetch}): P
  * A pasted key, from Settings or the preflight row: looked at, tested, then kept. One that Claude turns down isn't kept, so the key
  * before it stays; one with no credit left, or no signal to test it, is.
  * */
-export async function tryClaude(storage: Storage, raw: string, o?: {fetchImpl?: typeof fetch}): Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}> {
+export async function tryClaude(storage: Shelf, raw: string, o?: {fetchImpl?: Asks}): Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}> {
   const key = String(raw ?? '').trim();
   const why = key ? notForClaude(key) : 'Paste your key first.';
   if (why) return { ok: false, kept: false, text: why };

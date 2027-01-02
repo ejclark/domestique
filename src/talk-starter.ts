@@ -10,6 +10,7 @@
  */
 import { normal } from './talk.ts';
 import { zoneIndex, POWER_ZONES, HR_ZONES } from './zones.ts';
+import { sits } from './kit/read/reading.ts';
 
 /** The first question, once the start line has been said. */
 export const START_MS = 15000;
@@ -39,7 +40,7 @@ const HARD_ZONE = 3;
 export const FIRST = 'How do your legs feel today, fresh or heavy?';
 export const UNCLEAR = 'I keep catching only bits of words. Is it the fans, or the class?';
 /** Asked in this order, each once a ride, when it fits. */
-export const QUESTIONS: {id: string, when?: (s: Loose) => boolean, text: (s: Loose) => string}[] = [
+export const QUESTIONS: {id: string, when?: (s: Loose) => boolean, text: (s?: Loose) => string}[] = [
   { id: 'numbers', when: (s) => !s.known, text: () => 'What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
   { id: 'both', text: () => 'Can you hear the class and me at the same time?' },
   { id: 'feel', when: (s) => s.watts > 0, text: (s) => `At ${s.watts} watts, how hard does this feel, from one to ten?` },
@@ -118,7 +119,7 @@ export class Starter {
     if (effort === 'hard') {
       // in an interval the coach has a target to talk about, and its rest is for breathing: no cheer from one into the other (critics, ADR 0094)
       if (f.step?.kind === 'work' || f.step?.kind === 'rest') return null;
-      const over = f[f.mode === 'hr' ? 'hr' : 'watts'] > f.band[1]; // the coach is asking for less: no cheering that on
+      const over = sits(f[f.mode === 'hr' ? 'hr' : 'watts'], f.band).at === 'over'; // the coach is asking for less: no cheering that on
       if (held < HARD_MS || over || quiet < SETTLED_MS || now - this.cheeredAt < CHEER_GAP_MS) return null;
       return { kind: 'cheer', text: CHEERS[this.cheers % CHEERS.length] };
     }

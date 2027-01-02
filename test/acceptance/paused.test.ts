@@ -79,7 +79,7 @@ function at({ watts, hr = 165, mode = 'power', held = true, ease = null, rest = 
   const sec = rest ? 800 : 690;
   for (let i = 0; i < sec; i++) plan.tick(S, true);
   const step = plan.current();
-  const band = mode === 'hr' ? [160, 170] : rest ? [0, 110] : [212, 240];
+  const band = mode === 'hr' ? [160, 170] satisfies [number, number] : rest ? [0, 110] satisfies [number, number] : [212, 240] satisfies [number, number];
   const live = { watts, hr, rpm: 90 };
   const r = new Ride({ ftp: 200, maxHr: 190, smoothSec: 1 });
   for (let i = 0; i < 10; i++) r.add({ ...live, mph: null }, false);

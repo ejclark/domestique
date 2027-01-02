@@ -55,7 +55,7 @@ export function effortSaid(text: string): number|null {
   if (!n || n.split(' ').length > 9 || OTHER.test(n)) return null;
   const pair = /\b(\d+) (?:or|to|maybe) (?:an? )?(\d+)\b/.exec(digits(n));
   const v = pair ? (Number(pair[1]) + Number(pair[2])) / 2 : numberIn(n);
-  return v !== null && v >= 1 && v <= 10 && (!pair || Math.abs(pair[1] - pair[2]) <= 2) ? v : null;
+  return v !== null && v >= 1 && v <= 10 && (!pair || Math.abs(Number(pair[1]) - Number(pair[2])) <= 2) ? v : null;
 }
 
 /**

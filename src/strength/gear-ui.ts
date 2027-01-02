@@ -5,8 +5,13 @@
  */
 import { gearDescribe, gearSvg, gearView, cardsFor } from './gear.ts';
 import { PIECES, changed, changeWords, haveWords, justToday, partOf, plateWords, sameKit, usesPlates } from './kit.ts';
+import type { Change } from './kit.ts';
 import { gearIn } from './gear-words.ts';
 import { byReason, changesPlan, comesIn, effectOf, headline, leanWords, lines } from './gear-change.ts';
+import { actionNode } from '../kit/press/button.ts';
+import { tickNode } from '../kit/switch/switch.ts';
+import { numberNode } from '../kit/number/number.ts';
+import { optionNodes } from '../kit/pick/pick.ts';
 import { el, wireSheet } from './week-ui.ts';
 
 const $ = (id) => document.getElementById(id);
@@ -15,12 +20,11 @@ const FIELD = { dumbbells: 'dbWeights', lightdb: 'fixed', plates: 'plates', band
 const ASK = { dumbbells: 'Another setting, lb', lightdb: 'Another pair, lb', plates: 'Another pair of plates, lb', ezbar: 'What the bar weighs, lb' };
 /** So long the last change is still named at the top, with its way back. Closed and opened again, it was gone (Dec 31). */
 const BACK_MS = 14 * 864e5;
-const HINTS = ['no bench today', 'I got 60 lb dumbbells', 'the leg curl broke'];
 export const NOT_A_CHANGE = 'I didn’t get a change of gear from that. Try “no bench today” or “I got 60 lb dumbbells”.';
-function button(className, text, onPress, { key, ...more } = {}) {
-  const b = Object.assign(el('button', { type: 'button', className, textContent: text }), more);
+/** A plain press; `key` is what it is found by after the screen is drawn anew. */
+function button(look: string, words: string, does: 'open'|'save'|'undo'|'discard', onPress: () => void, { key = words, ...is }: Loose = {}) {
+  const b = actionNode(words, { does, class: look, 'data-key': key, ...is });
   b.addEventListener('click', onPress);
-  b.dataset.key = key ?? more.ariaLabel ?? text;
   return b;
 }
 
@@ -36,128 +40,147 @@ function changeRows(e: ReturnType<typeof effectOf>) {
   });
 }
 
-/**
- * @param o
- *   plan: the plan's state for effectOf, and the day that stands for today
- */
-export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} }: {store: import('./store.ts').StrengthStore, plan: () => {s: Loose, today: string}, canOpen: () => boolean, onChange: () => void, onFirst?: () => void}) {
-  let next = null; // the gear as they are making it, until it is saved
-  let when = null; // 'today' or 'always', once they said which
-  let open = null; // the piece whose weights are open
-  let note = '';
-  const now = () => next ?? store.kit;
-  const put = (kit, scope = when) => { next = sameKit(kit, store.kit) ? null : kit; when = next ? scope : null; note = ''; draw(); };
-  const change = (...c) => put(changed(now(), c));
+/** Its weights, each a tick to take out, and a box for another. */
+function weights(id: string, kit: Loose, change: (c: Change) => void) {
+  const bar = id === 'ezbar', own = bar ? [] : kit[FIELD[id]] ?? [];
+  const kinds = id === 'bands' ? [[1, 'medium'], [2, 'heavy']] : own.map((lb) => [lb, String(lb)]);
+  const chips = optionNodes({ name: `gear-${id}`, many: true, now: own, look: 'st-gear-lb' }, kinds.map(([value, words]) => ({ value, words, named: id === 'bands' ? `${words} band` : `${words} lb`, 'data-key': `${id}-${value}` })));
+  chips.forEach((c, k) => c.control.addEventListener('change', () => change({ id, [c.control.checked ? 'add' : 'drop']: [kinds[k][0]] })));
+  return el('div', { className: 'st-gear-more' }, chips.length ? el('div', { className: 'st-gear-chips' }, ...chips) : null, id === 'bands' ? null : another(id, bar ? { min: 5, max: 60, value: kit.ezBar ?? 20 } : { min: 0.5, max: 200 }, (lb) => change(bar ? { id, set: [lb] } : { id, add: [lb] })),
+    bar ? el('p', { className: 'st-sub', textContent: 'EZ bars run from 16 to 35 lb. Put yours on a bathroom scale.' }) : null);
+}
+/** The box for one more, and its press. */
+function another(id: string, limits: {min: number, max: number, value?: number}, onAdd: (lb: number) => void) {
+  const form = el('form', { className: 'st-gear-add' }), box = numberNode([el('span', { textContent: ASK[id] })], { ...limits, step: 0.5, name: 'lb' });
+  form.append(box, actionNode(id === 'ezbar' ? 'Set' : 'Add', { does: 'run', type: 'submit', class: 'st-ghost', 'data-key': `add-${id}` }));
+  form.addEventListener('submit', (ev) => { ev.preventDefault(); const lb = Number(box.control.value); if (lb > 0) onAdd(lb); });
+  return form;
+}
+type Piece = {id: string, name: string, field?: string, note?: string};
+/** A piece's own words: its name, whether that is just today, what there is of it, and what to check before it is used. */
+function pieceWords({ id, name, note }: Piece, kit: Loose, { away, fresh }: {away: boolean, fresh: boolean}) {
+  const on = id === 'plates' || Boolean(kit[id]), more = id === 'plates' ? plateWords(kit.plates ?? []) : on ? haveWords(id, kit) : '';
+  return el('span', {}, el('b', { textContent: name }), ...(away ? [el('em', { textContent: 'just today' })] : []), ...[more, on && fresh ? note : ''].filter(Boolean).map((textContent) => el('span', { textContent })));
+}
 
-  /** Its weights, each a press to take out, and a box for another. */
-  function weights(id) {
-    const own = id === 'ezbar' ? [] : now()[FIELD[id]] ?? [];
-    const add = el('form', { className: 'st-gear-add' });
-    const box = el('input', { type: 'number', inputMode: 'decimal', min: '0.5', max: '200', step: '0.5', name: 'lb', required: true });
-    if (id === 'ezbar') box.value = now().ezBar ?? 20;
-    add.append(el('label', {}, el('span', { textContent: ASK[id] }), box), el('button', { textContent: id === 'ezbar' ? 'Set' : 'Add' }));
-    add.addEventListener('submit', (ev) => { ev.preventDefault(); const lb = Number(box.value); if (lb > 0) change(id === 'ezbar' ? { id, set: [lb] } : { id, add: [lb] }); });
-    const chips = id === 'bands'
-      ? [[1, 'medium'], [2, 'heavy']].map(([b, name]) => { const on = own.includes(b); return button('st-ghost', name, () => change({ id, [on ? 'drop' : 'add']: [b] }), { ariaPressed: String(on) }); })
-      : own.map((lb) => button('st-ghost st-gear-lb', `${lb} ×`, () => change({ id, drop: [lb] }), { ariaLabel: `Take out ${lb} lb` }));
-    return el('div', { className: 'st-gear-more' },
-      chips.length ? el('div', { className: 'st-gear-chips' }, ...chips) : null,
-      id === 'bands' ? null : add,
-      id === 'ezbar' ? el('p', { className: 'st-sub', textContent: 'EZ bars run from 16 to 35 lb. Put yours on a bathroom scale.' }) : null);
+const counted = (e) => { const n = lines(e).length; return changesPlan(e) ? `${n} change${n === 1 ? '' : 's'} to your lifts` : 'your lifts stay'; };
+/** What stands small under the changes: what to lean on, when new weights come in, what a guess is, and the way back. */
+function smallPrint(e: ReturnType<typeof effectOf>, from: Loose, to: Loose): string[] {
+  const back = e.day ? 'Tomorrow your plan is as it was.' : e.swaps.some((x) => x.out) ? 'Your numbers for the lifts that go out are kept. Tick it again and they are back.' : '';
+  return [leanWords(e), changesPlan(e) ? '' : comesIn(from, to), lines(e).some((l) => l.load.startsWith('about')) ? '“About” is a first guess: you haven’t done that lift yet.' : '', back].filter(Boolean);
+}
+const DO = { today: 'Do it, just today', always: 'Do it, until I change it' };
+const TOMORROW = ' Tomorrow your plan is as it was.';
+/** Why words of theirs change nothing. */
+const noChange = (g) => (!g ? NOT_A_CHANGE : g.unknown ? `No lift here uses a ${g.unknown} yet, so your plan stays as it is.` : g.changes.length ? '' : 'You have that already.');
+
+type Wires = {store: import('./store.ts').StrengthStore, plan: () => {s: Loose, today: string}, onChange: () => void};
+/** The sheet while it is open: the gear as they are making it, until it is saved. */
+class GearSheet {
+  store: Wires['store'];
+  plan: Wires['plan'];
+  onChange: Wires['onChange'];
+  next = null; // the gear as they are making it, or null
+  when = null; // 'today' or 'always', once they said which
+  open = null; // the piece whose weights are open
+  note = '';
+  constructor({ store, plan, onChange }: Wires) { Object.assign(this, { store, plan, onChange }); }
+  now() { return this.next ?? this.store.kit; }
+  put(kit, scope = this.when) {
+    this.next = sameKit(kit, this.store.kit) ? null : kit;
+    this.when = this.next ? scope : null;
+    this.note = '';
+    this.draw();
   }
-  function piece({ id, name, field, note: check }) {
-    const kit = now(), on = id === 'plates' || Boolean(kit[id]);
-    const more = id === 'plates' ? plateWords(kit.plates ?? []) : on ? haveWords(id, kit) : '';
+  change = (c: Change) => this.put(changed(this.now(), [c]));
+  /** Back to what is saved. */
+  drop(note = '') { this.next = this.when = this.open = null; this.note = note; }
+
+  piece(p: Piece) {
+    const { id } = p, kit = this.now(), on = id === 'plates' || Boolean(kit[id]), shows = this.open === id;
     const part = [id, id === 'ezbar' ? 'ezBar' : FIELD[id]], isPart = (a, b) => part.some((k) => k in partOf(a, b));
-    const words = [el('b', { textContent: name }), !next && isPart(store.data.kit, kit) ? el('em', { textContent: 'just today' }) : null, more && el('span', { textContent: more }), on && check && id === 'pullbar' && !store.kit.pullbar ? el('span', { textContent: check }) : null].filter(Boolean);
-    const box = el('input', { type: 'checkbox', checked: on });
-    box.dataset.key = id;
-    box.addEventListener('change', () => change({ id, on: box.checked }));
-    const has = on && (field || ['plates', 'bands', 'ezbar'].includes(id));
-    const li = el('li', { className: 'st-gear-piece' }, id === 'plates' ? el('div', { className: 'st-switch' }, el('span', {}, ...words)) : el('label', { className: 'st-switch' }, box, el('span', {}, ...words)),
-      has ? button('st-ghost', open === id ? 'Hide' : 'Change', () => { open = open === id ? null : id; draw(); }, { ariaExpanded: String(open === id), ariaLabel: `${open === id ? 'Hide' : 'Change'} ${name.toLowerCase()}`, key: `weights-${id}` }) : null,
-      has && open === id ? weights(id) : null);
+    const words = pieceWords(p, kit, { away: !this.next && isPart(this.store.data.kit, kit), fresh: id === 'pullbar' && !this.store.kit.pullbar });
+    const box = id === 'plates' ? el('div', {}, words) : tickNode(['', words], { on, 'data-key': id });
+    box.control?.addEventListener('change', () => this.change({ id, on: box.control.checked }));
+    const has = on && (p.field || ['bands', 'ezbar'].includes(id));
+    const li = el('li', { className: 'st-gear-piece' }, box,
+      has ? button('st-ghost', shows ? 'Hide' : 'Change', 'open', () => { this.open = shows ? null : id; this.draw(); }, { open: shows, about: ` ${p.name.toLowerCase()}`, key: `weights-${id}` }) : null,
+      has && shows ? weights(id, kit, this.change) : null);
     li.dataset.piece = id;
-    li.dataset.new = String(isPart(store.kit, kit));
+    li.dataset.new = String(isPart(this.store.kit, kit));
     return li;
   }
 
   /** What it would do, and the press that does it. */
-  function foot() {
-    const { s, today } = plan();
-    const both = { today: effectOf(s, store.kit, next, { day: today }), always: effectOf(s, store.data.kit, next) };
-    const pick = (id, name) => {
-      const e = both[id], n = lines(e).length;
-      const b = button('', '', () => { when = id; draw(); });
-      b.append(el('b', { textContent: name }), el('span', { textContent: changesPlan(e) ? `${n} change${n === 1 ? '' : 's'} to your lifts` : 'your lifts stay' }));
-      b.dataset.key = id;
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', String(when === id));
-      return b;
-    };
-    const ask = el('div', { className: 'st-seg' }, pick('today', 'Just today'), pick('always', 'Until I change it'));
+  foot() {
+    const { s, today } = this.plan(), from = this.store.kit, { next, when } = this;
+    const both = { today: effectOf(s, from, next, { day: today }), always: effectOf(s, this.store.data.kit, next) }, e = when && both[when];
+    const faces = optionNodes({ name: 'gear-when', now: when }, [['today', 'Just today'], ['always', 'Until I change it']].map(([value, name]) => ({ value, 'data-key': value, words: [el('b', { textContent: name }), el('span', { textContent: counted(both[value]) })] })));
+    faces.forEach((f, k) => f.control.addEventListener('click', () => { this.when = ['today', 'always'][k]; this.draw(); }));
+    const ask = el('div', { className: 'st-seg' }, ...faces);
     ask.setAttribute('role', 'radiogroup');
     ask.setAttribute('aria-label', 'For how long');
-    const e = when && both[when];
-        const small = e ? [leanWords(e), changesPlan(e) ? '' : comesIn(store.kit, next), lines(e).some((l) => l.load.startsWith('about')) ? '“About” is a first guess: you haven’t done that lift yet.' : '',
-      when === 'today' ? 'Tomorrow your plan is as it was.' : e.swaps.some((x) => x.out) ? 'Your numbers for the lifts that go out are kept. Tick it again and they are back.' : ''] : [];
-    return [
-      el('p', { className: 'st-gear-diff', textContent: `${changeWords(store.kit, next).join('. ')}.` }), ask,
-      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...small.filter(Boolean).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []),
-      el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', () => { note = ''; next = when = null; draw(); }), button('st-primary', when === 'today' ? 'Do it, just today' : when ? 'Do it, until I change it' : 'Pick one above', save, { disabled: !when })),
-    ].filter(Boolean);
+    return [el('p', { className: 'st-gear-diff', textContent: `${changeWords(from, next).join('. ')}.` }), ask,
+      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...smallPrint(e, from, next).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []),
+      el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', 'discard', () => { this.drop(); this.draw(); }), button('st-primary', DO[when] ?? 'Pick one above', 'save', () => this.save(), { disabled: !when }))];
   }
-  function save() {
-    store.setGear(next, { today: when === 'today' });
-    const said = changeWords(store.data.gearWas.kit, next).join('. ');
-    note = `Saved${when === 'today' ? ' for today' : ''}: ${said}.${when === 'today' ? ' Tomorrow your plan is as it was.' : ''}`;
-    next = when = open = null;
-    onChange();
-    draw();
+  save() {
+    const today = this.when === 'today';
+    this.store.setGear(this.next, { today });
+    this.drop(`Saved${today ? ' for today' : ''}: ${changeWords(this.store.data.gearWas.kit, this.next).join('. ')}.${today ? TOMORROW : ''}`);
+    this.onChange();
+    this.draw();
     globalThis.scrollTo?.(0, 0);
   }
+  undo() { this.store.undoGear(); this.note = 'Put back as it was.'; this.onChange(); this.draw(); }
   /** What stands now, or what was just done, with the way back. */
-  function line() {
-    const away = store.away();
-    const was = store.data.gearWas, last = was && Date.now() - was.at < BACK_MS ? changeWords(was.kit, store.data.kit).join('. ') : '';
-    const words = note || (away ? `${justToday(store.data.kit, store.kit)}. Tomorrow your plan is as it was.` : last ? `Last change: ${last[0].toLowerCase()}${last.slice(1)}.` : 'Your plan uses what is ticked.');
-    $('gear-now').replaceChildren(el('span', { textContent: words }), ...(was && !next && (note.startsWith('Saved') || (!note && (away || last))) ? [button('st-ghost', 'Undo', () => { store.undoGear(); note = 'Put back as it was.'; onChange(); draw(); })] : []));
+  line() {
+    const { store, note } = this, was = store.data.gearWas;
+    const last = was && Date.now() - was.at < BACK_MS ? changeWords(was.kit, store.data.kit).join('. ') : '';
+    const stands = store.away() ? `${justToday(store.data.kit, store.kit)}.${TOMORROW}` : last && `Last change: ${last[0].toLowerCase()}${last.slice(1)}.`;
+    const back = was && !this.next && (note ? note.startsWith('Saved') : stands);
+    $('gear-now').replaceChildren(el('span', { textContent: note || stands || 'Your plan uses what is ticked.' }), ...(back ? [button('st-ghost', 'Undo', 'undo', () => this.undo())] : []));
   }
   /** Drawn anew at each press; what was pressed keeps its place, for whoever goes by key (ADR 0139), and where it is gone, the line that says what stands now has it. */
-  function draw() {
-    const had = document.activeElement, key = $('gear').contains?.(had) ? had.dataset?.key : null;
-    drawAll();
-    if (key) ([...document.querySelectorAll('#gear [data-key]')].find((n) => n.dataset.key === key && !n.disabled) ?? $('gear-now')).focus({ preventScroll: true });
+  draw() {
+    const had = document.activeElement as HTMLElement, key = $('gear').contains?.(had) ? had.dataset?.key : null;
+    this.line();
+    const rows: Piece[] = PIECES.flatMap((p) => (p.id === 'legcurl' && usesPlates(this.now()) ? [p, { id: 'plates', name: 'Plates', field: 'plates' }] : [p]));
+    $('gear-list').replaceChildren(...rows.map((p) => this.piece(p)));
+    $('gear-foot').replaceChildren(...(this.next ? this.foot() : []));
+    $('gear-foot').hidden = !this.next;
+    drawCards(this.store.kit);
+    if (key) ([...document.querySelectorAll('#gear [data-key]')].find((n: any) => n.dataset.key === key && !n.disabled) as HTMLElement ?? $('gear-now')).focus({ preventScroll: true });
   }
-  function drawAll() {
-    line();
-    const rows = PIECES.flatMap((p) => (p.id === 'legcurl' && usesPlates(now()) ? [p, { id: 'plates', name: 'Plates', field: 'plates' }] : [p]));
-    $('gear-list').replaceChildren(...rows.map(piece));
-    $('gear-foot').replaceChildren(...(next ? foot() : []));
-    $('gear-foot').hidden = !next;
-    const vm = gearView(store.kit);
-    $('gear-meta').textContent = vm.meta;
-    $('gear-cards').replaceChildren(...cardsFor(store.kit).map((g) => {
-      const node = el('div', { className: 'st-tech-card', innerHTML: gearSvg(g) });
-      node.dataset.gear = g.id;
-      node.title = gearDescribe(g);
-      return node;
-    }));
-    $('gear-steps').replaceChildren(...vm.steps.map((s) => el('li', {}, el('b', { textContent: s.label }), el('span', { textContent: ` ${s.text}` }))));
-  }
-
   /** A change in their own words: the same draft a tap makes, shown before it is done. */
-  function said(text: string) {
-    const g = gearIn(text, now());
-    if (!g) note = NOT_A_CHANGE;
-    else if (g.unknown) note = `No lift here uses a ${g.unknown} yet, so your plan stays as it is.`;
-    else if (!g.changes.length) note = 'You have that already.';
-    else { put(changed(now(), g.changes), g.scope ?? when); $('gear-words').value = ''; return; }
-    draw();
+  said(text: string) {
+    const g = gearIn(text, this.now()), no = noChange(g);
+    if (no) { this.note = no; return this.draw(); }
+    this.put(changed(this.now(), g.changes), g.scope ?? this.when);
+    $('gear-words').value = '';
   }
-  $('gear-say').addEventListener('submit', (ev) => { ev.preventDefault(); if ($('gear-words').value.trim()) said($('gear-words').value); });
-  $('gear-words').placeholder = `Like: ${HINTS[0]}`;
+}
+/** The cards that name each part, of the pieces they have. */
+function drawCards(kit: Loose) {
+  const vm = gearView(kit);
+  $('gear-meta').textContent = vm.meta;
+  $('gear-cards').replaceChildren(...cardsFor(kit).map((g) => {
+    const node = el('div', { className: 'st-tech-card', innerHTML: gearSvg(g) });
+    node.dataset.gear = g.id;
+    node.title = gearDescribe(g);
+    return node;
+  }));
+  $('gear-steps').replaceChildren(...vm.steps.map((s) => el('li', {}, el('b', { textContent: s.label }), el('span', { textContent: ` ${s.text}` }))));
+}
+
+/**
+ * @param o
+ *   plan: the plan's state for effectOf, and the day that stands for today
+ */
+export function wireGear({ canOpen, onFirst = () => {}, ...wires }: Wires & {canOpen: () => boolean, onFirst?: () => void}) {
+  const sheet = new GearSheet(wires);
+  $('gear-say').addEventListener('submit', (ev) => { ev.preventDefault(); if ($('gear-words').value.trim()) sheet.said($('gear-words').value); });
+  $('gear-words').placeholder = 'Like: no bench today';
   $('gear-row').addEventListener('click', onFirst);
-  wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row', 'gear-later', 'gear-set'], close: ['gear-close', 'gear-done'], canOpen, onShow: draw, onHide: () => { next = when = open = null; note = ''; } });
-  return { said, draw };
+  wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row'], close: ['gear-close', 'gear-done'], canOpen, onShow: () => sheet.draw(), onHide: () => sheet.drop() });
 }

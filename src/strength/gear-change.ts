@@ -20,6 +20,36 @@ function lacking(ex, kit) {
   return !k ? null : k === 'dumbbells' ? 'dumbbells' : `the ${PIECES.find((p) => p.id === k).say}`;
 }
 
+/** Why a lift goes: a new piece takes its place, its own piece is missing, or no weight comes near. */
+function whyOut(a: Loose, b: Loose|undefined, j: Loose|undefined, from: Loose, to: Loose): string {
+  if (j && to[j.kit]) return `your ${sayOf(j)} brings it in`;
+  const miss = lacking(a.ex, to);
+  if (miss) return `needs ${miss}`;
+  return hasKit(EXERCISES[a.ex], to) && !b?.swappedFrom ? `your ${firstNew(from, to) ?? 'gear'} is back` : 'no weight near yours';
+}
+const sayOf = (j) => PIECES.find((p) => p.id === j.kit).say;
+/** The lift that comes in the place of one that goes. */
+const inPlace = (ins: Loose[], a: Loose, j: Loose|undefined, to: Loose) => ins.find((x) => (x.swappedFrom ?? x.slot) === a.ex || x.slot === a.slot) ?? (j && ins.find((x) => x.ex === (to[j.kit] ? j.put.ex : j.instead)));
+/** Counted by lift, not by day: one seen before gets this day too. */
+const note = (map: Map<string, Loose>, key: string, one: Loose, id: string) => { const had = map.get(key); if (had) had.days.push(id); else map.set(key, { ...one, days: [id] }); };
+const without = (xs: Loose[], ys: Loose[]) => xs.filter((x) => !ys.some((y) => y.ex === x.ex));
+const found = () => ({ swaps: new Map<string, Loose>(), loads: new Map<string, Loose>(), sets: new Map<string, Loose>(), gone: new Map<string, Loose>() });
+
+/** One day, as it is and as it would be: what goes, what comes, and what stays with another weight or other sets. */
+function dayEffect(id: string, was: Loose[], is: Loose[], from: Loose, to: Loose, all: ReturnType<typeof found>) {
+  const put = JOINS.filter((j) => j.day === id && Boolean(from[j.kit]) !== Boolean(to[j.kit])), ins = without(is, was);
+  for (const a of without(was, is)) {
+    const j = put.find((x) => (to[x.kit] ? x.instead === a.ex : x.put.ex === a.ex)), b = inPlace(ins, a, j, to), why = whyOut(a, b, j, from, to);
+    if (b) { ins.splice(ins.indexOf(b), 1); note(all.swaps, `${a.ex}>${b.ex}`, { out: a.ex, in: b.ex, why, known: !b.guess, to: b, from: a }, id); } else note(all.gone, a.ex, { ex: a.ex, why, area: area(a.ex) }, id);
+  }
+  for (const b of ins) { const j = put.find((x) => x.put.ex === b.ex); note(all.swaps, `>${b.ex}`, { out: null, in: b.ex, why: `your ${j ? sayOf(j) : firstNew(from, to) ?? 'gear'} brings it in`, known: !b.guess, to: b, from: null }, id); }
+  for (const b of is) {
+    const a = was.find((x) => x.ex === b.ex);
+    if (a && a.weight !== b.weight) note(all.loads, b.ex, { ex: b.ex, from: a, to: b }, id);
+    else if (a && a.sets !== b.sets) note(all.sets, b.ex, { ex: b.ex, from: a.sets, to: b.sets }, id);
+  }
+}
+
 /**
  * @param s the plan's state as the page hands it over (dayPlan): days, lifts, sessions, startAt, now, ...
  * @param from the gear now @param to the gear after
@@ -27,33 +57,17 @@ function lacking(ex, kit) {
  * @returns counted by lift, not by day
  *   swaps: { out, in, days, why, known, returns }   loads: same lift, other weight { ex, days, from, to }   gone: nothing left for it { ex, days, why }
  */
-export function effectOf(s: Loose, from: Loose, to: Loose, { day = null }: {day?: string|null} = {}): {total: number, stay: number, swaps: Loose[], loads: Loose[], sets: Loose[], gone: Loose[], back: Loose[], gear: string[]} {
-  const ids = day ? [day] : SPLITS[s.days].days;
-  const [swaps, loads, sets, gone] = [new Map(), new Map(), new Map(), new Map()];
-  const [before, after] = [new Set(), new Set()];
-  const add = (map, key, one, id) => { const had = map.get(key); if (had) had.days.push(id); else map.set(key, { ...one, days: [id] }); };
-  for (const id of ids) {
+export function effectOf(s: Loose, from: Loose, to: Loose, { day = null }: {day?: string|null} = {}): {total: number, stay: number, swaps: Loose[], loads: Loose[], sets: Loose[], gone: Loose[], gear: string[], lean: string[], day: string|null} {
+  const [before, after] = [new Set<string>(), new Set<string>()], all = found();
+  for (const id of day ? [day] : SPLITS[s.days].days) {
     const [was, is] = [from, to].map((kit) => dayPlan(id, { ...s, kit }).items);
-    const put = JOINS.filter((j) => j.day === id && Boolean(from[j.kit]) !== Boolean(to[j.kit]));
     for (const it of was) before.add(it.ex);
     for (const it of is) after.add(it.ex);
-    const [outs, ins] = [was.filter((a) => !is.some((b) => b.ex === a.ex)), is.filter((b) => !was.some((a) => a.ex === b.ex))];
-    for (const a of outs) {
-      const j = put.find((x) => (to[x.kit] ? x.instead === a.ex : x.put.ex === a.ex));
-      const b = ins.find((x) => (x.swappedFrom ?? x.slot) === a.ex || x.slot === a.slot) ?? (j && ins.find((x) => x.ex === (to[j.kit] ? j.put.ex : j.instead)));
-      const miss = lacking(a.ex, to);
-      const why = j && to[j.kit] ? `your ${PIECES.find((p) => p.id === j.kit).say} brings it in` : miss ? `needs ${miss}` : hasKit(EXERCISES[a.ex], to) && !b?.swappedFrom ? `your ${firstNew(from, to) ?? 'gear'} is back` : 'no weight near yours';
-      if (b) { ins.splice(ins.indexOf(b), 1); add(swaps, `${a.ex}>${b.ex}`, { out: a.ex, in: b.ex, why, known: !b.guess, to: b, from: a }, id); } else add(gone, a.ex, { ex: a.ex, why, area: area(a.ex) }, id);
-    }
-    for (const b of ins) { const j = put.find((x) => x.put.ex === b.ex); add(swaps, `>${b.ex}`, { out: null, in: b.ex, why: `your ${j ? PIECES.find((p) => p.id === j.kit).say : firstNew(from, to) ?? 'gear'} brings it in`, known: !b.guess, to: b, from: null }, id); }
-    for (const b of is) {
-      const a = was.find((x) => x.ex === b.ex);
-      if (a && a.weight !== b.weight) add(loads, b.ex, { ex: b.ex, from: a, to: b }, id);
-      else if (a && a.sets !== b.sets) add(sets, b.ex, { ex: b.ex, from: a.sets, to: b.sets }, id);
-    }
+    dayEffect(id, was, is, from, to, all);
   }
-  const out = new Set([...swaps.values()].map((x) => x.out).concat([...gone.keys()]));
-  return { total: before.size, stay: [...before].filter((ex) => after.has(ex) && !out.has(ex)).length, swaps: [...swaps.values()], loads: [...loads.values()], sets: [...sets.values()], gone: [...gone.values()], gear: changeWords(from, to), lean: from.bench && !to.bench ? [...after].filter((ex) => NO_BENCH[ex]) : [], day };
+  const swaps = [...all.swaps.values()], out = new Set([...swaps.map((x) => x.out), ...all.gone.keys()]);
+  return { total: before.size, stay: [...before].filter((ex) => after.has(ex) && !out.has(ex)).length, swaps, loads: [...all.loads.values()], sets: [...all.sets.values()], gone: [...all.gone.values()],
+    gear: changeWords(from, to), lean: from.bench && !to.bench ? [...after].filter((ex) => NO_BENCH[ex]) : [], day };
 }
 const firstNew = (from, to) => PIECES.find((p) => to[p.id] && !from[p.id])?.say ?? null;
 

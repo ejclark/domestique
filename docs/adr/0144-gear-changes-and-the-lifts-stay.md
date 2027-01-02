@@ -22,7 +22,7 @@ says before a change what it does to a plan under way, and one makes a new worko
 6. **One way back**: the gear before the last change is kept until the next.
 7. **No places yet** (a hotel, a gym). "Just today" covers them; a list with a name is `away` with one, when somebody needs the same one twice.
 
-## What it does to a season (`tools/season/gear.mts`, 14 made-up lifters, nine weeks)
+## What it does to a season (a replay, 14 made-up lifters, nine weeks)
 | | Before | Now |
 |---|---|---|
 | Bench gone from week 4: lifts started from a guess | 32 | 4 |

@@ -4,6 +4,7 @@
  * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.ts):
  * a line and its buttons, and so is anything else the coach asks in a rest (buddy-asks.ts). And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
  */
+import { chooseNode } from '../kit/pick/pick.ts';
 import { typedLimit } from './limits.ts';
 import { AREAS } from './areas.ts';
 import { BOX, areaAt, bodySvg } from './body-map.ts';
@@ -68,9 +69,7 @@ function liftTile(r, onPick) {
   pic.innerHTML = move ? stillPic(move) : '';
   pic.setAttribute('aria-hidden', 'true');
   const lb = make('b', '');
-  const pick = make('select', '');
-  pick.setAttribute('aria-label', `${r.name}, pounds`);
-  pick.append(...['', ...r.weights].map((w) => Object.assign(make('option', '', w === '' ? 'Not sure' : `${w} lb`), { value: String(w) })));
+  const pick = chooseNode(null, ['', ...r.weights].map((w) => ({ value: w, words: w === '' ? 'Not sure' : `${w} lb` })), { named: `${r.name}, pounds` });
   pick.addEventListener('change', () => onPick(`usual:${r.ex}:${pick.value}`));
   const words = make('span', 'st-ask-name', r.name);
   const each = make('small', '', r.counted.replace(' in', '').replace('one dumbbell', 'one hand').replace(/^lb,? /, 'lb\n'));

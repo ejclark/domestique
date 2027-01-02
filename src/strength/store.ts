@@ -35,6 +35,8 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
   ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
+/** What is saved, by field. A new one is copied to the other devices or said to stay here: home/sets-fit.ts. */
+export type Saved = ReturnType<typeof blank> & { hand?: Record<string, number>, forRows?: {at: number}[] };
 /** Missed days kept: enough to see a reason come back. */
 const MISSES = 20;
 /** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
@@ -79,7 +81,7 @@ export class StrengthStore {
    * @param o again: made once more with the next change if the phone has no room now
    * @returns whether it is on the phone
    */
-  edit(change: (data: Loose) => void, { again = true }: {again?: boolean} = {}): boolean {
+  edit(change: (data: Saved) => void, { again = true }: {again?: boolean} = {}): boolean {
     const now = () => {
       const { data } = readFrom(this.storage, this.data.startAt);
       for (const c of this.unsaved) c(data);
@@ -213,9 +215,12 @@ export class StrengthStore {
 
 const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.fromEntries(exIds.map((ex) => [ex, at])) }; };
 
-/** @param updates per-lift numbers, laid over what each lift has */
+/** @param updates per-lift numbers, laid over what each lift has; a new weight ends a lighter start and a lighter day (progression.ts liftUpdates) */
 export function mergeLifts(data: Loose, updates: Loose) {
-  for (const [ex, v] of Object.entries(updates)) data.lifts[ex] = { ...(data.lifts[ex] ?? {}), ...v };
+  for (const [ex, v] of Object.entries(updates)) {
+    const had = data.lifts[ex] ?? {};
+    data.lifts[ex] = { ...had, ...(v.weight && had.start && { start: 0 }), ...(v.weight && had.day && { day: 0 }), ...(v.own && v.weight !== had.weight && { last: 'set' }), ...v };
+  }
 }
 
 /** What a lift's row needs beyond its summary waits here until the row has it: a page can close in between. Three at most, for a browser that keeps no rows. */

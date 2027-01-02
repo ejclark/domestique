@@ -21,6 +21,8 @@
 
 import { ringAngle } from './ring.ts';
 import { VERSION } from './duo.ts';
+import { ran } from './kit/time/clock.ts';
+import type { Dial } from './ring.ts';
 
 /** The pretend partner. */
 export const PARTNER = { name: 'Alex', ftp: 260, maxHr: 182, restHr: 58 };
@@ -62,9 +64,9 @@ let last = 0;
 
 /** Put Alex's mark on the hero ring, made once per ring. */
 function markRing(hero, f) {
-  const svg = document.getElementById(`zr-${hero}`);
+  const svg: Found & Pick<Dial, 'ring'> = document.getElementById(`zr-${hero}`);
   if (!svg?.ring) return;
-  let m = svg.querySelector?.('.lp-mark');
+  let m: HTMLElement|SVGElement = svg.querySelector?.('.lp-mark');
   if (!m && svg.ring.dot && document.createElementNS) {
     const NS = 'http://www.w3.org/2000/svg';
     m = document.createElementNS(NS, 'g');
@@ -93,7 +95,7 @@ export function partnerPacket(live: {watts: number|null, hr: number|null, rpm: n
     // so the panel never shows 115% FTP at 38% of max for its first minute (UI audit, P-316)
     if (live.watts && live.hr && coach.anchors.hr) state.hr = Math.max(PARTNER.restHr, Math.min(PARTNER.maxHr, PARTNER.maxHr * (live.hr / coach.anchors.hr)));
   }
-  const dt = last ? Math.min(5, Math.max(0, (now - last) / 1000)) : 1;
+  const dt = last ? ran(now, last) / 1000 : 1;
   last = now;
   const yourPct = live.watts && coach.anchors.power ? live.watts / coach.anchors.power : null;
   stepPartner(state, yourPct, dt, live.rpm);

@@ -25,7 +25,7 @@ export function clockSec(text: string): number {
 
 /** Wait for a condition, polling every 250 ms. */
 function until(ok, ms) {
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     const t0 = Date.now();
     const id = setInterval(() => {
       if (ok()) {

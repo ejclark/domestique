@@ -9,7 +9,9 @@
  * sources.ts 'threshold-hour'), so riding at or over it for longer says the
  * setting is low.
  */
-import { clock, zoneIndex, POWER_ZONES, HR_BY_THRESHOLD } from './zones.ts';
+import { zoneIndex, POWER_ZONES, HR_BY_THRESHOLD } from './zones.ts';
+import { rideLength } from './kit/time/clock.ts';
+import type { Sample } from './metrics.ts';
 
 /** Glitch ceiling, the same as the summary's: no rider holds 2500 W. */
 export const SPIKE_W = 2500;
@@ -51,7 +53,7 @@ function hrLevel(hr, maxHr, lthr) {
 /**
  * @returns zones 1-based
  */
-export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples: {watts?: number|null, hr?: number|null}[], ftp: number, maxHr: number, lthr?: number|null}): {dir: 'hr-high'|'hr-low', hrZone: number, powerZone: number, minutes: number, of: number, byThreshold: boolean}|null {
+export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples: Omit<Sample, 't'>[], ftp: number, maxHr: number, lthr?: number|null}): {dir: 'hr-high'|'hr-low', hrZone: number, powerZone: number, minutes: number, of: number, byThreshold: boolean}|null {
   if (!(ftp > 0) || !(maxHr > 0)) return null;
   const byThreshold = lthr >= 80 && maxHr > lthr;
   const need = byThreshold ? 2 : 3;
@@ -69,7 +71,7 @@ export function zoneDisagreement({ samples, ftp, maxHr, lthr = null }: {samples:
   }
   const settled = blocks.filter((b, i) => b && blocks[i - 1] && blocks[i - 1].p === b.p);
   if (settled.length < MIN_BLOCKS) return null;
-  for (const dir of ['hr-high', 'hr-low']) {
+  for (const dir of ['hr-high', 'hr-low'] as const) {
     const apart = settled.filter((b) => (dir === 'hr-high' ? b.h - b.p : b.p - b.h) >= need);
     if (apart.length >= settled.length * MOST) {
       const most = (key) => {
@@ -112,7 +114,7 @@ function worstMinute(missing) {
  * @param r
  *   samples are the ridden seconds (paused ones left out); when: the day each setting was last changed, in words (baseline.ts anchorWhen)
  * */
-export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = null, speedEst = false, hrOnlyLoad = false, when = {} }: {samples: {watts?: number|null, hr?: number|null}[], np: number|null, movingMs: number,   ftp: number, lthr?: number|null, maxHr?: number|null, speedEst?: boolean, when?: {ftp?: string, hr?: string, lthr?: string}; hrOnlyLoad?: boolean }): {kind: string, text: string}[] {
+export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = null, speedEst = false, hrOnlyLoad = false, when = {} }: {samples: Omit<Sample, 't'>[], np: number|null, movingMs: number,   ftp: number, lthr?: number|null, maxHr?: number|null, speedEst?: boolean, when?: {ftp?: string, hr?: string, lthr?: string}; hrOnlyLoad?: boolean }): {kind: string, text: string, off?: boolean}[] {
   const lines = [];
   const n = samples.length;
   const dated = (value, w) => (w ? `${value}, ${w}` : `${value}`);
@@ -130,7 +132,7 @@ export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = nu
   if (peak) lines.push({ kind: 'max-hr', text: `Heart rate held ${peak} for ${MAX_HOLD_S} seconds or more, over your max of ${maxHr}${when.hr ? ` (${when.hr})` : ''}. Max heart rate is the highest your heart reaches, so yours is at least ${peak}: raise it in Settings so your heart-rate numbers fit.` });
   if (lthr > 0) {
     const above = samples.filter((s) => Number.isFinite(s.hr) && s.hr >= lthr).length;
-    if (above > ABOUT_HOUR_S) lines.push({ kind: 'lthr', text: `You rode at or above your threshold heart rate (${lthr}) for ${clock(above * 1000)}. Threshold is about the most you can hold for an hour, so your threshold heart rate may be set low.` });
+    if (above > ABOUT_HOUR_S) lines.push({ kind: 'lthr', text: `You rode at or above your threshold heart rate (${lthr}) for ${rideLength(above * 1000)}. Threshold is about the most you can hold for an hour, so your threshold heart rate may be set low.` });
   }
   if (ftp > 0 && Number.isFinite(np) && np >= ftp && movingMs > ABOUT_HOUR_S * 1000) {
     lines.push({ kind: 'ftp', text: `Your normalized power (${Math.round(np)} W) matched or beat your FTP (${ftp} W) over more than an hour. FTP is about the most you can hold for an hour, so it may be set low.` });
@@ -141,7 +143,7 @@ export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = nu
     const missing = [];
     samples.forEach((s, i) => { if (!Number.isFinite(s[key])) missing.push(i); });
     if (n && missing.length / n > GAP_SHARE) {
-      lines.push({ kind, text: `${name} dropped out for ${clock(missing.length * 1000)} (${Math.round((missing.length / n) * 100)}% of the ride), mostly around ${worstMinute(missing)} min in.` });
+      lines.push({ kind, text: `${name} dropped out for ${rideLength(missing.length * 1000)} (${Math.round((missing.length / n) * 100)}% of the ride), mostly around ${worstMinute(missing)} min in.` });
     }
   }
   const spikes = samples.filter((s) => Number.isFinite(s.watts) && s.watts >= SPIKE_W).length;

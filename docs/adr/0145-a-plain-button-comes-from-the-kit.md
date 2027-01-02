@@ -9,7 +9,7 @@ its press does, and a new one could be added past the library without a word.
 
 ## Decision
 - **`src/kit/press/button.ts`**: `action()` writes the button as text, `actionNode()` as an element, both from the same values. What it does (`does`) has no default. Its name holds its words (`about`, `named`), or it is refused.
-- **A page's HTML carries exactly the text that `action()` writes.** `test/kit/press.test.ts` reads each plain button's values back, writes it again and compares letter for letter; a wrong or new one stops the release, and the message
+- **A page's HTML carries exactly the text that `action()` writes.** `test/lessons/kit/press.ts` reads each plain button's values back, writes it again and compares letter for letter; a wrong or new one stops the release, and the message
   names the part, holds the text to put there, and says where to write down why a new piece is needed when no part fits. Nothing runs on the page for it, so nothing is drawn later than before.
 - **A button made by code outside the kit stops the release** too, unless it is another part and named there.
 - **The release presses them**: `tools/e2e/presses.mts` presses each plain button it meets on nine screens, before a ride, once and compares what is kept, sent and shown with what it says. `presses-plants.mts` puts lies in.
@@ -22,7 +22,7 @@ its press does, and a new one could be added past the library without a word.
 - A script that moves buttons, kept here: the move is done once. The test prints the right text, which is all that the next one needs.
 
 ## Consequences
-- Lifting moved over the same evening: 44 in its page and 17 made by code. What it has beside them is named in the test with why (`IN_PAGES`, `MADE`): that list is what the kit doesn't have yet. A walk of its own presses them on seven screens (`LIFTING` in presses.mts). Left: 25 in its page with no words until a script fills them.
+- Lifting moved over the same evening: 44 in its page and 17 made by code. What it has beside them is named there with why (`known`): that list is what the kit doesn't have yet. A walk of its own presses them on seven screens (`LIFTING` in presses.mts). Left: 25 in its page with no words until a script fills them.
 - Buttons that hold a picture, a row or a card, stay pressed or pick one of several aren't this part. The ones with no words until a script fills them aren't seen.
 - Still passes, written down because each is rare: a tag name held in a value, words wrapped in a tag of their own (`<button><span>Copy</span></button>`), an `<input type="button">`, a condition with `<` in a script's text.
 - A wrong word between `open` and `run` passes, and so does a lie on a button that no walked screen shows: about 20 of some 75 are pressed. The others stand in a ride, on its summary or further into dinner.

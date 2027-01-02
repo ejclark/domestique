@@ -22,6 +22,7 @@
  */
 
 import { POWER_ZONES, zoneIndex } from './zones.ts';
+import { NONE } from './kit/read/reading.ts';
 
 /** Packet format version: a phone ignores packets from another version. */
 export const VERSION = 1;
@@ -114,11 +115,11 @@ export function rows(room: ReturnType<typeof createRoom>, now: number = Date.now
       id, you, stale, zone,
       zoneFrac: z ? Math.min(1, Math.max(0, (pkt.p - z.lo) / (Math.min(z.hi, 1.6) - z.lo))) : 0,
       name: you ? 'You' : pkt.n,
-      pct: pkt.p ? `${Math.round(pkt.p * 100)}%` : '--',
+      pct: pkt.p ? `${Math.round(pkt.p * 100)}%` : NONE,
       watts: pkt.w ? `${pkt.w} W` : '',
-      hr: pkt.h ? `${Math.round(pkt.h * 100)}%` : '--',
+      hr: pkt.h ? `${Math.round(pkt.h * 100)}%` : NONE,
       bpm: pkt.b ? `${pkt.b} bpm` : '',
-      rpm: pkt.c ? String(pkt.c) : '--',
+      rpm: pkt.c ? String(pkt.c) : NONE,
     });
   }
   return out.sort((a, b) => b.you - a.you);

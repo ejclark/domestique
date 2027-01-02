@@ -1,0 +1,295 @@
+{
+ "id": "K-da087915",
+ "page": "strength.html",
+ "at": "2027-01-01",
+ "findings": [
+  {
+   "by": "recheck",
+   "moment": "0:10, the page as it opens",
+   "what": "The week strip marks Today as Day A while the title beside it says Easy day, and the button says only Start, so the page names two workouts for today.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 1
+  },
+  {
+   "by": "recheck",
+   "moment": "0:20, Plan settings with the easy day chosen",
+   "what": "The settings now announce Day A, 49 min, 22 sets as today's next workout although the person is about to start the easy day of 34 min and 13 sets.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 2
+  },
+  {
+   "by": "recheck",
+   "moment": "0:10 against 14:45, the week strip",
+   "what": "Before the start nothing shows any more that doing the easy day moves Day A to Wednesday and Day B to Friday; the strip only shows it afterwards.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 3
+  },
+  {
+   "by": "recheck",
+   "moment": "0:10 and 14:45, the list of lifts",
+   "what": "The lines with lift, sets and weight got smaller, from 25 to 23 px letters, on a page read from 3 metres.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 4
+  },
+  {
+   "by": "recheck",
+   "moment": "0:12, the plan page",
+   "what": "'Back to today' now stands beside an easy day that is no longer today's workout, and the first page uses nearly the same words for dropping it, so it can mean 'previous page' or 'give up the easy day'.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 5
+  },
+  {
+   "by": "recheck",
+   "moment": "0:14, This week",
+   "what": "Every workout now says 'See it', so the easy day that is already chosen has only a white outline to tell it apart, while 'next up' stands on Day A.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 6
+  },
+  {
+   "by": "recheck",
+   "moment": "14:45, after the easy day",
+   "what": "The new count '0 of 3 done this week' stands over a strip that has only two workouts left, so three can't be reached, and it doesn't say why the 5 sets just done don't count.",
+   "hurts": "stops",
+   "seen": "still there since K-da4b7808",
+   "was": 7
+  },
+  {
+   "by": "recheck",
+   "moment": "14:49, my progress, bottom right",
+   "what": "Under 'Hard sets, last 7 days' the screen ends right below the big numbers 2, 0 and 1, so the muscle names and 'to go' that give them meaning are cut off, while a large area above them is empty.",
+   "costs": "three numbers that mean nothing until they scroll",
+   "seen": "36.png",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "14:49, my progress, the line under the boxes",
+   "what": "'At 3 days a week you end on 27. 30 takes 4 days.' stands in alarm red on the first day, the only colored words on the page.",
+   "costs": "a newcomer feels they have already failed",
+   "seen": "36.png",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "14:49, my progress, the boxes",
+   "what": "The picture has 9 weeks of 4 boxes, 36 in all, which fits neither '30 to reach' nor the 3 days a week of the plan.",
+   "costs": "they can't tell how many boxes a week they must fill",
+   "seen": "36.png",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "0:22, plan settings, days and goal",
+   "what": "The chosen days and goal differ from the others only by a thin white outline, while choices on the same screen that are on have a filled white box with a tick.",
+   "costs": "from the TV distance it is hard to see what is chosen",
+   "seen": "04.png: '3 days' and 'Build' against 'Supersets' and 'Warm-up first'",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "0:22, plan settings, the columns",
+   "what": "The lower half of the middle column is empty while the right column runs off the screen, so Keep what I say, the watch, the lifter and the equipment are out of sight.",
+   "costs": "settings are missed unless they scroll",
+   "seen": "04.png",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "14:46, opening Your progress",
+   "what": "The page now opens almost empty with 'Reading your workouts' and only the tape part, and the rest comes 0.8 s later.",
+   "costs": "a short wait and a page that fills in under their eyes",
+   "seen": "ON SCREEN NOW: Your progress | [Close] | Reading your workouts | Tape | [Add a reading]",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "2:56, after 'two left'",
+   "what": "'The clock waits while we talk.' now flashes up for 0.3 s, too short to read, just as the clock goes on.",
+   "costs": "a flicker that draws the eye for nothing",
+   "seen": "GONE AGAIN: \"Waiting\" after 1.8 s, \"The clock waits while we talk.\" after 0.3 s",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 12:28 and 14:22, lying on the bench",
+   "what": "When the coach doesn't take the person's 'yes', it says so only in small letters on the screen, which someone lying down for the bench press can't read, and the countdown runs on.",
+   "costs": "they think they were heard",
+   "hurts": "slows",
+   "seen": "I SAY: yes / 'Heard you, but not as mine. Say “coach” first.' with no IT SAYS"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 7:49, the rest before the bench press",
+   "what": "The voice explains how to set up the bench press while the screen asks again how many more squats they could have done.",
+   "costs": "two tasks at once at the hardest set-up",
+   "hurts": "slows",
+   "seen": "'Bench press next. Bench flat. Warm-up first...' beside 'How many more could you have done?'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 7:49 to 8:20, learning the bench press",
+   "what": "The coach tells them to get in place with the weights up first, and only then shows the wrong and the right way to press.",
+   "costs": "the lesson plays while they lie down and can't watch it",
+   "hurts": "slows",
+   "seen": "7:49 'Get in place, weights up.' then 8:07 'Not this: weights end over your face.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 13:05 to 14:11, second bench set",
+   "what": "The coach counted only 6 of 10 reps, got no answer to 'Did you get them all?', and still orders the same 20 lb for 10 reps.",
+   "costs": "a newcomer may be sent into a set that is too heavy",
+   "hurts": "slows",
+   "seen": "'6.' / I SAY: done / 'Same again. 10 reps. Last set.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 0:47, the pain question",
+   "what": "Two buttons say 'Back': the one at the top left leaves, the other means the back hurts, and 'back' is later also the spoken word for undo.",
+   "costs": "someone with a sore back can't be sure what the word does",
+   "hurts": "slows",
+   "seen": "07.png; 1:02 'back undo the last thing'"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 1:31 to 1:55, 3:20 and 4:55, the squat sets",
+   "what": "In the squat sets 'Go' and the count are only on the screen, while in the bench press the voice says both.",
+   "costs": "they must stare at the TV to know when to begin and where they are",
+   "hurts": "slows",
+   "seen": "no IT SAYS between 1:23 and 2:31; 8:54 'Go.' 8:58 '1.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 1:31, asking 'show me'",
+   "what": "The answer to 'show me' is a new short line beside the figure and no spoken word about how to squat.",
+   "costs": "the one time they ask for teaching they get five words",
+   "hurts": "slows",
+   "seen": "'Got “show me”' / 'Thighs level with the floor', no IT SAYS"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 0:44 to 1:23, the start of the workout",
+   "what": "The settings have 'Warm-up first' ticked and promise the offer of two easy minutes before the first lift, but the workout goes straight to the squats without offering them.",
+   "costs": "they start cold and think they missed something",
+   "hurts": "slows",
+   "seen": "'Offers two easy minutes before the first lift.' then 'First up, squat.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 11:17 to 11:45, the question after a set",
+   "what": "After the first set of squats the coach wants to know how many were left, after the next ones whether all were done, so the answer just learned, 'two left', leaves the new question open.",
+   "costs": "they answer and are asked again at the end",
+   "hurts": "slows",
+   "seen": "'Did you get them all?' / 'two left' / 14:26 'Bench press, set 1: 10 reps?'"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 14:45, plan and settings after the easy day",
+   "what": "The page is headed Easy day, 4 lifts left, but the list of lifts below it is the eight of Day A.",
+   "costs": "they look for today's lifts and change the weights of another day",
+   "hurts": "slows",
+   "seen": "'Today, Monday Easy day | 4 lifts, about 23 min left' over 'Next, Day A ... 1A Split squat'"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 14:24 to 14:43, ending",
+   "what": "After saying they want to end, confirming it and pressing Done, they are asked once more to choose between carry on, later and end this workout.",
+   "costs": "they don't know whether the workout is over",
+   "hurts": "slows",
+   "seen": "'End the workout here?' yes / Done / 'Carry on | Later | End this workout'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 5:46 to 7:28, forgetting to say done",
+   "what": "The voice waits some 20 seconds after the last rep to say the set is over, then stays silent for 80 seconds while no rest starts.",
+   "costs": "the workout stands still unnoticed",
+   "hurts": "slows",
+   "seen": "6:07 'That's 13. Rest now?', nothing more until 7:28"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 1:23 and 10:17, before a set",
+   "what": "'Leave 2 or 3 in the tank' is gym talk that a newcomer hears right after an exact number of reps, without being told which of the two counts.",
+   "costs": "they don't know when to stop",
+   "hurts": "slows",
+   "seen": "'13 reps. Leave 2 or 3 in the tank. Say done.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, start page against the end",
+   "what": "'Practice: nothing is saved' stands on the start page while the end says the sets are kept and saved on this device.",
+   "costs": "they can't tell whether the workout counts",
+   "hurts": "slows",
+   "seen": "'Practice: nothing is saved' / 'Your 5 sets are kept' / 'Saved on this device.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 2:38, the answers after a set",
+   "what": "The buttons '2+ short' and '1 short' don't fit the question 'How many more could you have done?', and nothing explains them.",
+   "costs": "they have to work out what short means",
+   "hurts": "small",
+   "seen": "15.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 0:29, the squat shown large",
+   "what": "'Knees over your toes' can be taken as pushing the knees forward past the toes as well as keeping them in line with the feet.",
+   "costs": "they may learn the movement wrong",
+   "hurts": "small",
+   "seen": "05.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 14:26, the workout is over",
+   "what": "The voice asks how hard it was while the screen first asks whether the first bench set had 10 reps, and a spoken number fits both.",
+   "costs": "they don't know which question they answer",
+   "hurts": "small",
+   "seen": "'How hard was it, 1 to 10?' beside 'Bench press, set 1: 10 reps?'"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 03.png and 06.png, the top of the screen",
+   "what": "The label 'Practice: nothing is saved' lies over the page's own words and hides part of them.",
+   "costs": "headings are harder to read",
+   "hurts": "small",
+   "seen": "06.png: the question mark of 'What do you usually lift?' is cut; 03.png: the top of 'Day A.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 15.png to 17.png, rest and set",
+   "what": "The big 'Squat' and '13 to go' run over the edge of the picture of the lifter.",
+   "costs": "it looks like a mistake and reads less well",
+   "hurts": "small",
+   "seen": "15.png, 16.png, 17.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 0:29, the row of small pictures",
+   "what": "The small pictures of the other lifts carry only a weight and no name, and two of them say the same '15 lb'.",
+   "costs": "a newcomer can't tell which lift is which",
+   "hurts": "small",
+   "seen": "05.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 0:10 against 0:12, the number of reps",
+   "what": "The same squat is '3 × 10-15' on the first page and '3 × 13' on the next, with no word on why.",
+   "costs": "they wonder which one to do",
+   "hurts": "small",
+   "seen": "'Squat no weight legs 3 × 10-15' / '1 Squat no weight 3 × 13'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, after every set and at the end",
+   "what": "The coach never says a word about how a set or the workout went, only the next order.",
+   "costs": "a first-timer doesn't hear that they are doing well",
+   "hurts": "small",
+   "seen": "'Rest 45.' 'Same again. 13 reps.' 'How hard was it, 1 to 10?'"
+  }
+ ]
+}

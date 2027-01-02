@@ -21,7 +21,7 @@ export function cleanWeek(v) {
     work: { days: days(v.work?.days), from: time(v.work?.from), to: time(v.work?.to), back: /^\d{4}-\d\d-\d\d$/.test(v.work?.back ?? '') ? v.work.back : '' } };
 }
 
-export function loadWeek(storage: Storage) {
+export function loadWeek(storage: ReadsShelf) {
   try {
     return cleanWeek(JSON.parse(storage.getItem(WEEK_KEY)));
   } catch {
@@ -30,7 +30,7 @@ export function loadWeek(storage: Storage) {
 }
 
 /** Keep it; false when the phone won't. */
-export function saveWeek(storage: Storage, week) {
+export function saveWeek(storage: KeepsShelf, week) {
   try {
     storage.setItem(WEEK_KEY, JSON.stringify({ ...cleanWeek(week), set: true }));
     return true;

@@ -55,7 +55,7 @@ export function setupGear(box: HTMLElement, taps: Record<string, () => void> = {
   if (!box) return { paint() {}, sign() {}, hold() {} };
   setupIcons();
   box.innerHTML = gearRow();
-  const [mark, ...buttons] = box.children;
+  const [mark, ...buttons] = box.children as HTMLCollectionOf<HTMLElement>;
   SWITCHES.forEach((s, i) => buttons[i].addEventListener('click', () => taps[s.kind]?.()));
   let was = '';
   let timer = null;

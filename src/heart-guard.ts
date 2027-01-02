@@ -13,6 +13,10 @@
  */
 import { targetOf, bandOf } from './plan.ts';
 import { POWER_ZONES, POWER_RPE } from './zones.ts';
+import type { Step } from './plan.ts';
+
+/** What kind of effort this is, for a heart rate near max (effortKind, below). */
+export type Effort = 'steady'|'hard'|'easing';
 
 /**
  * Heart rate a steady effort shouldn't reach. Garmin's zone 5 starts at 90%
@@ -59,7 +63,7 @@ export const NEAR_MAX_RELEASE_BPM = 4;
  * - 'easing': a rest or cool-down after an effort, heart rate still coming
  *   down (it lags 90-120 s, workout.ts LAG_WINDOW).
  * */
-export function effortKind(step: {kind: string}|null|undefined): 'steady'|'hard'|'easing' {
+export function effortKind(step: Partial<Step>|null|undefined): Effort {
   if (!step) return 'steady';
   if (step.kind === 'rest' || step.kind === 'cooldown') return 'easing';
   if (step.kind === 'work') return targetOf(step, 'power')[0] < 1.06 ? 'steady' : 'hard';
@@ -137,7 +141,7 @@ export function easeTarget({ ftp = null, watts = null }: {ftp?: number|null, wat
     const [, z2] = POWER_ZONES;
     const hi = Math.floor((z2.hi * ftp) / 5) * 5;
     const lo = Math.round(z2.lo * ftp);
-    const base = { by: 'power', band: [lo, hi], watts: hi };
+    const base = { by: 'power' as const, band: [lo, hi], watts: hi };
     if (watts <= hi) return { ...base, eased: true, screen: `stay under ${hi} W, let it drop`, short: `Stay under ${hi} W`, pill: '\u2713 easy, let HR drop', effort: `stay under ${hi} W`, say: `stay under ${hi} watts and let it come down` };
     return { ...base, eased: false, screen: `ease to about ${hi} W`, short: `Ease to about ${hi} W`, pill: `\u25BC ease to ${hi} W`, effort: `ease to ${hi} W`, say: `ease to about ${hi} watts` };
   }
@@ -162,7 +166,7 @@ export function easeTarget({ ftp = null, watts = null }: {ftp?: number|null, wat
  * no threshold set it stands in for one, as a step's own band does: the coach said "ease to 150" at 167 while its band
  * read 165 to 176, every 30 s for as long as the rider held it (rehearsal, Dec 22).
  * */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false, asked = null }: {hr: number|null|undefined, anchors: Loose|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: Loose|null, was?: Loose|null, free?: boolean, asked?: number|null}): {kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>, free?: boolean}|null {
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false, asked = null }: {hr: number|null|undefined, anchors: Loose|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: Partial<Step>|null, was?: Loose|null, free?: boolean, asked?: number|null}): {kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>, free?: boolean}|null {
   // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
   const open = effort === 'steady' && anchors?.hr > 0 && !(anchors.lthr > 0);
   const top = !open ? null : step?.kind === 'work' ? bandOf(step, 'hr', anchors.hr)[1] : step ? null : Math.min(asked ?? 0, anchors.hr / 1.02); // never past max itself
@@ -170,10 +174,10 @@ export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = 
   // once on, it holds until heart rate is clearly down (NEAR_MAX_RELEASE_BPM), not one beat under the line
   const limit = entry && was ? entry - NEAR_MAX_RELEASE_BPM : entry;
   if (!limit || !(hr > 0) || hr < limit) return null;
-  const kind = { steady: 'ease', hard: 'spike', easing: 'easing' }[effort] ?? 'ease';
+  const kind = ({ steady: 'ease', hard: 'spike', easing: 'easing' } as const)[effort] ?? 'ease';
   const max = Math.round(anchors.hr);
   const bpm = Math.round(hr);
-  const out = { kind, hr: bpm, max, over: bpm > max };
+  const out: ReturnType<typeof hotHeart> = { kind, hr: bpm, max, over: bpm > max };
   if (kind === 'ease') out.to = easeTarget({ ftp: anchors.power, watts });
   if (kind === 'spike' && free) out.free = true;
   return out;

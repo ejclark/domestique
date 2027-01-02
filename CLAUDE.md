@@ -42,6 +42,8 @@ one file per miss when you finish: `docs/lessons/<name>.md` (ADR 0125).
 ```sh
 npm test                                  # ~4,500 tests, 3-5 min in one go; faster as three at once: TEST_PART=1/3 npm test, 2/3, 3/3
 npm run types                             # the ratchet: no type mistake and no `any` that main doesn't have (ADR 0153; .ts on the disk, .js in the browser)
+npm run review                            # those types, and Coach: no forbidden import, no more hard-to-follow code (ADR 0154; runs by itself at the end of a turn)
+npm run quick                             # before a commit, by itself: the review and the tests nearest to the change, 2 to 4 s (ADR 0155)
 npm run audit                             # page audit; severity 3+ fails (each task's answer on screen: tools/ux-eval/evidence.mts)
 node tools/ux-eval/render.mts --batch     # blind-rider prompts (15 a batch), no keys
 node tools/ux-eval/round.mts prep|report  # a whole blind round: spawn.json, then report.md + draft findings
@@ -62,16 +64,16 @@ Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`doc
 
 ## Push rule (work on a branch; main takes pull requests that pass `test`)
 ```sh
-node tools/ci/push.mts   # refuses untracked code; merges main in; tests a clean checkout; pushes your branch
+node tools/ci/push.mts   # refuses untracked code; merges main in; tests what changed on a clean checkout; pushes your branch. GitHub runs the whole suite
 ```
-- Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it;
+- Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it (agreed already: open it ready, or every job runs twice);
   then it is marked ready with auto-merge (`docs/ship-safety.md`, ADR 0048). Refused? Stop and say so; no other route.
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`, a `Phase: explore` or `Phase: exploit` trailer (below).
 - **No process that somebody has to keep alive** (Eric, Dec 29; ADR 0117): a check goes into the release check, where it blocks, or it isn't built.
   No logs to feed. Something real left over ends the same day as a draft that fixes it or a GitHub issue, or it is let go.
 - **Expert review**: `node tools/loop/reviewers.mts` names lenses to walk (skill `review`).
 - A structural call (workflow, ride state, `package.json`, new top-level folder or page, data source, test method, ownership)
-  writes or updates an ADR in `docs/adr/` in the same push (skill `adr`); `kit-check` flags misses.
+  writes or updates an ADR in `docs/adr/` in the same push (how: its `README.md`); `kit-check` flags misses.
 - **Done means he can do the thing, not that it shipped**: `tools/kit/done.mts --ask` (one fresh reader a job; close-out refuses without; off: `ON` there).
 - ~2 min after live, `tools/deploy-shots/fetch.sh <merge sha>`; put `/mnt/project-files/deploy-shots/<short-sha>/` in your report.
 
@@ -91,20 +93,19 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 ## Skills (load on demand from `.claude/skills/`)
 | Skill | Use when |
 |---|---|
-| `stream-pickup` | starting or resuming a workstream from its issue |
 | `scored-loop` | measuring a change: blind riders, severity, system review |
 | `fan-out-reconcile` | an open design problem worth 3-5 competing variants |
-| `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
 | `absorb` | the owner gives an example or reference to learn from |
 | `parts` | adding or changing a part, gauge or token |
 | `human-model` | any work on how the lifter looks: face, hair, skin, hands, body; or a figure that reads as a doll |
 | `body-motion` | any work on how a body part moves: speed, muscle under load, a run of pictures without flicker; or skills that pull a picture apart |
 | `scene-craft` | any picture or clip of a place (coast, road, sky, house, riders outdoors), or drawn wind, stars, energy |
 | `retro` | the kit feels slow or long: find what to take out |
-| `adr` | a structural judgment call: record why in `docs/adr/` |
 | `evals` | adding, choosing, trimming or retiring any check that scores behavior; evals cost too much or always pass |
 | `ux-research` | planning or judging any evaluation: method, sample, SEQ, CIs, bias |
 | `review` | before a push: walk the expert lenses the router names |
+
+Not skills, open when they fit: an idea of his, `docs/ideas.md`; a structural call, `docs/adr/README.md`.
 
 Agents (`.claude/agents/`): `builder`, `blind-rider`, `judge`, `reviewer`; only the session holding the
 Agent tool spawns them (builders hand back prompt files). In a cloud job they are `domestique:<name>` once the plugin is on (ADR 0070); if

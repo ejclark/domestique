@@ -70,7 +70,7 @@ function peakAverage(series: (number|null)[], secs: number) {
  * Baselines from one or more parsed rides.
  * @param icuFtp the FTP on intervals.icu, as last read
  * */
-export function baselines(rides: {records: Loose[], settings: {ftp: number|null, maxHr: number|null}, start: number|null}[], icuFtp: number|null = null): {rides: number, best20: number|null, best60: number|null, icuFtp: number|null, ftp: number|null, maxHrSeen: number|null,   set: {ftp: number|null, maxHr: number|null}, suggest: {ftp: number|null, maxHr: number|null}} {
+export function baselines(rides: {records: {t: number, watts?: number|null, hr?: number|null}[], settings: {ftp: number|null, maxHr: number|null}, start: number|null}[], icuFtp: number|null = null): {rides: number, best20: number|null, best60: number|null, icuFtp: number|null, ftp: number|null, maxHrSeen: number|null,   set: {ftp: number|null, maxHr: number|null}, suggest: {ftp: number|null, maxHr: number|null}} {
   let best20 = null;
   let best60 = null;
   let maxHrSeen = null;

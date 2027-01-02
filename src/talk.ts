@@ -7,6 +7,7 @@ import { sustain } from './power-view.ts';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.ts';
 import { bandOf, stepName } from './plan.ts';
 import { split, joinedIn } from './two-voices.ts';
+import { lengthSaid } from './kit/time/clock.ts';
 
 /** Sounds and fillers that aren't words for the coach. */
 const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 'huh', 'ugh', 'er', 'eh', 'phew', 'woo', 'whoo', 'shh']);
@@ -31,7 +32,7 @@ export function isDialogue(text: string, confidence?: number) {
 export const strip = (t) => t.replace(/^((hey|ok|okay|so|and|well|yeah|coach|domestique|please|can you|could you|tell me|give me|show me|let me know) )+/, '').replace(/( (please|coach|right now|now|again|currently|at the moment))+$/, '');
 /** Starts like a question about me or the ride. */
 const ASK = /^(whats|what is|what are|hows|how is|how much|how many|how fast|check|say|read)\b/;
-const METRIC = [
+const METRIC: [string, RegExp][] = [
   ['average', /\b(average|avg)\b/],
   ['cadence', /\b(cadence|rpm)\b/],
   ['hr', /\b(heart ?rate|pulse|bpm|beats)\b/],
@@ -104,7 +105,7 @@ export const TIRED = 3;
  *   Eric's first ride (Dec 21)
  * @returns why: plain words for the check
  */
-export function judge(text: string, confidence?: number, { echo = false, sinceCoachMs, skips, engaged }: {echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean} = {}): {act: 'answer'|'claude'|'ignore', intent?: string, why: string} {
+export function judge(text: string, confidence?: number, { echo = false, sinceCoachMs, skips, engaged }: {echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean} = {}): {act: 'answer'|'claude'|'ignore', intent?: string, why?: string} {
   if (!isDialogue(text, confidence)) return { act: 'ignore', why: 'ignored: noise or unclear' };
   const intent = understand(text);
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
@@ -201,7 +202,7 @@ export class EchoGuard {
  * The numbers an answer may use, once, so every answer and the note to Claude read the same ones.
  * @param s choice: the workout is offering one to tap
  */
-export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }: {live: Loose, watts5?: number|null, ftp?: number, maxHr?: number, reserve?: Loose, snap: Loose, coach: Loose, plan?: Loose|null, lost?: string[], paused?: boolean, choice?: boolean}) {
+export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }: {live: Loose, watts5?: number|null, ftp?: number, maxHr?: number, reserve?: Parameters<typeof sustain>[2], snap: Loose, coach: Loose, plan?: Loose|null, lost?: string[], paused?: boolean, choice?: boolean}) {
   const has = (v) => Number.isFinite(v);
   const watts = lost.includes('power') || !has(live.watts) ? null : Math.round(has(watts5) ? watts5 : live.watts);
   const hr = lost.includes('hr') || !(live.hr > 0) ? null : Math.round(live.hr);
@@ -222,14 +223,6 @@ export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coac
   };
 }
 
-/** "50 seconds", "3 minutes", "1 minute": time as it is said. */
-export function saidTime(ms: number) {
-  const sec = Math.max(0, Math.round(ms / 1000));
-  if (sec < 60) return `${sec} second${sec === 1 ? '' : 's'}`;
-  const m = Math.round(sec / 60);
-  return `${m} minute${m === 1 ? '' : 's'}`;
-}
-
 /** Heart rate and power said together: the one the ride is coached by first, so heart rate unless that is power (docs/loop.md). */
 const heartFirst = (f, hr, power) => (f.mode === 'power' ? [power, hr] : [hr, power]).filter(Boolean);
 const unit = (f) => (f.mode === 'hr' ? 'beats' : 'watts');
@@ -245,11 +238,11 @@ export function powerLine(f) {
 
 /** How long this power could be held, always as an estimate (power-view.ts sustain). */
 function holdLine(f) {
-  if (!f.hold) return NO_POWER;
+  if (!f.hold || f.hold.state === 'none') return NO_POWER;
   if (f.hold.state === 'rest') return 'You are spinning easy, so there is nothing to hold.';
   if (f.hold.state === 'long') return 'An hour or more at this power, by estimate.';
   if (f.hold.state === 'empty') return 'Close to nothing left above FTP, by estimate.';
-  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : saidTime(Number(f.hold.text) * 60000)} at this power, by estimate.`;
+  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : lengthSaid(Number(f.hold.text) * 60000)} at this power, by estimate.`;
 }
 
 /** Ease off first: said ahead of anything else while heart rate is near max (heart-guard.ts). */
@@ -277,8 +270,8 @@ const ANSWERS = {
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
   average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
-  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${saidTime(f.stepLeftMs)} left, and this is the last one.` : `${saidTime(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? saidTime(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
-  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
+  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${lengthSaid(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${lengthSaid(f.stepLeftMs)} left, and this is the last one.` : `${lengthSaid(f.stepLeftMs)} left in this one. ${/minute/.test(lengthSaid(f.stepLeftMs)) ? Math.round(f.planLeftMs / 60000) : lengthSaid(f.planLeftMs)} left in all.`),
+  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${lengthSaid(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",
   deaf: () => 'Okay, my mic is off. Tap the microphone at the top when you want it back.',

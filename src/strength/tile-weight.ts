@@ -6,9 +6,23 @@
  */
 import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.ts';
 import { typedLimit } from './limits.ts';
+import { onlyToday, ownWeight } from './progression.ts';
 
-/** @param o save keeps the weight, and draws */
-export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess: boolean) => void, draw: () => void}) {
+/**
+ * What to keep for a lift set to lb. Back where it stood, it is what it was: a guess again, if it was one, with the weight from before still kept (program.ts withNumbers).
+ * Lighter than a weight of their own is for the next workout (`day`), and that weight stays beside it (progression.ts onlyToday).
+ * @param stood the lift as it stood
+ */
+function keptAs(stood: Parameters<typeof onlyToday>[0], lb: number, kit) {
+  if (onlyToday(stood, lb, kit)) return { weight: ownWeight(stood, kit), guess: false, own: true, day: lb, last: 'hold' };
+  const back = lb === stood.weight;
+  if (back && stood.had) return { weight: stood.had, guess: false, own: false, start: lb };
+  const guess = back && Boolean(stood.guess);
+  return { weight: lb, guess, own: !guess, last: back ? stood.last : lb === ownWeight(stood, kit) ? 'hold' : 'set' };
+}
+
+/** @param o save keeps the weight (kept: what to keep for the lift), and draws */
+export function tileWeight({ save, draw }: {save: (ex: string, lb: number, kept: ReturnType<typeof keptAs>) => void, draw: () => void}) {
   const first = new Map(); // ex: the lift as it stood before its first change, so many small steps are still one big one
   const agreed = new Map(); // ex: the big step they said yes to, which the next one is measured from
   let asked = null; // { ex, lb }
@@ -18,7 +32,7 @@ export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess
     /** @param it the day's item @returns what liftTile takes as aim; null: nothing to set */
     of(it: Loose, { kit, history }: {kit: Loose, history?: () => Loose}): Loose|null {
       const ex = EXERCISES[it.ex];
-      if (['body', 'band'].includes(ex.load) || it.swappedFrom) return null; // a stand-in's weight comes from the lift it stands in for (library.ts fitKit)
+      if (['body', 'band'].includes(ex.load)) return null;
       const was = first.get(it.ex), big = asked?.ex === it.ex ? asked.lb : null;
       const to = (lb) => {
         if (lb === it.weight && big == null) return;
@@ -28,7 +42,7 @@ export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess
         if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; return draw(); }
         if (lb === big) agreed.set(it.ex, { ...from, weight: lb });
         first.set(it.ex, from);
-        save(it.ex, lb, lb === from.weight && Boolean(from.guess)); // back where it was: a guess again, if it was one
+        save(it.ex, lb, keptAs(from, lb, kit));
       };
       const [up, down] = [nextWeight(ex, kit, it.weight), prevWeight(ex, kit, it.weight)];
       return {

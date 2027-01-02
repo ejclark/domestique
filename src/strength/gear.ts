@@ -166,10 +166,6 @@ export function gearSvg(g) {
   return `<svg class="st-fig" viewBox="0 0 ${PIC} ${FULL_H}" role="img" aria-label="${esc(gearDescribe(g))}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${gearScene(g).map(toSvg).join('')}</svg>`;
 }
 
-/** The program screen's two ways in: a compact row near the top (until opened once), a button under the plan. */
-export const GEAR_ROW = 'New to this gear? 30-second look';
-export const GEAR_ROW_SUB = 'dials, notches, pegs, clips, bands';
-export const GEAR_LATER = 'Something missing or new?';
 export const GEAR_META = 'What each part is called';
 
 /** The gear sheet's cards as a view model (the page draws it; toText reads it for blind lifters). */

@@ -61,7 +61,7 @@ test('the ceiling ladder in words: range to 20, then 3 s lowering, then the hard
   const ex = { load: 'each', high: 12 };
   assert.equal(nextText({ action: 'max', stage: 'reps', from: 52.5, weight: 52.5, reps: 13, high: 20 }, ex), 'Every set hit 12 at the heaviest weight (52.5 lb each hand): next time the range goes to 20, aim for 13 reps, same weight');
   assert.match(nextText({ action: 'max', stage: 'tempo', from: 52.5, weight: 52.5, reps: 8 }, { load: 'each', high: 20 }), /lower over 3 seconds, back to 8 reps/);
-  assert.equal(nextText({ action: 'max', stage: 'harder', from: 52.5, weight: 90, reps: 8, toName: 'EZ-bar floor press', toLoad: 'ez' }, { load: 'each', high: 20 }), 'Every set hit 20 at the heaviest weight (52.5 lb each hand): next time move to EZ-bar floor press, start at 90 lb total on the EZ bar');
+  assert.equal(nextText({ action: 'max', stage: 'harder', from: 52.5, weight: 90, reps: 8, toName: 'EZ-bar floor press', toLoad: 'ez' }, { load: 'each', high: 20 }), 'Every set hit 20 at the heaviest weight (52.5 lb each hand): next time move to EZ-bar floor press');
   assert.match(nextText({ action: 'max', stage: 'set', from: 3, weight: 3, reps: 15 }, { load: 'band', high: 20 }), /hit 20 at the heaviest weight \(both bands\): next time add a set/);
   assert.match(nextText({ action: 'max', stage: 'reps', from: 0, weight: 0, reps: 13, high: 20 }, { load: 'body', high: 12 }), /^Every set hit 12: next time the range goes to 20/);
 });

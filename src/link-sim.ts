@@ -22,6 +22,7 @@
 import { expand } from './link-code.ts';
 import { createPartner, stepPartner } from './partner.ts';
 import { VERSION } from './duo.ts';
+import { ran } from './kit/time/clock.ts';
 
 /** The simulated friend. */
 export const FRIEND = { id: 'sam', name: 'Sam', ftp: 230, maxHr: 188, restHr: 60 };
@@ -88,7 +89,7 @@ export function createSimLink({ delay = 2500, rand = Math.random }: {delay?: num
     let you;
     try { you = JSON.parse(text); } catch { return; }
     const now = you.t || Date.now();
-    const dt = last ? Math.min(5, Math.max(0, (now - last) / 1000)) : 1;
+    const dt = last ? ran(now, last) / 1000 : 1;
     last = now;
     stepPartner(sam, you.p ?? null, dt, you.c ?? null, FRIEND);
     const on = Boolean(you.p);

@@ -12,8 +12,10 @@
  * Text uses the trace's classes, so the page audit measures it the same way.
  */
 import { ZONES, zoneOf, meaningOf, plainWord, driftLine, driftWhy } from './zone-style.ts';
+import { easierOk } from './plan.ts';
 import { direction } from './trace.ts';
-import { clock } from './zones.ts';
+import { left } from './kit/time/clock.ts';
+import { NONE, sits, whole } from './kit/read/reading.ts';
 
 export const W = 400;
 export const H = 306;
@@ -93,6 +95,7 @@ export const STEADY_MS = 5 * 60000;
 const KIND_WORD = { work: 'Interval', rest: 'Rest', cooldown: 'Cool-down', warmup: 'Warm-up' };
 
 import { coachedWords } from './state-words.ts';
+import type { Live } from './kit/read/reading.ts';
 
 /**
  * The zone line under the status: the zone you're in and the one the step
@@ -128,11 +131,11 @@ export function zoneLine({ now, target, tail, clockTail = true }: {now: {key: st
  * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
  * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }: {live: {watts: number|null, hr: number|null, rpm: number|null}, ftp: number, maxHr: number,   band?: {power?: number[], hr?: number[]}, lead?: 'power'|'hr', hrHeading?: number|null,   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null, inBandMs?: number|null; next?: any; nextIn?: any; held?: boolean; lost?: any; fallback?: any; hot?: any; nextKind?: any; stepKind?: any; capped?: boolean }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }: {live: Live, ftp: number, maxHr: number,   band?: {power?: [number, number], hr?: [number, number]}, lead?: 'power'|'hr', hrHeading?: number|null,   zoneMs?: {power: number[], hr: number[]}, drift?: number|null, leftMs?: number|null, inBandMs?: number|null; next?: any; nextIn?: any; held?: boolean; lost?: any; fallback?: any; hot?: any; nextKind?: any; stepKind?: any; capped?: boolean }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
-  const order = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
+  const order: ('power'|'hr')[] = lead === 'hr' ? ['hr', 'power'] : ['power', 'hr'];
   // one zone on screen (round 5 B): the other row is a number and a plain word, no bar, so it sits
   // closer, under a full-width slot kept for the drift line (kept empty, so rows never jump)
   const rows = { [order[0]]: 8, [order[1]]: 150 };
@@ -145,7 +148,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   const leadV = lead === 'power' ? live.watts : live.hr;
   const counting = Boolean(next?.[lead]) && Number.isFinite(nextIn) && nextIn <= COUNT_S && leadV != null && !held && !leadLost;
   // on target in a hold, time left leads the coached row (F-60); the other row's number steps down so it stays the biggest
-  const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: gapOf(leadV, band[lead]), unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
+  const leadWords = leadV != null && !held && !leadLost && zoneOf(lead, leadV, lead === 'power' ? ftp : maxHr) ? coachedWords({ dir: direction(leadV, band[lead]), gap: sits(leadV, band[lead]).by, unit: lead === 'power' ? 'W' : 'bpm', hot: hot?.kind === 'ease' ? hot : null, ceiling: easierOk(stepKind), capped }) : null;
   const holding = !counting && leadWords && !leadWords.act && Number.isFinite(leftMs) && leftMs >= 1000 && !next?.[lead]
     && (['cooldown', 'warmup', 'rest'].includes(stepKind) || leftMs >= STEADY_MS);
   // on target with a band and nothing due (an interval's middle, a short hold): the zone you're in, named as on target,
@@ -195,21 +198,21 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   };
   for (const m of order) {
     const top = rows[m];
-    const v = m === 'power' ? live.watts : live.hr;
+    const v = whole(m === 'power' ? live.watts : live.hr);
     const anchor = m === 'power' ? ftp : maxHr;
     const z = zoneOf(m, v, anchor);
-    const shown = v == null ? '--' : String(Math.round(v));
+    const shown = String(v ?? NONE);
     said.push(`${NAME[m].toLowerCase()} ${shown}`);
     const tx = 172;
     const u = m === 'power' ? 'W' : 'bpm';
     if (counting && m === lead) {
-      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) });
+      countdownRow({ parts, m, top, shown, u, upcoming: next[m], now: band[m], nextIn, nextKind, words: coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot, ceiling: easierOk(stepKind), capped }) });
       continue;
     }
     // an action due: the push cue is the biggest thing on the row (F-43, blind round Dec 19: glance ease 7.0 vs 3.75)
     if (m === lead && v != null && !held && !leadLost && z) {
       const easing = hot?.kind === 'ease';
-      const w = coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped });
+      const w = coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: easierOk(stepKind), capped });
       if (w?.act && w.pill) {
         const up = next?.[m];
         const nz = up ? zoneOf(m, (up[0] + up[1]) / 2, anchor) : null;
@@ -261,7 +264,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     if (z && m !== lead) parts.push(`<text class="tr-mean" data-m="${m}" data-plain="true" x="${tx}" y="${top + 16}" font-size="17">${plainWord(m, z.i)}</text>`);
     // what the coached row says: one plain direction on the top line, the zones under it (F-40)
     const easing = hot?.kind === 'ease' && !held && !leadLost && v != null;
-    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: gapOf(v, band[m]), unit: u, hot: easing ? hot : null, ceiling: stepKind === 'rest' || stepKind === 'cooldown', capped }) : null;
+    const words = m === lead && z && !held && !leadLost ? coachedWords({ dir: direction(v, band[m]), gap: sits(v, band[m]).by, unit: u, hot: easing ? hot : null, ceiling: easierOk(stepKind), capped }) : null;
     if (z && m === lead) {
       if (words) parts.push(`<text class="tr-dir" data-m="${m}" data-dir="${words.sayDir}" x="${tx}" y="${top + 16}" font-size="17">${words.say}</text>`);
       else parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${tx}" y="${top + 16}" font-size="17">${z.key} ${z.name}</text>`);
@@ -316,7 +319,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     parts.push(`<text class="tr-mean" data-m="hr" data-drift="true" x="${X0 + 2}" y="142" font-size="15.5">${dl}</text>`);
   }
   // cadence as a tip: one line
-  const rpm = live.rpm == null ? '--' : Math.round(live.rpm);
+  const rpm = whole(live.rpm) ?? NONE;
   parts.push(`<text class="tr-name" data-m="rpm" x="${X0}" y="250" font-size="14.5" fill="${COLOR.rpm}">CADENCE</text>`);
   if (live.rpm == null) parts.push(`<text class="tr-mean" data-m="rpm" data-empty="true" x="${X0 + 92}" y="254" font-size="17">no cadence reading</text>`);
   else parts.push(`<text class="tr-num" data-m="rpm" x="${X0 + 92}" y="254" font-size="34" fill="${COLOR.rpm}">${rpm}</text><text class="tr-unit" data-m="rpm" x="${X0 + 92 + String(rpm).length * 34 * 0.6 + 5}" y="254" font-size="15">rpm</text>`);
@@ -332,7 +335,8 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
     const p = zoneMs.power;
     const h = zoneMs.hr ?? [];
     const byHr = lead === 'hr';
-    const hard = (byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]]).filter(([, ms]) => ms >= 5000);
+    const every: [string, number][] = byHr ? [['Z4', h[3] ?? 0], ['Z5', h[4] ?? 0]] : [['Z4', p[3]], ['Z5', p[4]], ['Z6+', (p[5] ?? 0) + (p[6] ?? 0)]];
+    const hard = every.filter(([, ms]) => ms >= 5000);
     const head = byHr ? 'Heart rate this ride' : 'This ride';
     // stopped: the story gives way to what a stop holds; the ride bar's clock is elapsed time and runs on,
     // the workout and moving time wait (metrics.ts), so it says both (live-11)
@@ -368,12 +372,6 @@ export function zoneCaption(m: 'power'|'hr', z: {i: number}|null) {
   return `${m === 'power' ? 'Power' : 'Heart rate'} zones 1 to ${k}${z ? `: you're in zone ${z.i + 1}` : ''}`;
 }
 
-/** How far a value sits outside a band, in whole units (0 inside or with no band). */
-function gapOf(v, b) {
-  if (v == null || !b) return 0;
-  return v < b[0] ? Math.round(b[0] - v) : v > b[1] ? Math.round(v - b[1]) : 0;
-}
-
 /**
  * The coached row in a step's last COUNT_S seconds (F-22): the countdown and
  * the next step biggest, in the plan's cyan, "Rest in 10 s" over "then ease
@@ -393,7 +391,7 @@ function zoneMean({ m, z, band, anchor, leftMs, easing, hot, ftp, words }) {
   const tz = targetZone(m, band[m], anchor);
   // in a workout step it ends with the time left, worded as a countdown: a bare "1:20" beside
   // "Interval 1 of 5" read as time done, and a hold length ("3–8 min efforts") as time to go (live-03)
-  const tail = Number.isFinite(leftMs) ? `${clock(Math.max(0, leftMs))} left` : !easing && tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
+  const tail = Number.isFinite(leftMs) ? `${left(leftMs)} left` : !easing && tz && tz.i >= 0 ? meaningOf(m, tz.i, null) : '';
   // a heart-rate band across two zones reads in bpm: "target Z2–Z3" beside "5 bpm less" told a rider
   // already in Z3 to ease while naming his zone as the target (H2)
   const tzLabel = tz && tz.i < 0 && m === 'hr' ? `${Math.round(band[m][0])}\u2013${Math.round(band[m][1])} bpm` : tz && tz.key;
@@ -417,7 +415,7 @@ function zoneMean({ m, z, band, anchor, leftMs, easing, hot, ftp, words }) {
  * the zone line, then the slim zone strip (F-60). No amber box: amber means act now, and nothing is due.
  */
 function timeRow({ parts, m, top, shown, u, words, leftMs, mean }) {
-  const t = `${clock(Math.max(0, leftMs))} left`;
+  const t = `${left(leftMs)} left`;
   const numW = textW(shown, 34) + 6 + textW(u, 15);
   const size = [50, 46, 42].find((fs) => textW(t, fs) * 1.12 + 14 + numW <= X1 - X0) ?? 38;
   parts.push(`<text class="tr-count" data-m="${m}" data-left="true" x="${X0}" y="${top + 34}" font-size="${size}">${t}</text>`);

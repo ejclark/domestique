@@ -119,15 +119,15 @@
          (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button data-view-pill="overview" role="tab"><i class="beaker" aria-hidden="true"></i>Overview</button>
-      <button data-view-pill="heart" role="tab"><i class="beaker" aria-hidden="true"></i>Heart rate</button>
-      <button data-view-pill="pwr" role="tab"><i class="beaker" aria-hidden="true"></i>Power</button>
-      <button data-view-pill="power" role="tab"><i class="beaker" aria-hidden="true"></i>Stamina</button>
-      <button data-view-pill="dial" role="tab"><i class="beaker" aria-hidden="true"></i>Dial</button>
-      <button data-view-pill="riders" role="tab"><i class="beaker" aria-hidden="true"></i>Riders</button>
-      <button data-view-pill="lap" role="tab"><i class="beaker" aria-hidden="true"></i>Loop</button>
-      <button data-view-pill="all" role="tab"><i class="beaker" aria-hidden="true"></i>Workout</button>
-      <button data-view-pill="data" role="tab"><i class="beaker" aria-hidden="true"></i>Data</button>
+      <button data-view-pill="overview"><i class="beaker" aria-hidden="true"></i>Overview</button>
+      <button data-view-pill="heart"><i class="beaker" aria-hidden="true"></i>Heart rate</button>
+      <button data-view-pill="pwr"><i class="beaker" aria-hidden="true"></i>Power</button>
+      <button data-view-pill="power"><i class="beaker" aria-hidden="true"></i>Stamina</button>
+      <button data-view-pill="dial"><i class="beaker" aria-hidden="true"></i>Dial</button>
+      <button data-view-pill="riders"><i class="beaker" aria-hidden="true"></i>Riders</button>
+      <button data-view-pill="lap"><i class="beaker" aria-hidden="true"></i>Loop</button>
+      <button data-view-pill="all"><i class="beaker" aria-hidden="true"></i>Workout</button>
+      <button data-view-pill="data"><i class="beaker" aria-hidden="true"></i>Data</button>
       <!-- While an experiment runs a beaker stands beside the view's name, which never moves for it (Eric, Dec 23); a tap on either opens what is on (src/lab-list.js) -->
       <button id="lab-open" class="lab-open" type="button" aria-expanded="false" aria-controls="lab-now" aria-label="Experiments being tried"></button>
       <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -136,10 +136,14 @@
     <span id="gears" class="gears" role="group" aria-label="Microphone and coach's voice"></span>
   </div>
 
+  <!-- Notes that come by themselves: one shows at a time, by the order in src/kit/say/notes.js -->
+  <div id="notes" class="notes">
   <button id="update-note" type="button" hidden data-part="atom.action" data-does="run">New version ready. Tap to update.</button>
+  <div id="platform-note"></div>
   <p id="warn" class="warn" hidden></p>
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
-  <section id="ride-note" class="ride-note" role="status" hidden></section>
+  <section id="ride-note" class="ride-note" hidden></section>
+  </div>
 
 
   <!-- One open ride (src/finish.js): what Stop opens, and what the app opens on while a ride waits -->
@@ -172,27 +176,27 @@
     <p class="show-why">A demo ride runs on made-up sensor data. It is not saved to your history.</p>
     <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
   </section>
-  <p id="show-note" class="show-note" aria-live="polite"></p>
+  <p id="show-note" class="show-note" data-said></p>
 
   <!-- Preflight: one line per sensor, green only once real numbers arrive,
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
   <section id="preflight" class="preflight setup-only path-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <!-- What the ride coaches by when only the coached sensor reads (preflight.js coachNote, F-48) -->
-    <p id="pf-coach" class="pf-coach" aria-live="polite" hidden></p>
+    <p id="pf-coach" class="pf-coach" data-said></p>
     <!-- Will the coach hear me and talk back? First, since the coach can help with the rest once it talks (voice-check.js; Eric, Dec 21) -->
     <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle" aria-expanded="false" aria-controls="key-box"><i class="gear" data-gear="mic" data-state="off" aria-hidden="true"></i><span class="pf-name">Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
     <!-- A Claude key without a trip to Settings (voice-check.js; Eric, Dec 22): the row above opens this, a paste is tested at once.
          Not a form: Chrome would offer to keep the key with the passwords -->
     <div id="key-box" class="key-box" role="group" aria-label="Claude key" hidden>
-      <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-describedby="voice-check-state" data-part="atom.field"></label>
       <div class="key-do"><button id="key-go" type="button" data-part="atom.action" data-does="save">Save and test</button><button id="key-swap" type="button" hidden data-part="atom.action" data-does="open">Use another key</button><button id="key-drop" type="button" hidden data-part="atom.action" data-does="delete">Remove key</button><button id="key-how" class="linkish" type="button" data-part="atom.action" data-does="open">How do I get one?</button></div>
       <p class="hint">Kept only on this phone, sent only to Anthropic. The test costs under 1 cent.</p>
     </div>
     <button id="connect-hr" class="sensor pf-row"><i class="gear" data-gear="hr" data-state="off" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="gear" data-gear="power" data-state="off" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>
-      <p id="zero-result" class="hint" aria-live="polite">Unclip, hold the cranks still, tap</p>
+      <p id="zero-result" class="hint" data-said>Unclip, hold the cranks still, tap</p>
       <button id="zero-pedals" class="fit-use" type="button" data-part="atom.action" data-does="run">Zero the pedals</button>
     </div>
     <!-- A number of the rider's shows here only while it is still our guess; it is a setting (preflight.js guessNote) -->
@@ -370,15 +374,15 @@
       <button id="sheet-up" class="effort-btn">+</button>
     </div>
     <div class="adj-row"><span class="adj-k">Workout</span>
-      <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
+      <div class="seg seg-wrap" role="radiogroup" aria-label="Workout"><label class="opt"><input type="radio" name="plan" value="steady" data-plan="steady" data-part="atom.pick">Steady</label><label class="opt"><input type="radio" name="plan" value="tempo" data-plan="tempo" data-part="atom.pick">Tempo</label><label class="opt"><input type="radio" name="plan" value="sweetspot" data-plan="sweetspot" data-part="atom.pick">Sweet spot</label><label class="opt"><input type="radio" name="plan" value="threshold" data-plan="threshold" data-part="atom.pick">3 × 8 min</label><label class="opt"><input type="radio" name="plan" value="vo2" data-plan="vo2" data-part="atom.pick">5 × 3 min</label></div></div>
     <div class="adj-row"><span class="adj-k">Ride level</span>
       <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
     <div class="adj-row"><span class="adj-k">Coach by</span>
-      <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
+      <div class="seg" role="radiogroup" aria-label="Coach by"><label class="opt"><input id="adj-hr" type="radio" name="coach-by" value="hr" data-part="atom.pick">Heart rate</label><label class="opt"><input id="adj-power" type="radio" name="coach-by" value="power" data-part="atom.pick">Power</label></div></div>
     <div class="adj-row"><span class="adj-k">Band width</span>
       <div class="seg"><button id="adj-narrow">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen">+</button></div></div>
     <div class="adj-row"><span class="adj-k">Status cues</span>
-      <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
+      <div class="seg" role="radiogroup" aria-label="Status cues"><label class="opt"><input type="radio" name="cue" value="0" data-cue="0" data-part="atom.pick">Off</label><label class="opt"><input type="radio" name="cue" value="60" data-cue="60" data-part="atom.pick">1 min</label><label class="opt"><input type="radio" name="cue" value="120" data-cue="120" data-part="atom.pick">2 min</label><label class="opt"><input type="radio" name="cue" value="300" data-cue="300" data-part="atom.pick">5 min</label></div></div>
     <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
     <div class="adj-row ride-only"><span class="adj-k">Laps</span>
       <div class="seg"><button id="lap" class="lap-mark" data-part="atom.action" data-does="run">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden data-part="atom.action" data-does="undo">Undo lap</button></div></div>
@@ -412,7 +416,7 @@
         <button id="sum-fit" class="fit-use" type="button" data-part="atom.action" data-does="send">Save for Garmin or Strava</button>
         <p class="hint">Only if your watch didn't record this ride: Garmin may show it twice. Saves a .fit file to import on Garmin Connect or upload to Strava.</p>
         <button id="sum-home" class="linkish" type="button" hidden data-part="atom.action" data-does="save">My watch has this ride already</button>
-        <p id="sum-home-said" class="hint" role="status" hidden>Noted: this ride is taken care of.</p>
+        <p id="sum-home-said" class="hint" data-said></p>
       </div>
       <div id="sum-share-box" hidden>
         <button id="sum-share" class="fit-use" type="button" data-part="atom.action" data-does="send">Share a picture of this ride</button>
@@ -474,45 +478,36 @@
         <button id="sample-workout" data-part="atom.action" data-does="open">Sample summary: a workout, second time</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
-      <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
-      <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
+      <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" data-said>For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
+      <textarea id="diag-text" readonly hidden rows="6" style="width:100%;font:12px monospace" aria-label="Diagnostics to copy" data-part="atom.copybox"></textarea>
     </details>
 
     <details class="settings" data-in="prefs">
       <summary>Settings</summary>
       <details class="set-group" open>
       <summary>Your numbers</summary>
-      <label>Max heart rate <input id="max-hr" type="number" min="100" max="230"> bpm</label>
-      <label>Threshold heart rate <input id="lthr" type="number" min="80" max="220" placeholder="optional"> bpm</label>
+      <label>Max heart rate <input id="max-hr" type="number" min="100" max="230" required data-part="atom.number"> bpm</label>
+      <label>Threshold heart rate <input id="lthr" type="number" placeholder="optional" min="80" max="220" data-part="atom.number"> bpm</label>
       <p class="hint">The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate.</p>
-      <label>FTP <input id="ftp" type="number" min="60" max="600"> watts</label>
+      <label>FTP <input id="ftp" type="number" min="60" max="600" required data-part="atom.number"> watts</label>
       <p class="hint">Saved on this phone as soon as you leave the box, like every number here. No save button.</p>
       <p data-only class="hint" hidden><b>They are on this phone only.</b> <a href="devices.html">Sign in to keep a copy</a></p>
-      <label>Weight <input id="weight" type="number" min="30" max="550" step="0.1" inputmode="decimal" placeholder="optional"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+      <label>Weight <input id="weight" type="number" inputmode="decimal" placeholder="optional" min="30" max="550" step="0.1" aria-describedby="wkg-hint" data-part="atom.number"> <select id="weight-unit" aria-label="Weight unit" data-part="atom.pick"><option value="lb">lb</option><option value="kg">kg</option></select></label>
       <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
       </details>
       <details class="set-group">
       <summary>Coaching</summary>
-      <label>Coach by
-        <select id="coach-mode">
-          <option value="hr">heart rate</option>
-          <option value="power">power</option>
-        </select>
+      <label>Coach by <select id="coach-mode" aria-label="Coach by" data-part="atom.pick"><option value="hr">heart rate</option><option value="power">power</option></select></label>
+      <label>Band <input id="band-low" type="number" min="40" max="1500" required aria-label="Band, from" data-part="atom.number"> to <input id="band-high" type="number" min="40" max="1500" required aria-label="Band, to" data-part="atom.number"> <span id="band-unit">bpm</span></label>
+      <label>Auto lap every <input id="auto-lap" type="number" inputmode="decimal" min="0.25" max="180" step="any" aria-describedby="auto-lap-said" aria-label="Auto lap length" data-part="atom.number">
+        <select id="auto-lap-unit" aria-label="Auto lap unit" data-part="atom.pick"><option value="mi">miles</option><option value="min">minutes</option><option value="off">off</option></select>
       </label>
-      <label>Band <input id="band-low" type="number" min="40"> to <input id="band-high" type="number" min="40"> <span id="band-unit">bpm</span></label>
-      <label>Auto lap every <input id="auto-lap" type="number" min="0.25" max="180" step="any" inputmode="decimal" aria-label="Auto lap length">
-        <select id="auto-lap-unit" aria-label="Auto lap unit">
-          <option value="mi">miles</option>
-          <option value="min">minutes</option>
-          <option value="off">off</option>
-        </select>
-      </label>
-      <p id="auto-lap-said" class="hint" aria-live="polite"></p>
+      <p id="auto-lap-said" class="hint" data-said></p>
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
-      <label><input id="glance-words" type="checkbox"> Show what to do in words on Loop</label>
+      <label class="set-on"><input id="glance-words" type="checkbox" role="switch" data-part="atom.switch"> Show what to do in words on Loop</label>
       <p class="hint">Off: the dot and the zone strips show it and the voice says it. On: "Push above 212 W" shows too.</p>
-      <label>Status cue every (0 is off) <input id="cue-sec" type="number" value="0" min="0" step="10"> seconds</label>
-      <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
+      <label>Status cue every (0 is off) <input id="cue-sec" type="number" min="0" max="3600" step="5" required value="0" data-part="atom.number"> seconds</label>
+      <label class="set-on"><input id="buzz-on" type="checkbox" role="switch" checked data-part="atom.switch"> Buzz on step changes and nudges</label>
       </details>
       <!-- What the coach says that can be switched off (says.js) -->
       <details class="set-group" id="set-says">
@@ -538,18 +533,18 @@
       <div class="fit-import">
         <label class="fit-pick">Set from Garmin rides <input id="fit-files" type="file" accept=".fit,.zip,application/zip,application/octet-stream" multiple></label>
         <p class="hint">In Garmin Connect, open a hard ride, then the gear menu, Export Original. Pick one or more of those files. They're read on this phone only.</p>
-        <p id="fit-result" class="hint" aria-live="polite"></p>
+        <p id="fit-result" class="hint" data-said></p>
         <button id="fit-use" class="fit-use" hidden data-part="atom.action" data-does="save">Use these</button>
       </div>
       <div class="icu" id="icu">
         <p class="icu-h">intervals.icu</p>
         <p class="hint">Read your FTP, when it took effect, and your power curve from intervals.icu. In intervals.icu, open Settings, then Developer Settings, and copy your athlete ID and API key. The key is kept only on this phone and sent only to intervals.icu.</p>
-        <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty"></label>
-        <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty" data-part="atom.field"></label>
+        <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="icu-head" data-part="atom.field"></label>
         <p id="icu-key-state" class="hint" hidden></p>
         <div class="icu-row"><button id="icu-connect" data-part="atom.action" data-does="save">Connect and read</button> <button id="icu-forget" hidden data-part="atom.action" data-does="delete">Forget key</button></div>
-        <div id="icu-status" class="icu-status" aria-live="polite">
-          <p id="icu-head" class="icu-state" data-state="none"></p>
+        <div id="icu-status" class="icu-status">
+          <p id="icu-head" class="icu-state" data-state="none" data-said></p>
           <table id="icu-table" class="icu-table" hidden><caption class="sr-only">Thresholds on intervals.icu and in Domestique</caption><thead><tr><th scope="col"></th><th scope="col">intervals.icu</th><th scope="col">Domestique</th></tr></thead><tbody id="icu-rows"></tbody></table>
           <p id="icu-compare" class="hint" hidden></p>
           <p id="icu-in-use" class="icu-in-use" hidden></p>
@@ -580,15 +575,15 @@
             <li>Copy the key, since it's shown only once, and paste it below.</li>
           </ol>
         </div>
-        <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="talk-state" data-part="atom.field"></label>
         <div class="icu-row"><button id="talk-save" data-part="atom.action" data-does="save">Save and test</button> <button id="talk-test" hidden data-part="atom.action" data-does="run">Test the connection</button> <button id="talk-forget" hidden data-part="atom.action" data-does="delete">Remove key</button></div>
-        <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
-        <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
-        <label><input id="talk-keep" type="checkbox"> Keep what I say with the ride, in my account</label>
+        <p id="talk-state" class="hint" data-said>No key saved, so Talk is off.</p>
+        <label id="talk-open-row" class="set-on" hidden><input id="talk-open" type="checkbox" role="switch" data-part="atom.switch"> Open mic: comes on by itself when you start a ride</label>
+        <label class="set-on"><input id="talk-keep" type="checkbox" role="switch" data-part="atom.switch"> Keep what I say with the ride, in my account</label>
         <p class="hint">Only when you’re signed in, and never public. Whoever builds this app reads it there. It holds whatever the mic took for you, other people too. What sounds like it’s about your body stays on this phone, but some may slip through.</p>
         <div class="icu-row"><button id="talk-check" data-part="atom.action" data-does="run">Listening check</button></div>
         <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>
-        <p id="talk-check-state" class="hint" role="status" hidden></p>
+        <p id="talk-check-state" class="hint" data-said></p>
         <ol id="talk-check-list" class="talk-check" aria-live="polite" hidden></ol>
         <div id="talk-report" class="talk-report" hidden></div>
         <p class="hint">The key is kept only on this phone and sent only to Anthropic, with what you say, what the mic heard just before it (other people too) and your ride numbers. It isn't locked away: anyone who can open Chrome on this phone could copy it. While it listens, Chrome may send the sound to Google to turn it into words.</p>
@@ -599,8 +594,8 @@
       <button id="connect-speed" class="sensor pf-row pf-optional pf-home"><i class="gear" data-gear="speed" data-state="off" aria-hidden="true"></i><span class="pf-name">Speed sensor</span><span class="state"></span><small id="pf-hint-speed" class="pf-hint"></small></button>
       <p id="pedal-sends" class="hint">Stroke angles show on the power panel if your pedals send them.</p>
       <p class="hint">No wheel sensor? Speed is estimated from power. To match the Peloton, ride steady and enter one reading from its screen:</p>
-      <label>Peloton shows <input id="cal-mph" type="number" step="0.1" min="0" placeholder="mph"> mph at <input id="cal-watts" type="number" min="0" placeholder="watts"> watts</label>
-      <label>Wheel circumference <input id="wheel-mm" type="number" value="2155" min="1500" max="2400"> mm</label>
+      <label>Peloton shows <input id="cal-mph" type="number" placeholder="mph" min="0" max="60" step="0.1" data-part="atom.number"> mph at <input id="cal-watts" type="number" placeholder="watts" min="0" max="2000" aria-label="Watts on the Peloton" data-part="atom.number"> watts</label>
+      <label>Wheel circumference <input id="wheel-mm" type="number" min="1500" max="2400" required value="2155" data-part="atom.number"> mm</label>
       </details>
     </details>
 
@@ -611,7 +606,7 @@
     <details class="settings lab" data-in="build demo try-link" data-fold="true">
       <summary>Ride with a friend</summary>
       <div id="link" class="link">
-        <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>
+        <label class="link-name">Your name <input id="link-name" type="text" maxlength="12" autocomplete="nickname" placeholder="Rider" data-part="atom.field"></label>
         <div class="link-btns"><button id="link-host" data-part="atom.action" data-does="open">Host a ride</button><button id="link-join" data-part="atom.action" data-does="open">Join a ride</button><button id="link-off" data-part="atom.action" data-does="run">Unlink</button></div>
         <p id="link-status" class="hint">Both phones need to be on the same Wi-Fi.</p>
       </div>
@@ -619,12 +614,12 @@
 
     <dialog id="link-sheet" class="link-sheet" aria-labelledby="ls-title">
       <h3 id="ls-title">Group ride</h3>
-      <p id="ls-say"></p>
+      <p id="ls-say" data-said></p>
       <div id="ls-qr" class="ls-qr" hidden></div>
       <video id="ls-cam" class="ls-cam" playsinline muted hidden></video>
       <figure id="ls-friend" class="ls-friend" hidden><div class="ls-friend-qr"></div><figcaption>Sam's phone (simulated)</figcaption></figure>
       <details class="ls-paste"><summary>No camera? Paste a code</summary>
-        <textarea id="ls-code" rows="3" aria-label="Code from the other phone"></textarea>
+        <textarea id="ls-code" rows="3" aria-describedby="ls-say" aria-label="Code from the other phone" data-part="atom.field"></textarea>
         <div class="link-btns"><button id="ls-use" data-part="atom.action" data-does="save">Use this code</button><button id="ls-copy" hidden data-part="atom.action" data-does="send">Copy my code</button></div>
       </details>
       <div class="link-btns"><button id="ls-scan" hidden data-part="atom.action" data-does="open">Scan their reply</button><button id="ls-close" data-part="atom.action" data-does="open">Close</button></div>

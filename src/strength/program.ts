@@ -16,7 +16,7 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.ts';
+import { DEFAULT_KIT, EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.ts';
 import { buildSteps } from './planner.ts';
 import { planMin } from './pace.ts';
 import { liftDay, mondayOf } from '../day.ts';
@@ -248,22 +248,27 @@ function startLike(ex, weight, lifts, kit) {
 /**
  * One day as a workout to do: the slot's lift for this block, any lift that
  * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
- * (lifts[ex]) or, before it has any, a start from its nearest lift, then swaps for missing kit.
+ * (lifts[ex]) or, before it has any, a start from its nearest lift. A lift the kit can't do is swapped; the one that stands in
+ * keeps numbers of its own like any other, and only until it has some is its weight worked out from the lift it stands in for.
  * @param o
  *   told: what they say they usually lift; fresh: the ones of those not lifted since they said so, which win over an older saved weight
  */
 export function resolveDay(dayId: string, { kit, block = 1, lifts = {}, told = {}, fresh = told }: {kit: Loose, block?: number, lifts?: Record<string, Loose>, told?: Record<string, number>, fresh?: Record<string, number>}) {
   const day = DAYS[dayId];
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
+  const slots = new Map<string, Loose>(), numbers = { kit, lifts, told, fresh };
   const items = joined(day, kit).map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    return withNumbers(base, day, { kit, lifts, told, fresh });
+    slots.set(ex, base);
+    return withNumbers(base, day, numbers);
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit, (it) => withNumbers(it, day, { kit, lifts, told, fresh }));
+  /** One that stands in goes by its own numbers once it has some, on the plan's own sets and reps: nothing of how the other was going. */
+  const standing = (it: Loose) => withNumbers(lifts[it.ex] && !lifts[it.ex].guess ? { ...slots.get(it.swappedFrom), ex: it.ex, weight: it.weight, swappedFrom: it.swappedFrom } : it, day, numbers);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit, standing);
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */
@@ -276,8 +281,13 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
   const high = Math.max(base.high, mine.high ?? 0);
   const sets = day.id === BONUS ? base.sets : Math.min(MOST_SETS, base.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
   const reps = Math.min(high, Math.max(base.low, mine.reps ?? base.reps));
-  return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
+  const begin = mine.start ? { weight: Math.min(mine.start, mine.weight), guess: true, last: 'harder', had: mine.weight } : null; // moved up to it: the saved weight may be from long ago, so it is begun at the lighter
+  const light = !mine.guess && !mine.start && mine.day && mine.day < mine.weight ? { weight: mine.day, usual: mine.weight } : null; // lighter for this one workout, by their own hand (tile-weight.ts)
+  return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }), ...begin, ...light };
 }
+
+/** Is it a workout of this plan, or one beside every plan? */
+export const isIn = (id: string, days: number) => OUTSIDE.includes(id) || (SPLITS[days]?.days ?? []).includes(id);
 
 /**
  * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of

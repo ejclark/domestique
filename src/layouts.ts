@@ -55,7 +55,7 @@ export function arcPath(cx, cy, r, a0, a1) {
 }
 
 /** Where a value sits on a scale, 0 to 1, clamped. */
-export const share = (v, [lo, hi]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+export const share = (v, [lo, hi]: number[]) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
 
 /**
  * The box a line of text takes: digits 0.58 em, letters 0.62 em (measured
@@ -179,7 +179,7 @@ function split(d) {
 function bars(d) {
   const s = sheet();
   const sc = scales(d);
-  const rows = [['power', 'POWER', 'W', 58, 22], ['hr', 'HEART RATE', 'bpm', 44, 18], ['rpm', 'CADENCE', 'rpm', 40, 18]];
+  const rows: [string, string, string, number, number][] = [['power', 'POWER', 'W', 58, 22], ['hr', 'HEART RATE', 'bpm', 44, 18], ['rpm', 'CADENCE', 'rpm', 40, 18]];
   let y = 0;
   for (const [m, name, unit, size, bh] of rows) {
     const base = y + 24 + size * 0.72;
@@ -228,7 +228,7 @@ const planAt = (plan, s) => {
 function trace(d) {
   const s = sheet();
   const sc = scales(d);
-  const cols = [['power', 'POWER', 'W', 46, 12], ['hr', 'HEART RATE', 'bpm', 40, 146], ['rpm', 'CADENCE', 'rpm', 36, 282]];
+  const cols: [string, string, string, number, number][] = [['power', 'POWER', 'W', 46, 12], ['hr', 'HEART RATE', 'bpm', 40, 146], ['rpm', 'CADENCE', 'rpm', 36, 282]];
   for (const [m, name, unit, size, x] of cols) {
     const color = LINE[m] ?? C.text;
     s.text('label', m, x, 22, 15, name, { color: LINE[m] ?? C.muted });
@@ -238,7 +238,7 @@ function trace(d) {
   const [x0, x1, now, top, bot] = [12, 388, 236, 104, 270];
   const PAST = 90;
   const xAt = (sec) => (sec <= 0 ? now + (sec / PAST) * (now - x0) : now + (sec / 60) * (x1 - now));
-  const yAt = (v, [lo, hi]) => bot - share(v, [lo, hi]) * (bot - top);
+  const yAt = (v, [lo, hi]: number[]) => bot - share(v, [lo, hi]) * (bot - top);
   const plan = planAround(d);
   s.raw(`<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${bot - top}" fill="${C.track}" fill-opacity="0.35"/>`);
   for (const p of plan) {
@@ -295,7 +295,7 @@ export function graphicGap(box, g) {
 }
 
 /** Whether an arc encloses a point: inside its circle and above its lower end. */
-export function encloses(g, [x, y]) {
+export function encloses(g, [x, y]: number[]) {
   if (g.kind !== 'arc') return false;
   const lowest = Math.max(polar(g.cx, g.cy, g.r, g.a0)[1], polar(g.cx, g.cy, g.r, g.a1)[1]);
   return Math.hypot(x - g.cx, y - g.cy) < g.r - g.sw / 2 && y <= lowest;
@@ -369,7 +369,7 @@ export function sampleRide(rand: () => number = Math.random, ftp = 200, maxHr = 
  * layout draws one.
  * */
 export function questions(spec: {graphics: Loose[]}): {ask: string, m: string, role: 'value'|'graphic'}[] {
-  const out = [
+  const out: {ask: string, m: string, role: 'value'|'graphic'}[] = [
     { ask: 'Tap the power number', m: 'power', role: 'value' },
     { ask: 'Tap the heart rate number', m: 'hr', role: 'value' },
     { ask: 'Tap the cadence number', m: 'rpm', role: 'value' },

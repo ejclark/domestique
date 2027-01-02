@@ -6,6 +6,7 @@
 import { gearIn } from './gear-words.ts';
 import { changed, changeWords, pieceOf } from './kit.ts';
 import { changesPlan, sayEffect } from './gear-change.ts';
+import { parseHeard } from './heard.ts';
 import { normal } from '../talk.ts';
 import * as W from './buddy-words.ts';
 
@@ -15,9 +16,11 @@ const ALWAYS = /\b(from now on|always|for good|permanently|every time|forever|(?
 const OPEN_MS = 45000;
 
 /** An answer to "just today, or until you change it?", and no more than that. */
-export const saysWhen = (text: string) => { const t = normal(text ?? ''); return t.split(' ').length <= 6 && (TODAY.test(t) || ALWAYS.test(t)) && !gearIn(text); };
+const saysWhen = (text: string) => { const t = normal(text ?? ''); return t.split(' ').length <= 6 && (TODAY.test(t) || ALWAYS.test(t)) && !gearIn(text); };
 
 export const gearCommands = {
+  /** What was said, as a command: while a change of gear is asked about, "just today" answers that. */
+  parsed(mine: string) { return this.gearOpen && saysWhen(mine) ? { type: 'gearwhen' } : parseHeard(mine); },
   /** @returns handled */
   gearSaid(cmd: {undo?: boolean, changes?: Loose[]}, text: string): boolean {
     if (!this.gear) return false;

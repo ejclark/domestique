@@ -19,7 +19,7 @@ export const ALONE_SEC = 15;
 /** From his press at the laptop to the first line: he walks back to where he lifts, s. */
 export const WALK_SEC = 8;
 
-const means = (text) => { const p = parseHeard(text ?? ''); return p && JSON.stringify([p.type, p.reps ?? p.weight ?? p.n ?? p.by ?? null]); };
+const means = (text) => { const p: {type: string, reps?: number, weight?: number, n?: number, by?: number}|null = parseHeard(text ?? ''); return p && JSON.stringify([p.type, p.reps ?? p.weight ?? p.n ?? p.by ?? null]); };
 /** @param text what a microphone made of it */
 export const understood = (line: string, text: string) => means(text) !== null && means(text) === means(line);
 
@@ -40,12 +40,13 @@ export function better(rows: Row[]): string {
   return by >= 2 * Math.sqrt(own + chrome) ? `${who}, clearly` : `${who}, by a little`;
 }
 
+export type Row = {part: string, line: string, chrome: {ms: number|null, got: string}, own: {ms: number|null, got: string}};
+
 /**
  *
  * @param o rows: of every try so far;
  *   drawn: pictures a second; busy: share of the time the new one was at work; whole: share of the sound that reached it; lost: Chrome lost its connection to Google on the way
  * */
-export type Row = {part: string, line: string, chrome: {ms: number|null, got: string}, own: {ms: number|null, got: string}};
 export function outcome({ rows, alone, drawn, busy, whole = null, lost = false }: {rows: Row[], alone: {chrome: string[], own: string[]}, drawn: {before: number|null, during: number|null}, busy: number|null, whole?: number|null, lost?: boolean}): {title: string[], table: string[][], notes: string[], text: string} {
   const of = (part) => rows.filter((r) => r.part === part), right = (who, part) => of(part).filter((r) => r[who].ms !== null).length;
   const words = (who) => alone[who].join(' ').split(/\s+/).filter(Boolean).length, both = rows.filter((r) => r.own.ms !== null && r.chrome.ms !== null);

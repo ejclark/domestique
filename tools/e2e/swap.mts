@@ -36,7 +36,7 @@ const RIDE = `(() => {
 const ALL = `(async () => {
   const out = {};
   const words = () => {
-    const skip = '#clock, .ride-clock, #paused-for, #update-note, #platform-note, #talk-said, .gear-lost, script, style';
+    const skip = '#clock, .ride-clock, #paused-for, #update-note, #platform-note, #talk-said, .gear-lost, [data-hear], .notes-more, script, style';
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest(skip) || !n.parentElement.checkVisibility({ visibilityProperty: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const got = [];
     while (walk.nextNode()) if (walk.currentNode.data.trim()) got.push(walk.currentNode.data.trim());
@@ -44,7 +44,7 @@ const ALL = `(async () => {
   };
   const next = () => [...document.querySelectorAll('[data-view-step="1"]')].at(-1);
   const prev = () => document.querySelector('[data-view-step="-1"]');
-  const tab = () => document.querySelector('[data-view-pill][aria-selected="true"]')?.textContent;
+  const tab = () => document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"])')?.textContent;
   const first = tab();
   out.opens = first;
   for (let i = 0; i < 12; i++) { out['view ' + tab()] = words(); if (next().disabled) break; next().click(); await rehearsal.run(1200); }
@@ -169,7 +169,7 @@ export async function stage(p, serve: Function, first: string = repo, world: Loo
       for (const from = Date.now(); Date.now() - from < 25000;) {
         await s.run(1500);
         const words = await s.offered();
-        if (/^New version ready/.test(words)) return words;
+        if (/^New version ready/.test(words)) { await new Promise((r) => setTimeout(r, 50)); await s.run(500); return words; } // nobody presses sooner: in its first 0.4 s a press was meant for the note before it (src/kit/say/notes.ts)
         await new Promise((r) => setTimeout(r, 150));
       }
       throw new Error(`${what}: the newer version was never offered`);

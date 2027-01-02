@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.ts';
 import { DEFAULT_KIT, EXERCISES, fitLoad, perSide, weightsFor } from '../../src/strength/library.ts';
 import { SPLITS, resolveDay } from '../../src/strength/program.ts';
-import { changeWords, changed, kitLine } from '../../src/strength/kit.ts';
+import { changeWords, changed, haveWords } from '../../src/strength/kit.ts';
 import { comesIn, effectOf, headline, leanWords, lines, sayEffect } from '../../src/strength/gear-change.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
 import { programView } from '../../src/strength/render.ts';
@@ -46,7 +46,7 @@ test('Q: No bench, for weeks. Does the floor press get my own numbers the second
   const [first] = [it(day(kit), 'floor-press')];
   assert.ok(first.guess && first.swappedFrom === 'db-bench');
   const log = [1, 2, 3, 4].map(() => ({ kind: 'work', ex: 'floor-press', reps: first.reps, weight: first.weight, rir: 2 }));
-  const lifts = { ...LIFTS, ...liftUpdates({ items: [first] }, nextForWorkout({ items: [first] }, log, kit)) };
+  const lifts = { ...LIFTS, ...liftUpdates({ items: [first] }, nextForWorkout({ items: [first] }, log, kit), LIFTS) };
   const next = it(day(kit, lifts), 'floor-press');
   assert.ok(!next.guess);
   assert.deepEqual([next.weight, next.reps], [first.weight, first.reps + 1]);
@@ -88,7 +88,7 @@ test('Q: Heavier dumbbells came. Does that shuffle my lifts?', () => {
   const kit = changed(DEFAULT_KIT, [{ id: 'lightdb', add: [60] }]);
   assert.equal(headline(effectOf(state(), DEFAULT_KIT, kit)), 'All your lifts stay.');
   assert.deepEqual(changeWords(DEFAULT_KIT, kit), ['Fixed dumbbells: 60 lb added']);
-  assert.match(kitLine(kit), /fixed dumbbells 8, 15 and 60 lb/);
+  assert.equal(haveWords('lightdb', kit), '8, 15 and 60 lb pairs');
 });
 
 test('Q: "Just today": is tomorrow’s plan untouched, and does a lighter day leave my number alone?', () => {
@@ -99,7 +99,7 @@ test('Q: "Just today": is tomorrow’s plan untouched, and does a lighter day le
   const today = view(NOW).workout;
   assert.equal(it(today.items, 'db-bench').weight, 30);
   const log = [1, 2, 3, 4].map(() => ({ kind: 'work', ex: 'db-bench', reps: 13, weight: 30, rir: 2 }));
-  assert.equal(liftUpdates(today, nextForWorkout(today, log, store.kitAt(NOW)))['db-bench'], undefined, 'a 30 because the 35s are away is no news about the 35');
+  assert.equal(liftUpdates(today, nextForWorkout(today, log, store.kitAt(NOW)), store.lifts)['db-bench'], undefined, 'a 30 because the 35s are away is no news about the 35');
   assert.equal(it(view(NOW + 864e5).workout.items, 'db-bench').weight, 35, 'over by itself the next day');
   assert.deepEqual(store.data.kit, DEFAULT_KIT);
 });

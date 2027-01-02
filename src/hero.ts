@@ -15,11 +15,13 @@ import { renderStroke } from './stroke.ts';
 import { buzz } from './haptics.ts';
 import { setupZones, renderZones, resetZones } from './zone-panel.ts';
 import { pickHero, resetFocus } from './focus.ts';
+import { ran } from './kit/time/clock.ts';
+import { NONE } from './kit/read/reading.ts';
 
 export const HEROES = ['hr', 'power'];
-export const TILE = { hr: 'tile-hr', power: 'tile-watts' };
+export const TILE: Record<string, string> = { hr: 'tile-hr', power: 'tile-watts' };
 const SWEET = [80, 95]; // rpm
-const CAD_SCALE = [50, 120];
+const CAD_SCALE: [number, number] = [50, 120];
 const $ = (id) => document.getElementById(id);
 
 /**
@@ -33,6 +35,7 @@ export function torqueNm(watts: number|null, rpm: number|null): number|null {
 /**
  * Position 0 to 100 of a value on a scale, clamped.
  * */
+
 export const pos = (v: number, [min, max]: [number, number]) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100));
 
 let miles = 0;
@@ -98,13 +101,13 @@ const set = (id, text) => {
   const el = $(id);
   if (el && el.textContent !== text) el.textContent = text;
 };
-const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(d));
+const fmt = (v, d = 0) => (v === null || v === undefined || Number.isNaN(v) ? NONE : v.toFixed(d));
 
 /**
  * Fill every tile's explaining numbers (once a second).
  * */
 export function renderHero({ live, snap, coach, breaths, now, held = false }: {live: Loose, snap: Loose, coach: Loose, breaths: number|null, now: number; held?: boolean }) {
-  if (lastAt !== null && live.mph && !held) miles += (live.mph * Math.min(now - lastAt, 5000)) / 3600000;
+  if (live.mph && !held) miles += (live.mph * ran(now, lastAt)) / 3600000;
   lastAt = now;
   const maxHr = coach.anchors.hr;
 
@@ -112,7 +115,7 @@ export function renderHero({ live, snap, coach, breaths, now, held = false }: {l
 
   // heart rate
   set('m-breath', fmt(breaths));
-  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? '--' : `${snap.driftPct.toFixed(1)}%`);
+  set('m-drift', snap.driftPct === null || snap.driftPct === undefined ? NONE : `${snap.driftPct.toFixed(1)}%`);
 
   // power
   const torque = torqueNm(live.watts, live.rpm);
@@ -136,5 +139,5 @@ export function renderHero({ live, snap, coach, breaths, now, held = false }: {l
   set('m-dist-k', `miles${est}`);
   set('m-avgmph-k', `avg mph${est}`);
   const hours = snap.movingMs / 3600000;
-  set('m-avgmph', hours > 0.005 ? (miles / hours).toFixed(1) : '--');
+  set('m-avgmph', hours > 0.005 ? (miles / hours).toFixed(1) : NONE);
 }

@@ -29,9 +29,8 @@
 #sum-title { position: relative; }
 #sum-title::after { background: var(--done); -webkit-mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; mask: var(--paint-stroke) 0 0 / 100% 100% no-repeat; }
 #summary:is([data-whole="false"], [data-not="true"]) > #sum-title::after { background: var(--strong); }
-.st-day[data-state="done"] :is(b, span), .st-wk[data-done="true"] :is(.st-wk-state, .st-wk-min) { color: var(--strong); } /* the paint says it, the words stay chalk */
+.st-wk[data-done="true"] :is(.st-wk-state, .st-wk-min) { color: var(--strong); } /* the paint says it, the words stay chalk */
 .st-did { color: var(--strong); }
-#pick[data-rest="done"] .st-today .st-part:nth-child(3)::after { content: ''; display: inline-block; width: 1.05em; height: 0.5em; margin-left: 0.14em; vertical-align: 0.06em; background: var(--done); -webkit-mask: var(--paint-pass) center / 100% 100% no-repeat; mask: var(--paint-pass) center / 100% 100% no-repeat; }
 #live[data-count="finished"] > .st-target .st-n { color: var(--done); }
 #live[data-count="finished"] > .st-set-line::after { background: var(--done); }
 .st-did-body .st-bm [data-tone="full"] { fill: var(--done); }

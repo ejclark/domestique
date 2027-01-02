@@ -79,6 +79,9 @@ test('time left comes from the workout; a free ride says it has no end', () => {
   const plan = new Plan([{ kind: 'warmup', sec: 300 }, { kind: 'work', sec: 180, rep: 1 }, { kind: 'cooldown', sec: 120 }]);
   plan.tick(120000, true);
   assert.equal(answer('left', steady({ plan })), '3 minutes left in this one. 8 left in all.');
+  plan.tick(85000, true);
+  assert.equal(answer('left', steady({ plan })), '95 seconds left in this one. 7 minutes left in all.', 'the unit is dropped only where it is the same one');
+  plan.tick(0, true);
   assert.equal(answer('next', steady({ plan })), 'Next: Interval, 3 minutes, 212 to 240 watts.');
   assert.equal(answer('left', steady()), 'No workout is set, so nothing is counting down. You have ridden 12 minutes.');
   assert.match(answer('next', steady()), /No workout is set/);
@@ -252,7 +255,7 @@ test('replies: refusals, cut-off answers, errors and timeouts are never read out
   const at = (status) => askClaude(FAKE_KEY, {}, { fetchImpl: async () => ({ ok: false, status, json: async () => ({}) }) });
   assert.equal((await at(401)).error, 'key'); assert.equal((await at(403)).error, 'key');
   assert.equal((await at(429)).error, 'limit'); assert.equal((await at(529)).error, 'busy'); assert.equal((await at(400)).error, 'request');
-  assert.equal((await askClaude(FAKE_KEY, {}, { fetchImpl: async () => { throw new TypeError('x'); } })).error, 'offline');
+  assert.equal((await askClaude(FAKE_KEY, {}, { fetchImpl: async (): Promise<never> => { throw new TypeError('x'); } })).error, 'offline');
 });
 
 test('an empty balance arrives as a 400 and is said as money, not as a bug', async () => {
@@ -279,10 +282,10 @@ test('a pasted key is tested before it is kept: a refused one is not, one with n
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, false, FAKE_KEY], 'the key before it stays'); assert.match(r.text, /turned this key down.*wasn't kept/);
   r = await tryClaude(s, 'sk-ant-empty', answer(400, { error: { message: 'Your credit balance is too low' } }));
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, 'sk-ant-empty']); assert.match(r.text, /no credit left/);
-  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } });
+  r = await tryClaude(s, FAKE_KEY, { fetchImpl: async (): Promise<never> => { throw new TypeError('Failed to fetch'); } });
   assert.deepEqual([r.ok, r.kept, loadClaude(s)], [false, true, FAKE_KEY]); assert.match(r.text, /Couldn't reach Claude/);
   let asked = 0;
-  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; } });
+  for (const raw of ['', 'madeup0notarealkey']) r = await tryClaude(s, raw, { fetchImpl: async () => { asked += 1; return new Response('{}'); } });
   assert.deepEqual([asked, loadClaude(s)], [0, FAKE_KEY], 'nothing that is no Claude key is sent or kept');
   assert.ok(!r.text.includes('madeup0'));
 });

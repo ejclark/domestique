@@ -15,14 +15,21 @@ const SEED = `{ localStorage.clear();
 export const easierDayScenario = {
   name: 'a day to go easy on',
   async run(p, base) {
-    const on = () => p.evaluate(`document.querySelector('.wk-card[data-on="true"]').dataset.plan`);
-    const shown = (plan) => p.waitFor(`document.querySelector('.wk-card[data-on="true"]')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
+    const on = () => p.evaluate(`document.querySelector('#wk-cards [data-plan]:checked').dataset.plan`);
+    const shown = (plan) => p.waitFor(`document.querySelector('#wk-cards [data-plan]:checked')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
     const press = async (sel) => {
       p.doing = `pressing ${sel}`;
-      const at = await p.evaluate(`(() => { const e = document.querySelector('${sel}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return { x, y, free: e.contains(hit), tall: r.height }; })()`);
+      // a person presses what stands still. On Jan 1 a press came to nothing twice in a dozen releases, on a page still coming in; if it does again, it says where it landed
+      await p.evaluate(`document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      const where = `(() => { const r = document.querySelector('${sel}')?.getBoundingClientRect(); return r ? [r.left, r.top].map(Math.round).join() : ''; })()`;
+      for (let i = 0, was = ''; i < 60; i += 1) { const now = await p.evaluate(where); if (now && now === was) break; was = now; await new Promise((ok) => setTimeout(ok, 120)); }
+      await p.evaluate(`window.landed = ''; document.addEventListener('click', (e) => { window.landed ||= e.target.closest('${sel}') ? 'on it' : (e.target.id || e.target.className || e.target.tagName) + ', and it stands at ' + ${where}; }, { capture: true, once: true })`);
+      const at = await p.evaluate(`(() => { const e = document.querySelector('${sel}'); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return { x, y, free: e.contains(hit), tall: r.height }; })()`);
       need(at.free, `something lies over ${sel}`);
       need(at.tall >= 44, `${sel} is ${at.tall} px tall`);
       for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+      const landed = await p.evaluate('window.landed').catch(() => undefined); // undefined: the press opened another page
+      need(landed === undefined || landed === 'on it', `the press on ${sel} at ${Math.round(at.x)},${Math.round(at.y)} landed on ${landed || 'nothing'}`);
     };
 
     p.doing = 'opening Today';
@@ -52,6 +59,10 @@ export const easierDayScenario = {
     await p.evaluate(`localStorage.setItem('ride-coach:icu-last', sessionStorage.getItem('walk-nights')); dispatchEvent(new Event('domestique:read'))`);
     await p.waitFor(`/Just in: your HRV is low/.test(document.getElementById('wk-other').textContent)`, 'the offer of the easy ride');
     need((await on()) === 'vo2', 'the ride changed by itself');
+    // drawn again with nothing new, the button is the same one: swapped for a copy between finger down and finger up, it loses the press (Jan 1)
+    await p.evaluate(`document.querySelector('#wk-other [data-new]').same = true; dispatchEvent(new Event('domestique:read'))`);
+    await new Promise((ok) => setTimeout(ok, 300));
+    need(await p.evaluate(`document.querySelector('#wk-other [data-new]')?.same === true`), 'the button was swapped for a copy of itself');
     await press('#wk-other [data-new]');
     await shown('recovery');
     await p.waitFor(`/Ride 5 × 3 min VO2 instead/.test(document.getElementById('wk-other').textContent)`, 'the way back to the hard one');
@@ -64,7 +75,8 @@ export const easierDayScenario = {
     await p.waitFor(`location.pathname.endsWith('ride.html') && document.readyState === 'complete'`, 'the ride page');
     await shown('vo2');
     need(!(await p.evaluate('location.search')).includes('pick'), 'the address still picks the ride');
-    await p.evaluate(`document.getElementById('wk-more').click(); document.querySelector('[data-plan="endurance"]').click(); location.reload()`);
+    await p.evaluate(`document.getElementById('wk-more').click(); document.querySelector('[data-plan="endurance"]').click(); window.before = true; location.reload()`);
+    await p.waitFor(`!window.before && document.readyState === 'complete'`, 'the page loaded again'); // the old page shows his pick too, and was asked while it went away
     await shown('endurance');
     need((await on()) === 'endurance', 'a reload took his later pick back');
   },

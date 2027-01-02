@@ -4,11 +4,12 @@
 import { isMove, moveAt } from '../lifter3d/moves/index.ts';
 import { WARM } from './warm-up.ts';
 import { MOVE_WORDS } from './between.ts';
+import { gone } from '../kit/time/clock.ts';
 
 /** What stands in for a lift's how-to (technique.ts moveFor) where the figure's place asks for one: these are no lifts, and nothing counts them. */
 export const gentle = (id) => (isMove(id) ? { id, name: (WARM[id] ?? MOVE_WORDS[id]).name, tempo: { down: 2, up: 2 }, starts: 'top', gentle: true } : null);
 
-export const clockOf = (sec) => { const s = Math.ceil(sec); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const clockOf = (sec) => gone(Math.ceil(sec) * 1000);
 
 /** The words of the warm-up's screen. */
 export function warmWords(w: ReturnType<import('./warm-up.ts').WarmUp['shows']>, v: {title: string, sub: string}) {

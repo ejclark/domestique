@@ -94,7 +94,7 @@ export function dayCall(days, now): {call: 'easy'|'moderate'|'hard', words: stri
  * @param ridesWithPower rides with power in the same 90 days
  * @returns null when there is no wellness data at all
  */
-export function readinessView(days: ReturnType<typeof parseWellness>, now: number, ridesWithPower: number = 0): {head: string, lines: string[], state: string}|null {
+export function readinessView(days: ReturnType<typeof parseWellness>, now: number, ridesWithPower: number = 0): {head: string, lines: string[], state: string, glance?: {summary: string, lines: string[]}|null}|null {
   if (!days.length) return null;
   const h = hrvState(days, now);
   // Blind round Dec 19 (variants A sentence, B verdict first; 4 riders, 16/16 right): B's verdict headline

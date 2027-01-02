@@ -30,14 +30,14 @@ test('Q: the ride, or both at once: every check stays', () => {
 test('Q: saved lifts, sign-in, private details: who looks? A fresh reader, whichever way the change shows it', () => {
   const lens = (r, id) => r.find((x) => x.id === id);
   assert.deepEqual(lens(go(['src/strength/store.ts']), 'data').independent, ['src/strength/store.ts']);
-  assert.equal(lens(go(['src/strength/new-thing.js'], { lines: ["localStorage.setItem('x', y)"] }), 'data').bench, undefined);
-  assert.ok(lens(go(['src/strength/hurt-private.js']), 'security-privacy').independent.length);
-  assert.ok(lens(go(['src/strength/x.js'], { lines: ['await fetch(url)'] }), 'security-privacy').independent.length);
+  assert.equal(lens(go(['src/strength/new-thing.ts'], { lines: ["localStorage.setItem('x', y)"] }), 'data').bench, undefined);
+  assert.ok(lens(go(['src/strength/hurt-private.ts']), 'security-privacy').independent.length);
+  assert.ok(lens(go(['src/strength/x.ts'], { lines: ['await fetch(url)'] }), 'security-privacy').independent.length);
 });
 
 test('Q: the check is back, or retired, or a shared file rides along: do the guards still hold? Always', () => {
   const gone = [{ ...items[0], state: 'back' }, { ...items[0], state: 'retired' }];
-  for (const f of ['store.js', 'leave-out.js', 'open-lift.js', 'watch-icu.js', 'buddy-plan.js', 'hurt.js']) {
+  for (const f of ['store.ts', 'leave-out.ts', 'open-lift.ts', 'watch-icu.ts', 'buddy-plan.ts', 'hurt.ts']) {
     const fresh = (r) => r.some((x) => x.independent.includes(`src/strength/${f}`));
     for (const it of [items, [gone[0]], [gone[1]], []]) assert.ok(fresh(go([`src/strength/${f}`], { items: it })), f);
     assert.ok(fresh(go([`src/strength/${f}`, 'styles.css'])), `${f} beside a shared file`);
@@ -45,12 +45,12 @@ test('Q: the check is back, or retired, or a shared file rides along: do the gua
 });
 
 test('Q: lines that save, send or warn in other words', () => {
-  const lens = (l) => go(['src/strength/x.js'], { lines: [l] }).filter((x) => x.independent.length).map((x) => x.id).join();
+  const lens = (l) => go(['src/strength/x.ts'], { lines: [l] }).filter((x) => x.independent.length).map((x) => x.id).join();
   for (const [l, id] of [["storage.setItem('a', b)", 'data'], ['await rows.put({ discarded: now })', 'data'], ["const API = 'https://elsewhere.example'", 'security-privacy'], ['hurtAsk(row)', 'product'], ["paint('green')", ''], ['the number of reps', '']]) assert.equal(lens(l), id, l);
 });
 
 test('Q: pain and safety: is anything switched off? Nothing, and a fresh reader comes on top', () => {
-  for (const f of ['hurt.js', 'torn.js', 'limits.js', 'put-down.js']) {
+  for (const f of ['hurt.ts', 'torn.ts', 'limits.ts', 'put-down.ts']) {
     const r = go([`src/strength/${f}`, 'strength-set.css']);
     assert.ok(r.every((x) => !x.bench), f); assert.ok(r.some((x) => x.independent.length), f);
   }

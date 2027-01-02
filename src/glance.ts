@@ -8,13 +8,15 @@
  * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
-import { bandOf, stepName } from './plan.ts';
+import { bandOf, stepName, easierOk } from './plan.ts';
 import { nextLine } from './instructions.ts';
 import { loopSvg } from './glance-draw.ts';
 import { morph } from './svg-morph.ts';
 import { zoneOf } from './zone-style.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
+import { beats, shown, sits, whole } from './kit/read/reading.ts';
+import type { Plan, Step } from './plan.ts';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -23,7 +25,7 @@ const UNIT = { power: 'W', hr: 'bpm' };
  * bands don't jump between steps.
  * @returns bottom and top of the scale
  */
-export function glanceScale(plan: {steps: Loose[]}, mode: 'hr'|'power', anchor: number): [number, number] {
+export function glanceScale(plan: {steps: Step[]}, mode: 'hr'|'power', anchor: number): [number, number] {
   const bands = plan.steps.map((s) => bandOf(s, mode, anchor));
   const top = Math.max(...bands.map((b) => b[1])) * 1.12;
   const lows = bands.map((b) => b[0]).filter((v) => v > 0);
@@ -50,7 +52,7 @@ export function stepScale([lo, hi]: [number, number], ceiling: boolean): [number
  * @param s asked: the coach's own band, so a target the rider moved shows here
  *   too; strips: the numbers Loop sets inside its track (cluster-views.ts stripsNow); held: paused, so nothing is asked
  */
-export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }: {plan: Loose|null, live?: Loose, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],   asked?: [number, number]|null, strips?: Loose[], held?: boolean}) {
+export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }: {plan: Plan|null, live?: Loose, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],   asked?: [number, number]|null, strips?: Loose[], held?: boolean}) {
   if (!plan || plan.done || lost.includes(mode)) return null;
   const step = plan.current();
   if (!step) return null;
@@ -59,12 +61,15 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const [lo, hi] = asked ?? bandOf(step, mode, anchor);
   const rideScale = glanceScale(plan, mode, anchor);
   const raw = mode === 'hr' ? live.hr : live.watts;
-  const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
+  const value = whole(mode === 'hr' ? beats(raw) : raw);
   const rest = step.kind === 'rest';
-  // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
-  const band = rest ? [rideScale[0], hi] : [lo, hi];
-  const scale = stepScale(band, rest);
-  const state = held ? 'held' : value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
+  // a rest and a cool-down have a ceiling, not a band (easier is fine), as the coach says
+  const ceiling = easierOk(step.kind);
+  const band: [number, number] = ceiling ? [rideScale[0], hi] : [lo, hi];
+  const scale = stepScale(band, ceiling);
+  const at = sits(value, band).at;
+  const still = mode === 'power' && value === 0; // legs still: a reading, and no view sends him anywhere for it
+  const state = held ? 'held' : still ? 'missing' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -77,10 +82,10 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
     zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
-    say: instruction(state, step.kind, mode, band, unit),
+    say: still && !held ? 'Legs still' : instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
-    rpm: Number.isFinite(live.rpm) ? `${Math.round(live.rpm)} rpm` : '-- rpm',
+    rpm: `${shown(live.rpm)} rpm`,
   };
 }
 
@@ -103,7 +108,7 @@ export const GLANCE_DRAW = { lap: loopSvg };
 export const WORDS_KEY = K.glanceWords;
 
 /** Whether the instruction shows as words on the glance views (default off). */
-export function wordsOn(storage: Storage = phone) {
+export function wordsOn(storage: ReadsShelf = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 

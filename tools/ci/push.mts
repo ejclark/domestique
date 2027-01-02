@@ -5,9 +5,9 @@
  * In order: refuse untracked code files, bring main in with a merge (a branch
  * already pushed is never rewritten, and the shas our logs cite stay real),
  * refuse merge-conflict markers in changed files, unparseable metrics rows and
- * a judged page no critic has looked at (tools/critic, ADR 0083), run the full
- * tests on a clean checkout of the commit (so a file that was never committed
- * fails here, not in the gate), then push the branch.
+ * a judged page no critic has looked at (tools/critic, ADR 0083), run the tests
+ * of what changed on a clean checkout of the commit (so a file that was never
+ * committed fails here, not in the gate), then push the branch. GitHub runs them all.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
  * file never staged) passed the builder's own `npm test` and broke main.
  * A merge that conflicts is aborted (P-294): the branch is left as it was,
@@ -100,33 +100,20 @@ export function mergeMain(root): {ok: true} | {ok: false, conflicts: string[], e
 const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, ...opts });
 
 /**
- * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,
- * so a test that leans on git history fails here and not in the gate
- * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
- * Returns the tail of the output or throws.
+ * The tests of what this branch changed (tools/ci/quick.mts), on a clean copy of HEAD, one commit deep like CI's checkout: a file that was never committed, or
+ * a test that leans on git history, fails here. The whole suite runs once, on GitHub (ADR 0155). Returns a line to say, or throws.
  */
-/** The whole suite takes four to five minutes on a slow machine: at five, two green runs were cut off and called red (Dec 31). */
-const MOST_MS = 9 * 60000;
-
-function cleanTest(root, unread) {
-  const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
-  const head = sh('git rev-parse HEAD', { cwd: root }).trim();
+const MOST_MS = 60000;
+function cleanTest(root: string): string {
+  const quick = 'tools/ci/quick.mts', dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean'), head = sh('git rev-parse HEAD', { cwd: root }).trim();
+  const changed = sh('git diff --name-only origin/main...HEAD', { cwd: root }).split('\n').filter(Boolean);
+  if (!existsSync(join(root, quick)) || !changed.length) return 'nothing to test here';
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: MOST_MS, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
-    const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
-    const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
-    // the deploy gate fails under the floor too (P-319); say so here, before the queue
-    if (ran < floor) throw new Error(`only ${ran} tests ran; the floor is ${floor} (test/floor.json). A test file stopped early or was dropped; if a removal is intended, lower the floor in the same commit.`);
-    return out.split('\n').filter((l) => /^# (tests|pass|fail)/.test(l)).join(', ');
+    return execFileSync(process.execPath, [quick, '--changed', ...changed], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, env: { ...process.env, QUICK_MS: String(MOST_MS), CI: '', CRITIC_OWED: '' } }).trim();
   } finally {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
-}
-/** Each failing test with what it says of why: its name alone left a test that fails now and then without a cause (Dec 26). @param out what npm test printed */
-export function whyRed(out: string) {
-  const blocks = out.split(/\n(?=\s*(?:not )?ok \d+ )/).filter((b) => /^\s*not ok \d+ /.test(b) && !/^.*# TODO/.test(b.split('\n')[0]));
-  return blocks.slice(0, 6).map((b) => b.split('\n').slice(0, 24).join('\n')).join('\n') || out.split('\n').slice(-20).join('\n');
 }
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
 
@@ -178,6 +165,14 @@ function hygiene(root) {
 /** What is wrong with the ledgers after main came in by union merge (ledgers.mts, ADR 0024). */
 const ledgerGuard = (root) => check(readLedgers(root)).problems;
 
+/** What a change may not make worse: its types (ADR 0153) and how it is built (ADR 0154). Each says so in seconds, before the minutes of the tests. */
+function reviewed(root) {
+  for (const [tool, wrong] of [['tools/types/check.mts', 'brings type mistakes (npm run types)'], ['tools/coach/ratchet.mts --no-layers', 'makes the code harder to follow (npm run review)']]) {
+    if (!existsSync(join(root, tool.split(' ')[0]))) continue;
+    try { console.log(sh(`node ${tool}`, { cwd: root, timeout: 180000 }).trim().split('\n').at(-1)); } catch (e) { throw new Error(`your change ${wrong}:\n${String(e.stdout || e.stderr || e.message).slice(0, 3000)}`); }
+  }
+}
+
 function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();
   const loose = untrackedCode(sh('git ls-files --others --exclude-standard', { cwd: root }));
@@ -213,12 +208,11 @@ function main({ dry, draft }) {
   }
   const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
   try {
-    if (existsSync(join(root, 'tools/types/check.mts'))) try { console.log(sh('node tools/types/check.mts', { cwd: root, timeout: 180000 }).trim().split('\n').at(-1)); } catch (e) { throw new Error(`your change brings type mistakes (npm run types):\n${String(e.stdout ?? e.message).slice(0, 3000)}`); }
-    console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
+    reviewed(root);
+    console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
   } catch (e) {
     const all = String(e.stdout || e.message);
-    if (e.code === 'ETIMEDOUT') { console.error(`Not pushed: the tests on a clean checkout of ${head} were cut off after ${MOST_MS / 60000} minutes, so nobody knows whether they pass. Run them as three (TEST_PART=1/3 npm test, 2/3, 3/3) and see which one hangs.`); return 1; }
-    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
+    console.error(`Not pushed. On a clean checkout of ${head} something fails, or the commit needs a file that isn't committed.\n${all.slice(0, 6000)}`);
     return 1;
   }
   try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).

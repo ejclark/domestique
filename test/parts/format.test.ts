@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayLabel, isoDayLabel, clockLabel, lengthLabel, hoursMinutes, clockDuration } from '../../src/format.ts';
+import { files } from '../../tools/ci/files.mts';
 
 const lateEvening = Date.UTC(2026, 11, 20, 3, 30); // Dec 19, 9:30 PM in Chicago; Dec 20 in UTC
 
@@ -38,11 +39,8 @@ test('durations in words and as a clock reading agree to the minute', () => {
 });
 
 test('dates and clock times are written only in src/format.ts, so they cannot drift again', async () => {
-  const { readdirSync, readFileSync, statSync } = await import('node:fs');
-  const { join } = await import('node:path');
-  const waiting = new Set(); // empty: the strength page's "Last:" line moved over too
-  const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
-  const bad = walk('src').filter((f) => f !== join('src', 'format.ts') && !waiting.has(f) && /toLocale(Date|Time)String\(/.test(readFileSync(f, 'utf8')));
+  const { readFileSync } = await import('node:fs');
+  const bad = files(/^src\/.*\.ts$/, /^src\/format\.ts$/).filter((f) => /toLocale(Date|Time)String\(/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(bad, []);
 });
 

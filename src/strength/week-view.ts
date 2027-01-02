@@ -3,7 +3,6 @@
  * knows, week-ui.ts and settings-ui.ts draw it, and the blind lifters read the same words (render.ts toText).
  */
 import { EXERCISES } from './library.ts';
-import { kitLine } from './kit.ts';
 import { moveFor } from './technique.ts';
 import { BONUS, DAYS, EASY, SPLITS } from './program.ts';
 import { EASE_WEEKS } from './build-up.ts';
@@ -94,6 +93,5 @@ export function settingsScreen({ s, today, when, steps, days, shortMin, saved, p
     superset: `Two lifts take turns, so one muscle rests while the other works.${saved ? ` ${s.superset ? 'Saves' : 'Would save'} about ${saved} min.` : ''}`,
     ease: `Fewer sets in the first ${EASE_WEEKS} weeks, and again after ${EASE_WEEKS} weeks away.${past ? ' You are past them now.' : ''}`,
     usual: told ? `${told} ${told === 1 ? 'lift' : 'lifts'} filled in. Change them here.` : 'Nothing filled in: new lifts start light.',
-    kit: kitLine(s.own ?? s.kit),
   };
 }

@@ -282,7 +282,7 @@ function standIns(from, first) {
  * nothing is left for that muscle, the lift is left out and named (`without`).
  * @param own their own numbers for a lift that stands in (program.ts withNumbers)
  */
-export function fitKit(workout: {items: Loose[]}, kit: typeof DEFAULT_KIT, own: (it: Loose) => Loose = (it) => it) {
+export function fitKit(workout: {items: Loose[]}, kit: typeof DEFAULT_KIT, own: (it: Loose) => Loose = (it) => it): { [k: string]: any; items: Loose[]; without?: string[] } {
   const day = new Set(workout.items.map((it) => it.ex));
   const without = [];
   const items = workout.items.flatMap((it) => {

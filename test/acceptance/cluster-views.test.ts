@@ -66,7 +66,7 @@ test('Q: My phone was on Bars, or on the Lab stop: what does a ride open on now?
 });
 
 test('Q: What should I chase? The band the coach asks for, on the number it coaches and only there', () => {
-  const work = { kind: 'work', target: [1.06, 1.2] };
+  const work = { kind: 'work' as const, target: [1.06, 1.2] satisfies [number, number] };
   assert.deepEqual(asksFor({ band: [212, 240], mode: 'power', step: work }), { power: { lo: 212, hi: 240 }, hr: null, hard: true });
   // a nudge moves the coach's band, and with it the screen
   assert.equal(asksFor({ band: [214, 242], mode: 'power', step: work }).power.lo, 214);

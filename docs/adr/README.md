@@ -2,15 +2,20 @@
 
 One file per structural decision, numbered `NNNN-kebab-title.md` (next free
 number; never reuse one). Write or update one in the same push as any
-structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
-changes by a new record that supersedes the old; the old one stays, with its
-status set to `superseded by NNNN`.
+structural judgment call, and for any call a later builder would otherwise undo by
+accident (a data source, a test method, who owns what). If a record already covers
+it, update that one, or just name it with the trailer below. A reversed decision gets
+a new record; the old one stays, with its status set to `superseded by NNNN`.
+
+Facts, not hopes: cite the files, measures or quotes that forced the choice, one line
+per option weighed, and say what gets harder. `proposed` while the owner must choose,
+`accepted` once it shipped. Under about 40 lines; detail belongs in the doc it points to.
 
 The table below ends with 0127: later records have no row, `npm run info` lists them all from
 their own title and status.
 
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
-`.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
+`.github/workflows/`, `src/*state*.ts` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer
 (`Structural: no` opts a routine edit out). It passes when it touches
 `docs/adr/` or names the covering record with an `ADR: NNNN` trailer.
@@ -164,3 +169,7 @@ What gets easier, what gets harder, what to watch.
 | [0142](0142-only-what-a-page-reaches-stays.md) | A part goes into the library with the screen that draws it, and each is imported by its own name, so the bundler drops what no page uses. 20 of 24 pieces and their gallery are out | accepted |
 | [0144](0144-gear-changes-and-the-lifts-stay.md) | Gear is one record; a change says what it does to the lifts before it counts, for today or from now on, and the lifts stay | accepted |
 | [0142](0142-only-what-a-page-reaches-stays.md) | A part goes into the library with the screen that draws it, and each is imported by its own name, so the bundler drops what no page uses; the release check refuses new unused code, barrels and lists that keep everything. 20 of 24 pieces and their gallery are out | accepted |
+| [0154](0154-coach-reviews-how-the-code-is-built.md) | Coach reviews how the code is built at the end of a turn, before a push and at a release: no forbidden import between folders, and no more hard-to-follow code than the change started from; every other rule is shown, and one finding at a time can be marked fine with its reason | accepted |
+| [0155](0155-a-quick-check-before-a-commit.md) | Before a commit a check of 2 to 4 s asks what the change touches: types, how it is built, the tests nearest to it, and whether the commit says why; the push tests what changed on a clean checkout, and the whole suite runs once, on GitHub | accepted |
+| [0156](0156-one-first-screen-for-lifting.md) | Lifting has one first screen at every size: when on the left, what on the right, a day a press; another day's workout can be taken into today, and nothing is saved before Start | accepted |
+| [0157](0157-a-light-day-is-that-days-only.md) | A weight taken lighter for a day is that day's only and comes back by itself, with a word of why; lighter again or "stay at 30" makes it theirs at once; one lowered for something that hurts never comes back by this |

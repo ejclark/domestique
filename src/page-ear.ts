@@ -37,7 +37,7 @@ export const TUNED = { size: 'small', tune: { vad_window_duration: '0.2', transc
  */
 export function pageEar({ worker, engine, size = 'small', terms, tune = {}, every = 0.3, cut = 0, sound = async () => (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0], tell = () => {}, heard = null }: {worker: () => Worker, engine: string, size?: string, terms?: string[], tune?: Record<string, string>, every?: number, cut?: number, sound?: () => Promise<MediaStreamTrack>, heard?: (x: Float32Array) => void, tell?: (kind: string, data?: Loose) => void}): {Recognition: typeof EventTarget, load: () => Promise<void>, end: () => Promise<void>, close: () => void} {
   let w = null, loaded = null, opened = null, track = null, on = null, shut = false, ended = null;
-  const load = () => (loaded ??= new Promise((ok, no) => {
+  const load = () => (loaded ??= new Promise<void>((ok, no) => {
     const at = performance.now(), fail = (why) => { tell('fail', { why }); no(new Error(why)); };
     w = worker();
     w.onerror = (x) => fail(x.message ?? 'its worker never started');
@@ -99,6 +99,6 @@ export function pageEar({ worker, engine, size = 'small', terms, tune = {}, ever
     }
   }
   /** No more sound; answers once the last words are written. */
-  const end = () => new Promise((ok) => { ended = ok; w?.postMessage({ k: 'end' }); });
+  const end = () => new Promise<void>((ok) => { ended = ok; w?.postMessage({ k: 'end' }); });
   return { Recognition, load, end, close: () => { shut = true; track?.stop(); w?.terminate(); w = on = null; } };
 }

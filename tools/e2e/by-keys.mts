@@ -53,7 +53,7 @@ async function walk(p, base, [where, at, ready, { then, stands, only, round, out
     const bare = (u) => u.split('#')[0], now = await p.evaluate('window.__old = 1, location.href');
     if (bare(now) === bare(url)) { if (now !== url) await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
     await p.waitFor(`!window.__old && ${ready}`, where); await wait(500);
-    if (then) { await p.evaluate(then, { userGesture: true }); await p.waitFor(stands, `${where}, further in`); await wait(500); } if (plant) await p.evaluate(plant); await p.evaluate(EYES);
+    if (then) { await p.evaluate(then, { userGesture: true }); await p.waitFor(stands, `${where}, further in`).catch(async (e) => { throw new Error(`${e.message}; saved by then: ${await p.evaluate(`Object.entries(localStorage).map(([k, v]) => k + ' ' + v.slice(0, 700)).join(' | ')`)}`); }); await wait(500); } if (plant) await p.evaluate(plant); await p.evaluate(EYES);
   };
   await open();
   if (round) { // a screen over the page nobody opened by a button of its own: Tab goes round it, there and back

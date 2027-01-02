@@ -15,10 +15,11 @@
  */
 
 import { missJudge, missNext } from './missed.ts';
-import { bandOf, stepName, hrGuided } from './plan.ts';
-import { clock } from './zones.ts';
+import { bandOf, stepName, hrGuided, easierOk } from './plan.ts';
+import { gone, left } from './kit/time/clock.ts';
 import { corridorPath } from './corridor.ts';
 import { zoneOf, zoneStripes, shareIn, ZONES, ENGINE } from './zone-style.ts';
+import { NONE, sits, whole } from './kit/read/reading.ts';
 
 const LO = 0.4; // share of FTP at the left of every bar
 const HI = 1.4; // and at the right
@@ -42,6 +43,7 @@ const CHIP_STATE = { ok: 'on', under: 'under', over: 'over', hot: 'over' };
 export function stepVerdict(kind, avg, [lo, hi]) {
   if (avg === null || !Number.isFinite(avg)) return null;
   if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : avg > hi ? 'high' : 'ok';
+  if (avg < lo && easierOk(kind)) return 'ok'; // a cool-down: easier is fine
   if (avg < lo * 0.97) return 'under';
   if (avg > hi * 1.03) return 'over';
   if (avg < lo) return 'low';
@@ -103,8 +105,8 @@ export class StepLog {
     if (Number.isFinite(live.watts)) {
       s.w += live.watts;
       s.wn += 1;
-      const ok = kind === 'rest' ? live.watts <= band[1] : live.watts >= band[0] && live.watts <= band[1];
-      if (ok) s.inn += 1;
+      const where = sits(live.watts, band).at;
+      if (where === 'on' || (easierOk(kind) && where === 'under')) s.inn += 1;
     }
     if (Number.isFinite(live.hr)) {
       s.h += live.hr;
@@ -133,7 +135,7 @@ export class StepLog {
  * The rows to draw, from the plan and the log.
  * @param maxHr for each step's heart-rate guide
  * */
-export function storyRows(plan: import('./plan.ts').Plan, log: StepLog, ftp: number, maxHr: number = 0, live = null): {name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null}[] {
+export function storyRows(plan: import('./plan.ts').Plan, log: StepLog, ftp: number, maxHr: number = 0, live = null): {name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null, t0: number, pts: number[][], now: {watts: number|null, hr: number|null}|null}[] {
   let t0 = 0;
   return plan.steps.map((step, i) => {
     const start = t0;
@@ -175,10 +177,10 @@ const repNo = (r, i) => r.name?.match(/^Interval (\d+)/)?.[1] ?? String(i + 1);
  * group it counts ("4 intervals on target"): a long list is read, not glanced.
  * Near misses keep their own words, never folded into "on target" (live-12).
  * */
-export function storyHead(rows: ReturnType<typeof storyRows>) {
+export function storyHead(rows: Partial<ReturnType<typeof storyRows>[number]>[]) {
   if (rows.length && rows[0].kind === 'free') {
     const last = rows[rows.length - 1];
-    return `${clock(last.t0 + last.ms - last.left)} so far`;
+    return `${gone(last.t0 + last.ms - last.left)} so far`;
   }
   const work = rows.filter((r) => r.kind === 'work');
   const done = work.filter((r) => r.state === 'done');
@@ -202,7 +204,7 @@ const MARK = { ok: '\u2713', low: '\u25BC', high: '\u25B2', under: '!', over: '!
  * "!" says which side when only one side is shown, else "well off target".
  * '' on a free ride (no intervals, no marks).
  * */
-export function chartMarks(rows: ReturnType<typeof storyRows>) {
+export function chartMarks(rows: Partial<ReturnType<typeof storyRows>[number]>[]) {
   const work = rows.filter((r) => r.kind === 'work');
   if (!work.length) return '';
   const nos = work.map((r, i) => repNo(r, i)).join(' ');
@@ -255,7 +257,7 @@ export function engineLine(hrs: number[], maxHr: number) {
 /** Position on the shared power scale, 0 to 100. */
 export const barPct = (w: number, ftp: number) => Math.max(0, Math.min(100, ((w / ftp - LO) / (HI - LO)) * 100));
 
-const round = (v) => (v === null || v === undefined ? '--' : String(Math.round(v)));
+const round = (v) => String(whole(v) ?? NONE);
 const CW = 360; // chart width, SVG units
 const P = [6, 92]; // power lane top and bottom
 const HRL = [104, 150]; // heart-rate lane
@@ -266,14 +268,14 @@ const f = (n) => n.toFixed(1);
 /**
  * The whole ride as one chart: zone stripes, the workout corridor, your lines.
  * */
-export function rideSvg(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: number) {
+export function rideSvg(rows: Partial<ReturnType<typeof storyRows>[number]>[], ftp: number, maxHr: number) {
   const total = rows.reduce((t, r) => t + r.ms, 0) || 1;
   const x = (ms) => (ms / total) * CW;
-  const ly = ([top, bottom], [lo, hi], v) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
+  const ly = ([top, bottom]: number[], [lo, hi]: number[], v: number) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
   const py = (w) => ly(P, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], w);
   const hy = (h) => ly(HRL, [H_SCALE[0] * maxHr, H_SCALE[1] * maxHr], h);
   const now = rows.find((r) => r.state === 'now');
-  const live = now?.now ?? {};
+  const live: Partial<typeof now.now> = now?.now ?? {};
   const parts = [
     zoneStripes('power', ftp, [P_SCALE[0] * ftp, P_SCALE[1] * ftp], py, 0, CW, zoneOf('power', live.watts, ftp)?.i ?? -1, CW - 4),
   ];
@@ -306,7 +308,7 @@ export function rideSvg(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: 
  * @param lead the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
  * @param held paused: the step under way gets no word on how it is going
  */
-export function storyHtml(rows: ReturnType<typeof storyRows>, ftp: number, maxHr: number = 0, lead: 'hr'|'power' = 'hr', held: boolean = false) {
+export function storyHtml(rows: Partial<ReturnType<typeof storyRows>[number]>[], ftp: number, maxHr: number = 0, lead: 'hr'|'power' = 'hr', held: boolean = false) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
@@ -314,7 +316,7 @@ export function storyHtml(rows: ReturnType<typeof storyRows>, ftp: number, maxHr
   const freeRow = (r) => {
     const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
-    const when = r.state === 'now' ? `now \u00b7 ${clock(r.ms - r.left)} into it` : '';
+    const when = r.state === 'now' ? `now \u00b7 ${gone(r.ms - r.left)} into it` : '';
     const inOrder = (hr, power, by) => (lead === 'power' ? [power, hr] : [hr, power]).join(by);
     const sub = r.state === 'now' ? `avg so far ${inOrder(`${round(r.hr)} bpm`, `${round(r.watts)} W`, ', ')}` : 'average';
     return `<li class="sy-row" data-state="${r.state}" data-kind="free"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
@@ -330,7 +332,7 @@ export function storyHtml(rows: ReturnType<typeof storyRows>, ftp: number, maxHr
     const zword = tz ? `${tz.key} ${tz.name}` : '';
     const target = r.kind === 'rest' ? `${zword}, under ${r.band[1]} W` : `${zword}, ${r.band[0]}\u2013${r.band[1]} W${by}`;
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
-    const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
+    const when = r.state === 'now' ? `now \u00b7 ${left(r.left)} left` : gone(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
     const chip = r.verdict && !(held && r.state === 'now') ? `<span class="sy-chip pt-state pt-chip" data-v="${r.verdict}" data-state="${CHIP_STATE[r.verdict] ?? 'none'}"${r.verdict === 'ok' ? ' data-weight="quiet"' : ''} data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : ''; // the parts chip (parts.css)
     if (r.state === 'next') {

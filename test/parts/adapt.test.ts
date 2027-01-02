@@ -22,7 +22,7 @@ const days = (week, rhr = 50) => Array.from({ length: 60 }, (_, i) => {
 });
 
 test('"Hard day or easy?" The recovery part gives the same verdict as the readiness screen, in both directions', () => {
-  for (const [week, want] of [[42, 'Easy ride or rest'], [56, 'Hard session is fine']]) {
+  for (const [week, want] of [[42, 'Easy ride or rest'], [56, 'Hard session is fine']] as const) {
     const d = days(week);
     const glance = readinessView(d, now).glance.summary;
     assert.ok(glance.startsWith(want), glance);

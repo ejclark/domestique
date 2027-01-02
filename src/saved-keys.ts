@@ -34,6 +34,7 @@ const LIST = {
   cueSec: ['ride-coach:cue-sec', 'setting', 'how often the coach speaks'],
   calMph: ['ride-coach:cal-mph', 'setting', 'speed used to guess speed from power'],
   calWatts: ['ride-coach:cal-watts', 'setting', 'power used to guess speed from power'],
+  wheelMm: ['ride-coach:wheel-mm', 'setting', 'how far the wheel rolls in one turn, for the speed sensor'],
   riderName: ['ride-coach:rider-name', 'setting', 'name on a group ride'],
   weight: ['domestique:weight', 'setting', 'body weight'],
   week: ['domestique:week', 'setting', 'the days and hours of a week'],
@@ -87,6 +88,7 @@ const LIST = {
   tour: ['domestique:tour', 'scratch', 'stops of the tour opened (this tab)'],
   updatedTo: ['domestique:updated-to', 'scratch', 'the version this page last tried (this tab)'],
   bootRetry: ['domestique:boot-retry', 'scratch', 'a page that didn’t start was tried again (this tab; used in ride.html and strength.html)'],
+  hearAt: ['domestique:hear-at', 'scratch', 'where the phone test was (hear.html), while it runs: the phone may close the page'],
 };
 
 /** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */

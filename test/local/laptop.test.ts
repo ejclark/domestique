@@ -7,7 +7,7 @@ import { request } from 'node:http';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM, SCHEMA, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.ts';
 import { gym, says } from '../strength/buddy-gym.ts';
@@ -22,7 +22,9 @@ import { MODEL, saveClaude } from '../../src/talk-claude.ts';
 import { claudeArgs, createClaude, detail, planEnv, reason } from '../../tools/local/claude.mts';
 import { createKeeper } from '../../tools/local/keep.mts';
 import { coachReady } from '../../tools/local/ready.mts';
-import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn } from '../../tools/local/serve.mts';
+import { PORT, PRACTICE_PORT, appPath, createLocal, readTurn, sound } from '../../tools/local/serve.mts';
+import { forLaptop } from '../../tools/local/for-laptop.mts';
+import { served } from '../../tools/ts/js.mts';
 import { freePort } from './free-port.ts';
 
 const bin = fileURLToPath(new URL('./pretend-claude.mts', import.meta.url));
@@ -385,7 +387,7 @@ test('Q: The update that comes in as I start it is an update of this very progra
   const run = spawn(process.execPath, ['tools/local/serve.mts', '--follow', '--no-claude', '--practice', '--port', String(port)], { cwd: two, env: { ...process.env, HOME: at }, detached: true });
   let out = '';
   try {
-    await new Promise((ok, no) => {
+    await new Promise<void>((ok, no) => {
       for (const s of [run.stdout, run.stderr]) s.on('data', (d) => { out += d; if (/Leave this window open/.test(out)) ok(); });
       run.on('exit', () => no(new Error(`it stopped: ${out}`)));
     });
@@ -394,6 +396,25 @@ test('Q: The update that comes in as I start it is an update of this very progra
     const page = await (await fetch(`http://localhost:${port}/strength.html`)).text();
     assert.doesNotMatch(page, /data-behind/);
   } finally { try { process.kill(-run.pid, 'SIGKILL'); } catch { /* it is gone */ } }
+});
+
+test('Q: The update took a script away. Does the page still hear of the rest of it?', async () => {
+  const at = folder();
+  writeFileSync(join(at, 'good.js'), 'export const a = 1;'); writeFileSync(join(at, 'bad.js'), 'export const = 1;');
+  assert.equal(await sound(['good.js', 'gone.js', 'gone.ts'], at), null);
+  assert.match(await sound(['good.js', 'bad.js'], at), /^bad\.js: /, 'a real mistake is still held back');
+});
+
+test('Q: My gym window was opened before the app was TypeScript. Does an update leave me an app it can still serve? (ADR 0153)', () => {
+  const at = folder(), repo = fileURLToPath(new URL('../../', import.meta.url));
+  for (const d of ['src/strength', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(repo, d), join(at, d), { recursive: true });
+  assert.ok(forLaptop(at) > 100);
+  const left = readdirSync(at, { recursive: true }).map(String);
+  assert.deepEqual(left.filter((f) => /\.m?ts$/.test(f)), [], 'it knows no such file');
+  for (const f of ['src/strength/main.js', 'tools/local/serve.mjs', 'tools/local/page.js']) assert.ok(left.includes(f.replaceAll('/', sep)), `${f}: the name it asks for`);
+  const scripts = JSON.parse(readFileSync(join(at, 'package.json'), 'utf8')).scripts;
+  assert.match(scripts.gym, /^node tools\/local\/serve\.mjs /);
+  assert.equal(readFileSync(join(at, 'src/strength/main.js'), 'utf8'), served(join(repo, 'src/strength/main.ts')), 'word for word what a browser gets of it anyway');
 });
 
 test('Q: It has been running since before the update. Does the page tell me to start it again?', async () => {

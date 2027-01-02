@@ -11,8 +11,11 @@
  *   at FTP" score, and intensity factor (NP over FTP).
  * - ZoneClock: time spent in each zone this ride.
  */
+import { NONE } from './kit/read/reading.ts';
 
-export type Zone = {key: string, name: string, lo: number, hi: number};
+/** From where to where, as shares of the anchor. */
+export type Span = {lo: number, hi: number};
+export type Zone = Span & {key: string, name: string};
 
 /** Heart rate zones, as fractions of max heart rate. */
 export const HR_ZONES: Zone[] = [
@@ -101,7 +104,7 @@ export const POWER_RPE = ['under 2', '2–3', '3–4', '4–5', '6–7', 'over 7
  * @param anchor max HR or FTP
  * @returns zone index, or -1 when there's no value
  */
-export function zoneIndex(value: number|null, anchor: number, zones: Zone[]): number {
+export function zoneIndex(value: number|null, anchor: number, zones: Span[]): number {
   if (!value || !anchor) return -1;
   const f = value / anchor;
   const i = zones.findIndex((z) => f < z.hi);
@@ -152,12 +155,12 @@ export class Reserve {
  * "Hold about 8 min" style text for the current power.
  * */
 export function holdText(watts: number|null, ftp: number, reserve: Reserve) {
-  if (!watts) return '--';
+  if (!watts) return NONE;
   const secs = reserve.secondsLeft(watts);
   // At or under FTP the reserve doesn't drain; FTP is the power held for about an hour
   // (Coggan), so under it, an hour or more. (Effort lengths per zone are how long to train
   // there, not how long you could hold it: the Dec 19 summary mixed the two up.)
-  if (secs === null) return watts <= ftp ? 'an hour or more' : '--';
+  if (secs === null) return watts <= ftp ? 'an hour or more' : NONE;
   if (secs < 60) return `${Math.max(0, Math.round(secs))} s`;
   return `${Math.round(secs / 60)} min`;
 }
@@ -207,10 +210,4 @@ export class ZoneClock {
 export function vo2Time(powerMs: number[], hrMs: number[]): number {
   const withPower = powerMs.some((m) => m > 0);
   return withPower ? powerMs.slice(4).reduce((a, b) => a + b, 0) : hrMs[4] ?? 0;
-}
-
-/** "6:12" from milliseconds. */
-export function clock(ms: number) {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

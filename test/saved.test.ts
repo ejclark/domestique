@@ -4,15 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { K, SAVED, kindOf, mayTravel } from '../src/saved-keys.ts';
 import { changedAt, changeTime, idbRows, memoryRows, phone, records, tab } from '../src/saved.ts';
 import { memoryStorage } from '../src/strength/store.ts';
+import { files } from '../tools/ci/files.mts';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, ROOT), 'utf8');
-const pages = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
-const code = readdirSync(new URL('src/', ROOT), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `src/${f}`);
+const pages = files(/^[^/]+\.html$/), code = files(/^src\/.*\.m?ts$/);
 /** The code without its comments, which may say what they like. */
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/ .*$/gm, '');
 
@@ -38,7 +38,7 @@ test('no file saves or reads around src/saved.ts, or spells a saved name itself'
 });
 
 test('Settings has the switch for words on the glance views, off by default, saved on this phone', () => {
-  assert.match(read('ride.html'), /<input id="glance-words" type="checkbox">/, 'unchecked by default');
+  assert.match(read('ride.html'), /<input id="glance-words" type="checkbox" role="switch" data-part="atom.switch">/, 'unchecked by default');
   assert.match(read('src/app.ts'), /phone\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);
 });
 

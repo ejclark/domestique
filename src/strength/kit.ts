@@ -51,13 +51,6 @@ export function haveWords(id, kit) {
   return '';
 }
 
-/** The whole of it in one line, for Plan settings: "Adjustable dumbbells 5 to 52.5 lb, fixed pairs 8 and 15 lb, ...". */
-export const kitLine = (kit) => {
-  const have = PIECES.filter((p) => kit[p.id]).map((p) => (['dumbbells', 'lightdb'].includes(p.id) ? `${p.say} ${haveWords(p.id, kit).replace(' pairs', '')}` : p.say));
-  const line = list(have) || 'no gear, only your own weight';
-  return `${line[0].toUpperCase()}${line.slice(1)}.`;
-};
-
 /**
  * @typedef {{id: string, on?: boolean, add?: number[], drop?: number[], set?: number[]}} Change
  *   on: there or gone; add, drop, set: its weights (a pair, a setting, a plate pair, a band level, or for the EZ bar its own weight)

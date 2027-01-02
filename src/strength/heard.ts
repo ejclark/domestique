@@ -32,6 +32,7 @@
  */
 import { normal } from '../talk.ts';
 import { gearIn } from './gear-words.ts';
+import type { Change } from './kit.ts';
 import { viewIn } from './look-round.ts';
 import { poundsBy, repsBy } from './by-steps.ts';
 import { shortIn } from './short-set.ts';
@@ -63,7 +64,7 @@ export const digits = (t) => t
 export const numbersIn = (text: string): number[] => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
-const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const TAIL = '(?: (?:please|from now on|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
 const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|fine|can we|can you) )*';
 const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
 /** Said of the weight in their hands, or about to be. Plain enough to act on. */
@@ -259,6 +260,16 @@ const BAR_OFF = new RegExp(`^(?:(?:so|ok|okay|and|today) )*(?:(?:i|we) (?:dont|d
 /** Their pull-up bar, there or gone: a whole sentence that says so, never a mention of it. @param t normal() words */
 export const barIn = (t: string): boolean|null => (BAR_ON.test(t) ? true : BAR_OFF.test(t) ? false : null);
 
+/** A change of their gear, or the way back from one; null when it is about something else. */
+function gearHeard(text: string, t: string, words: number): {type: 'gear', undo?: boolean, changes?: Change[]}|null {
+  const gear = gearIn(text);
+  if (gear && (gear.unknown || gear.changes.length || /\b(back|fixed|repaired)\b/.test(t))) return { type: 'gear' }; // which piece, with what they have now: buddy-gear.ts
+  const bar = words <= 14 ? barIn(t) : null;
+  if (bar !== null) return { type: 'gear', changes: [{ id: 'pullbar', on: bar }] };
+  if (/^(?:undo|take back|put back) (?:the |that |my )?(?:gear|equipment)(?: change)?$|^(?:put|take) (?:the |that |my )?(?:gear|equipment) back$/.test(t)) return { type: 'gear', undo: true };
+  return null;
+}
+
 /**
  * @returns rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
@@ -271,11 +282,8 @@ function parseLine(text: string): {type: string, n?: number, reps?: number, rir?
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
-  const gear = gearIn(text);
-  if (gear && (gear.unknown || gear.changes.length || /\b(back|fixed|repaired)\b/.test(t))) return { type: 'gear' }; // which piece, with what they have now: buddy-gear.ts
-  const bar = words <= 14 ? barIn(t) : null;
-  if (bar !== null) return { type: 'gear', changes: [{ id: 'pullbar', on: bar }] };
-  if (/^(?:undo|take back|put back) (?:the |that |my )?(?:gear|equipment)(?: change)?$|^(?:put|take) (?:the |that |my )?(?:gear|equipment) back$/.test(t)) return { type: 'gear', undo: true };
+  const gear = gearHeard(text, t, words);
+  if (gear) return gear;
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
   if (short) return { type: 'short', ...short };
@@ -407,6 +415,10 @@ export function eachLeft(text: string): {two?: number[], both?: number, named?: 
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
+/** "Stay at 30", "30 from now on": that weight for good, and not for today (progression.ts heldToday). */
+export const fromNowOn = (text: string) => /\b(stay|staying|stick|sticking|(keep|leave) (it|me|that|this)( there)?|from now on)\b/.test(normal(text)) && !/\b(today|tonight|this time|for now|for (this|that|the (next|last|rest)))\b/.test(normal(text));
+/** The same with no number, as an answer: "no, stay there", "keep it at that". */
+export const stayThere = (text: string) => /^((no|nah|nope|actually|just|please|okay|ok|lets|id like to|i want to|ill) )*((stay|stick|keep|keep it|leave it|keep me)( (at|with))? (there|that|it|here|this weight|that weight)|(stay|keep|leave) (it|that)|from now on)( (from now on|for good|next time( too)?))?$/.test(normal(text));
 export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (all|it|everything|the lot)( of (it|them))?|nothing else|no more|just that|start)( (lets )?start| for now| thanks)?$/.test(normal(text));
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));

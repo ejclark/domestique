@@ -10,7 +10,7 @@ test('the instruction says what to do with the band', () => {
 });
 
 test('the next step comes with its length and band', () => {
-  const rest = { kind: 'rest', rep: 1, ms: 180000 };
+  const rest = { kind: 'rest' as const, rep: 1, ms: 180000 };
   assert.equal(nextLine(rest, 5, 'power', 200), 'Rest · 3 min under 110 W'); // a rest's ceiling, as the panel and voice say it
   assert.equal(nextLine(null, 5, 'power', 200), 'Finish'); // the page labels the line Next
   assert.equal(nextLine(rest, 5, 'power', 200, 34000), 'Rest in 0:34 · under 110 W');
@@ -28,6 +28,6 @@ test('a step length reads in seconds under 2 min unless whole minutes, both side
   assert.equal(at(60000), '1 min');
   assert.equal(at(119000), '119 s');
   assert.equal(at(120000), '2 min');
-  assert.equal(at(150000), '3 min'); // 2.5 min rounds up
+  assert.equal(at(150000), '2:30'); // not "3 min": the other views say 2:30 of the same step (ADR 0148)
   assert.equal(at(34600), '35 s');
 });

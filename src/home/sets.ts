@@ -33,12 +33,12 @@ const ANCHORS = ['power', 'hr', 'lthr'];
 const PLAN_START = { days: DEFAULT_DAYS, phase: 'build', short: false, superset: true };
 
 /** The lifting page's one value, changed in place. @returns whether it is on the phone */
-const editLifting = (storage, change): boolean => new StrengthStore(storage).edit(change, { again: false });
+const editLifting = (storage: Storage, change: Parameters<StrengthStore['edit']>[0]): boolean => new StrengthStore(storage).edit(change, { again: false });
 /** Has lifting begun here? A value a fresh page just made knows of nothing but its own dates. */
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 
 /** An exercise's next time as the person meets it: not whether the app guessed it, nor how the last one went. */
-const liftsSeen = ({ lifts }) => Object.fromEntries(Object.entries(lifts).map(([ex, l]) => [ex, [l.weight || 0, l.reps || 0, Boolean(l.tempo), l.addSets || 0, l.high || 0, l.to ?? '']]));
+const liftsSeen = ({ lifts }: {lifts: Record<string, Record<string, string|number|boolean>>}) => Object.fromEntries(Object.entries(lifts).map(([ex, l]) => [ex, [l.weight || 0, l.reps || 0, Boolean(l.tempo), l.addSets || 0, l.high || 0, l.to ?? '', l.start || 0, l.day || 0]]));
 /** The plan as the settings show it: only one of them has a lighter start, on until it is switched off. */
 const planSeen = (v) => ({ ...named(v, PLAN), ease: Boolean(SPLITS[v.days]?.ease) && v.ease !== false });
 

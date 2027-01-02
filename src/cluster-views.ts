@@ -22,8 +22,11 @@ import { stackModel, standIn } from './step-stack.ts';
 import { dialClusterSvg, DIAL_FULL } from './dial-draw.ts';
 import { ridersSvg } from './riders-draw.ts';
 import { POWER_ZONES } from './zones.ts';
-import { bandOf, targetOf, stepName } from './plan.ts';
+import { bandOf, targetOf, stepName, easierOk } from './plan.ts';
 import { morph } from './svg-morph.ts';
+import { LOST, NONE } from './kit/read/reading.ts';
+import type { Step } from './plan.ts';
+import type { Fallback } from './instructions.ts';
 
 /** The view ids (views.ts) these draw, and their names. */
 export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate', dial: 'Dial', riders: 'Riders' };
@@ -34,11 +37,11 @@ const HARD_FROM = POWER_ZONES[4].lo;
 /**
  * What each cluster is asked for this second: only the number the coach is coaching gets a target, the very band the
  * coach speaks and the target bar shows (so a nudge moves all three), because riders shown two aims at once couldn't
- * tell which to follow (Dec 22). A rest is a ceiling: anything under it is right.
+ * tell which to follow (Dec 22). A rest and a cool-down have a ceiling only: anything under it is right.
  * */
-export function asksFor({ band, mode, step = null }: {band?: [number, number]|null, mode: 'power'|'hr', step?: Loose|null}): {power: {lo: number, hi: number}|null, hr: {lo: number, hi: number}|null, hard: boolean} {
+export function asksFor({ band, mode, step = null }: {band?: [number, number]|null, mode: 'power'|'hr', step?: Partial<Step>|null}): {power: {lo: number, hi: number}|null, hr: {lo: number, hi: number}|null, hard: boolean} {
   const ok = band && Number.isFinite(band[0]) && Number.isFinite(band[1]) && band[1] > 0;
-  const ask = ok ? { lo: step?.kind === 'rest' ? 0 : band[0], hi: band[1] } : null;
+  const ask = ok ? { lo: easierOk(step?.kind) ? 0 : band[0], hi: band[1] } : null;
   const hard = Boolean(step) && step.kind === 'work' && targetOf(step, 'power')[0] >= HARD_FROM;
   return { power: mode === 'power' ? ask : null, hr: mode === 'hr' ? ask : null, hard };
 }
@@ -48,7 +51,7 @@ export function asksFor({ band, mode, step = null }: {band?: [number, number]|nu
  * told how the ride is coached, its target: the band the coach asks for now, which the rider may have moved (±), or what to ride by
  * while the coached sensor is lost.
  */
-export function stepFacts(plan: Loose|null, mode: 'power'|'hr' = 'power', anchor: number|null = null, { band = null, fallback = null }: {band?: [number, number]|null, fallback?: Loose|null} = {}) {
+export function stepFacts(plan: Loose|null, mode: 'power'|'hr' = 'power', anchor: number|null = null, { band = null, fallback = null }: {band?: [number, number]|null, fallback?: Partial<Fallback>|null} = {}) {
   const step = plan && !plan.done ? plan.current() : null;
   if (!step) return null;
   const next = plan.next();
@@ -96,7 +99,7 @@ export function feed(live, elapsedMs, anchors, held = false) {
  * rising: seconds before a harder step (windingUp), so more than this step asks is right.
  * held: paused, so the stretch to aim for stays and nothing is asked: no "on target", push or ease.
  * */
-export function numbersOf(r: Ride, { band = null, ease = null, mode, step = null, held = false, rising = false }: {band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: Loose|null, held?: boolean, rising?: boolean}) {
+export function numbersOf(r: Ride, { band = null, ease = null, mode, step = null, held = false, rising = false }: {band?: [number, number]|null, ease?: string|null, mode: 'power'|'hr', step?: Partial<Step>|null, held?: boolean, rising?: boolean}) {
   const ask = asksFor({ band, mode, step });
   const power = powerCluster(r, -1, ask.power);
   const hr = hrCluster(r, -1, { band: ask.hr, hard: ask.hard });
@@ -116,7 +119,7 @@ export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = 
   const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
   const had = { power: r.powered, hr: r.seen.hr !== null };
   const other = mode === 'hr' ? 'power' : 'hr';
-  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
+  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST[k] : '', held }));
 }
 
 /** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param samples one a second */
@@ -138,8 +141,12 @@ export const overviewHigh = (w, h) => Math.max(230, unitsHigh(w, h));
 /** Overview has the room to draw the steps itself; paused, it asks for less. */
 export const overviewRoomy = (w, h, held) => unitsHigh(w, h) >= (held ? STEPS_MIN_HELD : STEPS_MIN);
 
-/** What the Paused sign has taken from the slot, with the air over it, in px: none while the ride goes on. */
-const signHigh = () => { const s = document.querySelector('.paused-sign'); return s?.offsetHeight ? s.offsetHeight + (parseFloat(getComputedStyle(s).marginTop) || 0) : 0; };
+/** What the Paused sign has taken from the slot, in px: none while the ride goes on. The air over it counts too, unless a strip or a quick choice stands above: that one had the same air over the bar (paused.css). */
+const signHigh = () => {
+  const s = document.querySelector('.paused-sign');
+  if (!s?.offsetHeight) return 0;
+  return s.offsetHeight + (s.matches(':is(.talk-bar:not([data-strip="quiet"]), .pivot:not([hidden])) ~ .paused-sign') ? 0 : parseFloat(getComputedStyle(s).marginTop) || 0);
+};
 
 /** What was drawn last, so that a slot that changes size is drawn again at once: the coach's strip came up, or went (talk-ui.ts). */
 let latest = null;
@@ -155,8 +162,7 @@ const redrawn = (el) => {
   sizes.observe(el);
 };
 
-/** What a number says when its sensor read this ride and fell silent. */
-const LOST_SAID = { hr: 'strap lost', power: 'pedals lost', rpm: 'pedals lost' };
+/** Which sensor each number comes from. */
 const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
 
 /**
@@ -197,7 +203,7 @@ export function renderClusters(o) {
   if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
   const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
-  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
+  const cells = coreStrip(r).map((c): typeof c & {lost?: boolean, missing?: string|null} => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
@@ -205,17 +211,17 @@ export function renderClusters(o) {
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
   const roomy = view === 'overview' ? overviewRoomy(el.clientWidth, el.clientHeight, held) : view === 'dial' && unitsHigh(el.clientWidth, el.clientHeight) >= DIAL_FULL;
   put(s, facts && !roomy ? stepSvg(facts) : '');
-  const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
+  const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === NONE ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
   const core = [['cadence', raw('rpm'), ''], ['mph', raw('mph'), '']];
   if (view === 'dial') {
     put(b, '');
-    const other = mode === 'hr' ? `${pw.value ?? '--'} W` : `${hc.value ?? '--'} bpm`;
-    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight), rideBy: standIn(fallback) }));
+    const other = mode === 'hr' ? `${pw.value ?? NONE} W` : `${hc.value ?? NONE} bpm`;
+    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? NONE} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight), rideBy: standIn(fallback) }));
   } else if (view === 'riders') {
     put(b, '');
     // your row uses the same smoothed watts as every other view, so its number and zone never differ from theirs
-    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? '--' : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
+    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? NONE : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
     const ask = (mode === 'hr' ? hc : pw).ask;
     put(a, ridersSvg(list, { h: unitsHigh(a.clientWidth, a.clientHeight), act: ask && { ...ask, tab: mode === 'hr' ? null : pw.tab } }));
   } else if (view === 'overview') {

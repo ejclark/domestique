@@ -53,19 +53,21 @@ test('every exercise names real alts and harder lifts', () => {
   }
 });
 
+/** One lift of a day, as the gear leaves it. */
+const fitOne = (it: {ex: string, weight: number, alt?: string}, has: typeof kit) => fitKit({ items: [{ reps: 10, high: 12, ...it }] }, has).items[0];
+
 test('no EZ bar: the EZ lifts swap to dumbbell versions at a guessed weight', () => {
-  const w = fitKit({ items: [{ ex: 'ez-rdl', sets: 3, low: 8, high: 12, reps: 10, weight: 85 }, { ex: 'ez-curl', sets: 3, low: 10, high: 12, reps: 11, weight: 45 }] }, { ...kit, ezbar: false });
-  assert.deepEqual(w.items.map((it) => [it.ex, it.weight, it.guess, it.swappedFrom]), [['rdl', 15, true, 'ez-rdl'], ['curl', 20, true, 'ez-curl']]);
+  const w = [{ ex: 'ez-rdl', sets: 3, low: 8, high: 12, reps: 10, weight: 85 }, { ex: 'ez-curl', sets: 3, low: 10, high: 12, reps: 11, weight: 45 }].map((it) => fitOne(it, { ...kit, ezbar: false }));
+  assert.deepEqual(w.map((it) => [it.ex, it.weight, it.guess, it.swappedFrom]), [['rdl', 15, true, 'ez-rdl'], ['curl', 20, true, 'ez-curl']]);
 });
 
 test('no bench: bench press becomes a floor press, split squat a plain split squat, weight kept', () => {
-  const w = fitKit({ items: [{ ex: 'db-bench', weight: 40 }, { ex: 'rfe-split-squat', weight: 25 }] }, { ...kit, bench: false });
-  assert.deepEqual(w.items.map((it) => [it.ex, it.weight]), [['floor-press', 40], ['split-squat', 25]]);
+  const w = [{ ex: 'db-bench', weight: 40 }, { ex: 'rfe-split-squat', weight: 25 }].map((it) => fitOne(it, { ...kit, bench: false }));
+  assert.deepEqual(w.map((it) => [it.ex, it.weight]), [['floor-press', 40], ['split-squat', 25]]);
 });
 
 test('a slot can name its own first swap', () => {
-  const w = fitKit({ items: [{ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }] }, { ...kit, legcurl: false });
-  assert.equal(w.items[0].ex, 'sl-rdl');
+  assert.equal(fitOne({ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }, { ...kit, legcurl: false }).ex, 'sl-rdl');
 });
 
 test('starting guess moving from dumbbells to the bar: about 90% of both dumbbells', () => {
@@ -82,6 +84,5 @@ test('starting guesses for loads with no weight to carry over', () => {
 });
 
 test('a slot\'s own swap is used only when the kit lacks the lift', () => {
-  const w = fitKit({ items: [{ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }] }, { ...kit, legcurl: true });
-  assert.equal(w.items[0].ex, 'leg-curl');
+  assert.equal(fitOne({ ex: 'leg-curl', weight: 20, alt: 'sl-rdl' }, { ...kit, legcurl: true }).ex, 'leg-curl');
 });

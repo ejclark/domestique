@@ -1,6 +1,6 @@
 /**
  * Hold, the shared half: one press on one button, and how long it lasts (ADR 0143). Both kinds are made of it, hold to end (end.ts) and hold to repeat (repeat.ts),
- * so a sweaty thumb, a slip, a second finger or a call is handled once. The rules are tests: test/kit/hold.test.ts. No other file may time a press (test/kit/one-home.test.ts).
+ * so a sweaty thumb, a slip, a second finger or a call is handled once. The rules are tests: test/kit/hold.test.ts. No other file may time a press (test/lessons/kit/hold.ts).
  * - It follows one finger, key or mouse button. A second finger changes nothing where it acts once; where it repeats, that is a new press, and the first one's lift ends nothing.
  * - Sliding off lets go, with as much slack as the kind gives. So does a scroll, a call, a page that goes behind another, and a button that is taken away or turned off.
  * - A long press selects no words and brings up no menu.
@@ -28,7 +28,7 @@ function slipped(btn, e, slack) {
  *   onDown: the press began. onTap: lifted before onHeld, still on the button. onLetGo: it is over, however it ended
  *   onPress: a click no finger made here: a screen reader's, a script's, or any click while not live
  */
-export function press(btn: HTMLButtonElement, { ms, next, live = () => true, slip = SLIP_PX, onDown = () => {}, onHeld, onTap = () => {}, onLetGo = () => {}, onPress }: {ms: number, next?: (n: number) => number, live?: () => boolean, slip?: number, onDown?: (e: Event) => void, onHeld: () => void, onTap?: (e: Event) => void, onLetGo?: () => void, onPress: (e: Event) => void}) {
+export function press(btn: HTMLButtonElement, { ms, next, live = () => true, slip = SLIP_PX, onDown = () => {}, onHeld, onTap = () => {}, onLetGo = () => {}, onPress }: {ms: number, next?: (n: number) => number, live?: () => boolean, slip?: number, onDown?: (e: PointerEvent|KeyboardEvent) => void, onHeld: () => void, onTap?: (e: Partial<PointerEvent>) => void, onLetGo?: () => void, onPress: (e: Partial<PointerEvent>) => void}) {
   const page = btn.ownerDocument;
   let finger = null; // the pointer being followed, or 'key'
   let timer = null;
@@ -39,13 +39,13 @@ export function press(btn: HTMLButtonElement, { ms, next, live = () => true, sli
   const letGo = () => {
     clearTimeout(timer);
     finger = null;
-    btn.dataset.holding = false;
+    btn.dataset.holding = 'false';
     page?.removeEventListener('visibilitychange', behind);
     onLetGo();
   };
   const begin = (who, e) => {
     finger = who;
-    btn.dataset.holding = true;
+    btn.dataset.holding = 'true';
     page?.addEventListener('visibilitychange', behind);
     let n = 0;
     const due = (wait) => {

@@ -22,9 +22,11 @@ const SIGNED = `Boolean(localStorage.getItem('domestique:home-sign-in'))`;
  * lose: they still get there, and the answer doesn't come back. seen: what was asked.
  */
 async function relay(to) {
-  const r = { to, seen: [], held: [], hold: () => false, down: false, lose: false };
-  r.count = (re) => r.seen.filter((s) => re.test(s)).length;
-  r.go = () => { r.hold = () => false; for (const ok of r.held.splice(0)) ok(); };
+  const r = {
+    to, seen: [], held: [], hold: () => false, down: false, lose: false,
+    count: (re) => r.seen.filter((s) => re.test(s)).length,
+    go: () => { r.hold = () => false; for (const ok of r.held.splice(0)) ok(); },
+  };
   const server = createServer(async (req, res) => {
     if (r.down) return req.socket.destroy();
     const what = `${req.method} ${req.url}`;

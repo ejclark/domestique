@@ -98,7 +98,7 @@ export class LiveChart {
   }
 
   /** Faint heart rate zone stripes, labeled at the left edge. */
-  zoneStripes(g, range, w, h) {
+  zoneStripes(g, range: [number, number], w, h) {
     if (!this.maxHr) return;
     g.font = '10px system-ui, sans-serif';
     HR_ZONES.forEach((z, i) => {
@@ -143,7 +143,7 @@ export class LiveChart {
     const b = this.band;
     const hrRange = rangeFor(hrs, [90, 180], b?.mode === 'hr' ? [b.low, b.high] : null);
     const [wLo, wHi] = rangeFor(watts, [0, 250], b?.mode === 'power' ? [b.low, b.high] : null);
-    const wRange = [Math.max(0, wLo), wHi]; // watts never go below zero
+    const wRange: [number, number] = [Math.max(0, wLo), wHi]; // watts never go below zero
     const expected = expectedHr(this.points);
     const drifting = !!expected && hrs.some((v, i) => v !== null && expected[i] !== null && v > expected[i]);
 
@@ -153,7 +153,7 @@ export class LiveChart {
     const pw = w - gutter;
     const hrH = Math.round((h - head - gap) * 0.55);
     const wH = h - head - gap - hrH;
-    const lanes = [
+    const lanes: { top: number, h: number, range: [number, number], name: string, unit: string, color: string }[] = [
       { top: head, h: hrH, range: hrRange, name: 'HEART RATE', unit: 'bpm', color: COLORS.hr },
       { top: head + hrH + gap, h: wH, range: wRange, name: 'POWER', unit: 'W', color: COLORS.power },
     ];
@@ -216,7 +216,7 @@ export class LiveChart {
    * Shade between heart rate and what power predicts: red where heart
    * rate runs above it (drift), faint green below; the prediction dashed.
    */
-  drift(hrs, expected, range, w, h) {
+  drift(hrs, expected, range: [number, number], w, h) {
     if (!expected) return;
     const g = this.canvas.getContext('2d');
     const step = w / (this.windowSec - 1);
@@ -240,7 +240,7 @@ export class LiveChart {
   }
 
   /** Draw one series, right-aligned so the newest point is at the right edge. */
-  line(values, range, color, w, h, width) {
+  line(values, range: [number, number], color, w, h, width) {
     const g = this.canvas.getContext('2d');
     const step = w / (this.windowSec - 1);
     const x0 = w - (values.length - 1) * step;

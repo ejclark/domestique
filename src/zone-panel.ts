@@ -8,9 +8,12 @@
  * glow, badge and number all speak the zone's color.
  */
 
-import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock, vo2Time } from './zones.ts';
+import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, vo2Time } from './zones.ts';
 import { MOVING_WATTS } from './metrics.ts';
 import { ZONE_COLORS, HR_COLORS } from './ring.ts';
+import { gone, ran } from './kit/time/clock.ts';
+import { NONE } from './kit/read/reading.ts';
+import type { Zone } from './zones.ts';
 
 const $ = (id) => document.getElementById(id);
 const HR_SCALE = [0.5, 1.0];
@@ -77,7 +80,7 @@ export function catchUpZones(samples: {watts?: number|null, hr?: number|null, he
  * Fill one tile's zone dial, badge and time-in-zone bar.
  * @param kind 'hr' or 'power'
  * */
-function paint(kind: string, { tile, value, anchor, zones, colors, clock: zc, band, extra }: {tile: string, value: number|null, anchor: number, zones: Loose[], colors: string[],   clock: ZoneClock, band: [number, number]|null, extra: string}) {
+function paint(kind: string, { tile, value, anchor, zones, colors, clock: zc, band, extra }: {tile: string, value: number|null, anchor: number, zones: Zone[], colors: string[],   clock: ZoneClock, band: [number, number]|null, extra: string}) {
   const z = zoneIndex(value, anchor, zones);
   const el = $(tile);
   if (el) {
@@ -88,7 +91,7 @@ function paint(kind: string, { tile, value, anchor, zones, colors, clock: zc, ba
   zc.shares().forEach((s, i) => bar?.style.setProperty(`--s${i}`, s.toFixed(1)));
   // The caption under the zone bar names the zone and how long you've spent in it
   // "Z5 VO2 max, 0:36 so far": the time reads as time spent, never as time left (round 8 review)
-  const inZone = z >= 0 && zc.ms[z] > 0 ? `, ${clock(zc.ms[z])} so far` : '';
+  const inZone = z >= 0 && zc.ms[z] > 0 ? `, ${gone(zc.ms[z])} so far` : '';
   set(`zt-${kind}`, z >= 0 ? `now Z${z + 1} ${zones[z].name}${inZone}` : 'time in zones');
 }
 
@@ -99,7 +102,7 @@ export function renderZones({ live, snap, coach, now }: {live: Loose, snap: Loos
   const maxHr = coach.anchors.hr;
   const ftp = coach.anchors.power;
   if (!reserve || reserve.ftp !== ftp) reserve = new Reserve(ftp);
-  const dt = lastAt === null ? 0 : Math.min(now - lastAt, 5000);
+  const dt = ran(now, lastAt);
   lastAt = now;
   reserve.tick(live.watts, dt / 1000);
   const movedMs = Math.max(0, snap.movingMs - lastMoving);
@@ -107,7 +110,7 @@ export function renderZones({ live, snap, coach, now }: {live: Loose, snap: Loos
   hrClock.add(zoneIndex(live.hr, maxHr, HR_ZONES), movedMs);
   powerClock.add(zoneIndex(live.watts, ftp, POWER_ZONES), movedMs);
 
-  const band = [coach.low, coach.high];
+  const band: [number, number] = [coach.low, coach.high];
   paint('hr', {
     tile: 'tile-hr', value: live.hr, anchor: maxHr, zones: HR_ZONES, colors: HR_COLORS,
     clock: hrClock, band: coach.mode === 'hr' ? band : null,
@@ -127,12 +130,12 @@ export function renderZones({ live, snap, coach, now }: {live: Loose, snap: Loos
   set('m-reserve', `${Math.round(pct)}%`);
   set('m-hold', holdText(live.watts, ftp, reserve));
   const { tss, ifactor } = stress(snap.np, ftp, snap.movingMs);
-  set('m-tss', tss === null ? '--' : Math.round(tss).toString());
+  set('m-tss', tss === null ? NONE : Math.round(tss).toString());
   // the bar fills toward 100, an hour at FTP, so the number has a scale to sit on
   const bar = $('load-bar');
   if (bar) bar.style.setProperty('--l', String(Math.min(100, Math.max(0, Math.round(tss ?? 0)))));
-  set('m-if', ifactor === null ? '--' : `${Math.round(ifactor * 100)}%`);
-  set('m-vo2', clock(vo2Ms()));
+  set('m-if', ifactor === null ? NONE : `${Math.round(ifactor * 100)}%`);
+  set('m-vo2', gone(vo2Ms()));
   const vo2 = $('m-vo2');
   if (vo2) vo2.dataset.zero = vo2Ms() > 0 ? 'false' : 'true'; // grey until there is some, so 0:00 doesn't read as an alert
 }

@@ -20,6 +20,8 @@ export const holdsScenario = {
     if (device && !device.metrics.mobile) return { skipped: 'fingers only' };
     const bad = [], no = (ok, why) => { if (!ok) bad.push(why); };
     const touch = (type, ...at) => p.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(({ x, y }) => ({ x, y, id: 0 })) });
+    /** Down and off in one go: with a wait between the two, a machine that stood still left the finger there as long as a real hold (issue 209; again on Jan 1). */
+    const slid = (at, y: number) => Promise.all([touch('touchStart', at), touch('touchMove', { x: at.x, y })]);
     const tap = ({ x, y }, ms = 60) => p.send('Input.synthesizeTapGesture', { x, y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
     const of = (id) => p.evaluate(`window.__holds.of('${id}')`), shows = (id) => p.evaluate(`window.__holds.shows('${id}')`), list = () => p.evaluate('window.__holds.list()');
     const riding = () => p.evaluate(`document.body.dataset.riding === 'true'`);
@@ -42,7 +44,7 @@ export const holdsScenario = {
       await touch('touchStart', s); await wait(1000); await touch('touchEnd'); await gone(id);
       const ran = await shows(id); no(turned(ran - one) && Math.abs(ran - one) >= 3 * Math.abs(one - was), `"${s.name}" (${id}), held for a second: ${one} became ${ran}`);
       await wait(700); const after = await shows(id); no(after === ran, `"${s.name}" (${id}) runs on after the finger lifted: ${ran} became ${after}`);
-      await touch('touchStart', s); await wait(80); await touch('touchMove', { x: s.x, y: s.above > 0 ? s.above : s.below }); await gone(id);
+      await slid(s, s.above > 0 ? s.above : s.below); await gone(id);
       const off = await shows(id); await wait(900); const still = await shows(id); await touch('touchEnd');
       no(off === still, `"${s.name}" (${id}) runs on after the finger slid off: ${off} became ${still}`);
     };
@@ -64,7 +66,7 @@ export const holdsScenario = {
     no(Math.round(end.fills / 1000) === sec, `"${end.name}" (${id}) fills in ${end.fills} ms`);
     await tap(end); await wait(300); no(await riding(), `"${end.name}" (${id}) ended it at a tap`);
     if (await riding()) {
-      await touch('touchStart', end); await wait(80); await touch('touchMove', { x: end.x, y: end.above }); await wait(1000 * sec + 500); await touch('touchEnd'); no(await riding(), `"${end.name}" (${id}) ended it after the finger slid off`);
+      await slid(end, end.above); await wait(1000 * sec + 500); await touch('touchEnd'); no(await riding(), `"${end.name}" (${id}) ended it after the finger slid off`);
     }
     if (await riding()) { await touch('touchStart', end); await wait(1000 * sec + 400); await touch('touchEnd'); await wait(200); no(!(await riding()), `"${end.name}" (${id}), held as long as it says, ends nothing`); }
     if (await riding()) await p.evaluate(`document.getElementById('pause').click()`); else { no((await of(id)).hold === '', `"${end.name}" (${id}) still says that it ends something, with nothing to end`); await wait(1100); await ride(); await wait(500); }
