@@ -21,6 +21,11 @@ IntelliSense and changes in many places made by script. We had 1,700 scripts wit
   types alone is proven by `tools/types/same.mts`: every changed file, squeezed by the release's minifier, is the same before and after, and the few that aren't are shown.
 - **A test's stand-in says that it is one** (Jan 2). A test hands the app a page with two parts, or an answer with only `ok`. `madeUp(x)` (`tools/types/made-up.mts`) says so in one place: what is
   given is still held against the real thing, only what was left out is let go. Never in the app's own code, and never `as any`.
+- **Blind spots only get fewer** (Jan 2; Eric: "This sounds like typescript improved visibility to blind spots, in which case ignoring these feels negligent", and "Are you able to close the gate to zero?").
+  Every strict rule now reads the whole repository. It had 36,554 findings that day, mostly parameters nobody described: places where a mistake passes without a word. A change may not write a new one. Each file answers
+  for itself, so a file that got better can't pay for one that got worse, and the whole count can't rise. A type can let the checker look into code nobody touched and find things there; they are told apart
+  (`seen for the first time`) and are fine while the whole goes down: over the last 35 merges the five that cleared types did that 5 to 253 times. `x!`, `as unknown as` and `: Function` count as holes now, like `any`.
+  `--table` says how many and where. It costs 2 s a run: two readings at once. When the ordinary count is at zero, the ordinary reading can go, if a planted mistake of each kind is still caught without it.
 - **Strict by folder:** `tsconfig.strict.json` names the folders held to every strict rule. One goes in when it is clean, and never comes out.
 
 ## Consequences
