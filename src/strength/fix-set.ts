@@ -51,9 +51,9 @@ function partsOf(text: string) {
 }
 
 /** A count further off than this is asked about first, and so is one of "the last set", which people also say of how hard it was (our own number). */
-const FAR = 5;
+export const FAR = 5;
 /** Over this many it is taken for a count only with "reps": "the bench was 45" is pounds. */
-const PLAIN_MOST = 30;
+export const PLAIN_MOST = 30;
 
 /** Which of the sets it can be about. */
 function among(rows: (Row & {i: number})[], { set, was }: {set: number|'last'|null, was: number|null}, lifts: string[], within: string|null) {

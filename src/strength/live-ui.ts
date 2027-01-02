@@ -113,7 +113,7 @@ function targetKids(step, count = null, { kit, aim = null }: { kit?: any; aim?: 
 export function countCell(v: Partial<ReturnType<import('./count.ts').RepCount['view']>>|null, step) {
   if (!v || ['off', 'own'].includes(v.state)) return null;
   const n = v.state === 'switch' ? 0 : v.n;
-  return { n, dim: !n || isWaiting(v), of: goesOn(step) ? `${v.of}+` : v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' };
+  return { n, dim: !n || isWaiting(v), of: goesOn(step) || v.more ? `${v.of}+` : v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' };
 }
 const sideName = (step, side) => moveFor(step.ex)?.sides?.[side - 1] ?? (side === 1 ? 'first side' : 'other side');
 
@@ -144,14 +144,15 @@ export function drawLabel(host, [word, rest], name = '') {
   if (host.children.length !== 2 || host.textContent !== word + rest) host.replaceChildren(el('b', '', word), el('span', 'st-off', rest)); // other screens write there too
 }
 
-/** Our own numbers: how many sets into a workout the words that end one are still news; how near the target they are of use, reps; how long the last rep's own word stands, seconds. */
+/** Our own numbers: how many sets that count into a workout the words that end one are still news; how near the target they are of use, reps; how long the way a press comes down stands, seconds. */
 const EARLY = 2;
 const NEARLY = 2;
-const THATS_IT_SEC = 5;
+const DOWN_FOR_SEC = 6;
 
 /**
  * The words under the floor in a set, or '' for none (ADR 0077: silence means it goes to plan): which side, where there are
- * two, and how to end it, when that is of use: near the target in a workout's first two sets, and whenever it is over and nobody has said so.
+ * two, and how to end it near the target in a workout's first two sets that count. Once it is over the two ways out stand there themselves (ends.ts), and
+ * these are only what goes with them: how the weights come down, or what the coach has just asked.
  * @param o done: what to say to end it ("done"), '' while nobody listens: then the
  *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep;
  *   asked: what the coach has just asked about it out loud, the same words
@@ -159,13 +160,12 @@ const THATS_IT_SEC = 5;
 export function captionFor(v: Partial<ReturnType<import('./count.ts').RepCount['view']>>|null, step: Loose, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0, asked = '' }: {done?: string, setsDone?: number, plannedSec?: number, overSec?: number; asked?: string } = {}) {
   if (v?.state === 'switch' || (isWaiting(v) && v.side > 1)) return `Now the ${sideName(step, v.side)}`;
   if (isWaiting(v)) return v.sides > 1 ? `${upper(sideName(step, 1))} first` : '';
-  if (asked) return done ? `${asked} ${asked.startsWith('Still') ? 'Or say' : 'Say'} “${done}”` : asked;
-  if (v?.state === 'finished') return done && overSec >= THATS_IT_SEC ? `Say “${done}”` : putsDown(step.ex) ? downStep(overSec) : 'That’s it'; // the weights come down first: one step at a time, as the figure does it
-  const more = done && `More if you can, then say “${done}”`;
-  const stop = done && `At ${step.reps}${step.side && v?.state !== 'follow' ? ' each side' : ''}, say “${done}”`; // the number, or it reads as "stop now"
-  if (v?.state !== 'follow') return (v?.at ?? 0) > plannedSec ? (step.open ? more : stop) : '';
-  if (step.open) return v.n >= v.of ? more : '';
-  return setsDone < EARLY && v.side === v.sides && v.n >= v.of - NEARLY ? stop : '';
+  if (asked) return asked;
+  if (v?.state === 'finished') return putsDown(step.ex) && overSec < DOWN_FOR_SEC ? downStep(overSec) : ''; // the weights come down first: one step at a time, as the figure does it
+  const more = goesOn(step) && !step.more ? 'More if you can' : '';
+  if (v?.state !== 'follow') return (v?.at ?? 0) > plannedSec ? more : '';
+  if (v.n >= v.of) return more;
+  return done && !step.open && setsDone < EARLY && v.side === v.sides && v.n >= v.of - NEARLY ? `At ${step.reps}, say “${done}”` : ''; // the number, or it reads as "stop now"
 }
 const upper = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 

@@ -130,7 +130,7 @@ export const commands = {
       if (t - this.ending < AGAIN_MS || !this.saidEnding(t)) return true;
       cmd = { type: 'yes' };
     }
-    const yes = this.confirm ?? this.lateYes();
+    const yes = this.confirm ?? this.lateYes() ?? (cmd.type === 'yes' ? this.countStands() : null);
     if (yes && (cmd.type === 'yes' || cmd.type === 'no')) {
       const { ending } = this;
       this.confirm = null;

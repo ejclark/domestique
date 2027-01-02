@@ -5,7 +5,8 @@
  */
 import { summarize, sessionLifts } from './summary.ts';
 import { heldToday, nextForWorkout, liftUpdates } from './progression.ts';
-import { forRow, mergeLifts } from './store.ts';
+import { forRow, mergeLifts, staysAsWritten } from './store.ts';
+import { rootOf } from './visits.ts';
 import { liftDetail } from './lift-rows.ts';
 import { changeTime } from '../saved.ts';
 
@@ -24,6 +25,7 @@ function redo(d, p, rows, extra?) {
   const log = p.log.map((r, i) => {
     const row = rows.find((x) => x.i === i);
     if (!row) return r;
+    if (row.was) return { ...row.was }; // taken back: with its question mark, if it had one
     const { unsure, byCount, ...rest } = r; // somebody has looked at it
     return { ...rest, reps: row.reps, ...(row.told && { toldReps: true }) };
   });
@@ -50,12 +52,12 @@ const afterOf = (d, p, done) => Object.fromEntries(Object.keys(p.after).map((ex)
 
 /**
  * The reps of one set, said or tapped on the finish page. p is brought up to date, so the next set starts from this one; what waits for the watch too.
- * @param i its place in the log @returns null: it couldn't be saved
+ * @param i its place in the log @param was the set as it stood before, when this takes a count back @returns null: it couldn't be saved
  */
-export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number): {sum: Loose, lift: Loose|null, log: Loose[]}|null {
+export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number, was?: {reps: number}): {sum: Loose, lift: Loose|null, log: Loose[]}|null {
   let done = null;
   const ok = store.edit((d) => {
-    done = redo(d, p, [{ i, reps, told: true }]);
+    done = redo(d, p, [{ i, reps, told: true, was }]);
     const after = afterOf(d, p, done);
     if (d.watched?.at === p.at) Object.assign(d.watched, { log: copy(done.log), after });
     done.after = after;
@@ -68,7 +70,7 @@ export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType
 /** Told on the finish page that something hurt: what comes back by itself is taken back (progression.ts heldToday). @returns as saveSet */
 export function saveHurt(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>): ReturnType<typeof saveSet> {
   Object.assign(p, { ...heldToday({ items: p.items }, { steps: [], log: p.log, sore: true }) });
-  store.edit((d) => { if (d.watched?.at === p.at) Object.assign(d.watched, { items: copy(p.items), sore: true }); }, { again: false });
+  store.edit((d) => { staysAsWritten(d, rootOf(d.sessions.find((s) => s.at === p.at) ?? p)); if (d.watched?.at === p.at) Object.assign(d.watched, { items: copy(p.items), sore: true }); }, { again: false });
   return saveSet(store, p, -1, 0);
 }
 

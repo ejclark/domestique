@@ -23,7 +23,7 @@ export const isEased = (s) => Boolean(SPLITS[s.days].ease) && (s.ease ?? EASED);
  * the last break of two weeks. From saved workouts, so changing a setting doesn't start it over; an easy day builds nothing up.
  */
 export function buildWeek({ days, sessions, now }) {
-  const done = sessions.filter((s) => s.dayId && s.dayId !== BONUS && s.at <= now && didDay(s)).map((s) => s.at).sort((a, b) => b - a);
+  const done = sessions.filter((s) => s.dayId && s.dayId !== BONUS && s.at <= now && !s.joined && didDay(s)).map((s) => s.at).sort((a, b) => b - a);
   const light = new Set(sessions.filter((s) => s.dayId === EASY).map((s) => s.at));
   const weeks: Loose = {};
   let after = now;

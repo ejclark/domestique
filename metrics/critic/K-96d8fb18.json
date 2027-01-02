@@ -1,0 +1,183 @@
+{
+ "id": "K-96d8fb18",
+ "page": "strength.html",
+ "at": "2027-01-02",
+ "findings": [
+  {
+   "by": "looks",
+   "moment": "DO, 12:20 and 14:15, bench press rest over",
+   "what": "An answer to the question still on the table ('Did you get them all?') is refused once the countdown has started, with words that don't say what to do with the answer.",
+   "hurts": "stops",
+   "seen": "still there since K-77510df5",
+   "was": 1
+  },
+  {
+   "by": "looks",
+   "moment": "DO, 12:19 and 14:14, bench sets 2 and 3",
+   "what": "The clock starts the set by itself in 15 seconds while I still have to sit, kick two dumbbells up, lie down and press them, though the first set waited for my 'ready'.",
+   "hurts": "stops",
+   "seen": "still there since K-77510df5",
+   "was": 2
+  },
+  {
+   "by": "recheck",
+   "moment": "2:59, the last seconds before squat set 2",
+   "what": "A new spoken line invites the person to keep going at the end, though the same coach told them to leave 2 or 3 in the tank, and it is said only once, right behind an answer to something else, while the screen shows other words.",
+   "costs": "two opposite instructions about when to stop",
+   "seen": "IT SAYS: More in you at the end? Say keep going.",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 2:24, after squat set 1",
+   "what": "The app writes down 13 reps as done without asking, although between its Go and the person's 'done' its own count had time for only about 9.",
+   "costs": "a wrong number kept without their noticing",
+   "hurts": "slows",
+   "seen": "13.png: did 13 reps; Go at 1:45, done at 2:23, one rep every 4 s"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 11:37, bench press rest",
+   "what": "'Two left' was taken as the answer after the squats, but here it is chatted to and the rep question stays open until the end page, with nothing saying it wasn't answered.",
+   "costs": "they think it is settled, and are asked again later",
+   "hurts": "slows",
+   "seen": "11:38 Here I answer you in my own words. / 14:19 Bench press, set 1: 10 reps?"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 14:19, 31.png",
+   "what": "Two questions stand open at once and both take a spoken number, while the voice asks only the second, so '8' could be reps or effort.",
+   "costs": "a number may land in the wrong place",
+   "hurts": "slows",
+   "seen": "Say “I got 9” · 1 more to answer / How hard was it? Say a number"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 11:04 to 14:14, bench press",
+   "what": "The person stops at its count of 8, then of 6, and the coach goes on with the same 20 lb and 10 reps without a word or an offer to go lighter.",
+   "costs": "a third set that is too heavy",
+   "hurts": "slows",
+   "seen": "12:58 I SAY: done after 6. / 14:04 Same again. 10 reps. Last set."
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 1:45, 3:17 and 4:48, squats",
+   "what": "The start and the count are silent and only on the screen, while the bench press gets a spoken Go and numbers.",
+   "costs": "they must watch the TV all set to know where they are",
+   "hurts": "slows",
+   "seen": "ON SCREEN NOW (new): Go, with no IT SAYS beside it"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 7:42, rest before the bench press",
+   "what": "Six separate orders are spoken in one go while the screen still asks how many more squats they could have done.",
+   "costs": "most of it is lost, or the question is",
+   "hurts": "slows",
+   "seen": "Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other."
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 7:42, getting into the bench press",
+   "what": "How to get two dumbbells up and lie back is told once in a few words and never shown; the picture starts with him already lying down.",
+   "costs": "the riskiest moment for a beginner is guessed",
+   "hurts": "slows",
+   "seen": "Knees kick them up, one, then the other. / 21.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 7:42, which dumbbells",
+   "what": "Only the voice says to take the fixed pair of 8s; the screen says just 8 lb each hand and the picture shows large dumbbells with plates.",
+   "costs": "they pick up or dial the wrong pair",
+   "hurts": "slows",
+   "seen": "21.png: 8 lb each hand, bench flat"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 0:56 to 1:25, squat",
+   "what": "The first squat is taught with arms in front and heels down; where the feet go is never said and how deep comes only after asking 'show me', in silent words on the screen.",
+   "costs": "a newcomer copies the figure and guesses",
+   "hurts": "slows",
+   "seen": "Empty hands. Arms straight out in front. / Thighs level with the floor"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 10:10, before the first real bench set",
+   "what": "How to get out from under the weights is packed into one long speech with the reps, the effort and the start, just when they handle the dumbbells.",
+   "costs": "the one safety line is easy to miss",
+   "hurts": "slows",
+   "seen": "Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side."
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 2:24 and 7:22, rest",
+   "what": "'2+ short' and '1 short' don't say short of what, under a question that asks how many more.",
+   "costs": "they stop to work it out",
+   "hurts": "slows",
+   "seen": "13.png: 2+ short, 1 short, 0, 1, 2, 3, 4+"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 0:12, plan settings",
+   "what": "The settings call the next workout Day A, today, 49 minutes, while the page they came from says today is Easy day, 34 minutes.",
+   "costs": "they don't know which workout will start",
+   "hurts": "slows",
+   "seen": "Day A, today, about 49 min, 22 sets / 01.png: Easy day, Start 34 min"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 14:18 to 14:34, the end",
+   "what": "The app says nothing is saved and also that the sets are kept and saved on this device.",
+   "costs": "they don't know if the workout counts",
+   "hurts": "slows",
+   "seen": "Practice: nothing is saved / Your 5 sets are kept / Saved on this device."
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, every set",
+   "what": "The only sign that the coach heard them is in small letters at the top, gone in 4 seconds, in a window more than half empty.",
+   "costs": "from 3 metres they can't tell if they were heard",
+   "hurts": "slows",
+   "seen": "08.png in the sizes: Got “ready”, letters 28 px, 1%; 56% empty"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 0:37, Start",
+   "what": "Nothing checks that the coach can hear them from where they stand or that they hear it from the TV; it goes straight to a question.",
+   "costs": "if sound or mic fails they wait without knowing why",
+   "hurts": "slows",
+   "seen": "IT SAYS: Easy day. / Anything hurting, not just tired?"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 14:34, after Done",
+   "what": "After confirming the end and pressing Done they must choose again, with three ways on, one of them ending the workout once more.",
+   "costs": "they thought they had finished",
+   "hurts": "small",
+   "seen": "32.png: Carry on, Later, End this workout"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 14:41, progress",
+   "what": "Right after bench pressing, the page says nothing has been lifted yet.",
+   "costs": "looks as if the work was lost",
+   "hurts": "small",
+   "seen": "Nothing lifted yet. Your first workout sets the start."
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 02.png and 04.png",
+   "what": "The practice label lies over the headings and hides part of them.",
+   "costs": "a heading can't be read",
+   "hurts": "small",
+   "seen": "04.png: the label touches the question mark of What do you usually lift?"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 7:22, top of the screen",
+   "what": "The finish time stays at 3:35 through the long wait and then jumps to a red '3 min late' at once.",
+   "costs": "a scolding that comes too late to act on",
+   "hurts": "small",
+   "seen": "20.png: Done by 3:35 at 3:07; 21.png: 3 min late"
+  }
+ ]
+}
