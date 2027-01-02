@@ -1,0 +1,2 @@
+pass  the finish: a count that is wrong is put right with three presses  43876 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":51310,"results":[{"name":"the finish: a count that is wrong is put right with three presses","device":"pixel6","ok":true,"ms":43876,"detail":{"mac":{"presses":3,"want":[20,16],"said":"Set undefined is 16 now."},"phone":{"presses":3,"want":[20,16],"said":"Set undefined is 16 now."},"side":{"presses":3,"want":[20,16],"said":"Set undefined is 16 now."},"tv":{"presses":3,"want":[20,16],"said":"Set undefined is 16 now."}}}]}
