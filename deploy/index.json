@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9680408",
+    "at": "2027-01-02T02:51:20.987Z",
+    "run": "53237989914",
+    "note": "Keep a weight for today said during the usual-weight question; Let the newest of a named weight and a weight for today count. Look at screens: lift-today."
+  },
+  {
     "sha": "e85c85f",
     "at": "2027-01-02T02:28:01.487Z",
     "run": "53235550999",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T08:12:00.408Z",
     "run": "53111208276",
     "note": "Have Coach review how the code is built, as a one-way ratchet; Read both versions whole, so moved code can't slip past the ratchet. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c5dfafc",
-    "at": "2027-01-01T07:52:37.773Z",
-    "run": "53109317564",
-    "note": "Name three tools' files as they are on the disk; Press a button of the easier day once it stands still. Nothing to rate: docs/test/tooling only."
   }
 ]
