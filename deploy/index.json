@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9522262",
+    "at": "2027-01-02T04:18:43.370Z",
+    "run": "53246928398",
+    "note": "Read the tests' tables as they are written. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d95931f",
     "at": "2027-01-02T04:12:43.681Z",
     "run": "53246294265",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T20:44:04.324Z",
     "run": "53196887080",
     "note": "Kit: Retire three skills that a doc or a brief already covers. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b6c2010",
-    "at": "2027-01-01T20:37:54.888Z",
-    "run": "53195858836",
-    "note": "Ask the browser's store again when it stays silent; Ask a silent store up to six times, not twice; Give the test that signs in from nothing a browser that never saw the app; +3 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
