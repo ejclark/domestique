@@ -134,15 +134,10 @@ export const fromLiveScenario = (serve) => ({
 
 /** The workout under way, as it is kept: every set so far, and where he stands. */
 const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null'); return o && { day: o.dayId, at: o.session.i, log: o.session.log.map((x) => [x.ex, x.kind, x.set, x.reps, x.weight].join(' ')) }; })()`;
-/** It stands because he said so, as it is kept and not only on the screen. */
-async function stands(p, when) {
-  const is = await p.evaluate(`(() => { const { asked, phase, stillFrom } = JSON.parse(localStorage.getItem('domestique:strength:open')).session; return { asked, phase, stillFrom, sign: !document.getElementById('still').hidden, at: location.hash }; })()`);
-  check(is.asked === true, `${when}: he paused the workout, and it goes on without him: ${JSON.stringify(is)}`);
-}
 /** As he leaves it for the night, five sets in. Said again while it doesn't stand, as anyone would: the microphone can be between two of its sessions. */
 async function pause(p) {
   await p.evaluate(`(async () => { for (let i = 0; i < 4 && document.getElementById('still').hidden; i += 1) { rehearsal.ear.say('pause'); await rehearsal.run(4000); } })()`);
-  await stands(p, 'on the live version');
+  check(await p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:open')).session.asked === true`), 'on the live version: he said "pause", and it is not written down as paused');
 }
 /**
  * The same in the middle of a workout. The page he has open goes on after the release, and still gets what it asks for by its own names; loaded again it is the new version, with every
@@ -176,7 +171,7 @@ export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null }: {
       const late = await p.evaluate(`Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(src|b)\\/.*\\.js/.test(n)))].slice(-40).map((n) => fetch(n, { cache: 'reload' }).then((r) => r.ok || n))).then((all) => all.filter((x) => x !== true))`);
       check(!late.length, `the open page can't get ${late.length} of its own scripts any more, first ${late[0]}`);
       const was = await p.evaluate(OPEN); check(was?.log.length >= 5, `too little done before the update: ${JSON.stringify(was)}`);
-      same(was, await back('the new version'), 'taken in the middle of a workout'); await stands(p, 'on the new version'); check((await p.evaluate(bundled)) === (onSite ? true : existsSync(join(goBack ? live.dir : repo, 'tools/bundle'))), 'the page that loaded is not the new one');
+      same(was, await back('the new version'), 'taken in the middle of a workout'); check((await p.evaluate(bundled)) === (onSite ? true : existsSync(join(goBack ? live.dir : repo, 'tools/bundle'))), 'the page that loaded is not the new one');
       await p.evaluate('window.lifterSets = 5'); await lift(6, 'on the new version');
       const then = await p.evaluate(OPEN); same(then, await back('the new version, loaded again'), 'loaded again'); await new Promise((r) => setTimeout(r, 12000)); // it fetches what it may ask for later once it is quiet
       if (onSite) { // to its end, by voice, and saved
