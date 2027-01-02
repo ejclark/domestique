@@ -4,6 +4,9 @@ import { RepCount, LEAD, WAIT_SEC, getInSec } from '../../src/strength/count.ts'
 import { waysOut, goWay, WAYS } from '../../src/strength/ends.ts';
 import { countSay, sayAfter, DONE_SEC } from '../../src/strength/out-of-sight.ts';
 
+/** The ways out of the set, or one of them taken. */
+const wayOf = (what, run, b, now) => (what === 'ways' ? waysOut(run.count.view(now), run.session.step) : goWay(what, run, b, now));
+
 /** @param o as gym(); its `wait` and `say` run the count too. first: when each set's first rep came, seconds after the set came on; nums: numbers said */
 export function countedGym(o: Loose = {}) {
   const g = gym(o), { b, session, now } = g;
@@ -15,8 +18,7 @@ export function countedGym(o: Loose = {}) {
   b.count = (what, n = 0) => {
     if (session.phase !== 'set' || !count) return false;
     const { state } = count.view(now());
-    if (what === 'ways') return waysOut(count.view(now()), session.step);
-    if (WAYS.includes(what)) return goWay(what, { count, session }, b, now());
+    if (['ways', ...WAYS].includes(what)) return wayOf(what, { count, session }, b, now());
     if (what === 'again') count.again(now(), LEAD);
     else if (what === 'go') count.go(now());
     else if (what === 'at') return count.at(n, now());

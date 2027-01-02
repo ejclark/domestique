@@ -447,8 +447,8 @@ export class Buddy {
       const follow = this.follows(step) + out;
       const from = () => (r ? Math.min(r.at + r.land, t + Math.max(0, (this.session.getIn?.(step) ?? 0) * 1000 - SET_LINE_MS)) : 0); // said while the figure gets in, before it moves
       if (now && step.set > 1 && !step.open && this.session.leadIn == null && this.counting()) this.cue(() => `${now} ${step.reps} rep${step.reps === 1 ? '' : 's'}${step.side ? ' each side' : ''}. ${GET_DOWN[step.ex] ?? ''}`); // the count is on already: no more than there is room for before it
-      else if (this.session.leadIn != null && this.counting()) this.cue(() => `${now} ${told ? '' : `${step.reps} reps${step.side ? ' each side' : ''}. ${this.stops(step)}`} ${this.endings(step)} ${brief}${out}`, { short: `${step.reps} reps.${this.saidDone ? '' : ` ${this.sayDone()}`}` }); // they are in place: only what they don't know yet, and the count
-      else if (ev.type === 'set-start') this.cue(() => `${now} ${W.setLine(step, cue)} ${this.stops(step)}${((e) => e && ` ${e}`)(this.endings(step))}${follow}`, { from });
+      else if (this.session.leadIn != null && this.counting()) this.cue(() => `${now} ${told ? '' : `${step.reps} reps${step.side ? ' each side' : ''}. ${this.stops(step)}`} ${this.saidDone ? '' : this.sayDone()} ${brief}${out}`, { short: `${step.reps} reps.${this.saidDone ? '' : ` ${this.sayDone()}`}` }); // they are in place: only what they don't know yet, and the count
+      else if (ev.type === 'set-start') this.cue(() => `${now} ${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ` ${this.sayDone()}`}${follow}`, { from });
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${now} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`, { from });
       this.queue.at(-1).fresh = FRESH_MS; // never into the fifth rep
     } else if (ev.type === 'rest-start') {
@@ -1339,12 +1339,12 @@ export class Buddy {
   }
 
   /**
-   * How a set ends, said before it and only while it is news: "say done" in the first of all, and both ways out in the first that counts. Not as it ends: what they
-   * say right over our own "keep going" would pass for the echo. */
-  endings(step): string {
-    if (step.kind !== 'work' || this.toldWays || this.byTap || !this.counting() || goesOn(step)) return this.saidDone ? '' : this.sayDone();
-    this.toldWays = true;
-    return 'Say done, or keep going.';
+   * That they may go on past the number, said once a workout, in the rest after the first set that stopped there. Not as a set ends: what they say right over our own
+   * "keep going" would pass for the echo. Not before one: it held the first rep back. */
+  mayGoOn(t) {
+    const { step } = this.session;
+    if (this.session.phase !== 'rest' || step.kind !== 'work' || this.owes(t) || t - this.askedAt < ANSWER_MS || this.toldWays || this.byTap || !this.counting() || goesOn(step)) return;
+    this.cue(() => { this.toldWays = true; return 'More in you at the end? Say keep going.'; });
   }
 
   /** "Keep going" at the end of a set, "other side" after one that went on (ends.ts). @param over it was speaking @returns taken */
@@ -1400,7 +1400,8 @@ export class Buddy {
       r.askAt = null; // how many it was comes before how hard it was, and nobody answered that
       return;
     }
-    if (r.askAt !== null && t >= r.askAt && t - this.wordsAt > 3000) {
+    if (r.askAt === null) return this.mayGoOn(t); // how it went comes first
+    if (t >= r.askAt && t - this.wordsAt > 3000) {
       r.askAt = null;
       const tank = this.leftRows(), two = tank.length > 1;
       if (this.session.pending === null && !two) return void (tank.length && (this.tank = { at: t, rows: tank, quiet: true, pair: true })); // already told us; the other of a pair is asked on the screen

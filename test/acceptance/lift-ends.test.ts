@@ -39,7 +39,6 @@ test('Q: I said "keep going" and did three more. Does the count go on with me, a
   await g.say('ready');
   await g.wait(getInSec('curl') + 10 * repSec('curl') + 2);
   assert.equal(g.count().view(g.now()).state, 'finished');
-  assert.match(said(g), /Say done, or keep going\./, 'heard once, before the first set that counts');
   await g.say('keep going');
   assert.equal(g.count().view(g.now()).state, 'follow');
   await g.wait(3 * repSec('curl'));
@@ -53,7 +52,22 @@ test('Q: I said "keep going" and did three more. Does the count go on with me, a
   assert.match(said(g), /How many did you get\?/, 'the count can’t see: it asks');
   await g.say('thirteen');
   assert.deepEqual([row.reps, row.toldReps], [13, true]);
-  assert.equal(g.spoken.filter((l) => /keep going/.test(l.text)).length, 1, 'never said again');
+});
+
+test('Q: My phone lies behind my head on the bench. Do I hear that I may go on, once, and not while I lift or wait for my first rep?', async () => {
+  const g = countedGym({ workout: { name: 'S', items: [{ ex: 'curl', sets: 3, low: 8, high: 12, reps: 10, weight: 15 }] } });
+  await g.say('ready');
+  const heard = () => g.spoken.filter((l) => /keep going/.test(l.text)).length, set = getInSec('curl') + 10 * repSec('curl') + 2;
+  await g.wait(set);
+  assert.equal(heard(), 0, 'not before or in the set');
+  await g.say('done');
+  await g.wait(45);
+  assert.equal(heard(), 1, 'in the rest after it');
+  await g.say('ready');
+  await g.wait(set);
+  await g.say('done');
+  await g.wait(40);
+  assert.deepEqual([heard(), g.session.log.length], [1, 2], 'and never again');
 });
 
 test('Q: My right arm had two more in it. Do I get them, and does the left arm get as many?', () => {
