@@ -81,7 +81,7 @@ export function liftFaults(m, list) {
       if (!gear.length) { say('empty', f.at, 'a loaded lift with no load in the picture'); }
       for (const [n, g] of gear.entries()) {
         if (onHips(id)) { if (len(sub(g.at, j.near.wrist)) > 4) say('grip', f.at, `the hands are off the ${g.kind} on the hips`); continue; }
-        first[n] ??= { s: ['near', 'far'].map((q) => [len(sub(g.at, j[q].wrist)), q]).sort((a, b) => a[0] - b[0])[0][1] };
+        first[n] ??= { s: ['near', 'far'].map((q) => [len(sub(g.at, j[q].wrist)), q] as const).sort((a, b) => a[0] - b[0])[0][1] };
         const { s } = first[n];
         const w = len(sub(g.at, j[s].wrist));
         const hand = j[s].wrist;

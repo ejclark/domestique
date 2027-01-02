@@ -39,7 +39,7 @@ const minutesTo = (by, now) => {
 const secs = (clock) => { const m = /^(\d+):(\d\d)$/.exec(clock ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const rowText = (r) => `${r.name} set ${r.set}: ${r.reps} reps at ${r.weight}${r.rir == null ? '' : `, ${r.rir} left`}`;
 
-export class Watch {
+export class Watch { declare gated: boolean;
   declare sim: any; declare broke: any[]; declare seen: Set<any>; declare rows: any[]; declare closedMs: number;
   declare progressAt: any; declare lines: any[]; declare trail: any[]; declare t0: any; declare closing: any;
   declare deafAt: any; declare staleAt: any; declare checkAt: any; declare blankAt: any; declare goAt: any;
@@ -410,7 +410,7 @@ export class Watch {
   end() {
     const { sim } = this;
     const { lifter, world, tab } = sim;
-    const at = tab && !tab.closed ? readScreen(tab) : { where: 'closed' };
+    const at = tab && !tab.closed ? readScreen(tab) : { where: 'closed' } as const;
     const log = this.rows.filter((r) => r.kind === 'work');
     if (!lifter.over) return this.fail('wayout', `no-end:${at.phase ?? at.where}`, `Finish pressed ${lifter.outTries ?? 0} times, and the workout is still on: ${at.phase ?? at.where}`);
     if (at.where !== 'summary') return;

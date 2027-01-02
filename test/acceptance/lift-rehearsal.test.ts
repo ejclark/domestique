@@ -358,7 +358,7 @@ async function stoppedShort({ lifts, got }) {
 const until = async (g, line, n = 30) => { for (let k = 0; k < n && !line.test(g.all()); k += 1) await g.wait(1); assert.match(g.all(), line); };
 
 test('Q: "How many did you get?" Seven. And then I say three: I had three left. Are my seven still seven?', async () => {
-  for (const [did, sec, got] of [['seven', 34, 5], ['one', 16, 1]]) { // stopped at seven, and at one (chaos 130098, 140018)
+  for (const [did, sec, got] of [['seven', 34, 5], ['one', 16, 1]] as const) { // stopped at seven, and at one (chaos 130098, 140018)
     const g = await stoppedShort({ lifts: sec, got });
     await until(g, /Did you get them all/);
     await g.wait(2);

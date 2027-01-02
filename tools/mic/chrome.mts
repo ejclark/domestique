@@ -19,7 +19,7 @@ export function play({ Listener, said, slow = () => false, mute = () => false, n
   const spoken = said.flatMap((l) => l.text.split(' ').map((w, i, all) => ({ w, t: l.from + ((l.to - l.from) * (i + 1)) / all.length })));
   spoken.forEach((x, i) => { x.fresh = i === 0 || x.t - spoken[i - 1].t > LINE + 0.35; x.ends = (spoken[i + 1]?.t ?? Infinity) - x.t > LINE + 0.35; });
   const words = [...spoken, ...noise.flatMap(([a, b]) => Array.from({ length: Math.ceil((b - a) * 2) }, (_, i) => ({ w: '', t: a + i / 2 })))].sort((x, y) => x.t - y.t);
-  class Recognition {
+  class Recognition { declare onresult: (e?: object) => void;
     declare id: number; declare jobs: any[]; declare fire: any; declare close: any; declare closed: boolean; declare gone: boolean;
     declare quiet: any;
     start() {

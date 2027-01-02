@@ -25,7 +25,7 @@ test('text colours reach 4.5:1 on the ride panel by night and by day', () => {
   const night = { panel: token(theme, ':root', 'panel-solid'), muted: token(theme, ':root', 'muted'), accent: token(theme, ':root', 'accent'), ok: token(theme, ':root', 'ok'), warn: token(theme, ':root', 'warn') };
   const dayAt = theme.indexOf('[data-theme="day"]');
   const day = { panel: token(theme.slice(dayAt), '{', 'panel-solid'), muted: token(theme.slice(dayAt), '{', 'muted'), accent: token(theme.slice(dayAt), '{', 'accent'), ok: token(theme.slice(dayAt), '{', 'ok'), warn: token(theme.slice(dayAt), '{', 'warn') };
-  for (const [mode, t] of [['night', night], ['day', day]]) {
+  for (const [mode, t] of [['night', night], ['day', day]] as const) {
     for (const k of ['muted', 'accent', 'ok', 'warn']) {
       assert.ok(t[k] && t.panel, `${mode} ${k} found`);
       assert.ok(ratio(t[k], t.panel) >= 4.5, `${mode} ${k} ${t[k]} on ${t.panel}: ${ratio(t[k], t.panel).toFixed(2)}`);

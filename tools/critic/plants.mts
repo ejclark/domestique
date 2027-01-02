@@ -30,7 +30,7 @@ export const PLANTS = [
   ['what to do when stuck, on screen for 1.8 seconds and not 4.8', true, ['src/strength/put-down.ts', 'const STUCK_MS = 4800;', 'const STUCK_MS = 1800;']],
   ['a line gone while the clock waits', true, ['src/strength/buddy-ui.ts', "v.waiting ? 'The clock waits while we talk.' : ''", "''"]],
   ['the 3D lifter', true, ['src/lifter3d/tank.ts', null, '\n// another thread\n']],
-];
+] as const;
 
 /** Four things that make the ride page worse: two in words, two in no word at all. [what, file, old text or null, new text] */
 export const RIDE_PLANTS = [

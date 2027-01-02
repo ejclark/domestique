@@ -113,7 +113,7 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStar
 /** The report, worst first, and one line a lifter. */
 export function faultsText(results) {
   const all = results.flatMap((r) => r.faults.map((f) => ({ ...f, name: r.name }))).sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind));
-  const lines = results.map((r) => (r.failed ? `${r.name}: FAILED ${r.failed}` : `${r.name}: ${r.minutes} min (${r.time ? Object.entries(r.time).map(([k, v]) => `${k} ${(v / 60).toFixed(1)}`).join(', ') : ''}), ${r.sets.length} sets, ${r.saved?.length ?? 0} kept, ${r.taps} walks to the laptop, ended at ${r.end}. ${r.faults.length ? RANK.map((k) => [k, r.faults.filter((f) => f.kind === k).length]).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ') : 'clean'}`));
+  const lines = results.map((r) => (r.failed ? `${r.name}: FAILED ${r.failed}` : `${r.name}: ${r.minutes} min (${r.time ? Object.entries<number>(r.time).map(([k, v]) => `${k} ${(v / 60).toFixed(1)}`).join(', ') : ''}), ${r.sets.length} sets, ${r.saved?.length ?? 0} kept, ${r.taps} walks to the laptop, ended at ${r.end}. ${r.faults.length ? RANK.map((k) => [k, r.faults.filter((f) => f.kind === k).length]).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ') : 'clean'}`));
   const alike = new Map();
   for (const f of all) { const k = `${f.kind}|${f.name}|${/^(said again|it did not take)/.test(f.what) ? f.what.replace(/: I walked.*/, '') : f.s + f.what}`; if (alike.has(k)) alike.get(k).times += 1; else alike.set(k, { ...f, times: 1 }); }
   return `${lines.join('\n')}\n\n${[...alike.values()].map((f) => `${f.kind.toUpperCase().padEnd(6)} ${f.name.padEnd(10)} ${clock(f.s).padStart(5)}  ${f.what}${f.times > 1 ? ` (${f.times} times)` : ''}`).join('\n')}\n`;

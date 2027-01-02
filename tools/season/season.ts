@@ -49,7 +49,7 @@ async function finish(R, store, rows, { session, workout, kit, dayId }) {
   const before = { ...store.lifts };
   const lift = { dayId, name: sum.name, at: sum.at, coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, lifts: R.sessionLifts(sum) };
   const next = R.liftUpdates(workout, R.nextForWorkout(workout, session.log, kit), before);
-  const detail = { ...R.liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
+  const detail = { ...R.liftDetail(workout, Object.fromEntries(Object.entries<number[]>({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session), setsPlanned: sum.setsPlanned };
   if (store.addSession(lift, next, detail)) await R.keepLift(store, rows, { ...lift, ...detail });
   return sum;
 }

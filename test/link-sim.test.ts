@@ -7,7 +7,7 @@ import { readPacket } from '../src/duo.ts';
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
 
 test('A pretend phone makes real codes, so the sheet shows what a rider would see', () => {
-  for (const t of ['o', 'a']) {
+  for (const t of ['o', 'a'] as const) {
     const d = expand(fakeCode(t));
     assert.equal(d?.type, t === 'o' ? 'offer' : 'answer');
   }

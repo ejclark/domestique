@@ -105,6 +105,6 @@ test('no dumbbell goes through the other one, the lifter or the bench at any mom
   const bad = []; let seen = 0; // the goblet squat is held another way on the dialed dumbbell, with a check of its own (the gym's dial-cup.ts)
   for (const id of ids) { const lift = LIFTS[id]; if (id === 'goblet-squat' || !lift.gear?.some((g) => g.kind === 'bell')) continue; seen++; for (const wrong of lift.wrong ? [false, true] : [false]) for (const m of meets(lift, { wrong, steps: 24 })) bad.push(`${id}${wrong ? ', the mistake' : ''}: ${m}`); }
   assert.deepEqual(bad, []); assert.ok(seen > 20, `${seen} lifts`);
-  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.86]; } }])) }; } };
+  const bench = LIFTS['db-bench'], together = { ...bench, pose: (k, o) => { const p = bench.pose(k, o); return { ...p, arms: Object.fromEntries(Object.entries<{ wrist: (S: object, arm: object) => number[] }>(p.arms).map(([s, a]) => [s, { ...a, wrist: (S, arm) => { const w = a.wrist(S, arm); return [w[0], w[1], w[2] * 0.86]; } }])) }; } };
   assert.match(meets(together, { steps: 24 }).join(), /the two dumbbells/, 'hands 4 cm nearer are caught: he holds them 6 cm outside his shoulders');
 });

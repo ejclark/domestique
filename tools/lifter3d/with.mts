@@ -11,4 +11,4 @@ import { spawnSync } from 'node:child_process';
 const [patch, tool, ...args] = process.argv.slice(2);
 if (!process.env.CI) throw new Error('with.mts changes the files it stands on: only on GitHub\'s machine, through tools/look/ask.mts');
 if (!/^tools\/lifter3d\/[\w/-]+\.m[jt]s$/.test(tool ?? '')) throw new Error(`which drawing tool? not ${tool}`);
-for (const [cmd, a] of [['git', ['apply', '--whitespace=nowarn', patch]], [process.execPath, [tool, ...args]]]) { const { status } = spawnSync(cmd, a, { stdio: 'inherit' }); if (status) process.exit(status); }
+for (const [cmd, a] of [['git', ['apply', '--whitespace=nowarn', patch]], [process.execPath, [tool, ...args]]] as const) { const { status } = spawnSync(cmd, a, { stdio: 'inherit' }); if (status) process.exit(status); }

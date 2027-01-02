@@ -22,6 +22,7 @@ import { BENCHES } from '../../src/strength/technique-sheets/benches.ts';
 import { BACK_NOTCHES, SEAT_NOTCHES } from '../../src/strength/gear-draw.ts';
 import { MEASURES, picture, handleOf } from './technique-measure.ts';
 import { RIGHT } from './technique-right.ts';
+import type { Card } from '../../src/strength/technique.ts';
 
 const DEBT = JSON.parse(readFileSync(new URL('technique-debt.json', import.meta.url), 'utf8'));
 const key = (m) => `${m.lift}: ${m.check}`;
@@ -178,7 +179,7 @@ test('every check can fail: some drawing of some lift breaks it', () => {
 /** A right-drawn lift with its poses changed: the checks it then misses. */
 function spoiled(id, change) {
   const m = RIGHT[id];
-  const cards = Object.fromEntries(Object.entries(m.cards).map(([k, c]) => [k, c?.pose ? { ...c, pose: change(structuredClone(c.pose), k) ?? c.pose } : c]));
+  const cards = Object.fromEntries(Object.entries<Card>(m.cards).map(([k, c]) => [k, c?.pose ? { ...c, pose: change(structuredClone(c.pose), k) ?? c.pose } : c]));
   return new Set(misses({ ...m, cards }, SHEETS[id]).map((x) => x.check));
 }
 const far = (k) => k === 'bottom' || k === 'top';

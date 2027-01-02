@@ -11,24 +11,24 @@ const said = [];
 let current = null;
 globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
-  speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+  speak(u: Spoken) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
 });
 globalThis.SpeechSynthesisUtterance = madeUp(class {
 declare text: any; constructor(t) { this.text = t; } });
 const recs = [];
-globalThis.SpeechRecognition = class extends EventTarget {
+globalThis.SpeechRecognition = class extends EventTarget { declare onend: () => void; declare onstart: () => void;
   declare aborted: boolean;
   constructor() { super(); recs.push(this); }
   start() { this.onstart?.(); }
   abort() { this.aborted = true; this.onend?.(); }
 };
 const asked = [];
-globalThis.fetch = async (url, o) => {
+globalThis.fetch = madeUp(async (url, o: { body: string, headers: Record<string, string> }) => {
   if (!String(url).includes('anthropic')) return { ok: false };
   asked.push({ url, headers: o.headers, body: JSON.parse(o.body) });
   return { ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 40 }, content: [{ type: 'text', text: JSON.stringify({ say: 'Two left is the plan.', sets: [{ n: 3, reps: null, left: 2 }], weight: 'same', act: 'none', feedback: false }) }] }) };
-};
+});
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
 storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, superset: true })); // asked before: they didn't know
 globalThis.location = madeUp({ pathname: '/strength.html', search: '?look=u4a', hash: '', href: 'http://localhost/strength.html?look=u4a' });

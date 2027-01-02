@@ -19,7 +19,7 @@ const steep = ([x, y, ...rest]) => (Math.atan2(rest.at(-1) - y, rest.at(-2) - x)
 const bend = (l) => { const [x, y] = l, [u, v] = l.slice(-2), long = Math.hypot(u - x, v - y); let most = 0; for (let i = 2; i < l.length; i += 2) most = Math.max(most, Math.abs((u - x) * (l[i + 1] - y) - (v - y) * (l[i] - x)) / long); return most / long; };
 
 test('every lift that has a pair has its lines as he moves today (else film it again: node tools/lifter3d/how.mts)', () => {
-  for (const [id, { start, check, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
+  for (const [id, { start, check, box, ...lines }] of Object.entries<number[]>(made)) if (HOW[id].pair) {
     assert.deepEqual(JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${id}-pair.json`, import.meta.url), 'utf8')), JSON.parse(JSON.stringify(lines)), id); assert.deepEqual(HOW[id].pair.box, box, id);
   }
 });
@@ -97,7 +97,7 @@ test('Q: which way do I go wrong? The deadlift\'s back is a straight line, the t
   assert.ok(off(bench.wrong[0][0]) < 15, `${off(bench.wrong[0][0])}`); assert.ok(off(bench.right[0][0]) > off(bench.wrong[0][0]) + 20);
   assert.ok(Math.abs(steep(leg.right[0][0]) - steep(leg.wrong[0][0])) > 8);
   const { 'close-press': close, 'hammer-curl': curl, 'lateral-raise': raise, row } = made; assert.ok(off(close.wrong[0][0]) < 20); assert.ok(off(close.right[0][0]) > off(close.wrong[0][0]) + 25);
-  assert.ok(off(curl.right[0][0]) > 75); assert.ok(off(curl.wrong[0][0]) < 50); for (const [i, end] of [[0, 'one arm'], [1, 'the other']]) { const up = (l) => l[1] - l.at(-1); assert.ok(Math.abs(up(raise.right[0][i])) < 15, end); assert.ok(up(raise.wrong[0][i]) > 50, end); }
+  assert.ok(off(curl.right[0][0]) > 75); assert.ok(off(curl.wrong[0][0]) < 50); for (const [i, end] of [[0, 'one arm'], [1, 'the other']] as const) { const up = (l) => l[1] - l.at(-1); assert.ok(Math.abs(up(raise.right[0][i])) < 15, end); assert.ok(up(raise.wrong[0][i]) > 50, end); }
   assert.ok(off(row.wrong[0][0]) > off(row.right[0][0]) + 12);
 });
 test('what teaches is whole in every place: tall, wide, square, on a phone or a TV, and never seen past the sides of the film where he is', () => {

@@ -14,6 +14,7 @@ import { tourOf } from '../../src/lifter3d/tour.ts';
 import { MOVES } from '../../src/strength/technique.ts';
 import { filmFor } from '../../src/strength/film.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const FLAT = { rounds: () => null, lesson: () => null }, SOLID = { rounds: roundsOf, lesson: tourOf }, LIFTS = Object.keys(MOVES);
 const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
@@ -26,7 +27,7 @@ const walk = (f, dt = 1 / 30) => {
 
 test('Q: "Show me just that part." On every one of the lifts each step and the mistake can be gone to, drawn in 3D or flat, and the figure never jumps there', () => {
   assert.ok(LIFTS.length >= 48);
-  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]]) for (const ex of LIFTS) {
+  for (const [name, ask] of [['3D', SOLID], ['flat', FLAT]] as const) for (const ex of LIFTS) {
     const { steps, avoid } = partsOf(ex, ask); assert.equal(steps.length, 3, ex);
     assert.ok(avoid && avoid.length <= 22, `${ex}: "Avoid: ${avoid}" stands on one line`);
     for (const n of [0, 1, 2, AVOID_AT]) {
@@ -62,7 +63,7 @@ test('Q: "Can I hit it with my thumb?" On a phone each is as large as a finger; 
 });
 
 // The page itself, with the flat figure: a made-up lifter in the first rest of the easy day
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 const { startWell, storage } = await import('../strength/page-dom.ts');
 storage.set('domestique:strength:v2', JSON.stringify({ usual: { at: 0, weights: {} } }));

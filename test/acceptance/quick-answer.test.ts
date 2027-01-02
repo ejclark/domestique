@@ -14,7 +14,7 @@ import { wired } from '../fixtures/wired.mts';
 /** A microphone driven by hand, over a clock. */
 function ear() {
   let t = 0; let q = []; let id = 0; const made = []; const heard = []; let same = 0;
-  class R { constructor() { made.push(this); } start() {} abort() {} say(text, confidence = 0.9, isFinal = true) { this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence }], { isFinal })] }); } }
+  class R { declare onresult: (e?: object) => void; constructor() { made.push(this); } start() {} abort() {} say(text, confidence = 0.9, isFinal = true) { this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence }], { isFinal })] }); } }
   const l = new Listener({ Recognition: R, now: () => t, setTimer: (fn, ms) => { q.push({ id: ++id, at: t + ms, fn }); return id; }, clearTimer: (h) => { q = q.filter((x) => x.id !== h); }, onHeard: (...a) => heard.push(a), onSame: () => { same += 1; }, onState: () => {} });
   const wind = (ms) => { const end = t + ms; for (let n; (n = q.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0]);) { t = n.at; q = q.filter((x) => x !== n); n.fn(); } t = end; };
   l.start();
@@ -40,7 +40,7 @@ test('whatever the pause for thought, the coach is hardly ever over the rider wh
 // ---- the coach's turn ----
 
 test('a line that stops short is given time to go on; a whole one is not', async () => {
-  for (const [ask, gap] of [["how's my power", ANSWER_GAP_MS], ["how's my power and", TALK_GAP_MS]]) {
+  for (const [ask, gap] of [["how's my power", ANSWER_GAP_MS], ["how's my power and", TALK_GAP_MS]] as const) {
     const r = wired(); await r.talks(ask); const t0 = r.now(); await r.wait(4000);
     assert.ok(Math.abs(r.spoken[0].from - t0 - gap) <= 100, `${ask}: ${r.spoken[0].from - t0}`);
   }
@@ -75,7 +75,7 @@ test('a question about themselves is not held back because a class was just hear
 });
 
 test('cut for nothing once, the coach says it to its end; "stop" still stops it', async () => {
-  for (const [word, cuts] of [['come on riders everybody up to the top', 1], ['stop', 2]]) {
+  for (const [word, cuts] of [['come on riders everybody up to the top', 1], ['stop', 2]] as const) {
     const r = wired({ reply: () => 'SKIP' }); const LINE = 'That is a lovely start so let your heart rate come to you slowly over the next few minutes.';
     r.director.answer(LINE); await r.wait(500); await r.talks('come on riders everybody up to the top'); await r.wait(3000);
     assert.equal(r.spoken.length, 2); await r.talks(word); await r.wait(9000);
@@ -84,7 +84,7 @@ test('cut for nothing once, the coach says it to its end; "stop" still stops it'
 });
 
 test('an answer that began in a pause for thought stops at the first word when the rider goes on, not at its own echo', async () => {
-  for (const [word, cut] of [['before', true], ['you', false], ['yore', false]]) {
+  for (const [word, cut] of [['before', true], ['you', false], ['yore', false]] as const) {
     const r = wired({ ms: 800, reply: () => 'You are doing well so hold it there.' }); await r.talks('should I ease off a little now');
     while (!r.spoken.length) await r.wait(100);
     await r.wait(300); r.hears(word, false); assert.equal(Boolean(r.spoken[0].cut), cut, word);
@@ -138,7 +138,7 @@ test('the report says how long the answers took and where the time went, without
   await r.talks('hmm'); await r.wait(5000); r.talk.say(() => 'Something else.'); await r.wait(3000);
   const [a, b, ...more] = r.lines('lag'); assert.equal(more.length, 0, 'only answers count');
   assert.equal(a.by, 'claude'); assert.equal(a.thinkMs, 1100); assert.equal(b.by, 'phone'); assert.equal(b.thinkMs, 0);
-  for (const d of [a, b]) { assert.equal(d.phoneMs + d.settleMs + d.thinkMs + d.turnMs + d.voiceMs, d.ms); assert.ok(!Object.values(d).some((v) => /power|ease/.test(v))); }
+  for (const d of [a, b]) { assert.equal(d.phoneMs + d.settleMs + d.thinkMs + d.turnMs + d.voiceMs, d.ms); assert.ok(!Object.values<string>(d).some((v) => /power|ease/.test(v))); }
   const s = r.log.sessions.at(-1); assert.match(waits(s), /^answers: 2, half within \d\.\d s of the last word \(.*Claude \d\.\d.*\), slowest \d\.\d s$/);
   assert.ok(reportText([s], { build: 'x', now: 0 }).includes(waits(s))); assert.equal(waits({ lines: [] }), '');
 });

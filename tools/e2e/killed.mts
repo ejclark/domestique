@@ -100,7 +100,7 @@ export async function killed({ kinds = ['lift', 'ride'], afters = [0, 1, 3, 8, 1
   const home = await serveHome(new URL(site.url).origin, people.map((_, i) => `rider${i}@example.com`).join(', '));
   const out = [];
   try {
-    const list = people.map((x, i) => [x, i]);
+    const list = people.map((x, i) => [x, i] as const);
     await Promise.all(Array.from({ length: atOnce }, async () => {
       for (let x = list.shift(); x; x = list.shift()) {
         const [{ kind, after }, i] = x;

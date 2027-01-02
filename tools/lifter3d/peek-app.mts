@@ -51,7 +51,7 @@ const how = () => p.run(`document.getElementById('how').click()`), shut = () => 
 const BUSY = tap ? [how, shut, how, how, shut] : [both('show me again', 'side view'), both('from the front', 'side view'), both('back', 'side view'), both('back', 'side view'), how, both('closer', 'side view'), both('show me again', 'side view'), shut];
 /** The sets written down so far: what a workout is saved from. */
 const written = (t) => t.p.run(`import('/src/strength/open-lift.js').then((m) => JSON.stringify(m.loadOpen(localStorage)?.session.log ?? null))`).then(JSON.parse)
-  .then((log) => log?.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v > 1e12 ? v - log[0].go : v])))); // times from the first set on: the two tabs were not opened in the same moment
+  .then((log) => log?.map((r) => Object.fromEntries(Object.entries<number>(r).map(([k, v]) => [k, v > 1e12 ? v - log[0].go : v])))); // times from the first set on: the two tabs were not opened in the same moment
 const apart = [], before = (await written(plain))?.length ?? 0; let ended = null, ups = 0; const over = new Set();
 for (let i = 0; i < 700 && !ended; i++) {
   const [name, act] = busy ? [null, i % 4 === 2 && !over.size && BUSY[((i - 2) / 4) % BUSY.length]] : (does[i] ?? []); if (act) await act();

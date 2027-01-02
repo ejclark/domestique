@@ -521,7 +521,7 @@ for (const [opener, line, secret] of [
   ['is it a good time to talk', 'the password is sunflower', /sunflower/],
   ['how much is it', 'the card is 4211 55', /4211/],
   ['can you settle an argument for me', 'we moved to 42 elm street', /elm/],
-]) {
+] as const) {
   test(`Q: A call begins with "${opener}", and at once comes "${line}". Does that go to Claude, then or with a later question?`, async () => {
     const g = await restingWithClaude();
     await g.say(opener);
