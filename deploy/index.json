@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bcd1a0c",
+    "at": "2027-01-02T03:57:26.927Z",
+    "run": "53244760971",
+    "note": "Show what a workout needs before it starts; Keep the strip on one line and the page free of a scroll; Fit the strip on a laptop, and name its pieces; +1 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "6866873",
     "at": "2027-01-02T03:41:42.323Z",
     "run": "53243208477",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T10:00:14.393Z",
     "run": "53122401346",
     "note": "Let the type checker hold a button to what it says; Refuse a saved field that nobody copies to the other devices; End a pull request's older run when a newer one starts; +5 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "a55de3a",
-    "at": "2027-01-01T09:32:59.864Z",
-    "run": "53119592144",
-    "note": "Let a lift that stands in for another keep its own weight; Open the same day again before asking what it kept. Nothing to rate: no screen or spoken line differs."
   }
 ]

@@ -1,26 +1,22 @@
 {
-  "before": "de5fa04ec5097d4199475334c50a3689b5b9087c",
-  "after": "a55de3ac981b454e4a53839b30cc6258d6906930",
-  "paths": 9,
+  "before": "6866873ba682bce93324f84832705e68111caae8",
+  "after": "bcd1a0cd07b1a12d9e14b5e158f05f19eba09b50",
+  "paths": 3,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/an-exception-nobody-could-explain.md",
-      "docs/strength.md",
-      "test/acceptance/lift-every-weight.test.ts",
-      "test/strength/library.test.ts",
-      "tools/e2e/lift-taps.mts",
-      "tools/e2e/lift-weights.mts"
+      "docs/lessons/a-box-slipped-under-the-list.md",
+      "tools/e2e/lift-gear.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 88596,
-    "total": 90862
+    "screens": 108736,
+    "total": 111296
   },
   "skipped": [],
   "screens": [
@@ -28,29 +24,19 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 6529,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 81,
-        "y0": 141,
-        "x1": 1037,
-        "y1": 2273
-      }
+      "box": null
     },
     {
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 4574,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 78,
-        "y0": 141,
-        "x1": 1037,
-        "y1": 2242
-      }
+      "box": null
     },
     {
       "screen": "focus",
