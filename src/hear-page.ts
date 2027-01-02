@@ -11,6 +11,8 @@ import { COACH, OVER_COACH, SAY, SENTENCE } from './hear-lines.ts';
 import { ear, letGo, listenBy, open, shut, ways } from './hear-mic.ts';
 import type { Line } from './hear-mic.ts';
 import { AT, EAR as FILES } from './reader-files.ts';
+import { K } from './saved-keys.ts';
+import { phone } from './saved.ts';
 import { paint, prepare, state } from './strength/in3d.ts';
 import { parseHeard } from './strength/heard.ts';
 
@@ -112,8 +114,8 @@ const words = (text) => { const has = plain(text).split(/\s+/); return plain(SEN
  */
 function kept(to?: string|null) {
   try {
-    const was = localStorage.getItem('hear-at');
-    if (to) localStorage.setItem('hear-at', to); else if (to === null) localStorage.removeItem('hear-at');
+    const was = phone.getItem(K.hearAt);
+    if (to) phone.setItem(K.hearAt, to); else if (to === null) phone.removeItem(K.hearAt);
     return was;
   } catch { return null; }
 }

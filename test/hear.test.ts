@@ -107,5 +107,5 @@ test('only a real deploy fetches the files, and nothing of the test is kept on t
   assert.match(read('.github/workflows/build-site.sh'), /if \[ -n "\$\{HEAR_FILES:-\}" \]/);
   assert.match(read('sw.ts'), /includes\('\/voice\/'\)[^\n]*\) return;/);
   assert.doesNotMatch(read('src/hear-page.ts'), /indexedDB|caches\.|sendBeacon|method: 'POST'/);
-  assert.deepEqual([...read('src/hear-page.ts').matchAll(/localStorage\.\w+\('([^']+)'/g)].map((m) => m[1]), ['hear-at', 'hear-at', 'hear-at'], 'only where the test is, so that a page the phone closed can say so');
+  assert.deepEqual([...read('src/hear-page.ts').matchAll(/phone\.\w+\((K\.\w+)/g)].map((m) => m[1]), ['K.hearAt', 'K.hearAt', 'K.hearAt'], 'only where the test is, so that a page the phone closed can say so');
 });
