@@ -40,13 +40,13 @@ const READER = `(() => {
   if (!location.protocol.startsWith('http')) return;
   const LINES = ${JSON.stringify(LINES.map((l) => l.toLowerCase().split(' ')))}, WORDS = [...new Set(LINES.flat())], lines = ['<unk> 0', ...WORDS.map((w, i) => '\\u2581' + w + ' ' + (i + 1)), '<blk> ' + (WORDS.length + 1)].join('\\n');
   const ORT = \`const LINES = \${JSON.stringify(LINES)}, W = \${JSON.stringify(WORDS)};
-    let turns = 0, looks = 0;
+    let looks = [];
     export const env = { wasm: {} };
     export class Tensor { constructor(type, data, dims) { Object.assign(this, { type, data, dims }); } }
-    const finder = async ({ x: { data } }) => { const loud = Math.hypot(...data) / Math.sqrt(512) > 0.1; if (loud) { looks += 1; for (let i = 1; i < 512; i++) if (data[i] >= 0 !== data[i - 1] >= 0) turns += 1; } return { prob: { data: [loud ? 1 : 0] }, new_h: 0, new_c: 0 }; };
+    const finder = async ({ x: { data } }) => { const loud = Math.hypot(...data) / Math.sqrt(512) > 0.1; if (loud) { let turns = 0; for (let i = 1; i < 512; i++) if (data[i] >= 0 !== data[i - 1] >= 0) turns += 1; looks.push(turns); } return { prob: { data: [loud ? 1 : 0] }, new_h: 0, new_c: 0 }; };
     const reader = async () => {
-      const hz = looks ? turns / looks / 0.064 : 0, line = LINES[Math.round((hz - 200) / 120)] ?? [], size = W.length + 2, ids = [size - 1, ...line.flatMap((w) => [W.indexOf(w) + 1, size - 1])], data = new Float32Array(ids.length * size).fill(-12);
-      turns = looks = 0;
+      const hz = (looks.sort((a, b) => a - b)[looks.length >> 1] ?? 0) / 0.064, line = LINES[Math.round((hz - 200) / 120)] ?? [], size = W.length + 2, ids = [size - 1, ...line.flatMap((w) => [W.indexOf(w) + 1, size - 1])], data = new Float32Array(ids.length * size).fill(-12);
+      looks = []; // the middle one: a look with half a tone in it has half the turns
       ids.forEach((k, t) => { data[t * size + k] = -0.01; });
       return { logprobs: { data, dims: [1, ids.length, size] } };
     };
