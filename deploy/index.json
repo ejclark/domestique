@@ -1,5 +1,11 @@
 [
   {
+    "sha": "3141e7d",
+    "at": "2027-01-02T04:04:18.339Z",
+    "run": "53245388965",
+    "note": "Give a drawn lift its type, and the tests' stand-ins theirs; Leave the 3D lifter's files as the critics read them. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "bcd1a0c",
     "at": "2027-01-02T03:57:26.927Z",
     "run": "53244760971",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T10:25:05.873Z",
     "run": "53125194312",
     "note": "Stop a check that finds no file to read, in one place. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "c947ce4",
-    "at": "2027-01-01T10:00:14.393Z",
-    "run": "53122401346",
-    "note": "Let the type checker hold a button to what it says; Refuse a saved field that nobody copies to the other devices; End a pull request's older run when a newer one starts; +5 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
