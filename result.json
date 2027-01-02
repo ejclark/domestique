@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/look/shots.mts",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html?look=l4b",
+  "--size",
+  "412x785",
+  "--seed",
+  "tools/look/lifting-cut.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 7
+}
