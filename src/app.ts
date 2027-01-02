@@ -190,7 +190,8 @@ function render() {
     live.mph = virtualMph(live.watts, speedFactor());
     live.speedSource = live.mph === null ? null : 'power';
   }
-  $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est.' : 'mph';
+  const unit = live.speedSource === 'power' ? 'mph est.' : 'mph';
+  if ($('mph-unit').textContent !== unit) $('mph-unit').textContent = unit; // only when it changes: written again with every picture, the same word made the phone work out the page's looks 60 times a second
   // the live numbers themselves are drawn by the trace (trace.ts); the retired dial's copies are gone
   live.leftPct = left10s.value(now);
   roll($('mph'), live.mph, 1);
