@@ -1,0 +1,2 @@
+FAIL  the reps are done: both ways out stand there, big, and “keep going” goes on  16862 ms  pressed 6, then a late "go back": 10; 3 did not load, first 404 http://127.0.0.1:35251/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":17685,"results":[{"name":"the reps are done: both ways out stand there, big, and “keep going” goes on","device":"pixel6","ok":false,"ms":16862,"why":"pressed 6, then a late \"go back\": 10; 3 did not load, first 404 http://127.0.0.1:35251/favicon.ico","errors":[]}]}
