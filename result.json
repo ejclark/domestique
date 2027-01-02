@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/states.mts",
+  "--out",
+  "{out}",
+  "--walk",
+  "band-day,band-sets",
+  "--size",
+  "phone,laptop"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 20
+}
