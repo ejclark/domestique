@@ -2,7 +2,7 @@
 /**
  * What he waits for, in ms, on a pretend phone: the app as it is released, a processor made slower and a phone's line. One part at a time, on GitHub's machine:
  *
- *   node tools/look/ask.mts run tools/look/feel.mts --out "{out}" --part open [--page strength.html] [--runs 5] [--cpu 4]
+ *   node tools/look/ask.mts run tools/look/feel.mts --out "{out}" --part open [--page strength.html] [--runs 5]
  *   --part open    a page opened the first time, the second, and again from the phone's own copy (also by way of the front door, and on a weak signal)
  *   --part set     Lifting by taps: Start, a set, a rest, the next set, and how steadily the 3D lifter moves
  *   --part long    a whole workout by voice, hours in minutes: does it get slower or hungrier for memory?
@@ -12,6 +12,7 @@
  *   --profile      the page's own source in place of the release, and where its time goes, by function
  *   --root <dir>   another checkout (ask.mts --camera gives it)
  *
+ * The processor is slowed until it is as quick as a mid-range phone's, PHONE below: GitHub's machines differ by half, so one fixed brake would measure the machine. --cpu 4 holds it at four times.
  * feel.json: every single try and, a name, its middle, lowest and highest. Times of two versions compare only from one machine: --was <commit> plays both in turns.
  * What it can't see: the phone's graphics card (there is none here, so nothing of the 3D is drawn), Chrome's own start, heat, a battery running low.
  */
@@ -39,7 +40,14 @@ type Line = { down: number, wait: number };
 export type Timed = { side: string, what: string, v: number };
 /** bits a second down, ms before an answer. usual: the line the lifting page's limits are held to (tools/lifter3d/phone.mts). weak: one bar. */
 const LINES: Record<'usual' | 'weak', Line> = { usual: { down: 9e6, wait: 60 }, weak: { down: 3e5, wait: 1200 } };
+/**
+ * How quick the phone is, by Lighthouse's own measure (quickness): 125 to 800 is its "mid-tier mobile", 800 to 1200 "high-end mobile" (docs/throttling.md). His Pixel 6 was a high-end phone
+ * of 2021; 500 stands for it on a warm handlebar, so a time here is rather too long than too short.
+ */
+const PHONE = 500;
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.bin': 'application/octet-stream' };
+/** The longest one try may take. */
+const MOST_MS = 8 * 60000;
 const pause = (ms: number): Promise<void> => new Promise((ok) => { setTimeout(ok, ms); });
 
 /** Lowest, middle and highest of each name, a side. */
@@ -125,9 +133,18 @@ async function working(p: Page, sec: number): Promise<Record<string, number>> {
   const was = await counted(p), from = await p.evaluate('feel.now()'), gaps: number[] = (await p.evaluate(`feel.frames(${sec * 1000})`)).toSorted((a: number, b: number) => a - b), is = await counted(p);
   const each = (k: string): number => Math.round(((is[k] - was[k]) * 1000) / sec), share = (q: number): number => Math.round(gaps[Math.floor((gaps.length - 1) * q)]);
   const still: number[] = await p.evaluate(`feel.still.filter(([at]) => at > ${from}).map(([, ms]) => ms)`);
-  return { 'work ms a second': each('TaskDuration'), 'of it script': each('ScriptDuration'), 'of it layout': each('LayoutDuration') + each('RecalcStyleDuration'), 'pictures a second': Math.round(gaps.length / sec), 'usual gap ms': share(0.5), 'worst gap in 20 ms': share(0.95), 'longest standstill ms': Math.round(Math.max(0, ...still)) };
+  return { 'work ms a second': each('TaskDuration'), 'of it script': each('ScriptDuration'), 'of it styles': each('RecalcStyleDuration'), 'of it layout': each('LayoutDuration'), 'times laid out a second': Math.round((is.LayoutCount - was.LayoutCount) / sec), 'pictures a second': Math.round(gaps.length / sec), 'usual gap ms': share(0.5), 'worst gap in 20 ms': share(0.95), 'longest standstill ms': Math.round(Math.max(0, ...still)) };
 }
-type Kit = { cdp: Cdp, site: Awaited<ReturnType<typeof host>>, cpu: number, runs: number, page: string, note: (what: string, v: number) => void, profile: (p: Page, name: string, during: () => Promise<unknown>) => Promise<void> };
+/** What moves by itself on the page right now: what, and which of its looks. */
+const MOVING = `[...new Set(document.getAnimations().filter((a) => a.playState === 'running').map((a) => { const e = a.effect, t = e.target; return (t.id ? '#' + t.id : t.tagName.toLowerCase() + '.' + (t.className.baseVal ?? t.className)) + (e.pseudoElement ?? '') + ' ' + (a.animationName ?? a.transitionProperty) + ' [' + [...new Set(e.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)) + ']'; }))]`;
+/** The same seconds with everything that moves by itself held still: what the moving costs. */
+async function still(k: Kit, p: Page, where: string): Promise<void> {
+  console.log(`${where} moves: ${(await p.evaluate(MOVING)).join('; ') || 'nothing'}`);
+  await p.evaluate(`document.head.insertAdjacentHTML('beforeend', '<style id="feel-still">*, *::before, *::after { animation: none !important; }</style>')`); await pause(700);
+  for (const [what, v] of Object.entries(await working(p, 5))) k.note(`${where}, held still: ${what}`, v);
+  await p.evaluate(`document.getElementById('feel-still').remove()`);
+}
+type Kit = { cdp: Cdp, site: Awaited<ReturnType<typeof host>>, cpu: number, page: string, note: (what: string, v: number) => void, profile: (p: Page, name: string, during: () => Promise<unknown>) => Promise<void> };
 /** A tab of a phone: slow, watched, and with whatever else it is told before the page's own scripts. */
 async function tab({ cdp, cpu }: Kit, sources: string[], beside?: Page): Promise<Page> {
   const p = await cdp.page(PRIMARY, { beside });
@@ -171,111 +188,105 @@ async function talkLift(k: Kit, p: Page): Promise<void> {
 const PARTS: Record<string, (k: Kit) => Promise<void>> = {
   async open(k) {
     const seed = k.page === 'strength.html' ? [lifting({ buddy: false })] : [keep({ ...RIDER, 'ride-coach:device:hr': 'none' })];
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, seed);
-      await opened(k, p, 'first time'); await pause(14000); // the worker is there, and fetches what the page may ask for later
-      await opened(k, p, 'second time'); await pause(12000);
-      await p.send('Page.navigate', { url: 'about:blank' });
-      for (let n = 0; n < 3; n++) { const q = await tab(k, seed, p); await opened(k, q, 'again'); await q.send('Page.close').catch(() => {}); }
-      { const q = await tab(k, seed, p); await q.send('Network.setBypassServiceWorker', { bypass: true }); await opened(k, q, 'again, files not by way of the worker, filling'); await q.send('Page.close').catch(() => {}); }
-      { const q = await tab(k, seed, p); await q.send('Network.setBypassServiceWorker', { bypass: true }); await opened(k, q, 'again, files not by way of the worker'); await q.send('Page.close').catch(() => {}); }
-      const q = await tab(k, seed, p); // the way from the home screen: the list of apps, a tap, the page
-      await q.send('Page.navigate', { url: k.site.url }); await q.waitFor(`document.querySelector('a[href*="${k.page}"]')?.getClientRects().length`, 'the front door'); await pause(2500);
-      k.note('front door: first words', Math.round(await q.evaluate(`performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1`)));
-      await press(q, `a[href*="${k.page}"]`).catch(() => 0); await q.waitFor(`location.pathname.endsWith(${JSON.stringify(k.page)}) && ${READY}`, 'the page behind the tile', 60000);
-      const way = await q.evaluate(`(() => { const from = Number(sessionStorage.getItem('feel:tap')); return { first: performance.timeOrigin + (performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) - from, ready: performance.timeOrigin + feel.ready - from }; })()`);
-      k.note('tile to first words', Math.round(way.first)); k.note('tile to Start', Math.round(way.ready)); await q.send('Page.close').catch(() => {});
-      if (i === 0) { const was = { ...k.site.line }; Object.assign(k.site.line, LINES.weak); const w = await tab(k, seed, p); await opened(k, w, 'again, one bar of signal'); Object.assign(k.site.line, was); await w.send('Page.close').catch(() => {}); }
-      await p.close();
-    }
+    const p = await tab(k, seed);
+    await opened(k, p, 'first time'); await pause(14000); // the worker is there, and fetches what the page may ask for later
+    await opened(k, p, 'second time'); await pause(12000);
+    await p.send('Page.navigate', { url: 'about:blank' });
+    { const q = await tab(k, seed, p); await k.profile(q, 'open', () => opened(k, q, 'again, watched')); await q.send('Page.close').catch(() => {}); }
+    for (let n = 0; n < 3; n++) { const q = await tab(k, seed, p); await opened(k, q, 'again'); await q.send('Page.close').catch(() => {}); }
+    { const q = await tab(k, seed, p); await q.send('Network.setBypassServiceWorker', { bypass: true }); await opened(k, q, 'again, files not by way of the worker, filling'); await q.send('Page.close').catch(() => {}); }
+    { const q = await tab(k, seed, p); await q.send('Network.setBypassServiceWorker', { bypass: true }); await opened(k, q, 'again, files not by way of the worker'); await q.send('Page.close').catch(() => {}); }
+    const q = await tab(k, seed, p); // the way from the home screen: the list of apps, a tap, the page
+    await q.send('Page.navigate', { url: k.site.url }); await q.waitFor(`document.querySelector('a[href*="${k.page}"]')?.getClientRects().length`, 'the front door'); await pause(2500);
+    k.note('front door: first words', Math.round(await q.evaluate(`performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1`)));
+    await press(q, `a[href*="${k.page}"]`).catch(() => 0); await q.waitFor(`location.pathname.endsWith(${JSON.stringify(k.page)}) && ${READY}`, 'the page behind the tile', 60000);
+    const way = await q.evaluate(`(() => { const from = Number(sessionStorage.getItem('feel:tap')); return { first: performance.timeOrigin + (performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) - from, ready: performance.timeOrigin + feel.ready - from }; })()`);
+    k.note('tile to first words', Math.round(way.first)); k.note('tile to Start', Math.round(way.ready)); await q.send('Page.close').catch(() => {});
+    { const was = { ...k.site.line }; Object.assign(k.site.line, LINES.weak); const w = await tab(k, seed, p); await opened(k, w, 'again, one bar of signal'); Object.assign(k.site.line, was); await w.send('Page.close').catch(() => {}); }
+    await p.close();
   },
   async set(k) {
     const he = `document.querySelector('canvas.st-3d[data-over]')?.isConnected`;
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, [card(k.cpu), lifting({ buddy: false })]);
-      await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(READY, 'the lifting page', 90000); await pause(4000);
-      const began = await press(p, '#start'), since = async (is: string, what: string, from: number): Promise<void> => { const t = await p.evaluate(`feel.until(() => ${is})`); k.note(what, t < 0 ? -1 : Math.round(t - from)); };
-      await Promise.all([since(`!document.getElementById('live').hidden`, 'Start to the workout on screen', began), since(he, 'Start to the 3D lifter', began)]);
-      await toSet(p); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
-      await pause(1500);
-      for (let n = 0; n < 4; n++) {
-        for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a set: ${what}`, v);
-        if (n === 1 && i === 0) await k.profile(p, 'set', () => pause(6000));
-        const done = await press(p, '#done'); await since(screen('rest'), 'Done to the rest', done); await pause(1200);
-        for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a rest: ${what}`, v);
-        if (!(await p.evaluate(`document.getElementById('skip').checkVisibility()`))) { await toSet(p); continue; }
-        const skip = await press(p, '#skip'); await since(screen('set'), 'Skip to the set', skip); await pause(1200);
-      }
-      const taps: [string, number, number, number, number][] = await p.evaluate('feel.taps');
-      for (const [name, , , , ms] of taps) if (name === 'click') k.note('a tap to the next picture (Chrome)', Math.round(ms));
-      k.note('errors', p.errors.length); if (p.errors.length) console.log(p.errors.slice(0, 3));
-      await p.close();
+    const p = await tab(k, [card(k.cpu), lifting({ buddy: false })]);
+    await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(READY, 'the lifting page', 90000); await pause(4000);
+    for (const [what, v] of Object.entries(await working(p, 5))) k.note(`first screen, nobody touching it: ${what}`, v);
+    await still(k, p, 'first screen');
+    const began = await press(p, '#start'), since = async (is: string, what: string, from: number): Promise<void> => { const t = await p.evaluate(`feel.until(() => ${is})`); k.note(what, t < 0 ? -1 : Math.round(t - from)); };
+    await Promise.all([since(`!document.getElementById('live').hidden`, 'Start to the workout on screen', began), since(he, 'Start to the 3D lifter', began)]);
+    await toSet(p); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
+    await pause(1500);
+    for (let n = 0; n < 4; n++) {
+      for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a set: ${what}`, v);
+      if (n === 0) await still(k, p, 'in a set');
+      if (n === 1) await k.profile(p, 'set', () => pause(6000));
+      const done = await press(p, '#done'); await since(screen('rest'), 'Done to the rest', done); await pause(1200);
+      for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a rest: ${what}`, v);
+      if (n === 0) await still(k, p, 'in a rest');
+      if (!(await p.evaluate(`document.getElementById('skip').checkVisibility()`))) { await toSet(p); continue; }
+      const skip = await press(p, '#skip'); await since(screen('set'), 'Skip to the set', skip); await pause(1200);
     }
+    const taps: [string, number, number, number, number][] = await p.evaluate('feel.taps');
+    for (const [name, , , , ms] of taps) if (name === 'click') k.note('a tap to the next picture (Chrome)', Math.round(ms));
+    k.note('errors', p.errors.length); if (p.errors.length) console.log(p.errors.slice(0, 3));
+    await p.close();
   },
   async long(k) {
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, [worldSource({}), card(1), lifting({ buddy: true }), keep({}), `if (location.protocol.startsWith('http')) localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real');`]);
-      await p.send('HeapProfiler.enable'); await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 90000);
-      await pause(3000); await p.tap('#start');
-      for (let n = 1; n <= 24; n++) {
-        const was = await counted(p), at = await p.evaluate('rehearsal.now()'), r = await p.evaluate(`(${lifter})({ stopAt: ${n}, maxMin: 15 }).then((r) => ({ sets: r.sets, over: r.over, late: r.timedOut }))`);
-        const is = await counted(p), sec = (await p.evaluate('rehearsal.now()') - at) / 1000; await p.send('HeapProfiler.collectGarbage'); const clean = await counted(p);
-        const row = { 'work ms a second': ((is.TaskDuration - was.TaskDuration) * 1000) / sec, 'memory MB': clean.JSHeapUsedSize / 1e6, nodes: clean.Nodes, listeners: clean.JSEventListeners, 'the 3D lifter there': Number(Boolean(await p.evaluate(`document.querySelector('canvas.st-3d')?.isConnected`))) };
-        for (const [what, v] of Object.entries(row)) k.note(`set ${String(n).padStart(2, '0')}: ${what}`, Math.round(v * 10) / 10);
-        if (r.over || r.late) break;
-      }
-      const errors = await p.evaluate('rehearsal.errors'); k.note('errors', errors.length); if (errors.length) console.log(errors.slice(0, 3));
-      await p.close();
+    const p = await tab(k, [worldSource({}), card(1), lifting({ buddy: true }), keep({}), `if (location.protocol.startsWith('http')) localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real');`]);
+    await p.send('HeapProfiler.enable'); await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 90000);
+    await pause(3000); await p.tap('#start');
+    for (let n = 1; n <= 24; n++) {
+      const was = await counted(p), at = await p.evaluate('rehearsal.now()'), r = await p.evaluate(`(${lifter})({ stopAt: ${n}, maxMin: 15 }).then((r) => ({ sets: r.sets, over: r.over, late: r.timedOut }))`);
+      const is = await counted(p), sec = (await p.evaluate('rehearsal.now()') - at) / 1000; await p.send('HeapProfiler.collectGarbage'); const clean = await counted(p);
+      const row = { 'work ms a second': ((is.TaskDuration - was.TaskDuration) * 1000) / sec, 'memory MB': clean.JSHeapUsedSize / 1e6, nodes: clean.Nodes, listeners: clean.JSEventListeners, 'the 3D lifter there': Number(Boolean(await p.evaluate(`document.querySelector('canvas.st-3d')?.isConnected`))) };
+      for (const [what, v] of Object.entries(row)) k.note(`set ${String(n).padStart(2, '0')}: ${what}`, Math.round(v * 10) / 10);
+      if (r.over || r.late) break;
     }
+    const errors = await p.evaluate('rehearsal.errors'); k.note('errors', errors.length); if (errors.length) console.log(errors.slice(0, 3));
+    await p.close();
   },
   async ride(k) {
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, [keep(RIDER)]);
-      await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor(READY, 'the ride page', 90000); await pause(3000);
-      const from = await p.evaluate(`(() => { const t = feel.now(); document.getElementById('demo').click(); return t; })()`), words = `document.getElementById('cluster-view').innerText`;
-      k.note('Start to the ride on screen', Math.round(await p.evaluate(`feel.until(() => document.body.dataset.riding === 'true' && document.getElementById('clock').getClientRects().length)`) - from));
-      k.note('Start to the first number', Math.round(await p.evaluate(`feel.until(() => /\\d{2,}/.test(${words}))`) - from));
-      await p.evaluate(`window.wordsWere = ${words}`); k.note('Start to numbers that move', Math.round(await p.evaluate(`feel.until(() => ${words} !== wordsWere)`) - from));
-      const views: string[] = await p.evaluate(`[...document.querySelectorAll('[data-view-pill]')].map((b) => b.dataset.viewPill)`);
-      for (const v of views) {
-        if (!(await p.evaluate(`(() => { const b = document.querySelector('[data-view-pill="${v}"]'); b.click(); return document.body.dataset.view ?? ''; })()`)) && i === 0) console.log('view?', v);
-        await pause(1500); for (const [what, n] of Object.entries(await working(p, 6))) k.note(`riding, ${v}: ${what}`, n);
-      }
-      if (i === 0) await k.profile(p, 'ride', () => pause(8000));
-      k.note('errors', p.errors.length); if (p.errors.length) console.log(p.errors.slice(0, 3));
-      await p.close();
+    const p = await tab(k, [keep(RIDER)]);
+    await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor(READY, 'the ride page', 90000); await pause(3000);
+    const from = await p.evaluate(`(() => { const t = feel.now(); document.getElementById('demo').click(); return t; })()`), words = `document.getElementById('cluster-view').innerText`;
+    k.note('Start to the ride on screen', Math.round(await p.evaluate(`feel.until(() => document.body.dataset.riding === 'true' && document.getElementById('clock').getClientRects().length)`) - from));
+    k.note('Start to the first number', Math.round(await p.evaluate(`feel.until(() => /\\d{2,}/.test(${words}))`) - from));
+    await p.evaluate(`window.wordsWere = ${words}`); k.note('Start to numbers that move', Math.round(await p.evaluate(`feel.until(() => ${words} !== wordsWere)`) - from));
+    const views: string[] = await p.evaluate(`[...document.querySelectorAll('[data-view-pill]')].map((b) => b.dataset.viewPill)`);
+    for (const v of views) {
+      await p.evaluate(`document.querySelector('[data-view-pill="${v}"]').click()`);
+      await pause(1500); for (const [what, n] of Object.entries(await working(p, 6))) k.note(`riding, ${v}: ${what}`, n);
+      if (['overview', 'heart', 'pwr'].includes(v)) await still(k, p, `riding, ${v}`);
     }
+    await k.profile(p, 'ride', () => pause(8000));
+    k.note('errors', p.errors.length); if (p.errors.length) console.log(p.errors.slice(0, 3));
+    await p.close();
   },
   async hour(k) {
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, [worldSource({}), `window.ownScripts = 'raw';`, keep(RIDER)]);
-      await p.send('HeapProfiler.enable'); await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor('window.feelBooted', 'the ride page', 90000); await pause(1500);
-      await p.evaluate(`rehearsal.run(1500).then(() => { document.getElementById('setup-bike')?.click(); rehearsal.ble.hr = 88; rehearsal.ble.watts = 0; })`);
-      for (const kind of ['hr', 'power']) { await p.tap(`#connect-${kind}`); await p.evaluate('rehearsal.run(2500)'); }
-      await p.tap('#start'); await p.evaluate('rehearsal.run(3000)');
-      for (let min = 5; min <= 65; min += 5) {
-        await p.evaluate('feel.still.length = 0'); const was = await counted(p), ride = (): Promise<unknown> => p.evaluate(`(${rider})({ min: 5 }).then(() => 1)`);
-        if (i === 0 && (min === 10 || min === 65)) await k.profile(p, `hour-${min}`, ride); else await ride();
-        const is = await counted(p), still: number[] = (await p.evaluate('feel.still.map(([, ms]) => ms)')); await p.send('HeapProfiler.collectGarbage'); const clean = await counted(p), name = `minute ${String(min).padStart(2, '0')}`;
-        const row = { 'work ms a second': ((is.TaskDuration - was.TaskDuration) * 1000) / 300, 'of it script': ((is.ScriptDuration - was.ScriptDuration) * 1000) / 300, 'longest standstill ms': Math.max(0, ...still), 'standstills over 50 ms': still.length, 'memory MB': clean.JSHeapUsedSize / 1e6, nodes: clean.Nodes, 'kept on the phone KB': (await p.evaluate(`(localStorage.getItem('ride-coach:current-log') ?? '').length`)) / 1024 };
-        for (const [what, v] of Object.entries(row)) k.note(`${name}: ${what}`, Math.round(v * 10) / 10);
-      }
-      const errors = await p.evaluate('rehearsal.errors'); k.note('errors', errors.length); if (errors.length) console.log(errors.slice(0, 3));
-      await p.close();
+    const p = await tab(k, [worldSource({}), `window.ownScripts = 'raw';`, keep(RIDER)]);
+    await p.send('HeapProfiler.enable'); await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor('window.feelBooted', 'the ride page', 90000); await pause(1500);
+    await p.evaluate(`rehearsal.run(1500).then(() => { document.getElementById('setup-bike')?.click(); rehearsal.ble.hr = 88; rehearsal.ble.watts = 0; })`);
+    for (const kind of ['hr', 'power']) { await p.tap(`#connect-${kind}`); await p.evaluate('rehearsal.run(2500)'); }
+    await p.tap('#start'); await p.evaluate('rehearsal.run(3000)');
+    for (let min = 5; min <= 65; min += 5) {
+      await p.evaluate('feel.still.length = 0'); const was = await counted(p), ride = (): Promise<unknown> => p.evaluate(`(${rider})({ min: 5 }).then(() => 1)`);
+      if (min === 10 || min === 65) await k.profile(p, `hour-${min}`, ride); else await ride();
+      const is = await counted(p), still: number[] = (await p.evaluate('feel.still.map(([, ms]) => ms)')); await p.send('HeapProfiler.collectGarbage'); const clean = await counted(p), name = `minute ${String(min).padStart(2, '0')}`;
+      const row = { 'work ms a second': ((is.TaskDuration - was.TaskDuration) * 1000) / 300, 'of it script': ((is.ScriptDuration - was.ScriptDuration) * 1000) / 300, 'longest standstill ms': Math.max(0, ...still), 'standstills over 50 ms': still.length, 'memory MB': clean.JSHeapUsedSize / 1e6, nodes: clean.Nodes, 'kept on the phone KB': (await p.evaluate(`(localStorage.getItem('ride-coach:current-log') ?? '').length`)) / 1024 };
+      for (const [what, v] of Object.entries(row)) k.note(`${name}: ${what}`, Math.round(v * 10) / 10);
     }
+    const errors = await p.evaluate('rehearsal.errors'); k.note('errors', errors.length); if (errors.length) console.log(errors.slice(0, 3));
+    await p.close();
   },
   async talk(k) {
-    for (let i = 0; i < k.runs; i++) {
-      const p = await tab(k, [TALKS, keep(RIDER)]);
-      await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor(READY, 'the ride page', 90000); await pause(1500); await p.tap('#start');
-      await p.waitFor(`document.getElementById('gear-mic').dataset.state === 'on'`, 'the microphone', 20000); await pause(9000);
-      for (let n = 0; n < 3; n++) { await ask(k, p, 'ride, a number', "what's my heart rate"); await ask(k, p, 'ride, asks Claude', n % 2 ? 'should I ease off a little here' : 'did I go out too hard'); }
-      await p.close();
-      const q = await tab(k, [TALKS, lifting({ buddy: true }), `if (location.protocol.startsWith('http')) localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real');`]);
-      await q.send('Page.navigate', { url: `${k.site.url}strength.html` }); await q.waitFor(READY, 'the lifting page', 90000); await pause(1500); await q.tap('#start'); await pause(3000);
-      await talkLift(k, q);
-      k.note('errors', p.errors.length + q.errors.length); await q.close();
-    }
+    const p = await tab(k, [TALKS, keep(RIDER)]);
+    await p.send('Page.navigate', { url: `${k.site.url}ride.html` }); await p.waitFor(READY, 'the ride page', 90000); await pause(1500); await p.tap('#start');
+    await p.waitFor(`document.getElementById('gear-mic').dataset.state === 'on'`, 'the microphone', 20000); await pause(9000);
+    for (let n = 0; n < 3; n++) { await ask(k, p, 'ride, a number', "what's my heart rate"); await ask(k, p, 'ride, asks Claude', n % 2 ? 'should I ease off a little here' : 'did I go out too hard'); }
+    await p.close();
+    const q = await tab(k, [TALKS, lifting({ buddy: true }), `if (location.protocol.startsWith('http')) localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real');`]);
+    await q.send('Page.navigate', { url: `${k.site.url}strength.html` }); await q.waitFor(READY, 'the lifting page', 90000); await pause(1500); await q.tap('#start'); await pause(3000);
+    await talkLift(k, q);
+    k.note('errors', p.errors.length + q.errors.length); await q.close();
   },
 };
 
@@ -293,7 +304,7 @@ export function summed({ nodes, samples, timeDeltas }: { nodes: { id: number, ch
 }
 
 /** @param sides folders to open, by name: '' for the only one */
-export async function feel({ part, out, sides, cpu = 4, runs = 3, page = 'strength.html', profile = false }: { part: string, out: string, sides: Record<string, string>, cpu?: number, runs?: number, page?: string, profile?: boolean }) {
+export async function feel({ part, out, sides, cpu: fixed = 0, runs = 3, page = 'strength.html', profile = false }: { part: string, out: string, sides: Record<string, string>, cpu?: number, runs?: number, page?: string, profile?: boolean }) {
   const chrome = findChrome(), play = PARTS[part];
   if (!chrome) throw new Error('no Chrome found: this runs on GitHub (tools/look/ask.mts)');
   if (!play) throw new Error(`--part ${part}: one of ${Object.keys(PARTS).join(', ')}`);
@@ -301,14 +312,14 @@ export async function feel({ part, out, sides, cpu = 4, runs = 3, page = 'streng
   const own = join(mkdtempSync(join(tmpdir(), 'chrome-')), 'chrome'); writeFileSync(own, `#!/bin/sh\nexec "${chrome}" --ignore-certificate-errors --autoplay-policy=no-user-gesture-required "$@"\n`, { mode: 0o755 });
   const all: Timed[] = [], browser = await launch(own, { solid: true }), cdp = await Cdp.open(browser.ws);
   try {
-    const sum = await quickness(cdp); console.log(`this machine: ${sum} (Lighthouse's own measure of a processor; slowed ${cpu} times here)`); all.push({ side: '', what: 'machine', v: sum });
+    const sum = await quickness(cdp), cpu = fixed || Math.round(Math.min(8, Math.max(1, sum / PHONE)) * 10) / 10; console.log(`this machine: ${sum} by Lighthouse's measure, slowed ${cpu} times`); all.push({ side: '', what: 'machine', v: sum });
     for (let i = 0; i < runs; i++) for (const [side, root] of i % 2 ? Object.entries(sides).reverse() : Object.entries(sides)) {
       const site = await host(root, { ...LINES.usual });
-      const k: Kit = { cdp, site, cpu, runs: 1, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: async (p, name, during) => {
-        if (!profile || i) { if (profile || name.startsWith('hour')) await during(); return; }
+      const k: Kit = { cdp, site, cpu, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: async (p, name, during) => {
+        if (!profile || i) { if (profile || /^(hour|open)/.test(name)) await during(); return; }
         await p.send('Profiler.enable'); await p.send('Profiler.setSamplingInterval', { interval: 500 }); await p.send('Profiler.start'); await during(); const got = await p.send('Profiler.stop'); writeFileSync(join(out, `profile-${side || 'now'}-${name}.json`), JSON.stringify(summed(got.profile), null, 1));
       } };
-      try { await play(k); } catch (e) { console.log(`${side} try ${i + 1} broke off: ${(e as Error).message}`); all.push({ side: side && `${side} `, what: 'broke off', v: 1 }); } finally { site.close(); }
+      try { await Promise.race([play(k), pause(MOST_MS).then(() => { throw new Error(`no end after ${MOST_MS / 60000} minutes`); })]); } catch (e) { console.log(`${side} try ${i + 1} broke off after "${all.at(-1)?.what}": ${(e as Error).message}`); all.push({ side: side && `${side} `, what: 'broke off', v: 1 }); } finally { site.close(); }
       writeFileSync(join(out, 'feel.json'), JSON.stringify({ part, page, cpu, spread: spread(all), all }, null, 1));
     }
   } finally { await browser.stop(); }
@@ -333,6 +344,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     sides.was = profile ? at : released(at);
   }
   sides[was ? 'now' : ''] = profile ? root : released(root);
-  feel({ part: opt('--part', 'open'), out: resolve(opt('--out', 'out')), sides, cpu: Number(opt('--cpu', '4')), runs: Number(opt('--runs', '3')), page: opt('--page', 'strength.html'), profile })
+  feel({ part: opt('--part', 'open'), out: resolve(opt('--out', 'out')), sides, cpu: Number(opt('--cpu', '0')), runs: Number(opt('--runs', '3')), page: opt('--page', 'strength.html'), profile })
     .then((s) => { for (const [k, v] of Object.entries(s)) console.log(`${k}: ${v.mid} (${v.low} to ${v.high}, ${v.n})`); process.exit(0); }, (e) => { console.error(e); process.exit(1); });
 }
