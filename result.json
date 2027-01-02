@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--require",
+  "--only",
+  "both ways out stand there",
+  "--shots",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 1
+}
