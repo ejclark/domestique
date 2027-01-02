@@ -1,0 +1,80 @@
+what it has: 0.0 s
+  node: none
+npm: none
+mise: none
+git: /usr/bin/git
+curl: /usr/bin/curl
+Darwin arm64
+1 clone: 15.3 s
+2 get mise: 16.2 s
+  2026.12.23 macos-arm64 (2026-12-31)
+  | mise by @jdx – installing 1 tool
+  | mise node@24.24.0 v24.24.0
+  | mise █████████████░░░ 0/1 · 3.0s
+  node@24.24.0  npm -v  3.0s
+  | mise node@24.24.0 11.21.3
+  | mise ✓ node@24.24.0  3.2s  node-v24.24.0-darwin-arm64.tar.gz
+  | mise ████████████████ 1/1 · installed 1 tool in 3.2s
+  | [start] $ node tools/ts/serve.mts
+  | Domestique is at http://127.0.0.1:8000/
+Open it in Chrome, and leave this window open. Control and C stops it.
+3 mise run start, until the page answers: 4.3 s
+[lifting, 1-front-door] / Domestique Sign in By invite Pick an app, or see them work together It started with a bike coach. Now there are more. Bike coach Talks to you while you ride Ride New here? Try a 2-minute demo No bike needed. Turn your sound on. Lifting Dinner Today See an example day Build dev Night sky: ESO/S. Brunier, changed, CC BY 4.0. Dinner: jeffreyw, changed, CC BY 2.0
+[lifting, 2-first-screen] /strength.html Lifting Progress Body Gear Plan Tonight Day A Starter plan. Sign in › Tonight · Day A · about 49 min Start Day A Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Fri Day A Sat Rest Sun Rest Mon Day B Tue Rest Wed Day C Thu Rest 1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s after each pair 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each hand Split squat − 10 lb each 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 52.5 lb + 3 × 10 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb dumbbell One-arm row − 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 4
+[lifting, 3-started] /strength.html Mic blocked. Allow it for this page in Chrome. Back End workout Anything hurting, not just tired? Tap your answer No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle
+[lifting, 4-after-a-set] /strength.html Mic blocked. Allow it for this page in Chrome. Back 2:07 Done by 2:52 0 of 22 sets · 0:04 End workout Rest 0:44 SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps each side × −7.5 lb each hand+ Put both back in their cradles. Dial both dumbbells to 7.5 lb. Dial both ends in the cradle. Shake it: no plate moves. Options Wait Ready
+[lifting, 5-after-a-refresh] /strength.html Mic blocked. Allow it for this page in Chrome. Back 2:07 Done by 2:52 0 of 22 sets · 0:07 End workout Rest 0:39 SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps each side × −7.5 lb each hand+ Put both back in their cradles. Dial both dumbbells to 7.5 lb. Back in Day A, where you left it. Options Wait Ready The voice stopped. Tap any button to wake it.
+PASS lifting: 1 set written down and still there after a refresh; pressed No, Skip, Not sure, start light, Set done, Set done
+  lifting, not right: 404 http://127.0.0.1:8000/favicon.ico
+  lifting, not right: 404 http://127.0.0.1:8000/favicon.ico
+[ride, 1-riding] /ride.html DIAL Practice ride. The big number is how hard you push. The bright arc is where to be. Warm-up · time left 0:08 Z1 Z2 Z3 Z4 Z5 Z6 Z7 112 150 130 On target · Z2 NEXT · IN 0:08 Interval 1 35 s at 212–240 W 102 bpm 84 rpm 0:12 SIM Pause Pause to finish
+[ride, 2-riding-on] /ride.html DIAL Practice ride. The big number is how hard you push. The bright arc is where to be. Interval 1 of 3 · time left 0:31 Z1 Z2 Z3 Z4 Z5 Z6 Z7 212 240 221 On target · Z5 NEXT · IN 0:31 Rest 30 s under 110 W 120 bpm 99 rpm 0:23 SIM Pause Pause to finish
+PASS ride: the demo ride runs and its numbers move
+[sign-in, 1-after-the-press] /devices.html?from=index.html All apps You’re not signed in Nothing is being copied. This device has 0 rides and 0 lifts. You can’t sign in on this copy It runs on your own machine, and Google signs nobody in at this address. Every app still works, and what you do here stays in this browser. Sign in on the public site Build dev
+PASS sign-in: it says that Google signs nobody in here, and where to
+[own-ride, 1-set-up] /ride.html Bike coach Menu PREFLIGHT No sensors? See a demo Coach's voice Optional, add a key Heart rate strap Not connected Strap on, pads wet, then tap Power pedals Not connected FTP 200 W and max heart rate 190 are guesses Set them WORKOUT Change Steady Any length one steady effort Hold 133–151 bpm Tap to change what you hold START WITHOUT SENSORS clock and voice cues only, not saved
+PASS own-ride: see what it says
+==> Auto-updating Homebrew...
+Adjust how often this is run with `$HOMEBREW_AUTO_UPDATE_SECS` or disable with
+`$HOMEBREW_NO_AUTO_UPDATE=1`. Hide these hints with `$HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+==> Homebrew's analytics have entirely moved to our InfluxDB instance in the EU.
+We gather less data than before and have destroyed all Google Analytics data:
+  https://docs.brew.sh/Analytics
+Please reconsider re-enabling analytics to help our volunteer maintainers with:
+  brew analytics on
+==> Homebrew is run entirely by unpaid volunteers. Please consider donating:
+  https://github.com/Homebrew/brew#-donations
+
+==> Auto-updated Homebrew.
+Updated 1 tap (azure/bicep).
+
+You have 31 outdated formulae and 4 outdated casks installed.
+
+Warning: The following taps are not trusted:
+  aws/tap
+  azure/bicep
+  hashicorp/tap
+
+Homebrew is currently ignoring formulae, casks and commands
+from these taps because tap trust is required.
+Prefer trusting only the specific formulae, casks or commands you need.
+Trust installed formulae from these taps with:
+  brew trust --formula azure/bicep/bicep
+  brew trust --formula hashicorp/tap/packer
+Trust other specific casks and commands with:
+  brew trust --cask <user>/<tap>/<cask>
+  brew trust --command <user>/<tap>/<command>
+Whole-tap trust is broader and includes all current and future formulae,
+casks and commands from the listed taps. Trust whole taps with:
+  brew trust aws/tap azure/bicep hashicorp/tap
+Untap them with:
+  brew untap aws/tap azure/bicep hashicorp/tap
+For more information, see:
+  https://docs.brew.sh/Tap-Trust
+
+==> Downloading bottle manifests
+✔︎ Bottle Manifest mise (2026.12.23)
+==> Fetching downloads for: mise
+✔︎ Bottle mise (2026.12.23)
+==> Pouring mise--2026.12.23.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/mise/2026.12.23: 15 files, 338.4MB
