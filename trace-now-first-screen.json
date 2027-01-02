@@ -1,0 +1,286 @@
+{
+ "kinds": [
+  [
+   "v8.callFunction",
+   3741.5
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint",
+   962.4
+  ],
+  [
+   "CommandBufferProxyImpl::WaitForGetOffset",
+   846.9
+  ],
+  [
+   "ThreadControllerImpl::RunTask",
+   406.4
+  ],
+  [
+   "RunTask",
+   111.6
+  ],
+  [
+   "V8.GC_MC_SWEEP",
+   109.5
+  ],
+  [
+   "CanvasRenderingContext2D::FinalizeFrame",
+   104.2
+  ],
+  [
+   "GetImageData",
+   75.3
+  ],
+  [
+   "V8.GC_MARK_COMPACTOR",
+   47.2
+  ],
+  [
+   "V8.GC_TIME_TO_SAFEPOINT",
+   46.5
+  ],
+  [
+   "ResourceFetcher::requestResource",
+   43.3
+  ],
+  [
+   "V8.GC_MC_EVACUATE_UPDATE_POINTERS_SLOTS_MAIN",
+   42.4
+  ],
+  [
+   "V8.DeoptimizeCode",
+   42.1
+  ],
+  [
+   "CommandBufferProxyImpl::Flush",
+   39.9
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+   35
+  ],
+  [
+   "Commit",
+   31.5
+  ],
+  [
+   "DecompressionStream Inflate",
+   29.2
+  ],
+  [
+   "Blink.Paint.UpdateTime",
+   25.1
+  ],
+  [
+   "ResponseBodyLoader::DidFinishLoadingBody",
+   22.9
+  ],
+  [
+   "V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL",
+   21.4
+  ],
+  [
+   "FunctionCall",
+   20.9
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+   20.7
+  ],
+  [
+   "SimpleWatcher::OnHandleReady",
+   19
+  ],
+  [
+   "WebFrameWidgetImpl::UpdateLifecycle",
+   18.3
+  ],
+  [
+   "VideoFrameCallbackRequesterImpl::OnRenderingSteps",
+   15.7
+  ],
+  [
+   "PageAnimator::serviceScriptedAnimations",
+   15.6
+  ],
+  [
+   "TextResourceDecoder::Decode",
+   14.5
+  ],
+  [
+   "Document::recalcStyle",
+   13.7
+  ],
+  [
+   "VideoFrameCallbackRequesterImpl::requestVideoFrameCallback",
+   13.6
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE",
+   12.2
+  ]
+ ],
+ "longest": [
+  [
+   "RunTask at 3269.8",
+   1714.1
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 3269.8",
+   1662.5
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 3269.8",
+   1662.5
+  ],
+  [
+   "MessagePort::Accept at 3269.8",
+   1662.5
+  ],
+  [
+   "v8.callFunction at 3269.8",
+   1662.5
+  ],
+  [
+   "RunTask at 5233.1",
+   1339.5
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 5233.1",
+   1339.5
+  ],
+  [
+   "TimerBase::run at 5233.1",
+   1339.5
+  ],
+  [
+   "TimerFire at 5233.2",
+   1339.4
+  ],
+  [
+   "AsyncTask Run at 5233.2",
+   1339.4
+  ],
+  [
+   "v8.callFunction at 5233.2",
+   1339.4
+  ],
+  [
+   "RunTask at 7841.8",
+   259.8
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint at 7842.6",
+   258.5
+  ],
+  [
+   "RunTask at 1796.6",
+   231.5
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1796.6",
+   231.4
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 1796.6",
+   231.4
+  ],
+  [
+   "MessagePort::Accept at 1796.6",
+   231.4
+  ],
+  [
+   "v8.callFunction at 1796.6",
+   231.3
+  ],
+  [
+   "MajorGC at 1798.5",
+   228.6
+  ],
+  [
+   "V8.GCFinalizeMC at 1798.5",
+   228.5
+  ],
+  [
+   "V8.GC_MARK_COMPACTOR at 1798.5",
+   228.4
+  ],
+  [
+   "GLES2::GetGLError at 5236.9",
+   217.8
+  ],
+  [
+   "ImplementationBase::WaitForCmd at 5237",
+   217.8
+  ],
+  [
+   "CommandBufferHelper::Finish at 5237",
+   217.8
+  ],
+  [
+   "CommandBufferProxyImpl::WaitForGetOffset at 5237",
+   217.8
+  ],
+  [
+   "RunTask at 5021.6",
+   200.6
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 5021.6",
+   200.4
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 5021.6",
+   200.4
+  ],
+  [
+   "MessagePort::Accept at 5021.6",
+   200.4
+  ],
+  [
+   "v8.callFunction at 5021.6",
+   200.4
+  ],
+  [
+   "RunTask at 7171.1",
+   180.9
+  ],
+  [
+   "RunTask at 7502.9",
+   180
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint at 7172",
+   178.6
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint at 7503",
+   178.5
+  ],
+  [
+   "RunTask at 6924.9",
+   176.9
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 6924.9",
+   176.7
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 6924.9",
+   176.7
+  ],
+  [
+   "MessagePort::Accept at 6924.9",
+   176.7
+  ],
+  [
+   "v8.callFunction at 6925",
+   176.7
+  ],
+  [
+   "RunTask at 6575.4",
+   174.3
+  ]
+ ]
+}
