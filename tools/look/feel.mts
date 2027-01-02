@@ -144,7 +144,7 @@ async function still(k: Kit, p: Page, where: string): Promise<void> {
   for (const [what, v] of Object.entries(await working(p, 5))) k.note(`${where}, held still: ${what}`, v);
   await p.evaluate(`document.getElementById('feel-still').remove()`);
 }
-type Kit = { cdp: Cdp, site: Awaited<ReturnType<typeof host>>, cpu: number, page: string, note: (what: string, v: number) => void, profile: (p: Page, name: string, during: () => Promise<unknown>) => Promise<void> };
+type Kit = { out: string, cdp: Cdp, site: Awaited<ReturnType<typeof host>>, cpu: number, page: string, note: (what: string, v: number) => void, profile: (p: Page, name: string, during: () => Promise<unknown>) => Promise<void> };
 /** A tab of a phone: slow, watched, and with whatever else it is told before the page's own scripts. */
 async function tab({ cdp, cpu }: Kit, sources: string[], beside?: Page): Promise<Page> {
   const p = await cdp.page(PRIMARY, { beside });
@@ -161,6 +161,11 @@ async function opened(k: Kit, p: Page, what: string, at: string = k.page): Promi
 }
 
 const screen = (is: string): string => `document.getElementById('live').dataset.screen === '${is}'`;
+/** A picture of it and what stands on it, so that a number is known to be of the screen it names. */
+async function seen(k: Kit, p: Page, name: string): Promise<void> {
+  const { data } = await p.shot({ format: 'jpeg', quality: 60 }); writeFileSync(join(k.out, `${name}.jpg`), Buffer.from(data, 'base64'));
+  console.log(`${name}: ${await p.evaluate(`JSON.stringify({ ...document.getElementById('live')?.dataset }) + ' canvases ' + document.querySelectorAll('canvas').length + ' ' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 300)`)}`);
+}
 /** What the page asks is tapped away, and a rest skipped, until a set is on. */
 async function toSet(p: Page): Promise<void> {
   for (let n = 0; n < 60 && !(await p.evaluate(screen('set'))); n++) {
@@ -213,12 +218,14 @@ const PARTS: Record<string, (k: Kit) => Promise<void>> = {
     await still(k, p, 'first screen');
     const began = await press(p, '#start'), since = async (is: string, what: string, from: number): Promise<void> => { const t = await p.evaluate(`feel.until(() => ${is})`); k.note(what, t < 0 ? -1 : Math.round(t - from)); };
     await Promise.all([since(`!document.getElementById('live').hidden`, 'Start to the workout on screen', began), since(he, 'Start to the 3D lifter', began)]);
-    await toSet(p); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
+    await seen(k, p, 'after-start'); await pause(4000); await seen(k, p, 'after-start-4s');
+    await toSet(p); await seen(k, p, 'first-set'); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
     await pause(1500);
     for (let n = 0; n < 4; n++) {
       for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a set: ${what}`, v);
       if (n === 0) await still(k, p, 'in a set');
       if (n === 1) await k.profile(p, 'set', () => pause(6000));
+      if (n === 0) await seen(k, p, 'a-set');
       const done = await press(p, '#done'); await since(screen('rest'), 'Done to the rest', done); await pause(1200);
       for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a rest: ${what}`, v);
       if (n === 0) await still(k, p, 'in a rest');
@@ -315,7 +322,7 @@ export async function feel({ part, out, sides, cpu: fixed = 0, runs = 3, page = 
     const sum = await quickness(cdp), cpu = fixed || Math.round(Math.min(8, Math.max(1, sum / PHONE)) * 10) / 10; console.log(`this machine: ${sum} by Lighthouse's measure, slowed ${cpu} times`); all.push({ side: '', what: 'machine', v: sum });
     for (let i = 0; i < runs; i++) for (const [side, root] of i % 2 ? Object.entries(sides).reverse() : Object.entries(sides)) {
       const site = await host(root, { ...LINES.usual });
-      const k: Kit = { cdp, site, cpu, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: async (p, name, during) => {
+      const k: Kit = { out, cdp, site, cpu, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: async (p, name, during) => {
         if (!profile || i) { if (profile || /^(hour|open)/.test(name)) await during(); return; }
         await p.send('Profiler.enable'); await p.send('Profiler.setSamplingInterval', { interval: 500 }); await p.send('Profiler.start'); await during(); const got = await p.send('Profiler.stop'); writeFileSync(join(out, `profile-${side || 'now'}-${name}.json`), JSON.stringify(summed(got.profile), null, 1));
       } };
