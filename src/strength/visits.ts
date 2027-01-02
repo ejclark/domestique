@@ -9,6 +9,7 @@
 import { EXERCISES } from './library.ts';
 import { DAYS } from './program.ts';
 import { liftDay, dayAt, NIGHT } from '../day.ts';
+import type { Step } from './shapes.ts';
 
 /** From 6 in the evening on, a workout has the next day too (our own number); the day itself ends at 3 at night (day.ts liftDay). */
 const EVENING = 18;
@@ -79,7 +80,7 @@ export function restOf(open) {
   return { id: open.dayId, name: open.name, focus: focus ?? '', ...(straight && { straight }), ...(brisk && { brisk }), items };
 }
 /** "Set 3 of 3", not "Set 1 of 1", for a lift begun in an earlier go. */
-export const goOn = (steps: Loose[], items: Loose[]) => (items.some((it) => it.before) ? steps.map((s) => { const n = s.kind === 'work' ? items.find((it) => it.ex === s.ex)?.before : 0; return n ? { ...s, set: s.set + n, of: s.of + n } : s; }) : steps);
+export const goOn = (steps: Step[], items: Loose[]): Step[] => (items.some((it) => it.before) ? steps.map((s) => { const n = s.kind === 'work' ? items.find((it) => it.ex === s.ex)?.before : 0; return n ? { ...s, set: s.set + n, of: s.of + n } : s; }) : steps);
 
 /** Workouts by what they belong to, each with its goes in order; one whose first go isn't there any more is still one. */
 const together = (list) => [...Map.groupBy(list, rootOf).values()].map((goes) => goes.toSorted((a, b) => a.at - b.at));

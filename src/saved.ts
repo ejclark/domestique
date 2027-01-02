@@ -110,8 +110,9 @@ export function records(kind: 'ride'|'lift', { rows, now = Date.now }: {rows?: L
     kept = null; // blocked outright
   }
   if (!kept) return null;
-  const up = (row) => bringUp(row, at.steps);
-  const get = async (id: number) => up(await kept.get(id));
+  type Row = Loose & { id: number };
+  const up = (row: Row|null) => bringUp(row, at.steps);
+  const get = async (id: number): Promise<Row|null> => up(await kept.get(id)) as Row|null;
   const all = async () => (await kept.all()).map(up);
   return {
     remove: kept.remove,

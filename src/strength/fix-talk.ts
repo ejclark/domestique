@@ -11,7 +11,7 @@ import * as W from './buddy-words.ts';
 /** What is open about it. which: "Which set?" was asked; sure: "… was ten?" was asked; fixed: the last one put right, the set as it was before, and when; seen: the log as it stood then: each save makes a new one, so a press in between closes all of it */
 export type Mend = {which?: {ex: string, reps: number}|null, sure?: {i: number, reps: number}|null, fixed?: {i: number, was: Kept, at: number}|null, seen?: Kept[]};
 
-type Kept = {kind: string, ex: string, name?: string, set: number, reps: number, unsure?: boolean};
+type Kept = import('./shapes.ts').Row;
 /** What it needs of the coach. how: where a count goes (finish/page.ts) */
 interface Ear {
   mode: string; mend: Mend; now: () => number; reply: (line: string) => void;

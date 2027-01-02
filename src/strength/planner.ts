@@ -10,6 +10,7 @@
  * (supersets: about 37% less time, similar gains). An odd last item runs
  * as straight sets.
  */
+import type { Kit, Step } from './shapes.ts';
 import { EXERCISES, isFixed, RIR, atOrBelow } from './library.ts';
 import { ownWeight } from './progression.ts';
 
@@ -78,7 +79,7 @@ const oneWarm = (it, kit) => {
  * A day's one light set was enough for the weight it was planned with. For a new one that is too far above it, the two that lead
  * there: in its place, or the second of them when the light one is done or under way. Not once they stand at the first set with the weight in hand.
  * @param i the step at hand @param ready it can still change */
-export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, weight: number, kit: Loose): Loose[] {
+export function warmTo(steps: Step[], i: number, ready: boolean, ex: string, weight: number, kit: Kit): Step[] {
   const first = steps.findIndex((s) => s.ex === ex && s.kind === 'work');
   const light = first - 1;
   if (light < 0 || first <= i || !steps[light].fixed || steps[light].ex !== ex || weight <= steps[light].weight * ONE_WARM) return steps;
@@ -119,10 +120,10 @@ const aloneRest = (it, workout) => (workout.brisk && EXERCISES[it.ex].kind === '
 /**
  * The ordered sets, each with restSec (rest after it) and pair (A or B in a superset).
  * */
-export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?: boolean}, { superset = false, kit, warmup = true }: {superset?: boolean, kit: Loose, warmup?: boolean}) {
+export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?: boolean}, { superset = false, kit, warmup = true }: {superset?: boolean, kit: Loose, warmup?: boolean}): Step[] {
   if (workout.straight) superset = false;
   const [first, second] = workout.items;
-  const steps: Loose[] = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
+  const steps: Step[] = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
   const next = warmup && !workout.straight && EXERCISES[first?.ex]?.climbs ? warmups(second, kit) : []; // a lift their gear put in front of the day's own first one: that one keeps its warm-up
   for (const g of groups(workout.items, superset)) {
     if (g.includes(second)) steps.push(...next);

@@ -1,3 +1,4 @@
+import { madeUp } from '../../tools/types/made-up.mts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { StrengthStore, memoryStorage, KEY, KEEP } from '../../src/strength/store.ts';
@@ -26,7 +27,7 @@ test('lift numbers, kit, settings and sessions survive a reload; reset drops a l
   st.setLifts({ 'db-bench': { guess: false } });
   st.setKit({ ezBar: 25, legcurl: true });
   st.setPrefs({ days: 4, phase: 'lean', short: true });
-  st.addSession({ dayId: 'u4a', name: 'Bench and rows', minutes: 38 });
+  st.addSession({ at: 1, dayId: 'u4a', name: 'Bench and rows', minutes: 38 });
   const again = new StrengthStore(mem, 0);
   assert.deepEqual(again.lifts['db-bench'], { weight: 45, reps: 8, guess: false });
   assert.equal(again.kit.ezBar, 25);
@@ -40,8 +41,8 @@ test('lift numbers, kit, settings and sessions survive a reload; reset drops a l
 
 test('a workout looked at is not kept, and one an older page kept is gone', () => {
   const st = new StrengthStore(older({ days: 4 }), FRI);
-  st.setPrefs({ pick: 'f3b' });
-  assert.equal(st.data.pick, undefined);
+  st.setPrefs({ pick: 'f3b' } as object);
+  assert.equal('pick' in st.data, false);
 });
 
 const FRI = new Date(2026, 11, 25, 9).getTime();
@@ -105,7 +106,7 @@ test('an unknown days value falls back to 3', () => {
 test('keeps the newest sessions only, once the older ones have rows of their own', () => {
   const st = new StrengthStore(memoryStorage(), 0);
   for (let k = 0; k < KEEP + 5; k++) {
-    st.addSession({ k, at: k + 1 });
+    st.addSession(madeUp({ k, at: k + 1 } as object));
     st.kept.add(k + 1);
   }
   assert.equal(st.sessions.length, KEEP);
@@ -117,6 +118,6 @@ test('a broken saved value starts fresh instead of breaking the page; old v1 dat
   mem.setItem(KEY, '{nope');
   mem.setItem('domestique:strength:v1', JSON.stringify({ kit: { dbMax: 50 } }));
   const st = new StrengthStore(mem, 0);
-  assert.equal(st.kit.dbMax, undefined);
+  assert.equal('dbMax' in st.kit, false);
   assert.equal(st.data.days, 3);
 });

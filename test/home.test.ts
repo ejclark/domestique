@@ -25,7 +25,7 @@ import { madeUp } from '../tools/types/made-up.mts';
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-20T15:00:00Z');
 const ride = (id = T, more = {}) => ({ id, sum: { np: 171, moving: '15:00', bests: [{ sec: 60, w: 240 }] }, snap: { movingMs: 9e5 }, inBand: 80, totals: null, events: [{ type: 'ride-start', t: id }], talk: [{ heard: 'pretend words' }], samples: Array.from({ length: 900 }, (_, i) => ({ t: id + i * 1000, watts: 150 + (i % 60), hr: 140, rpm: 85, mph: 16.4 })), ...more });
-const lift = (at, more = {}) => ({ id: at, at, dayId: 'f3a', name: 'Day A', coached: true, minutes: 40, setsDone: 20, lifts: [], items: [], weights: { 'db-bench': { lb: 45 } }, log: [{ reps: 10 }], ...more });
+const lift = (at, more = {}) => ({ id: at, at, dayId: 'f3a', name: 'Day A', coached: true, minutes: 40, setsDone: 20, lifts: [], items: [], weights: { 'db-bench': { weight: 45 } }, log: [{ reps: 10 }], ...more });
 
 /** One pretend device. */
 function device(h, { signal = () => true }: { signal?: (...a: any[]) => any } = {}) {
@@ -334,14 +334,14 @@ test('a ride from another device counts for bests, once, and is taken back when 
 
 test('a lift from another device joins the lifting page’s list; only the newest sets the weights', () => {
   const s = memoryStorage();
-  new StrengthStore(s).addSession({ at: T, name: 'here', dayId: 'f3a' }, { 'db-bench': { lb: 50 } });
+  new StrengthStore(s).addSession({ at: T, name: 'here', dayId: 'f3a' }, { 'db-bench': { weight: 50 } });
   settleLift(s, lift(T - 1e9));
-  assert.equal(new StrengthStore(s).lifts['db-bench'].lb, 50);
+  assert.equal(new StrengthStore(s).lifts['db-bench'].weight, 50);
   settleLift(s, lift(T + 1e9));
   settleLift(s, lift(T + 1e9));
   const { sessions, lifts } = new StrengthStore(s);
   assert.deepEqual(sessions.map((x) => x.at), [T + 1e9, T, T - 1e9]);
-  assert.equal(lifts['db-bench'].lb, 45);
+  assert.equal(lifts['db-bench'].weight, 45);
   assert.equal(sessions[0].log, undefined, 'the list keeps the summary, the row the rest');
 });
 

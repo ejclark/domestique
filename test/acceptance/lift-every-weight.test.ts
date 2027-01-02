@@ -123,7 +123,7 @@ test('Q: "I put a rep count right on the finish page." The weight of the harder 
   const before = structuredClone(p.store.lifts), workout = { name: 'Made up', items: [p.on('l4a', 'rdl')] }, [it] = workout.items;
   const log = Array.from({ length: it.sets }, () => ({ kind: 'work', ex: 'rdl', reps: 20, weight: 52.5, rir: 3 }));
   p.store.addSession({ dayId: 'l4a', at: NOW, setsDone: it.sets, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, p.store.kit), before));
-  const ending = pendingFrom({ session: { startedAt: NOW, endedAt: NOW + 1, log }, workout, sum: { name: 'Made up' }, before, after: p.store.lifts });
+  const ending = pendingFrom({ session: { startedAt: NOW, endedAt: NOW + 1, log }, workout, sum: { name: 'Made up', at: NOW }, before, after: p.store.lifts });
   for (const reps of [12, 20]) { assert.ok(saveSet(p.store, ending, 0, reps)); assert.deepEqual({ ...p.store.lifts['ez-rdl'], start: 0 }, { ...his, start: 0 }, `after ${reps}`); }
   assert.equal(p.store.lifts.rdl.to, 'ez-rdl');
 });
