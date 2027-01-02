@@ -1,5 +1,5 @@
 /**
- * The phone test (hear.html, ADR 0158): one button, then it leads. Can one fast listener serve phone and laptop alike, beside the 3D lifter and the coach's voice?
+ * The phone test (hear.html, ADR 0159): one button, then it leads. Can one fast listener serve phone and laptop alike, beside the 3D lifter and the coach's voice?
  * It brings the reader, the finder of speech and the program that runs them (about 62 MB) from this site, checks each file, starts the lifter, has fourteen orders said,
  * four of them while the coach talks, and one sentence, and ends on one verdict and a report to copy. The sound is worked on in hear-worker.ts and thrown away, and nothing is sent.
  * What spoils the test itself (he leaves the page, another app takes the microphone) stops it and is said; what it couldn't try is "not tested", never a yes or a no.

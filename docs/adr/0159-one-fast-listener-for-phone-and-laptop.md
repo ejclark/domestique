@@ -1,4 +1,4 @@
-# 0158 A test on the phone: one fast listener for phone and laptop
+# 0159 A test on the phone: one fast listener for phone and laptop
 
 - Status: proposed, a trial (the owner said yes on Jan 1, 2027, to trying a small, fast listener on his phone first; he wants nothing built for one device)
 - Date: 2027-01-01

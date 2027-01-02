@@ -19,7 +19,7 @@
 .hr li[data-ok="none"]::before { content: '?'; color: var(--muted); }
 .hr li b { color: var(--strong); }
 
-/* The lifter above the line to say (hear.html, ADR 0158). */
+/* The lifter above the line to say (hear.html, ADR 0159). */
 .hr .stage { position: relative; height: 46dvh; overflow: hidden; }
 .hr .stage + .say b { font-size: clamp(44px, 13vw, 72px); text-wrap: balance; }
 .hr .stage + .say b.long { font-size: clamp(30px, 8.5vw, 44px); }
