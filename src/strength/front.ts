@@ -20,6 +20,9 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
+/** A list that was changed for them says so where that workout stands, on its own day or looked at before, and never on the day it came from. @param row the day on the screen */
+export const carriedOn = (vm: {carry?: {say: string}|null, due: {id: string}}, row: {id?: string|null, state: string}) => (vm.carry && row.state === 'plan' && row.id === vm.due.id ? { say: vm.carry.say, to: 'carry' as const } : null);
+
 /**
  * The one quiet line. Never two things at once, and nothing that stands on the page already: the week says what was done and what comes next.
  * @param vm render.ts programView

@@ -102,7 +102,7 @@ import { wireProgress } from './progress-ui.ts';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.ts';
 import { backTo, tried } from './step-back.ts';
 import { wirePosition } from './position-ui.ts';
-import { fill, frontLine, mountFront, moveName } from './front.ts';
+import { fill, carriedOn, frontLine, mountFront, moveName } from './front.ts';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.ts';
 import { oneTab } from './one-tab.ts';
 import { closesAt, goOn as goOnSteps, leadsToday, restOf, rootOf, stillOpen, wholeRows } from './visits.ts';
@@ -342,7 +342,7 @@ const LINE = {
 const front = mountFront({ lifts: () => shownLifts, line: (to) => LINE[to]() });
 const setsIn = (w) => w.items.reduce((n, it) => n + it.sets, 0);
 /** What the one quiet line has to say: about today. What is left of a workout that isn't the one on the screen has its name: another one begun in its place would end it (visits.ts), so it is named before. */
-const lineNow = (open, row) => (open && !looked.pulled && row.id !== open.dayId ? { say: `${bigName(restOf(open).name)[0]}: ${setsIn(restOf(open))} sets left`, to: 'left' as const } : !row.today || looked.pulled ? null : frontLine(vm, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
+const lineNow = (open, row) => (open && !looked.pulled && row.id !== open.dayId ? { say: `${bigName(restOf(open).name)[0]}: ${setsIn(restOf(open))} sets left`, to: 'left' as const } : looked.pulled || !row.today ? carriedOn(vm, row) : frontLine({ ...vm, carry: carriedOn(vm, row) }, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
 /** @param o on: what is left, when Start goes on with it; lifts: the day has any to show */
 function drawFront({ on, open, row, minutes, name, whose, lifts }: {on: ReturnType<typeof restOf>|null, open: Parameters<typeof restOf>[0]|null, row: Row, minutes: number, name: string, whose: string, lifts: boolean}) {
   const groups = !lifts ? [] : on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;

@@ -11,7 +11,7 @@ import { sessionLifts } from '../../src/strength/summary.ts';
 import { whole } from '../../src/strength/visits.ts';
 import { weeklySets } from '../../src/strength/program.ts';
 import { carryOver } from '../../src/strength/carry.ts';
-import { frontLine } from '../../src/strength/front.ts';
+import { carriedOn, frontLine } from '../../src/strength/front.ts';
 
 const MON = new Date(2027, 2, 1).getTime(); // a Monday
 const at = (day: number, h = 7) => new Date(2027, 2, 1 + day, h).getTime();
@@ -159,4 +159,10 @@ test('the last page says where the rest goes: into the next workout only when it
   const says = (v: ReturnType<typeof view>) => summaryView(sum, { dayId: 'l4a', due: v.due }).still;
   assert.equal(says(view(phone([[1, 'bench'], [2, 'incline'], [4, 'thighs', 1]]), at(4, 9))), "What's left goes into Hips and core, on Sunday.");
   assert.equal(says(view(phone([[0, 'bench'], [1, 'thighs', 1]]), at(1, 9))), 'Thighs and calves is still to do, today or tomorrow.');
+});
+
+test('the line stands where the changed workout stands, never on the day it came from', () => {
+  const v = view(phone([[1, 'bench'], [2, 'incline'], [4, 'thighs', 1]]), at(4, 20));
+  assert.deepEqual(v.rows.filter((r) => carriedOn(v, r)).map((r) => [r.at, r.id]), [[at(6, 0), 'l4b']]);
+  assert.equal(v.rows.filter((r) => carriedOn({ ...v, carry: null }, r)).length, 0);
 });
