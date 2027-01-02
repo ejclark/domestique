@@ -8,6 +8,7 @@
  * longer than any of the last 30 days went with more injuries, the change from week to week did not. So a day is held
  * against the last 30, and nothing here claims to prevent anything. Reps left are a guess that is off by about one.
  */
+import type { Row } from './shapes.ts';
 import { AREAS, setsIn, liftedItems } from './areas.ts';
 import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.ts';
 import { MOST, weeklySets } from './program.ts';
@@ -47,7 +48,7 @@ export const areasOf = (ex) => Object.keys(AREAS).filter((a) => AREAS[a].muscles
  * Did the set just done show that this weight is within reach? 4 or more left at the low end or better earns the next step;
  * otherwise the reps it works out to there, with 2 kept back, must reach the low end of the range.
  * */
-export function earned(row: {ex?: string, reps?: number, rir?: number|null, weight?: number; unsure?: boolean; aim?: number[]}|null, to: number, low: number, kit) {
+export function earned(row: Pick<Row, 'ex'|'reps'|'rir'|'weight'|'unsure'|'aim'>|null, to: number, low: number, kit) {
   if (!row || row.unsure || row.rir == null || row.rir < (row.aim?.[0] ?? 2)) return false; // it stopped closer to the end than the plan does
   if (row.rir >= 4 && row.reps >= low && to <= nextWeight(EXERCISES[row.ex], kit, row.weight)) return true;
   return (repsAt(row, to) ?? 0) >= low;
@@ -60,7 +61,7 @@ export function hardAreas(log: Loose[]) {
 }
 
 /** Did a lift go past what the plan or the set before it had earned? @param rows one lift's working sets, in order */
-export const wentPast = (rows: Loose[], item, kit) => rows.some((r, k) => (k ? r.weight > rows[k - 1].weight && r.weight > item.weight && !earned(rows[k - 1], r.weight, item.low, kit) : r.weight > item.weight));
+export const wentPast = (rows: Pick<Row, 'ex'|'reps'|'rir'|'weight'|'unsure'|'aim'>[], item, kit) => rows.some((r, k) => (k ? r.weight > rows[k - 1].weight && r.weight > item.weight && !earned(rows[k - 1], r.weight, item.low, kit) : r.weight > item.weight));
 
 /** The heaviest a saved lift was done at: kept since limits came in, read from its line ("3 × 10, 10 at 20 lb each hand") before that. */
 function topOf(l) {
@@ -103,7 +104,7 @@ const planned = (steps) => setsIn({ items: steps.filter((s) => s.kind === 'work'
  * @param o
  *   row: the lift's last set; base: the heaviest it has been done at lately, or their own number, null when all there is is our guess; back: the same without the last set; guess: its weight is still being found; up: it already went up today; code: why the program itself would wait (buddy-plan.ts)
  * */
-export function tooMuch({ ex, to, row, base, back = base ?? 0, guess, up, low, steps, log, history, kit, code = null }: {ex: string, to: number, row: Loose|null, base: number|null, back?: number, guess: boolean, up: boolean, low: number, steps: Loose[], log: Loose[], history: Loose, kit: Loose, code?: string|null}): {why: 'hard'|'day'|'jump'|'again'|'big'|'plan', area: string|null}|null {
+export function tooMuch({ ex, to, row, base, back = base ?? 0, guess, up, low, steps, log, history, kit, code = null }: {ex: string, to: number, row: Row|null, base: number|null, back?: number, guess: boolean, up: boolean, low: number, steps: Loose[], log: Loose[], history: Loose, kit: Loose, code?: string|null}): {why: 'hard'|'day'|'jump'|'again'|'big'|'plan', area: string|null}|null {
   if (base == null && !log.some((r) => r.ex === ex && r.kind === 'work')) return null; // not lifted yet, and all there is is our guess: their word is the start
   const areas = areasOf(ex);
   const pushed = hardAreas(log).find((a) => areas.includes(a));

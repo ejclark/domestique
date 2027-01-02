@@ -44,7 +44,7 @@ async function device(h, n = 0, answer: (...a: any[]) => any = () => null) {
     only: async () => onlyHere(await phone.list(), phone.mark()).map((r) => (r.id - T) / 1e7).sort(),
     /** The door's button and the page, as opened after that round, or later without one. */
     /** The browser gives this site no more room: a note may be written over, but never longer than it was then. bare: also none was kept free before. */
-    full: ({ bare = false }: { bare?: boolean } = {}) => { if (bare) { const { spare, ...m } = phone.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; },
+    full: ({ bare = false }: { bare?: boolean } = {}) => { if (bare) { const { spare, ...m } = phone.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k: string, v: string) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; },
     door: (round = null) => homeWay({ home: HOME }, me, phone.mark(), round, (phone.mark().at ?? 0) + 1000),
     page: async (o) => { const l = await phone.list(); return pageHtml({ where: { home: HOME }, me, mark: phone.mark(), counts: { ride: l.ride.length, lift: l.lift.length }, said: '', at: '', only: onlyHere(l, phone.mark()), ...o }); },
   });
@@ -225,7 +225,7 @@ test('the room kept free in the note stays its own, however often it grows on a 
   const size = () => a.storage.getItem(K.homeMark).length;
   const was = size();
   const set = a.storage.setItem.bind(a.storage); // every character given back is taken by something else at once
-  a.storage.setItem = (k, v) => { if (v.length > (a.storage.getItem(k) ?? '').length) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); };
+  a.storage.setItem = (k: string, v: string) => { if (v.length > (a.storage.getItem(k) ?? '').length) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); };
   for (let i = 1; i < 40; i++) { await a.rows.ride.put(ride(i)); doubt(a.storage); assert.equal((await a.go()).did, 'all', `ride ${i}`); }
   assert.equal(size(), was);
   assert.equal(a.door().state, 'copied');
@@ -237,7 +237,7 @@ test('the copy online was emptied, and the page closes after the first is sent a
   h.db.exec('DELETE FROM rows');
   const set = a.storage.setItem.bind(a.storage);
   let shut = false;
-  a.storage.setItem = (k, v) => { if (!shut) set(k, v); };
+  a.storage.setItem = (k: string, v: string) => { if (!shut) set(k, v); };
   a.answer = (m, i) => { if (m === 'PUT' && i === 1) { shut = true; dead(); } return null; };
   await a.go();
   assert.deepEqual(a.door(), { state: 'waits', title: 'Signed in', note: '5 only on this phone' });

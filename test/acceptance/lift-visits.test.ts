@@ -175,7 +175,7 @@ test('A device with an older version drops whose go it is: the list gets it from
   const listed = ({ items, log, id, end, ...s }) => s, without = ({ partOf, ...s }: { partOf?: number; [k: string]: unknown }) => s;
   const storage = memoryStorage(), rows = records('lift', { rows: memoryRows() }), store = new StrengthStore(storage, MON);
   for (const g of [a, b]) await rows.put(g, { changed: g.at });
-  store.edit((d) => { d.sessions = [b, a].map((g) => without(listed(g))); });
+  store.edit((d) => { d.sessions = [b, a].map((g) => madeUp(without(listed(g)))); });
   assert.equal(store.sessions.length, 2);
   await takeIn(store, rows);
   assert.equal(new StrengthStore(storage, MON).sessions.length, 1);
@@ -184,7 +184,7 @@ test('A device with an older version drops whose go it is: the list gets it from
   await sync(madeUp({ ask, storage, person: 1, rows: { ride: null, lift: rows }, busy: () => false, came: () => {} }));
   const row = await rows.get(b.at);
   assert.deepEqual([row.changed, row.partOf], [late, at]);
-  assert.ok(await keepLift(store, rows, { ...listed(a), items: a.items, log: a.log }));
+  assert.ok(await keepLift(store, rows, madeUp({ ...listed(a), items: a.items, log: a.log })));
 });
 
 test('Q: "What does it say?" How many are left and until when, the lifts bright or faded, and nothing about what I didn’t do', () => {

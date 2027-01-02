@@ -13,6 +13,7 @@ import { forTheRoad } from '../../src/home/sync.ts';
 import { seedOf } from '../../tools/finish/seed.mts';
 import { START } from '../../tools/finish/pretend.mts';
 import { madeUp } from '../../tools/types/made-up.mts';
+import type { Pending } from '../../src/strength/watch-save.ts';
 
 const kept = new Map();
 const later = <T,>(result: T) => { const r: { result: T, onsuccess?: () => void } = { result }; queueMicrotask(() => r.onsuccess?.()); return r; };
@@ -171,13 +172,14 @@ test('The page closed right after the mark: the list and the weights follow as i
 
 test('A lift that waits for its reps from the watch stops waiting, and waits again when it counts', async () => {
   const d = await device(lift(T, {}));
-  d.store.setPrefs({ watched: { at: T, log: [1] } });
+  const waiting = (at: number, reps: number): Pending => madeUp({ at, log: [{ reps }] });
+  d.store.setPrefs({ watched: waiting(T, 1) });
   await d.set(T, true);
   assert.equal(d.store.data.watched, null);
   await d.set(T, false);
-  assert.deepEqual(d.store.data.watched, { at: T, log: [1] });
+  assert.deepEqual(d.store.data.watched, { at: T, log: [madeUp({ reps: 1 })] });
   await d.set(T, true);
-  d.store.setPrefs({ watched: { at: T + DAY, log: [2] } }); // a newer one waits now
+  d.store.setPrefs({ watched: waiting(T + DAY, 2) }); // a newer one waits now
   await d.set(T, false);
   assert.equal(d.store.data.watched.at, T + DAY);
   await d.set(T, true);

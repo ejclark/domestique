@@ -1,6 +1,7 @@
 /**
  * The after-workout summary: time, sets, and what goes up next time.
  */
+import type { Row } from './shapes.ts';
 import { BANDS, EXERCISES } from './library.ts';
 import { nextForWorkout } from './progression.ts';
 import { nextText, weightText } from './words.ts';
@@ -59,7 +60,7 @@ function workedMuscles(lifts: {ex: string, done: number}[]): Record<string, 'mai
  * @param log Session.log
  * @param t awayMs: time the page was closed, not lifted
  */
-export function summarize(workout: {name?: string, items: import('./progression.ts').Planned[]}, log: Loose[], kit: Loose, { startedAt, endedAt, setsPlanned, awayMs = 0 }: {startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}) {
+export function summarize(workout: {name?: string, items: import('./progression.ts').Planned[]}, log: Row[], kit: Loose, { startedAt, endedAt, setsPlanned, awayMs = 0 }: {startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}) {
   const work = log.filter((l) => l.kind === 'work');
   const next = nextForWorkout(workout, log, kit);
   const lifts = workout.items.map((it, k) => {
