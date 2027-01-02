@@ -1,0 +1,2 @@
+pass  a new version mid-ride that fails  52232 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":60202,"results":[{"name":"a new version mid-ride that fails","device":"pixel6","ok":true,"ms":52232,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}}]}
