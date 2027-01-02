@@ -1,5 +1,11 @@
 [
   {
+    "sha": "952b356",
+    "at": "2027-01-02T20:18:09.496Z",
+    "run": "53352357353",
+    "note": "Write out the critics' gate's one sum on yes and no. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b0fde3c",
     "at": "2027-01-02T20:13:11.561Z",
     "run": "53351509072",
@@ -112,11 +118,5 @@
     "at": "2027-01-02T02:28:01.487Z",
     "run": "53235550999",
     "note": "Try one fast listener on the phone, beside the 3D lifter; Hear \"ten racks\" as ten reps, and say why the lifter didn't start; Draw the 3D lifter in the phone test's own walk; +7 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "a304d9c",
-    "at": "2027-01-02T02:16:25.930Z",
-    "run": "53234279363",
-    "note": "Try mise: one command from a clean clone to the app; Point the trial at Chrome where a Mac keeps it; Let the trial answer the question before the first set; +8 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

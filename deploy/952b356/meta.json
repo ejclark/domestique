@@ -1,0 +1,22 @@
+{
+  "before": "b0fde3cad891009658add38550a0bc7ea840f568",
+  "after": "952b3567c9788f087dc3f511d68805d68ec1909e",
+  "paths": 2,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/critic-same.test.ts",
+      "tools/critic/gate.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}
