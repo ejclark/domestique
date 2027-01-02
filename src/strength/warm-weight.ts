@@ -35,14 +35,14 @@ export function warmIn(d: string): {type: 'weight', weight: number, warm: true}|
 export const startsIn = (line: string): boolean => /\b(start|starting)( me| it| that| off)* (with|at|on)\b/.test(line);
 
 /** A weight asked for in any other line with the warm-up in it is the warm-up's, never the sets'. Not "make it 30 after the warm-up". */
-export const ofWarm = (line: string): boolean => /\bwarm(ing)? ?ups?\b/.test(line) && !/\b(after|skip|no|without|past)( (the|my|a|any))? warm/.test(line);
+export const ofWarm = (line: string): boolean => /\bwarm(ing)? ?ups?\b/.test(line) && !/\b(after|skip|no|without|past)( (the|my|a))? warm/.test(line);
 
 /**
  * The warm-up that comes, or is under way, and the sets it is for: of the lift at hand, or of a later one where that has no weight.
  * @param last the one before the sets, for "the second warm-up" @returns null: none is left */
 export function warmAhead(session: Session, last = false): {at: number, sets: Session['steps'][number]}|null {
   const { steps, i, phase } = session, from = phase === 'rest' ? i + 1 : i, hand = steps[from];
-  const mine = (x) => x.kind === 'warmup' && !x.help && x.weight > 0 && (x.ex === hand.ex || ['body', 'band'].includes(hand.load));
+  const mine = (x: {kind: string, help?: boolean, weight: number, ex: string}) => x.kind === 'warmup' && !x.help && x.weight > 0 && (x.ex === hand.ex || ['body', 'band'].includes(hand.load));
   const at = steps.findIndex((x, k) => k >= from && mine(x) && !(last && steps[k + 1]?.kind === 'warmup'));
   const sets = at < 0 ? null : steps.find((x, k) => k > at && x.kind === 'work' && x.ex === steps[at].ex);
   return sets ? { at, sets } : null;

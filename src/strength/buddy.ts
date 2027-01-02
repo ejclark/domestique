@@ -155,6 +155,7 @@ export class Buddy {
   declare askedAll: boolean; declare quickBy: any; declare talkFrom: any; declare lineSeen: any; declare soundAt: any;
   declare passed: any; declare askedWhy: any; declare token: any; declare askedFrom: any; declare repliedAt: any;
   declare wrapAt: any; declare how: any; declare leaving: boolean;
+  declare warmInTwo: (text: string) => {type: string, weight: number, warm: true}|null; declare leftByTheWay: (text: string, did: number) => {n: number, named: true, range: false, remark: true}|null;
   /**
    * @param o
    *   play: hand session events to the page, which gives them back through events(); onStart: they said ready; onStop: the talk after the workout is over;
@@ -982,8 +983,7 @@ export class Buddy {
         cmd = whole;
       }
     }
-    const warm = this.warmInTwo(mine);
-    if (warm) { this.turn = null; cmd = warm; }
+    cmd = this.warmInTwo(mine) ?? cmd;
     if (this.turn && cmd) {
       if (['ready', 'skip', 'done'].includes(cmd.type) || (named && ORDERS.includes(cmd.type)) || (!this.getKey() && ONLY_TELLS.includes(cmd.type))) this.endTurn(); // "that was heavy ... okay, ready", "two left ... coach, pause": both count
       else if (!(((cmd.type === 'number' && cmd.n <= 4) || (cmd.type === 'log' && cmd.reps == null)) && this.owesLeft())) cmd = null; // "zero", in the middle of a story, while the screen asks for just that

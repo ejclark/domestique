@@ -6,7 +6,7 @@
  * Left and gone are rounded differently on purpose. A ride draws once a second, a few milliseconds early or late: time left goes by the nearest second,
  * so it neither skips one nor stands still, and the ticks he hears (`secondsLeft`) go by the same number as the one he sees. Time gone counts a second once it is over.
  * It never goes below nought. What to do at nought is the screen's to say.
- * test/kit/time.test.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
+ * test/lessons/kit/time.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
  */
 
 const two = (n) => String(n).padStart(2, '0');

@@ -107,8 +107,6 @@ function weightIn(t: string) {
   const d = digits(t);
   const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
   const one = liftWord;
-  const warm = warmIn(d);
-  if (warm) return warm;
   const on = t.match(ON);
   if (on) {
     const rest = t.replace(ON, '').trim();
@@ -286,7 +284,7 @@ function parseLine(text: string): {type: string, n?: number, reps?: number, rir?
   const lb = words <= 11 ? poundsBy(digits(t)) : null;
   if (lb) return { type: 'poundsby', by: lb };
   if (HOW_MANY_BELLS.test(t)) return null;
-  const w = words <= 14 ? weightIn(t) : null;
+  const w = words <= 14 ? warmIn(digits(t)) ?? weightIn(t) : null;
   if (w) return w;
   const rir = words <= 12 ? leftIn(t) : null;
   const flat = /^(?:im )?done (?:at )?(\d{1,2})$/.exec(digits(t)); // "done, fourteen": over 4 it is the count; "done, two" could be what was left

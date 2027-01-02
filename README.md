@@ -367,9 +367,18 @@ pick the device, set wheel circumference in Settings if needed (2155 mm is a
 
 No build step and no dependencies here; a release is bundled on its way out (ADR 0131).
 
+On a new machine, install [mise](https://mise.jdx.dev) once. It gets the Node that `mise.toml` names, the first time:
+
+```sh
+brew install mise     # once, on a Mac; elsewhere: https://mise.jdx.dev/getting-started.html
+mise run start        # every app, at http://127.0.0.1:8000
+```
+
+With Node there already (without it, put `mise exec --` in front):
+
 ```sh
 npm test          # unit tests (node:test)
-npm run serve     # http://localhost:8000
+npm run serve     # the same as mise run start
 ```
 
 Web Bluetooth needs HTTPS or localhost. For testing on the phone, push to

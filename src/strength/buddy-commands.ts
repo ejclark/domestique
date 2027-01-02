@@ -106,7 +106,7 @@ export const commands = {
     }
     if (this.mends(cmd, t)) cmd = { type: 'log', rir: cmd.rir ?? cmd.n, fix: true };
     if (cmd.fix && this.hurried) this.fewer = true; // "did you get them all?" "no, four"
-    else if (cmd.fix && cmd.n != null && (s.phase !== 'set' || (this.lastSaid === 'warm' && s.step.kind === 'warmup' && cmd.n >= 5))) cmd = this.putRight(cmd);
+    else if (this.takesBack(cmd)) cmd = this.putRight(cmd);
     if (['number', 'unclear'].includes(cmd.type) && cmd.n >= 5 && t - this.whichAt < WHICH_MS && this.whichWhat !== 'reps') cmd = { type: 'weight', weight: cmd.n }; // "say the pounds you want"
     if (t - this.whichAt < WHICH_MS && this.whichWhat === 'reps' && ['log', 'number'].includes(cmd.type) && cmd.rir == null) cmd = { type: 'aim', reps: cmd.reps ?? cmd.n };
     if (cmd.was && (!this.hadIt(this.atHand().ex, cmd.weight) || this.lastWork()?.reps === cmd.weight)) cmd = { type: 'unclear', n: cmd.weight }; // "ten was fine": reps, unless ten was the weight
@@ -304,15 +304,8 @@ export const commands = {
         if (line) this.reply(line);
         return Boolean(line);
       }
-      case 'weight': {
-        // "20 pounds" right after the buddy said it is most likely the speaker, heard back
-        if (cmd.bare && unit == null && this.echo.lately(text)) return true;
-        if (this.forWarm(cmd, text)) return this.reply(this.warmAt(cmd.weight, /\b(second|last|other)\b/.test(normal(text)))), true;
-        this.lastSaid = 'weight';
-        if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
-        this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
-        return true;
-      }
+      case 'weight':
+        return this.newWeight(cmd, text, unit);
       case 'timeleft': {
         const left = Math.ceil(s.view(t).toGoSec);
         if (s.phase !== 'rest' || !(left > 0)) return false;
@@ -459,6 +452,23 @@ export const commands = {
   warming(): Loose|null {
     const { phase, next, log } = this.session;
     return phase === 'rest' && log.at(-1)?.kind === 'warmup' && log.at(-1).ex === next?.ex ? next : null;
+  },
+
+  /** Is it a number they put right? In a set only the warm-up's weight, while that one is under way. */
+  takesBack(cmd): boolean {
+    const { phase, step } = this.session;
+    return Boolean(cmd.fix) && cmd.n != null && (phase !== 'set' || (this.lastSaid === 'warm' && step.kind === 'warmup' && cmd.n >= 5));
+  },
+
+  /** A weight, asked for in any words: the warm-up's or the sets'. @param unit the number "pounds or reps?" was asked about */
+  newWeight(cmd, text: string, unit: number|null): boolean {
+    // "20 pounds" right after the buddy said it is most likely the speaker, heard back
+    if (cmd.bare && unit == null && this.echo.lately(text)) return true;
+    if (this.forWarm(cmd, text)) return this.reply(this.warmAt(cmd.weight, /\b(second|last|other)\b/.test(normal(text)))), true;
+    this.lastSaid = 'weight';
+    if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
+    this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
+    return true;
   },
 
   /** "I mean ten": the same kind of number as the one it takes back. */
@@ -787,12 +797,14 @@ export const commands = {
     return startsIn(normal(text)) && next?.kind === 'warmup' && Boolean(ahead) && cmd.weight < ahead.sets.weight && !s.sore && !fromNowOn(text) && !/\bnext (time|week)\b/.test(normal(text)) && (!cmd.lift || EXERCISES[next.ex].name.toLowerCase().includes(cmd.lift));
   },
 
-  /** "Warm up with", a breath, "12 pounds": one order in two lines. "Start with" the same. @returns null: it isn't */
+  /** "Warm up with", a breath, "12 pounds": one order in two lines, and no story. "Start with" the same. @returns null: it isn't */
   warmInTwo(text: string): {type: string, weight: number, warm: true}|null {
     const { text: before, end } = this.talked;
     if (!before || this.session.phase === 'set' || this.saidFrom - end > PASSING_MS || !/\b(warm ?up|start|starting)\b/.test(normal(before))) return null;
     const both = `${before} ${text}`, cmd = parseHeard(both);
-    return cmd && 'weight' in cmd && ('warm' in cmd || this.startsLighter(cmd as {weight: number}, both)) ? { type: 'weight', weight: Number(cmd.weight), warm: true } : null;
+    if (!cmd || !('weight' in cmd) || !('warm' in cmd || this.startsLighter(cmd as {weight: number}, both))) return null;
+    this.turn = null;
+    return { type: 'weight', weight: Number(cmd.weight), warm: true };
   },
 
   /** "Warm up with 12": that, and the sets stay as they were. @returns what to say */

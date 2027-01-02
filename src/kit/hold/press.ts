@@ -1,6 +1,6 @@
 /**
  * Hold, the shared half: one press on one button, and how long it lasts (ADR 0143). Both kinds are made of it, hold to end (end.ts) and hold to repeat (repeat.ts),
- * so a sweaty thumb, a slip, a second finger or a call is handled once. The rules are tests: test/kit/hold.test.ts. No other file may time a press (test/kit/one-home.test.ts).
+ * so a sweaty thumb, a slip, a second finger or a call is handled once. The rules are tests: test/kit/hold.test.ts. No other file may time a press (test/lessons/kit/hold.ts).
  * - It follows one finger, key or mouse button. A second finger changes nothing where it acts once; where it repeats, that is a new press, and the first one's lift ends nothing.
  * - Sliding off lets go, with as much slack as the kind gives. So does a scroll, a call, a page that goes behind another, and a button that is taken away or turned off.
  * - A long press selects no words and brings up no menu.
