@@ -1,0 +1,25 @@
+{
+  "before": "eacc25dd63f61a2d532ef9bf943162b6e24b08a9",
+  "after": "3074276a7d44cf4cf2afd956e1f6a5736be4ebe4",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "CLAUDE.md",
+      "docs/adr/0153-typescript-on-the-disk.md",
+      "test/ship/types.test.ts",
+      "tools/types/blind.mts",
+      "tools/types/check.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 18
+  },
+  "skipped": [],
+  "kept": []
+}
