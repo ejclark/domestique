@@ -135,7 +135,10 @@ export const fromLiveScenario = (serve) => ({
 /** The workout under way, as it is kept: every set so far, and where he stands. */
 const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null'); return o && { day: o.dayId, at: o.session.i, log: o.session.log.map((x) => [x.ex, x.kind, x.set, x.reps, x.weight].join(' ')) }; })()`;
 /** It stands because he said so, as it is kept and not only on the screen. */
-async function stands(p, when) { check(await p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:open')).session.asked === true`), `${when}: he paused the workout, and it goes on without him`); }
+async function stands(p, when) {
+  const is = await p.evaluate(`(() => { const { asked, phase, stillFrom } = JSON.parse(localStorage.getItem('domestique:strength:open')).session; return { asked, phase, stillFrom, sign: !document.getElementById('still').hidden, at: location.hash }; })()`);
+  check(is.asked === true, `${when}: he paused the workout, and it goes on without him: ${JSON.stringify(is)}`);
+}
 /** As he leaves it for the night, five sets in. Said again while it doesn't stand, as anyone would: the microphone can be between two of its sessions. */
 async function pause(p) {
   await p.evaluate(`(async () => { for (let i = 0; i < 4 && document.getElementById('still').hidden; i += 1) { rehearsal.ear.say('pause'); await rehearsal.run(4000); } })()`);
