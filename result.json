@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--require",
+  "--only",
+  "the phone test"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 56
+}
