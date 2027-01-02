@@ -4,7 +4,8 @@
  * lift, not workout by workout: a bench day that arrives late still sets the bench, also after a leg day done since.
  */
 import { K } from '../saved-keys.ts';
-import { KEEP, StrengthStore, mergeLifts } from './store.ts';
+import type { Finished } from './shapes.ts';
+import { KEEP, StrengthStore, mergeLifts, type Saved } from './store.ts';
 
 /** What the list holds of a lift; the rest is the row's own (liftDetail in lift-rows.ts). */
 const LISTED = ['dayId', 'name', 'at', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'changed', 'counted', 'spent', 'partOf'];
@@ -39,8 +40,8 @@ function fromGuess(row, rows, ex) {
 }
 
 /** Into the list, and its weights where nothing newer has them. @param d the page's value @returns whether anything changed */
-function putIn(d: Loose, row, rows, known): boolean {
-  const said = Object.fromEntries(LISTED.filter((k) => row[k] !== undefined).map((k) => [k, row[k]]));
+function putIn(d: Saved, row, rows, known): boolean {
+  const said = Object.fromEntries(LISTED.filter((k) => row[k] !== undefined).map((k) => [k, row[k]])) as Finished;
   const others = d.sessions.filter((s) => s.at !== row.at);
   // a full list drops nothing of its own for an old one: that one has its row
   if (others.length >= KEEP && row.at < Math.min(...others.map((s) => s.at))) return false;

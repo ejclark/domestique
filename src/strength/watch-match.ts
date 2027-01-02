@@ -31,7 +31,7 @@ function perSide(n, ex, logged) {
  * @param from when the workout started
  * @returns rows: working sets only; extra: watch sets with reps that fit no set
  */
-export function matchSets(log: {ex: string, name: string, kind: string, set: number, of: number, reps: number, told?: boolean, toldReps?: boolean, t: number}[], sets: {start: number, sec: number, reps: number|null}[], from: number): {rows: Row[], extra: number} {
+export function matchSets(log: {ex: string, name?: string, kind: string, set?: number, of?: number, reps: number, told?: boolean, toldReps?: boolean, t?: number}[], sets: {start: number, sec: number, reps: number|null}[], from: number): {rows: Row[], extra: number} {
   const mine = log.map(() => []);
   let extra = 0;
   for (const s of sets) {

@@ -9,6 +9,7 @@ import { keepLift, liftDetail, takeIn } from '../../src/strength/lift-rows.ts';
 import { saveReps } from '../../src/strength/watch-save.ts';
 import { memoryRows, records } from '../../src/saved.ts';
 import { madeUp } from '../../tools/types/made-up.mts';
+import type { Detail, Row } from '../../src/strength/shapes.ts';
 
 const DAY = 86400000;
 const T0 = 1_700_000_000_000;
@@ -143,7 +144,7 @@ test('what a full phone turned down is made again on what another page has saved
 test('the page closed right on Finish: the next open still finds every set for the row, and then lets the copy go', async () => {
   const { mem, raw, rows } = setup();
   const at = T0 + 9 * DAY;
-  const detail = { log: [{ reps: 10 }, { reps: 9 }], items: [], weights: {} };
+  const detail: Detail = { log: [madeUp({ reps: 10 }), madeUp({ reps: 9 })], items: [], weights: {} };
   new StrengthStore(mem).addSession({ name: 'Day B', at, reps: 19 }, {}, detail);
   const st = new StrengthStore(mem);
   await takeIn(st, rows);
@@ -157,7 +158,7 @@ test('the page closed right on Finish: the next open still finds every set for t
 test('a lift finished again from a shorter copy doesn’t take sets out of its row', async () => {
   const { mem, raw, rows } = setup();
   const at = T0 + 9 * DAY;
-  const sets = (n) => Array.from({ length: n }, () => ({ reps: 10 }));
+  const sets = (n: number): Row[] => Array.from({ length: n }, () => madeUp({ reps: 10 }));
   const st = new StrengthStore(mem);
   await keepLift(st, rows, { name: 'Day B', at, reps: 200, log: sets(20) }); // the value had no room
   st.addSession({ name: 'Day B', at, reps: 80 }, {}, { log: sets(8) });
