@@ -16,7 +16,7 @@ if [ -f "$OWN" ] && [ ! "$OWN" -ef "${BASH_SOURCE[0]}" ] && grep -q 'apps.html' 
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.ts icons src "$OUT"/)
-for f in layouts.html pulse.html pulse.ts strength.html today.html dinner.html ride.html apps.html devices.html hear.html two-mics.html how-said.html how-said-talk.html two-mics-sw.ts two-mics-worker.ts two-mics-reader.ts metrics; do
+for f in layouts.html pulse.html pulse.ts strength.html today.html dinner.html ride.html apps.html devices.html hear.html hear-worker.ts two-mics.html how-said.html how-said-talk.html two-mics-sw.ts two-mics-worker.ts two-mics-reader.ts metrics; do
   if [ -e "$SRC/$f" ]; then cp -r "$SRC/$f" "$OUT"/; fi
 done
 # The ride page moved from the base address to ride.html, and the list from apps.html to the base (ADR 0057): both
@@ -29,6 +29,8 @@ node "$(dirname "${BASH_SOURCE[0]}")/../../tools/ts/js.mts" "$OUT"
 if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi
 # The hearing test's 60 MB (ADR 0119) come from their makers while a real deploy is built, never into the repository and never in a test's build.
 if [ -n "${HEAR_FILES:-}" ] && [ -f "$SRC/tools/hear/fetch.mts" ]; then node "$SRC/tools/hear/fetch.mts" "$OUT/voice"; fi
+# Its worker stands outside the bundle (docs/adr/0158), so what it shares with the page stands beside it.
+if [ -e "$OUT/hear-worker.js" ]; then cp "$OUT/src/hear.js" "$OUT/hear-parts.js" && sed -i "s#\./src/hear\.js#./hear-parts.js#" "$OUT/hear-worker.js"; fi
 # The engine of the test with two microphones (ADR 0140) starts workers of its own, so its files stand under the address its helper looks after.
 if [ -d "$OUT/voice/moonshine" ]; then mkdir -p "$OUT/two-mics" && mv "$OUT/voice/moonshine" "$OUT/two-mics/voice"; fi
 # Stamp the commit onto the style sheets and scripts that a page names: it says which version a page is (src/update-note.ts, sw.ts). The scripts

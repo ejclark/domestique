@@ -33,7 +33,7 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mts)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mts)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mts)
- *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
+ *   the phone test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
  *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mts, ADR 0140)
  *   how you say it, from talk to marks   a trial page: a made-up talk, its words plain and marked (tools/hear/how-said.mts, ADR 0144)
  *   think out loud, to the one question   a trial page: he talks, a made-up Claude answers, he cuts in, and says whether it got him (tools/hear/talk.mts, ADR 0151)
@@ -176,7 +176,7 @@ export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url
     res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(served(disk));
   };
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
+  return new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
 }
 
 /** The checkout's short commit, for the local build stamp. */

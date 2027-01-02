@@ -65,6 +65,8 @@ const LEFT = {
 const MARKS = { in: '<path d="M5 12.5l4.500 4.500L19 7.500"/>', out: '<path d="M6 6l12 12M18 6L6 18"/>' };
 const standing = (how, head, line) => `<div class="dv-stand" data-in="${how}"><svg viewBox="0 0 24 24" aria-hidden="true">${MARKS[how]}</svg><div><h1 tabindex="-1">${head}</h1>${line}</div></div>`;
 
+/** You, where Google knows the address. */
+const PUBLIC_PAGE = 'https://ejclark.github.io/domestique/devices.html';
 /** Whatever becomes of a sign-in on the laptop. */
 const SAFE = 'Your workouts are safe on this laptop.';
 
@@ -108,6 +110,14 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
     <div class="dv-ends">${action('Use another account…', { does: 'open', 'data-do': 'other', type: 'button' })}${action('Sign out on this laptop', { does: 'run', 'data-do': 'out', type: 'button' })}</div>`;
 }
 
+/** The way in where Google knows the address. @param said the page's own line */
+const byGoogle = (said: string) => `<h2>Sign in to copy them online</h2>
+      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
+      <div id="dv-google" class="dv-google"></div>${said}<div class="dv-what">${GOES}</div>`;
+/** And on a copy on somebody's own machine (where.ts), where Google would say no after the press. */
+const elsewhere = (said: string) => `<h2>You can’t sign in on this copy</h2><p>It runs on your own machine, and Google signs nobody in at this address. Every app still works, and what you do here stays in this browser. <a href="${PUBLIC_PAGE}">Sign in on the public site</a></p>${said}`;
+const wayIn = (where: { copy?: boolean }, said: string) => (where.copy ? elsewhere(said) : byGoogle(said));
+
 /**
  * The page's words and buttons.
  * @param s
@@ -128,9 +138,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   if (!me) {
     const some = counts.ride + counts.lift;
     return `${standing('out', 'You’re not signed in', `<p><b>Nothing is being copied.</b> ${!some ? `This device has ${has}.` : was ? `This device has ${has}, and new ones stay only here.` : `${has} ${some === 1 ? 'is' : 'are'} only on this device: lose it, or clear the browser, and they are gone.`}</p>`)}
-      <h2>Sign in to copy them online</h2>
-      <p>Then they are copied right away, and so is each one you save. Do the same on your other device to see them there. Signing in is by invite for now; without one, every app still works on this device.</p>
-      <div id="dv-google" class="dv-google"></div>${say()}<div class="dv-what">${GOES}</div>`;
+      ${wayIn(where, say())}`;
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}

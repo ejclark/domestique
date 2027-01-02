@@ -1,8 +1,8 @@
 /**
- * From sound to a lifting command, on the phone itself (explore, ADR 0119). Nothing here touches a page or a microphone.
+ * From sound to a lifting order, on the device itself (explore, ADR 0119 and 0158). Nothing here touches a page or a microphone.
  * The reader is NVIDIA's Conformer-CTC Small: sound goes in, and for every 40 ms the chance of each of its 1,024 pieces of words comes out.
  * features() is that model's own way of listening (NeMo's log mel, 80 bands, each band evened out over the line), number for number.
- * Then the line is held against the few phrases that make sense at that moment, never against all of English. Numbers: research/whose-voice.
+ * What becomes of that is hear-worker.ts's.
  */
 export const RATE = 16000;
 const SIZE = 512, STEP = 160, WIDE = 400, BANDS = 80, BINS = SIZE / 2 + 1;
@@ -66,81 +66,56 @@ export function features(sound: Float32Array): {data: Float32Array, frames: numb
   return { data, frames };
 }
 
-/** What makes sense when, as src/strength/buddy-commands.ts takes it. */
-const ALWAYS = ['pause', 'stop', 'go back', 'help', 'end workout'];
-export const MOMENTS = {
-  set: ['done', "i'm done", "that's it", 'too heavy', 'skip this', ...ALWAYS],
-  rest: ['ready', "i'm ready", 'go', "let's go", 'start', 'next', 'next set', 'skip', 'skip rest', 'more rest', 'wait', 'not yet', 'heavier', 'lighter', 'how many', ...ALWAYS],
-  asked: ['yes', 'yeah', 'yep', 'no', 'nope', ...ALWAYS],
-};
-/** From here up a line counts as a command: 2 in 100 stray words got in, on recordings of other people in a quiet room. */
-export const CUTS = { set: -5, rest: -3.8, asked: -2.8 };
-/** Said another way, the same command. */
-const SAME = { "i'm done": 'done', "that's it": 'done', "i'm ready": 'ready', "let's go": 'go', yeah: 'yes', yep: 'yes', nope: 'no' };
-
-const plus = (a, b) => (a > b ? a + Math.log1p(Math.exp(b - a)) : b === -Infinity ? a : b + Math.log1p(Math.exp(a - b)));
-
 /** The reader's pieces, from its own list. @param text one "piece number" a line */
 export const pieces = (text: string): Map<string, number> => new Map(text.split('\n').filter(Boolean).map((l) => { const i = l.lastIndexOf(' '); return [l.slice(0, i), Number(l.slice(i + 1))]; }));
 
-/** The ways to spell a phrase with those pieces, longest pieces first, a dozen at most. */
-export function spellings(phrase: string, of: Map<string, number>) {
-  const s = phrase.split(' ').map((w) => `▁${w}`).join(''), out = [];
-  const go = (i, got) => {
-    if (out.length >= 12) return;
-    if (i === s.length) return void out.push(got);
-    for (let j = s.length; j > i; j--) if (of.has(s.slice(i, j))) go(j, [...got, of.get(s.slice(i, j))]);
-  };
-  go(0, []);
-  return out;
-}
+/** One look of the speech finder, samples: 32 ms. */
+export const LOOK = 512;
 
-/** The log chance that this sound is those pieces in that order, over every way they can lie in time (CTC's forward sum). @param lp frames x size */
-export function chance(lp: Float32Array, size: number, said: number[]) {
-  const blank = size - 1, n = 2 * said.length + 1, at = (i) => (i % 2 ? said[(i - 1) / 2] : blank);
-  let a = new Float64Array(n).fill(-Infinity);
-  a[0] = lp[blank];
-  a[1] = lp[said[0]];
-  for (let t = size; t < lp.length; t += size) {
-    const b = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      let v = a[i];
-      if (i) v = plus(v, a[i - 1]);
-      if (i > 2 && i % 2 && at(i) !== at(i - 2)) v = plus(v, a[i - 2]);
-      b[i] = v + lp[t + at(i)];
-    }
-    a = b;
-  }
-  return plus(a[n - 1], a[n - 2]);
+/** What the test on the phone showed, as the page saw it. */
+export interface Seen {
+  /** Orders said with nobody else talking, and over the coach: how many came, of how many. */
+  alone: number, ofAlone: number, over: number, ofOver: number;
+  /** From the last loud moment of a line to its words, s. */
+  secs: number[];
+  /** Pictures of the lifter a second, before and while it listened; worst: the longest the page stood still while it listened, ms. */
+  before: number, during: number, worst: number;
+  /** Was he there before it listened, and is he the same one at the end? why: what the 3D itself says. */
+  first: {ready: boolean, man: string|null}, last: {ready: boolean, man: string|null}, why: string|null;
+  /** What the phone closed the page over on an earlier try, with the page in front. */
+  fell: string|null;
+  /** Did the coach's voice start, did the microphone pick any of it up, has he a headset, and how often an order was made of it? */
+  spoke: boolean, picked: boolean, headset: boolean, wrong: number;
 }
-
-/**
- * Which command was that, if any? @param lp what the reader said @param size pieces, with the blank @returns sure: how much likelier than whatever the reader would write by itself, 0 at most in practice
- */
-export function command(lp: Float32Array, size: number, moment: 'set'|'rest'|'asked', of: Map<string, number>): {command: string|null, best: string, sure: number} {
-  let free = 0;
-  for (let t = 0; t < lp.length; t += size) { let m = -Infinity; for (let i = t; i < t + size; i++) if (lp[i] > m) m = lp[i]; free += m; }
-  let best = '', top = -Infinity;
-  for (const phrase of MOMENTS[moment]) {
-    const v = spellings(phrase, of).reduce((sum, said) => plus(sum, chance(lp, size, said)), -Infinity);
-    if (v > top) { top = v; best = phrase; }
-  }
-  const sure = top - free;
-  return { command: sure >= CUTS[moment] ? SAME[best] ?? best : null, best, sure };
+export type Row = { ok: boolean|null, name: string, text: string };
+const PLAINER = 'he went over to his plainer self once it listened.';
+function lifter({ before, during, worst, first, last, why }: Seen): Row {
+  const row = (ok: boolean|null, text: string) => ({ ok, name: 'Lifter', text });
+  if (!first.ready) return row(null, `he ${last.ready ? 'came too late to compare' : `didn’t start here${why ? ` (${why})` : ''}`}, so this wasn’t tested.`);
+  if (!last.ready) return row(false, `he stopped while it listened${why ? ` (${why})` : ''}.`);
+  const slow = before < 24 ? ' He was slow before it listened too, so that isn’t the listener.' : '', stuck = worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`;
+  const same = first.man === last.man;
+  return row(same && during >= 24 && during >= before * 0.8 && worst <= 250, `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${stuck}${slow}${same ? '' : ` And ${PLAINER}`}`);
 }
-
-/** Quieter than this and the song didn't come in at all: a quiet room is about there. dB under the loudest there is. */
-const UNHEARD = -60;
-/**
- * What the test showed, and no more than that. @param r music: with which microphone it kept its sound;
- * words: heard right; song: commands taken from it; songLoud: how loud it came into the microphone; ms: a line's median time
- */
-export function verdict({ music, words, of, song, songLoud, ms }: {music: 'own'|'headset'|null, words: number, of: number, song: number, songLoud: number, ms: number}) {
-  const rows = [
-    { ok: music !== null, name: 'Music', text: music === 'own' ? 'sounded the same while the phone’s own microphone listened.' : music === 'headset' ? 'sounded the same while the headset’s microphone listened.' : 'sounded worse in every way the phone listened.' },
-    { ok: words >= Math.ceil(of * 0.8), name: 'Your words', text: `${words} of ${of} heard right.` },
-    { ok: song <= 1, name: 'The song alone', text: song ? `taken for a command ${song === 1 ? 'once' : `${song} times`}.` : songLoud < UNHEARD ? 'didn’t reach the microphone. A song out loud in the room wasn’t tried.' : 'reached the microphone, and was never taken for you.' },
-    { ok: ms <= 700, name: 'Speed', text: `${(ms / 1000).toFixed(1)} seconds to understand a line.` },
-  ], ok = rows.every((r) => r.ok);
-  return { ok, title: ok ? 'Yes, in this room, with this headset' : 'Not yet on this phone', rows };
+function coach({ spoke, picked, headset, wrong }: Seen): Row {
+  const row = (ok: boolean|null, text: string) => ({ ok, name: 'The coach’s voice', text });
+  if (wrong) return row(false, `something was taken for an order while the coach talked, ${wrong === 1 ? 'once' : `${wrong} times`}.`);
+  if (!spoke) return row(null, 'it never started on this phone, so this wasn’t tested.');
+  if (picked) return row(true, 'the microphone heard it, and took nothing for your order.');
+  return headset ? row(true, 'it stayed in your headset, so it can’t be taken for your order.') : row(null, 'it didn’t reach the microphone, so this wasn’t tested. Is the sound on?');
+}
+/** One row for each thing that decides it. ok null: not tested, and it says why; that is neither a yes nor a no. */
+export function verdict(seen: Seen): {ok: boolean, title: string, rows: Row[]} {
+  const { alone, ofAlone, over, ofOver, secs, fell, headset } = seen, t = [...secs].sort((a, b) => a - b), half = t[t.length >> 1] ?? null;
+  const rows: Row[] = [
+    { ok: alone >= ofAlone * 0.8, name: 'Heard', text: `${alone} of ${ofAlone} lines.` },
+    { ok: half !== null && half <= 0.8, name: 'Speed', text: half === null ? 'no line came through.' : `${half.toFixed(1)} seconds after you stop talking. The slowest took ${t.at(-1).toFixed(1)}.` },
+    lifter(seen),
+    { ok: !seen.spoke ? null : over >= ofOver * 0.75, name: 'Over the coach', text: !seen.spoke ? 'the coach never talked, so this wasn’t tested.' : `${over} of ${ofOver} lines${headset ? ', with your headset on.' : ', with the coach coming out of the phone.'}` },
+    coach(seen),
+    { ok: !fell, name: 'Memory', text: fell ? `the phone kept the page open this time, but closed it on an earlier try, at “${fell}”.` : 'the phone kept the page open to the end.' },
+  ];
+  const NO = ['Your phone can’t hear you well enough yet', 'Your phone hears you, but too slowly', 'It heard you, but the lifter wasn’t smooth', 'It heard you, but not while the coach talks', 'It heard you, and the coach too', 'It works, but the phone closed the page once'];
+  const no = rows.findIndex((r) => r.ok === false), ok = rows.every((r) => r.ok);
+  return { ok, title: ok ? 'Yes, your phone can do it' : no >= 0 ? NO[no] : 'It heard you, but not everything was tested', rows };
 }

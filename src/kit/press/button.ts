@@ -4,7 +4,7 @@
  * Ways in: a finger, a mouse, Enter, Space, a screen reader. The browser's own button brings them all, and sliding off takes the press back.
  * It is handed values and writes what follows from them: what the press does (`does`), whether what it opens stands open (`open`), and what its name says beyond its words (`about`, `named`).
  * None of that is written by hand beside it, so a button can't say one thing and be another. It wears the class that its screen gives it and adds no look of its own.
- * Two ways to write it, from the same values: `action()` as text, `actionNode()` as an element. A page's own HTML holds the text that `action()` writes, and test/kit/press.test.ts holds it to that.
+ * Two ways to write it, from the same values: `action()` as text, `actionNode()` as an element. A page's own HTML holds the text that `action()` writes, and test/lessons/kit/press.ts holds it to that.
  * On the page: data-part="atom.action", data-does. tools/e2e/presses.mts presses them and compares.
  */
 
