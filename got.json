@@ -1,0 +1,145 @@
+{
+ "ok": true,
+ "errors": [],
+ "pageMb": {
+  "1-start": 180,
+  "2-ready": 718,
+  "3-say": 655,
+  "4-sentence": 660,
+  "5-verdict": 402
+ },
+ "text": "It heard you, but the lifter wasn’t smooth\nHeard: 14 of 14 lines. None missed.\nSpeed: 0.3 seconds after you stop talking. The slowest took 0.4.\nLifter: 2 pictures a second while it listened, 2 before. The page stuck once for 1.4 seconds. He was slow before it listened too, so that isn’t the listener.\nMemory: the phone kept the page open to the end.\nThe coach’s voice: never taken for your order.\n\nYour sentence came out as “my left shoulder felt better on the second set”.\n\nCopy the report and paste it in your chat with Claude: it decides whether the coach gets this listener.\n\nCopy the report\n\nListener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT. No sound was kept or sent.",
+ "report": {
+  "test": "phone-ear 1",
+  "ok": false,
+  "heard": "14/14",
+  "lines": [
+   [
+    "ten reps",
+    "",
+    352,
+    "ten reps"
+   ],
+   [
+    "done",
+    "",
+    322,
+    "done"
+   ],
+   [
+    "ready",
+    "",
+    368,
+    "ready"
+   ],
+   [
+    "I got eight",
+    "",
+    362,
+    "i got eight"
+   ],
+   [
+    "skip this one",
+    "",
+    356,
+    "skip this one"
+   ],
+   [
+    "thirty pounds",
+    "",
+    344,
+    "thirty pounds"
+   ],
+   [
+    "pause",
+    "",
+    310,
+    "pause"
+   ],
+   [
+    "go",
+    "",
+    308,
+    "go"
+   ],
+   [
+    "make it twenty five",
+    "",
+    373,
+    "make it twenty five"
+   ],
+   [
+    "yes",
+    "",
+    319,
+    "yes"
+   ],
+   [
+    "ready",
+    "over coach",
+    319,
+    "ready"
+   ],
+   [
+    "I got twelve",
+    "over coach",
+    355,
+    "i got twelve"
+   ],
+   [
+    "stop",
+    "over coach",
+    308,
+    "stop"
+   ],
+   [
+    "done",
+    "over coach",
+    315,
+    "done"
+   ]
+  ],
+  "readMs": [
+   100,
+   71,
+   117,
+   110,
+   95,
+   83,
+   59,
+   57,
+   122,
+   59,
+   68,
+   94,
+   57,
+   64
+  ],
+  "coachAlone": [],
+  "sentence": [
+   "my left shoulder felt better on the second set",
+   "9/9"
+  ],
+  "before": {
+   "fps": 1.9217628971643317,
+   "worst": 1016.7000000000007
+  },
+  "during": {
+   "fps": 2.17106047954193,
+   "worst": 1366.5999999999913
+  },
+  "lifter": {
+   "ready": true,
+   "man": "film",
+   "why": "",
+   "frameMs": 671.4,
+   "loadMs": 22507,
+   "fps": 5
+  },
+  "mic": "MediaStreamAudioDestinationNode",
+  "broughtSec": 1,
+  "loadedMs": 3133,
+  "cores": 4,
+  "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+ }
+}
