@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bfe6c30",
+    "at": "2027-01-02T03:15:16.775Z",
+    "run": "53240338483",
+    "note": "Give saved things, the test browser and the test gym their types; Give the drawn lifts their types: a mark, a body, a lift; Say that what settles a lift also writes it down; +10 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "58dae00",
     "at": "2027-01-02T03:01:28.859Z",
     "run": "53238883466",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T09:09:03.074Z",
     "run": "53117002992",
     "note": "Say one thing about one moment in every ride view; Write lifting's two clocks with the kit's; Name the last view in the walk over the ride views; +7 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "607198d",
-    "at": "2027-01-01T08:43:02.857Z",
-    "run": "53114580581",
-    "note": "Ask what a change touches before each commit, and run the suite once. Nothing to rate: docs/test/tooling only."
   }
 ]
