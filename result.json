@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--require",
+  "--only",
+  "the reps are done",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 22
+}
