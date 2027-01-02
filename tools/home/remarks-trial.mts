@@ -84,8 +84,8 @@ try {
   }
   ok = true; // measured: a low score is a result to read, no broken run that mails somebody
 } catch (err) {
-  console.error(`FAIL: ${err.message}\n${log.slice(-2000)}`);
+  console.error(`FAIL: ${err instanceof Error ? err.message : err}\n${log.slice(-2000)}`);
 } finally {
-  try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone already */ }
+  try { if (server.pid) process.kill(-server.pid, 'SIGTERM'); } catch { /* gone already */ }
   process.exitCode = ok ? 0 : 1;
 }

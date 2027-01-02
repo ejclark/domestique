@@ -52,7 +52,7 @@ export function home({ invited = 'rider@example.com, partner@example.com', site 
   const { db, ...DB } = d1();
   const after: Promise<unknown>[] = []; // what the server goes on with once it has answered
   const env = { DB, SITE: site, INVITED: invited, GOOGLE_CLIENT: CLIENT, KEYS_URL: `data:application/json,${encodeURIComponent(JSON.stringify(google.keys))}` };
-  return { env, db, card: google.card, after, fetch: (url, o) => server.fetch(new Request(url, o), env, { waitUntil: (work) => after.push(work) }) };
+  return { env, db, card: google.card, after, fetch: (url, o) => server.fetch(new Request(url, o), env, { waitUntil: (work: Promise<unknown>) => after.push(work) }) };
 }
 
 /** The same on a port, for a real browser. */

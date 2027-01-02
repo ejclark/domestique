@@ -120,15 +120,15 @@ Only for remark there must be something in this app that somebody could change. 
 export function picked(answer: string): {at: string, what: string}[] {
   const { lines: sorted, remarks } = json(answer);
   if (!Array.isArray(remarks) || !Array.isArray(sorted)) throw new Error('no answer');
-  const time = (at) => String(at).split(' ')[0].replace(/:$/, ''), ofApp = new Set(sorted.filter((l: unknown[]|null) => l?.[1] === 'app').map((l: unknown[]) => time(l[0])));
-  const own = (list, k) => typeof k === 'string' && Object.hasOwn(list, k);
+  const time = (at: unknown) => String(at).split(' ')[0].replace(/:$/, ''), ofApp = new Set(sorted.filter((l: unknown[]|null) => l?.[1] === 'app').map((l: unknown[]) => time(l[0])));
+  const own = (list: object, k: unknown) => typeof k === 'string' && Object.hasOwn(list, k);
   const good = remarks.filter((r) => ofApp.has(time(r?.at)) && own(PARTS, r?.part) && own(FAULTS, r?.fault)).map((r) => ({ at: time(r.at), what: `${r.part} ${r.fault}` }));
   return good.filter((r, i) => good.findIndex((x) => x.what === r.what) === i).slice(0, AT_ONCE);
 }
 
 /** The reason it fails says nothing of the answer: that goes in a log. */
 function json(answer: unknown) {
-  try { return JSON.parse(/\{[^]*\}/.exec(String(answer))[0]); } catch { throw new Error('no answer'); }
+  try { return JSON.parse(/\{[^]*\}/.exec(String(answer))?.[0] ?? ''); } catch { throw new Error('no answer'); }
 }
 /** Letters of one stretch that are read: the pages send 4,000 at most. */
 const LONG = 6000;
@@ -138,12 +138,13 @@ const ORDER = /^((i'?m|i am|ok|okay|all|set) )*(ready|done|go|next|skip|back|pau
 
 /** Lines as they are read: a sentence the microphone cut up is one line again. "4:10 rest: the arrow", "4:13 rest: is tiny". */
 export function sentences(text: string): string[] {
-  const out = [];
-  let end = -Infinity, moment = null;
+  const out: string[] = [];
+  let end = -Infinity, moment: string|null = null;
   for (const line of text.split('\n')) {
     const [, m, s, about, said] = /^(\d+):(\d\d)([^:]*): (.*)$/.exec(line) ?? [];
     const at = m === undefined ? NaN : Number(m) * 60 + Number(s);
-    if (about === moment && !ORDER.test(said) && at - end <= CUT_S && out.at(-1).length + said.length < PIECE / 2) out[out.length - 1] += ` / ${said}`;
+    const last = out.at(-1);
+    if (last !== undefined && about === moment && !ORDER.test(said) && at - end <= CUT_S && last.length + said.length < PIECE / 2) out[out.length - 1] += ` / ${said}`;
     else out.push(line);
     [end, moment] = [at, ORDER.test(said) ? null : about ?? null];
   }
@@ -152,24 +153,33 @@ export function sentences(text: string): string[] {
 
 /** What is read at once, each with the lines before it. */
 function piecesOf(text: string, before = ''): {text: string, before: string}[] {
-  const pieces = [];
+  const pieces: string[][] = [];
   for (const line of sentences(text)) {
-    if (pieces.length && pieces.at(-1).join('\n').length + line.length < PIECE) pieces.at(-1).push(line);
+    const last = pieces.at(-1);
+    if (last && last.join('\n').length + line.length < PIECE) last.push(line);
     else pieces.push([line]);
   }
   return pieces.map((lines, i) => ({ text: lines.join('\n'), before: (i ? pieces[i - 1] : before ? sentences(before) : []).slice(-2).join('\n') }));
 }
 const timeOf = (line: string) => /^\d+:\d\d/.exec(line)?.[0];
 
+type Bound = { first: () => Promise<Record<string, unknown>|null>, all: () => Promise<{results: Record<string, unknown>[]}>, run: () => Promise<unknown> };
+/** What this file uses of the server's own things. FETCH stands in for the network in the tests. */
+export type Env = {
+  DB: { prepare: (sql: string) => Bound & { bind: (...values: unknown[]) => Bound }, batch: (all: Bound[]) => Promise<unknown> },
+  AI?: Reader['AI'], BELL?: string, GITHUB_KEY?: string, FETCH?: typeof fetch,
+};
+type Reader = { AI: { run: (model: string, ask: object) => Promise<{choices?: {message?: {content?: string}}[]}> } };
+
 /** One question to a model. */
-async function ask(env, { model, effort }: Look, system: string, user: string, ms: number): Promise<string> {
-  const late = new Promise((_, no) => { setTimeout(() => no(new Error('slow')), ms); });
+async function ask(env: Reader, { model, effort }: Look, system: string, user: string, ms: number): Promise<string> {
+  const late = new Promise<never>((_, no) => { setTimeout(() => no(new Error('slow')), ms); });
   const out = await Promise.race([env.AI.run(model, { ...(effort && { reasoning_effort: effort }), messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 1200, temperature: 0 }), late]);
-  return out?.choices?.[0]?.message?.content;
+  return out?.choices?.[0]?.message?.content ?? ''; // nothing said is no answer to any who ask
 }
 
 /** One stretch of talk, read. @returns with UNREAD for what nothing could read */
-export async function read({ text, by, before }: {text: string, by?: string, before?: string}, env, looks = LOOKS): Promise<string[]> {
+export async function read({ text, by, before }: {text: string, by?: string, before?: string}, env: Reader, looks = LOOKS): Promise<string[]> {
   const all = await Promise.all(piecesOf(text.slice(0, LONG), before).map((p) => piece(p, by, env, looks).catch((err) => {
     console.error('read', err?.message); // the reason only, never the words
     return [UNREAD];
@@ -178,7 +188,7 @@ export async function read({ text, by, before }: {text: string, by?: string, bef
 }
 
 /** Is the line at this time really the person, about the app? Null: no answer. */
-export async function surely(all: string, at: string, env, look = LOOKS.second): Promise<boolean|null> {
+export async function surely(all: string, at: string, env: Reader, look = LOOKS.second): Promise<boolean|null> {
   const marked = all.split('\n').map((l) => (l.startsWith(`${at} `) || l.startsWith(`${at}: `) ? `>> ${l}` : l)).join('\n');
   try {
     const { is } = json(await ask(env, look, DOUBT, marked, DOUBT_MS));
@@ -186,7 +196,7 @@ export async function surely(all: string, at: string, env, look = LOOKS.second):
   } catch { return null; }
 }
 
-async function piece({ text, before }: {text: string, before: string}, by: string|undefined, env, looks: typeof LOOKS): Promise<string[]> {
+async function piece({ text, before }: {text: string, before: string}, by: string|undefined, env: Reader, looks: typeof LOOKS): Promise<string[]> {
   const once = async () => picked(await ask(env, looks.first, SYSTEM, `${by === 'ride' ? 'On a ride' : 'In a workout'}:\n${before && `<before>\n${before}\n</before>\n`}<speech>\n${text}\n</speech>`, TIMEOUT_MS));
   const old = new Set(before.split('\n').map(timeOf).filter(Boolean));
   for (const l of text.split('\n')) old.delete(timeOf(l));
@@ -207,13 +217,13 @@ export function isRemark(r: Partial<Record<keyof Remark, unknown>>|null): r is R
 }
 
 /**
- * Ring the bell (the text of one standing issue) with what isn't on the list yet: .github/workflows/called-out.yml hears it and writes as GitHub's own bot, so no
+ * Ring the bell (the text of one standing issue) with what wasn't handed over yet: .github/workflows/called-out.yml hears it and wakes the chat as GitHub's own bot, so no
  * person's name is on it. One that didn't get through goes with the next, for a day. @returns how many went
  */
-async function ring(env, now: number): Promise<number> {
+async function ring(env: Env, now: number): Promise<number> {
   if (!env.BELL || !env.GITHUB_KEY) return 0;
   const { results } = await env.DB.prepare('SELECT ref, app, what, build FROM remarks WHERE rung IS NULL AND at > ?1 AND (SELECT count(*) FROM remarks WHERE rung > ?1) < ?2 ORDER BY at LIMIT ?3').bind(now - 24 * 3600_000, A_DAY, A_RING).all();
-  const go = results.filter(isRemark);
+  const go = results.filter((r) => isRemark(r));
   if (!go.length) return 0;
   const res = await (env.FETCH ?? fetch)(`https://api.github.com/repos/ejclark/domestique/issues/${env.BELL}`, {
     method: 'PATCH', body: JSON.stringify({ body: JSON.stringify(go) }), signal: AbortSignal.timeout(5_000),
@@ -227,20 +237,21 @@ async function ring(env, now: number): Promise<number> {
 type Note = { id: string, person: number, text: string, by?: string, build?: string, said?: number, workout?: number };
 
 /** The end of what the same person said right before, where the microphone or the 20 s of a stretch cut a sentence in two. */
-async function beforeOf({ id, person, said, workout }: Note, env): Promise<string> {
+async function beforeOf({ id, person, said, workout }: Note, env: Env): Promise<string> {
   if (!said || !workout) return '';
   const row = await env.DB.prepare(`SELECT json_extract(body, '$.text') AS text FROM notes WHERE person = ?1 AND id <> ?2 AND json_extract(body, '$.workout') = ?3
     AND json_extract(body, '$.last') BETWEEN ?4 AND ?5 ORDER BY json_extract(body, '$.last') DESC LIMIT 1`).bind(person, id, workout, said - BEFORE_MS, said).first();
-  return row?.text ?? '';
+  return String(row?.text ?? '');
 }
 
 /**
  * A stretch of talk was just kept: is something about the app in it? note: as it is in the
  * database: the same one sent again, longer, only adds what is new
  */
-export async function callOut(note: Note, env, now: number): Promise<void> {
-  if (!env.AI) return;
-  const all = await read({ ...note, before: await beforeOf(note, env) }, env);
+export async function callOut(note: Note, env: Env, now: number): Promise<void> {
+  const { AI } = env;
+  if (!AI) return;
+  const all = await read({ ...note, before: await beforeOf(note, env) }, { AI });
   // the free allowance ran out, or the model is down: once a day is enough to have somebody look
   const again = all.includes(UNREAD) && (await env.DB.prepare('SELECT 1 FROM remarks WHERE what = ?1 AND at > ?2').bind(UNREAD, now - 24 * 3600_000).first());
   const found = again ? all.filter((what) => what !== UNREAD) : all;
@@ -251,5 +262,5 @@ export async function callOut(note: Note, env, now: number): Promise<void> {
   }
   try {
     while (await ring(env, now) === A_RING); // a whole workout at once has more than one ring holds, and no next stretch to go with
-  } catch (err) { console.error('bell', err?.message); }
+  } catch (err) { console.error('bell', err instanceof Error ? err.message : 'failed'); }
 }
