@@ -5,7 +5,7 @@
  * - No reading is `null` and is written `NONE`, never 0. Nought watts is a reading: the legs are still. A heart at nought is a strap that isn't on the skin (`beats`).
  * - `sits` says where it is against its target, and by how much. The words for it, and what to do, belong to the view (state-words.ts, clusters.ts askOf).
  * - Silent for a screen reader at every beat: a view puts it in its picture's name, not in a live region.
- * test/kit/read.test.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
+ * test/lessons/kit/read.ts refuses one written by hand; test/kit/moments.test.ts asks every ride view for the same moment.
  */
 
 /** In the place of a number that isn't there. */
