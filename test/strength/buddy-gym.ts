@@ -44,7 +44,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
     b.events(evs);
     if (evs.some((e) => e.type === 'finished')) b.closing(), b.finished(finishLine({ setsDone: session.log.length, minutes: 20, upCount: 0 }));
   };
-  const g = { spoken, calls, storage, log, session, events, stopped: 0 };
+  const g: { spoken: typeof spoken, calls: typeof calls, storage: typeof storage, log: BuddyLog, session: Session, events: typeof events, stopped: number, limits?: Limits, buddy?: Buddy } = { spoken, calls, storage, log, session, events, stopped: 0 };
   const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });
   g.limits = limits;
   const b = new Buddy({ afterGear, ears,

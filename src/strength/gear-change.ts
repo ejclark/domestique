@@ -57,7 +57,7 @@ function dayEffect(id: string, was: Loose[], is: Loose[], from: Loose, to: Loose
  * @returns counted by lift, not by day
  *   swaps: { out, in, days, why, known, returns }   loads: same lift, other weight { ex, days, from, to }   gone: nothing left for it { ex, days, why }
  */
-export function effectOf(s: Loose, from: Loose, to: Loose, { day = null }: {day?: string|null} = {}): {total: number, stay: number, swaps: Loose[], loads: Loose[], sets: Loose[], gone: Loose[], gear: string[], lean: string[], day: string|null} {
+export function effectOf(s: Omit<Parameters<typeof dayPlan>[1], 'kit'>, from: Loose, to: Loose, { day = null }: {day?: string|null} = {}): {total: number, stay: number, swaps: Loose[], loads: Loose[], sets: Loose[], gone: Loose[], gear: string[], lean: string[], day: string|null} {
   const [before, after] = [new Set<string>(), new Set<string>()], all = found();
   for (const id of day ? [day] : SPLITS[s.days].days) {
     const [was, is] = [from, to].map((kit) => dayPlan(id, { ...s, kit }).items);

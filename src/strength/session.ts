@@ -445,7 +445,7 @@ export class Session {
   }
 
   /** Correct the reps or weight of the set being checked in (or the last set). */
-  adjust({ reps, weight }) {
+  adjust({ reps, weight }: {reps?: number|null, weight?: number|null}) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
     if (reps != null) told(row, reps), this.shorts.delete(row), this.ranOut(row);
