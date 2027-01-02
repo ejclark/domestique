@@ -1,0 +1,625 @@
+{
+ "how": {
+  "heard": 0.78,
+  "soon": 1.7,
+  "deaf": 9.6,
+  "deafAt": 213.1
+ },
+ "no": [
+  "heard 78 of 100 lines, not 80"
+ ],
+ "engine": "chrome",
+ "load": {
+  "seconds": 246.0960625,
+  "drawnBy": {
+   "card": null,
+   "canvases": []
+  },
+  "pictures": {
+   "pictures": 15125,
+   "aSecond": 60,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.8,
+   "worst": 133.3,
+   "stuckMs": 133
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.009,
+    "mb": 258
+   },
+   "renderer": {
+    "aSecond": 0.015,
+    "mb": 562
+   },
+   "GPU": {
+    "aSecond": 0.007,
+    "mb": 71
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.004,
+    "mb": 133
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 47
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.003,
+    "mb": 139
+   }
+  }
+ },
+ "plan": [
+  [
+   "say",
+   "make it",
+   0.35
+  ],
+  [
+   "say",
+   "fifteen",
+   3
+  ],
+  [
+   "say",
+   "make it",
+   0.35
+  ],
+  [
+   "say",
+   "make it fifteen",
+   3
+  ],
+  [
+   "say",
+   "go back",
+   0.35
+  ],
+  [
+   "say",
+   "to twenty",
+   3
+  ],
+  [
+   "say",
+   "skip",
+   0.35
+  ],
+  [
+   "say",
+   "this lift",
+   3
+  ],
+  [
+   "say",
+   "I got",
+   0.35
+  ],
+  [
+   "say",
+   "eight",
+   3
+  ],
+  [
+   "say",
+   "twenty",
+   0.35
+  ],
+  [
+   "say",
+   "five pounds",
+   3
+  ],
+  [
+   "say",
+   "no",
+   0.35
+  ],
+  [
+   "say",
+   "make it thirty",
+   3
+  ],
+  [
+   "say",
+   "yes",
+   0.35
+  ],
+  [
+   "say",
+   "but make it twenty",
+   3
+  ],
+  [
+   "say",
+   "stop",
+   0.35
+  ],
+  [
+   "say",
+   "counting",
+   3
+  ],
+  [
+   "say",
+   "make it twenty",
+   0.35
+  ],
+  [
+   "say",
+   "two and a half",
+   3
+  ],
+  [
+   "say",
+   "hold on",
+   0.35
+  ],
+  [
+   "say",
+   "I think I can do more",
+   3
+  ],
+  [
+   "say",
+   "done",
+   0.35
+  ],
+  [
+   "say",
+   "I got nine",
+   3
+  ],
+  [
+   "say",
+   "make it thirty",
+   0.35
+  ],
+  [
+   "say",
+   "on the row",
+   3
+  ],
+  [
+   "say",
+   "ready",
+   0.35
+  ],
+  [
+   "say",
+   "when you are",
+   3
+  ],
+  [
+   "say",
+   "ten reps",
+   0.35
+  ],
+  [
+   "say",
+   "and two left",
+   3
+  ],
+  [
+   "say",
+   "thirty pounds",
+   0.35
+  ],
+  [
+   "say",
+   "is too heavy",
+   3
+  ],
+  [
+   "say",
+   "make it",
+   0.6
+  ],
+  [
+   "say",
+   "fifteen",
+   3
+  ],
+  [
+   "say",
+   "make it",
+   0.6
+  ],
+  [
+   "say",
+   "make it fifteen",
+   3
+  ],
+  [
+   "say",
+   "go back",
+   0.6
+  ],
+  [
+   "say",
+   "to twenty",
+   3
+  ],
+  [
+   "say",
+   "skip",
+   0.6
+  ],
+  [
+   "say",
+   "this lift",
+   3
+  ],
+  [
+   "say",
+   "I got",
+   0.6
+  ],
+  [
+   "say",
+   "eight",
+   3
+  ],
+  [
+   "say",
+   "twenty",
+   0.6
+  ],
+  [
+   "say",
+   "five pounds",
+   3
+  ],
+  [
+   "say",
+   "no",
+   0.6
+  ],
+  [
+   "say",
+   "make it thirty",
+   3
+  ],
+  [
+   "say",
+   "yes",
+   0.6
+  ],
+  [
+   "say",
+   "but make it twenty",
+   3
+  ],
+  [
+   "say",
+   "stop",
+   0.6
+  ],
+  [
+   "say",
+   "counting",
+   3
+  ],
+  [
+   "say",
+   "make it twenty",
+   0.6
+  ],
+  [
+   "say",
+   "two and a half",
+   3
+  ],
+  [
+   "say",
+   "hold on",
+   0.6
+  ],
+  [
+   "say",
+   "I think I can do more",
+   3
+  ],
+  [
+   "say",
+   "done",
+   0.6
+  ],
+  [
+   "say",
+   "I got nine",
+   3
+  ],
+  [
+   "say",
+   "make it thirty",
+   0.6
+  ],
+  [
+   "say",
+   "on the row",
+   3
+  ],
+  [
+   "say",
+   "ready",
+   0.6
+  ],
+  [
+   "say",
+   "when you are",
+   3
+  ],
+  [
+   "say",
+   "ten reps",
+   0.6
+  ],
+  [
+   "say",
+   "and two left",
+   3
+  ],
+  [
+   "say",
+   "thirty pounds",
+   0.6
+  ],
+  [
+   "say",
+   "is too heavy",
+   3
+  ],
+  [
+   "say",
+   "make it",
+   0.9
+  ],
+  [
+   "say",
+   "fifteen",
+   3
+  ],
+  [
+   "say",
+   "make it",
+   0.9
+  ],
+  [
+   "say",
+   "make it fifteen",
+   3
+  ],
+  [
+   "say",
+   "go back",
+   0.9
+  ],
+  [
+   "say",
+   "to twenty",
+   3
+  ],
+  [
+   "say",
+   "skip",
+   0.9
+  ],
+  [
+   "say",
+   "this lift",
+   3
+  ],
+  [
+   "say",
+   "I got",
+   0.9
+  ],
+  [
+   "say",
+   "eight",
+   3
+  ],
+  [
+   "say",
+   "twenty",
+   0.9
+  ],
+  [
+   "say",
+   "five pounds",
+   3
+  ],
+  [
+   "say",
+   "no",
+   0.9
+  ],
+  [
+   "say",
+   "make it thirty",
+   3
+  ],
+  [
+   "say",
+   "yes",
+   0.9
+  ],
+  [
+   "say",
+   "but make it twenty",
+   3
+  ],
+  [
+   "say",
+   "stop",
+   0.9
+  ],
+  [
+   "say",
+   "counting",
+   3
+  ],
+  [
+   "say",
+   "make it twenty",
+   0.9
+  ],
+  [
+   "say",
+   "two and a half",
+   3
+  ],
+  [
+   "say",
+   "hold on",
+   0.9
+  ],
+  [
+   "say",
+   "I think I can do more",
+   3
+  ],
+  [
+   "say",
+   "done",
+   0.9
+  ],
+  [
+   "say",
+   "I got nine",
+   3
+  ],
+  [
+   "say",
+   "make it thirty",
+   0.9
+  ],
+  [
+   "say",
+   "on the row",
+   3
+  ],
+  [
+   "say",
+   "ready",
+   0.9
+  ],
+  [
+   "say",
+   "when you are",
+   3
+  ],
+  [
+   "say",
+   "ten reps",
+   0.9
+  ],
+  [
+   "say",
+   "and two left",
+   3
+  ],
+  [
+   "say",
+   "thirty pounds",
+   0.9
+  ],
+  [
+   "say",
+   "is too heavy",
+   3
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0.2",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 96,
+  "heard": 71,
+  "half": 0.68,
+  "nine": 1.72,
+  "worst": 4.53,
+  "missed": [
+   4,
+   13,
+   17,
+   67,
+   72,
+   78,
+   88,
+   91,
+   121,
+   125,
+   126,
+   145,
+   150,
+   157,
+   167,
+   172,
+   175,
+   180,
+   206,
+   213,
+   217,
+   219,
+   222,
+   227,
+   233
+  ]
+ },
+ "listener": {
+  "lines": 96,
+  "heard": 75,
+  "half": 2.18,
+  "nine": 4.49,
+  "worst": 6.52,
+  "missed": [
+   4,
+   13,
+   17,
+   67,
+   72,
+   78,
+   88,
+   91,
+   125,
+   126,
+   145,
+   150,
+   157,
+   167,
+   172,
+   175,
+   180,
+   206,
+   213,
+   227,
+   233
+  ]
+ },
+ "results": 438,
+ "counts": {
+  "start": 3,
+  "state": 3,
+  "audiostart": 3,
+  "play": 1,
+  "soundstart": 2,
+  "speechstart": 2,
+  "result": 438,
+  "words": 428,
+  "heard": 67,
+  "same": 7,
+  "speechend": 2,
+  "soundend": 2,
+  "audioend": 2,
+  "end": 2
+ },
+ "scraps": 28,
+ "heard": 67,
+ "errors": []
+}
