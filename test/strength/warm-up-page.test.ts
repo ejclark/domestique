@@ -5,16 +5,17 @@ import { byId, storage } from './page-dom.ts';
 import { K } from '../../src/saved-keys.ts';
 import { CLAUDE_KEY } from '../../src/talk-claude.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const said = [];
 let current = null;
-globalThis.speechSynthesis = {
+globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
   speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-};
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
+});
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
   declare aborted: boolean;

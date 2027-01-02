@@ -28,6 +28,7 @@
  */
 import { add, sub, len, lerp, lerp2, rad, blend, joints, legGap, footOff, FLOOR, SEG } from './figure.ts';
 import { frontJoints } from './figure-views.ts';
+import type { Pose } from './figure.ts';
 
 const SIDES = ['near', 'far'];
 /** How far a shoulder may travel and still count as staying put. */
@@ -114,7 +115,7 @@ function lunges(ja, jb) {
 }
 
 /** The pose part way (u 0..1) from pose a to pose b. */
-export function tween(a, b, u) {
+export function tween(a: Pose, b: Pose, u: number): Pose {
   if (u <= 0) return a;
   if (u >= 1) return b;
   const [ja, jb] = [joints(a), joints(b)];

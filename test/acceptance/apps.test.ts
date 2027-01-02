@@ -18,6 +18,7 @@ import { SYSTEMS } from '../../src/today/systems.ts';
 import { dayOf, reasons } from '../../src/today/day.ts';
 import { drawDay } from '../../src/today/draw.ts';
 import { memoryStorage } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const root = (f) => new URL(`../../${f}`, import.meta.url);
 const read = (f) => readFileSync(root(f), 'utf8');
@@ -144,7 +145,7 @@ test('the example never touches the visitor’s own phone', async () => {
   assert.doesNotMatch(src, /localStorage|indexedDB/);
   assert.doesNotMatch(read('src/apps/main.ts') + read('src/apps/door.ts'), /setItem|removeItem/, 'the list reads what was left open and changes nothing');
   const session = memoryStorage();
-  see('ride', session); see('ride', session); see('lift', session);
+  see('ride', madeUp(session)); see('ride', madeUp(session)); see('lift', session);
   assert.deepEqual(seen(session), ['ride', 'lift']);
   session.setItem('domestique:tour', '{oops');
   assert.deepEqual(seen(session), []);
@@ -163,10 +164,10 @@ test('how do I get back: the mark at the top left of every app is the home butto
 
 test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for one more', async () => {
   const g = (ev) => ({ SpeechSynthesisUtterance: class {}, speechSynthesis: { speak: (u) => ev && setTimeout(() => u[ev[0]](ev[1]), 1) } });
-  assert.equal(await maySpeak(g(['onstart']), 40), true);
-  assert.equal(await maySpeak(g(['onerror', { error: 'not-allowed' }]), 40), false);
-  assert.equal(await maySpeak(g(['onerror', { error: 'synthesis-failed' }]), 40), true);
-  assert.equal(await maySpeak(g(null), 40), false);
+  assert.equal(await maySpeak(madeUp(g(['onstart'])), 40), true);
+  assert.equal(await maySpeak(madeUp(g(['onerror', { error: 'not-allowed' }])), 40), false);
+  assert.equal(await maySpeak(madeUp(g(['onerror', { error: 'synthesis-failed' }])), 40), true);
+  assert.equal(await maySpeak(madeUp(g(null)), 40), false);
   assert.equal(await maySpeak({}), true);
 });
 

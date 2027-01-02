@@ -53,7 +53,7 @@ export const MIN_STRONG = 40;
  * (run.mts --control) must keep nothing.
  * @param diff comparePng's result
  */
-export function visible(diff: {strong?: number, dh?: number, width?: number, sizeChanged?: boolean}|null) {
+export function visible(diff: {strong?: number, dh?: number, width?: number, sizeChanged?: boolean; changed?: number}|null) {
   if (!diff) return false;
   return (diff.strong ?? 0) >= MIN_STRONG || Math.abs(diff.dh ?? 0) > 4 || Boolean(diff.sizeChanged && !diff.dh);
 }
@@ -77,7 +77,7 @@ export function keepPairs(shots: Array<{screen: string, theme: string, before: L
 /**
  * Where on the screen a change sits, in words.
  * */
-export function whereChanged(diff: {box: {y0: number, y1: number}|null, height: number, changed: number, total: number}) {
+export function whereChanged(diff: {box: {y0: number, y1: number}|null, height: number, changed: number, total: number; strong?: number; dh?: number}) {
   if (!diff?.box) return '';
   const third = (y) => ['top', 'middle', 'bottom'][Math.min(2, Math.floor((3 * y) / diff.height))];
   const a = third(diff.box.y0);

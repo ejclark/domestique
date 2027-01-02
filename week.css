@@ -201,8 +201,8 @@ body.st-lift:has(:is(#pick, #week-panel, #usual):not([hidden])) > :is(p[data-bui
 .st-gear-do button:disabled { opacity: 0.55; }
 @media (min-width: 900px) {
   #gear:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  #gear > :is(.st-sheet-bar, .st-gear-now, .st-gear-say) { grid-column: 1 / -1; }
-  #gear > .st-gear-list { grid-column: 1; grid-row: 4 / span 3; }
+  #gear > :is(.st-sheet-bar, .st-get, .st-gear-now, .st-gear-say) { grid-column: 1 / -1; }
+  #gear > .st-gear-list { grid-column: 1; grid-row: 5 / span 3; }
   #gear > :is(.st-gear-foot, .st-gear-parts) { grid-column: 2; }
   .st-gear-foot:not([hidden]) { position: static; max-height: none; margin: 0; border: 1px solid var(--mark-cyan); border-radius: 16px; }
 }

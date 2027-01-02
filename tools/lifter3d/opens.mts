@@ -24,7 +24,7 @@ function madeUp() {
 const rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 /** One visit. */
-export async function visit(url, { net = 'slow', cpu = 4, past = 30 }: { net?: string; cpu?: number; past?: number } = {}): Promise<{ms: number|null, stuck?: Loose}> {
+export async function visit(url, { net = 'slow', cpu = 4, past = 30 }: { net?: string; cpu?: number; past?: number } = {}): Promise<{ms: number|null, stuck?: Loose; took?: number}> {
   const t = traffic(), from = Date.now(), n = NETS[net];
   const p = await open(url, 412, 915, {
     ready: 'true', heard: t.heard, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],

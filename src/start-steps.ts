@@ -227,7 +227,7 @@ function picked() {
   return {
     plan: PLANS[key],
     other: fresh ? { ...otherRide(fresh.key), key: fresh.key, says: `Just in: ${fresh.why}`, fresh: true } : why && { ...otherRide(last), key: last, says: `Picked for today: ${why}` },
-    mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
+    mode: $('coach-mode')?.value === 'power' ? 'power' as const : 'hr' as const,
     ftp,
     maxHr: num('max-hr'),
     lthr: num('lthr') || null,

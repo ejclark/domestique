@@ -211,7 +211,7 @@ export function ownNumbers(storage: {getItem: (k: string) => string|null}): {pow
  * our guess, and how to get a real one (sources.ts 'ftp-estimate'). The load
  * scale is said once here, not on every card (sources.ts 'training-load').
  * */
-export function numbersLine({ ftp, maxHr, own }: {ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}): string {
+export function numbersLine({ ftp, maxHr, own }: {ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}; mode?: string}): string {
   const load = 'Load 100 is an hour at FTP.';
   if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}. ${load}`;
   const tag = (mine) => (mine ? '' : ' (a starting guess)');

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { box, panel, redraw } from '../../src/kit/open/open.ts';
 import { fakeDoc, tapBeside } from '../../tools/evals/fake-dom.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const at = (x, y) => ({ clientX: x, clientY: y });
 function aBox(o = {}) {
@@ -45,7 +46,7 @@ test('what has to stop with a box stops however it is shut; with its opener gone
 function aPage() {
   const heard = new Set(), doc = { body: {}, activeElement: null, box: null, querySelector: () => doc.box, addEventListener: (_, f) => heard.add(f), removeEventListener: (_, f) => heard.delete(f) };
   const press = (key) => { const e = { key, defaultPrevented: false, preventDefault() { e.defaultPrevented = true; } }; for (const f of [...heard]) f(e); return e.defaultPrevented; };
-  const el = (id) => { const e = { id, on: {}, marks: {}, seen: true, checkVisibility: () => e.seen, contains: (x) => x?.in === e, setAttribute: (k, v) => { e.marks[k] = v; }, addEventListener: (t, f) => { e.on[t] = f; }, focus: () => { doc.activeElement = e; } }; return e; };
+  const el = (id) => { const e = { id, on: {} as Record<string, () => void>, marks: {}, seen: true, checkVisibility: () => e.seen, contains: (x) => x?.in === e, setAttribute: (k, v) => { e.marks[k] = v; }, addEventListener: (t, f) => { e.on[t] = f; }, focus: () => { doc.activeElement = e; } }; return e; };
   const pair = (id, o = {}) => { const btn = el(`${id}-b`), what = el(id), seen = []; return { btn, what, seen, p: panel(btn, what, { show: (to) => { seen.push(to); what.seen = to; }, doc, ...o }) }; };
   return { doc, press, pair, el, heard };
 }
@@ -89,5 +90,5 @@ test('a screen drawn anew keeps its folds and the place, by id or by what a thin
   root.nodes[4].textContent = 'Copied 3 times'; root.nodes[3].dataset = { n: 1 }; doc.activeElement = root.nodes[4]; redraw(root, 'a count'); assert.equal(root.nodes.indexOf(doc.activeElement), 4, 'words that change on a button known by its mark');
   root.nodes[3].dataset = { n: 1 }; root.nodes.unshift(node('summary', { dataset: { n: 1 }, textContent: 'Another' })); doc.activeElement = root.nodes[4]; redraw(root, 'folds'); assert.equal(root.nodes.includes(doc.activeElement), false, 'a fold that is gone hands its place to no other');
   const far = node('button'); doc.activeElement = far; redraw(root, 'news'); assert.equal(doc.activeElement, far, 'never taken from somewhere else');
-  const drawn: Loose = {}; redraw(drawn, 'x'); assert.equal(drawn.innerHTML, 'x');
+  const drawn: Loose = {}; redraw(madeUp(drawn), 'x'); assert.equal(drawn.innerHTML, 'x');
 });

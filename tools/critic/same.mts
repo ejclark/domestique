@@ -21,7 +21,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
  * @param o walkOf: hold() of critic.mts, or a stand-in
  * @returns owes: pages that want a reading; bad: all that keeps this from shipping, those included
  */
-export async function same({ root = ROOT, walkOf = hold, say = console.log }: {root?: string, walkOf?: (o: Loose) => Promise<Loose>, say?: (line: string) => void} = {}): Promise<{owes: string[], bad: {page: string, why: string}[]}> {
+export async function same({ root = ROOT, walkOf = hold, say = console.log }: {root?: string, walkOf?: (o: Loose) => Promise<Loose>, say?: (line: string) => void} = {}): Promise<{owes: string[], bad: {page: string, why: string; unread?: boolean}[]}> {
   const walked = [];
   const { rows, screens } = load(root);
   for (const page of owed(check(root))) {

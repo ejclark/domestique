@@ -9,6 +9,7 @@ import { K, SAVED, kindOf, mayTravel } from '../src/saved-keys.ts';
 import { changedAt, changeTime, idbRows, memoryRows, phone, records, tab } from '../src/saved.ts';
 import { memoryStorage } from '../src/strength/store.ts';
 import { files } from '../tools/ci/files.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, ROOT), 'utf8');
@@ -71,11 +72,11 @@ test('phone and tab are the browser’s own storage, looked up when used, and qu
     assert.equal(phone.length, 0);
     assert.throws(() => phone.setItem(K.bests, '1'), /no localStorage/, 'a save that didn’t happen says so');
     const m = new Map([[K.unfiled + 'a', '1'], [K.bests, '2']]);
-    globalThis.localStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+    globalThis.localStorage = madeUp({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } });
     assert.deepEqual([phone.length, phone.key(0), phone.getItem(K.bests)], [2, K.unfiled + 'a', '2'], 'finding a kept ride rests on length and key');
     phone.removeItem(K.bests);
     assert.equal(m.size, 1);
-    globalThis.sessionStorage = memoryStorage();
+    globalThis.sessionStorage = madeUp(memoryStorage());
     tab.setItem(K.tour, 'x');
     assert.equal(globalThis.sessionStorage.getItem(K.tour), 'x');
   } finally {
@@ -89,7 +90,7 @@ test('a database is always opened at version 1, the one an older page asks for, 
   const tx = { objectStore: () => ({ getAll: () => ({ result: [{ id: 1 }] }) }) };
   const db = { transaction: () => { setTimeout(() => tx.oncomplete()); return tx; }, close: () => { closed += 1; } };
   const idb = { open: (...a) => { asked.push(a); const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
-  assert.deepEqual(await idbRows({ db: 'domestique-history', store: 'rides' }, idb).all(), [{ id: 1 }]);
+  assert.deepEqual(await idbRows({ db: 'domestique-history', store: 'rides' }, madeUp(idb)).all(), [{ id: 1 }]);
   assert.deepEqual([asked, closed], [[['domestique-history', 1]], 1]);
 });
 

@@ -24,6 +24,14 @@ export type Mark = {
   lead?: boolean, s?: string, size?: number, anchor?: string, weight?: number, stroke?: string, sw?: number, dash?: string|number|number[], cap?: string, d?: string, o?: number, deg?: number,
 };
 
+/** One leg, one arm, of a pose: where it ends, which way its hinge goes. */
+type Leg = { ankle: number[], foot: number, bend: number, free?: boolean };
+type Arm = { wrist: number[], bend: number, free?: boolean, press?: Parameters<typeof openArm>[3], elbow?: number[] };
+/** How a body stands, lies or sits, as a move file writes it (what each number means: joints). */
+export type Pose = {
+  hip: number[], lean: number, head?: number, upper?: number, face?: number, edge?: number[], nod?: number, round?: number, legs: { near: Leg, far: Leg }, arms: { near: Arm, far: Arm },
+};
+
 /** How a body is to be drawn, past where its joints are. */
 export type Told = {
   tone?: string, tuck?: boolean, c?: string, facing?: boolean|object, band?: object|null, grip?: string, bar?: object|null,
@@ -157,7 +165,7 @@ export function footAngle(foot, knee, ankle, face) {
  *   face: +1 the belly faces +x when upright, -1 mirrored
  *   leg: { ankle, foot (deg on screen: 0 = +x, 90 = down), bend }; arm: { wrist, bend }
  */
-export function joints(pose) {
+export function joints(pose: Pose) {
   const face = pose.face ?? 1;
   const hip = pose.hip;
   const mid = add(hip, mul(dirOf(pose.lean), SEG.torso));

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findEfforts, effortsStory, effortsHtml, HARD_SHARE, MIN_EFFORT_S, MAX_DIP_S, RECOVERY_S } from '../src/efforts.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const build = (parts) => {
   const out = [];
@@ -57,15 +58,15 @@ test('efforts: each effort carries its average, zone, heart rate and the fall a 
 test('efforts: the story counts, sizes, fades and recovers in plain words', () => {
   const e = (sec, watts, zone, hrDrop = null) => ({ sec, watts, zone, hrDrop });
   assert.equal(effortsStory([]), '');
-  assert.equal(effortsStory([e(45, 300, 6, 20)]), '1 hard effort, 45 s, Z6. Heart rate came down 20 bpm in the minute after it.');
-  assert.equal(effortsStory([e(240, 240, 5), e(216, 240, 5)]), '2 hard efforts, 4 min each, mostly Z5. They held steady, first to last.'); // within 10%
-  assert.equal(effortsStory([e(240, 240, 5), e(215, 240, 5)]), '2 hard efforts, 4 min each, mostly Z5. They held steady, first to last.'); // both round to 4 min
-  assert.equal(effortsStory([e(240, 240, 5), e(170, 240, 5)]), '2 hard efforts, 3 min to 4 min, mostly Z5. They held steady, first to last.');
-  assert.equal(effortsStory([e(60, 200, 4), e(600, 194, 4)]), '2 hard efforts, 1 min to 10 min, mostly Z4. The last was 3% under the first.');
-  assert.equal(effortsStory([e(60, 200, 4), e(60, 195, 4)]), '2 hard efforts, 1 min each, mostly Z4. They held steady, first to last.');
-  assert.equal(effortsStory([e(60, 200, 4), e(60, 206, 4)]), '2 hard efforts, 1 min each, mostly Z4. The last was 3% over the first.');
-  assert.equal(effortsStory([e(60, 200, 4, 10), e(60, 205, 5, 21), e(60, 210, 5)]).endsWith('Heart rate came down 16 bpm in the minute after each, on average.'), true);
-  assert.match(effortsStory([e(60, 200, 4), e(60, 200, 5)]), /mostly Z5/); // a tie: the harder zone
+  assert.equal(effortsStory(madeUp([e(45, 300, 6, 20)])), '1 hard effort, 45 s, Z6. Heart rate came down 20 bpm in the minute after it.');
+  assert.equal(effortsStory(madeUp([e(240, 240, 5), e(216, 240, 5)])), '2 hard efforts, 4 min each, mostly Z5. They held steady, first to last.'); // within 10%
+  assert.equal(effortsStory(madeUp([e(240, 240, 5), e(215, 240, 5)])), '2 hard efforts, 4 min each, mostly Z5. They held steady, first to last.'); // both round to 4 min
+  assert.equal(effortsStory(madeUp([e(240, 240, 5), e(170, 240, 5)])), '2 hard efforts, 3 min to 4 min, mostly Z5. They held steady, first to last.');
+  assert.equal(effortsStory(madeUp([e(60, 200, 4), e(600, 194, 4)])), '2 hard efforts, 1 min to 10 min, mostly Z4. The last was 3% under the first.');
+  assert.equal(effortsStory(madeUp([e(60, 200, 4), e(60, 195, 4)])), '2 hard efforts, 1 min each, mostly Z4. They held steady, first to last.');
+  assert.equal(effortsStory(madeUp([e(60, 200, 4), e(60, 206, 4)])), '2 hard efforts, 1 min each, mostly Z4. The last was 3% over the first.');
+  assert.equal(effortsStory(madeUp([e(60, 200, 4, 10), e(60, 205, 5, 21), e(60, 210, 5)])).endsWith('Heart rate came down 16 bpm in the minute after each, on average.'), true);
+  assert.match(effortsStory(madeUp([e(60, 200, 4), e(60, 200, 5)])), /mostly Z5/); // a tie: the harder zone
 });
 
 test('efforts: the block shows the story and up to 10 rows', () => {
@@ -80,11 +81,11 @@ test('efforts: the block shows the story and up to 10 rows', () => {
 
 test('efforts: edge cases of the words and the heart-rate reads', () => {
   const e = (sec, zone = 5) => ({ sec, watts: 250, zone, hrDrop: null });
-  assert.match(effortsStory([e(90)]), /1 hard effort, 2 min, Z5/);
-  assert.match(effortsStory([e(60)]), /1 hard effort, 1 min, Z5/);
-  assert.match(effortsStory([e(45), e(50)]), /48 s each/); // exactly 10% apart
-  assert.match(effortsStory([e(44), e(50)]), /44 s to 50 s/);
-  assert.match(effortsStory([e(60, 4), e(60, 4), e(60, 5)]), /mostly Z4/); // the most common wins over the harder
+  assert.match(effortsStory(madeUp([e(90)])), /1 hard effort, 2 min, Z5/);
+  assert.match(effortsStory(madeUp([e(60)])), /1 hard effort, 1 min, Z5/);
+  assert.match(effortsStory(madeUp([e(45), e(50)])), /48 s each/); // exactly 10% apart
+  assert.match(effortsStory(madeUp([e(44), e(50)])), /44 s to 50 s/);
+  assert.match(effortsStory(madeUp([e(60, 4), e(60, 4), e(60, 5)])), /mostly Z4/); // the most common wins over the harder
   assert.match(effortsHtml([{ sec: 60, watts: 250, zone: 6, peakHr: null, hrDrop: null }]), /1:00 · 250 W/);
   // a strap reading 0 (off the skin) is no reading: left out of the effort and of the recovery
   const s = [];

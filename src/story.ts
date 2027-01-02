@@ -98,7 +98,7 @@ export class StepLog {
    * @param band the step's power target in watts
    * @param at time into the step, ms (for the row's lines)
    */
-  add(idx: number, live: {watts?: number|null, hr?: number|null}, band: [number, number], kind: string, at: number = null) {
+  add(idx: number, live: {watts?: number|null, hr?: number|null; t?: number}, band: [number, number], kind: string, at: number = null) {
     const s = this.steps.get(idx) ?? { w: 0, wn: 0, h: 0, hn: 0, inn: 0, n: 0, pts: [] };
     s.n += 1;
     if (at !== null) s.pts.push([at, Number.isFinite(live.watts) ? live.watts : null, Number.isFinite(live.hr) ? live.hr : null]);

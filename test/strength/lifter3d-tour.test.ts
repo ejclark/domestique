@@ -21,6 +21,7 @@ import { teachingFor } from '../../src/strength/teaching/index.ts';
 import { moveFor } from '../../src/strength/technique.ts';
 import { MEASURES, solid } from '../../tools/lifter3d/lifts/measure.mts';
 import { sub, dot, unit, cross, len } from '../../src/lifter3d/maths.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** The lifts with a lesson. The others rest in the set's own view, and a test below holds that. */
 const TAUGHT = Object.keys(TOURS);
@@ -94,7 +95,7 @@ test('every line to hold is on him: worked out from his own joints, with somewhe
   for (const id of TAUGHT) { const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body); for (const s of TOURS[id].stops) { const good = show.by(s.at), m = s.mark(good, good, held(lift, good, s.at)), lines = [m.holds, m.bright, m.arrows].find((x) => x?.length) ?? []; assert.ok(lines.length && m.label, `${id} ${s.step}`); for (const [a, b] of lines) { assert.ok(len(sub(a, b)) > (m.arrows ? 0.08 : 0.2), `${id} ${s.step}`); for (const v of [...a, ...b]) assert.ok(Number.isFinite(v)); } if (s.cross) assert.ok(s.cross(good).flat().every(Number.isFinite)); } }
 });
 test('a word keeps off him, off the edge, and off the column of words on a wide screen', () => {
-  const him = [[400, 100], [800, 100], [400, 600], [800, 600]]; for (const at of [[800, 300], [400, 200], [600, 100]]) { const [l, t] = placeWord(at, [150, 50], [1280, 720], him, 26); assert.ok(l >= 256 && l + 150 <= 1280 && t >= 0 && t + 50 <= 720); assert.ok(l >= 800 || l + 150 <= 400 || t >= 600 || t + 50 <= 100); }
+  const him = [[400, 100], [800, 100], [400, 600], [800, 600]]; for (const at of [[800, 300], [400, 200], [600, 100]]) { const [l, t] = placeWord(madeUp(at), [150, 50], [1280, 720], him, 26); assert.ok(l >= 256 && l + 150 <= 1280 && t >= 0 && t + 50 <= 720); assert.ok(l >= 800 || l + 150 <= 400 || t >= 600 || t + 50 <= 100); }
   const [l, t] = placeWord([300, 300], [150, 40], [380, 414], [[40, 60], [340, 60], [40, 330], [340, 330]], 14); assert.ok(l >= 0 && l + 150 <= 380 && (t + 40 <= 60 || t >= 330));
   // arms out wide: the box round him is mostly air, and the word stays by his shoulder instead of down at his feet
   const wide = [...along([20, 100], [360, 100]), ...along([190, 40], [190, 400])], [m, n] = placeWord([250, 70], [120, 36], [380, 414], [[20, 40], [360, 40], [20, 400], [360, 400]], 14, undefined, wide); assert.ok(Math.hypot(m + 60 - 250, n + 18 - 70) < 120); for (const [a, b] of wide) assert.ok(!(a > m && a < m + 120 && b > n && b < n + 36));

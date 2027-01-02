@@ -18,6 +18,7 @@ import { StepLog } from '../../src/story.ts';
 import { Difficulty } from '../../src/difficulty.ts';
 import { knownPlace, missingSensors, placeOf, placeSaid, putBack, sensorsSaid } from '../../src/ride-place.ts';
 import { platformNotes } from '../../src/platform-note.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const MIN = 60000;
 
@@ -104,7 +105,7 @@ test('Q: The phone closed Chrome in interval 2 of 3. Does Resume know where I wa
     { watts: 0, hr: 120 }, // stopped: in no step, so it drags no average down
   ];
   const w = workoutAt(0, 0);
-  putBack(w, 0, place, samples);
+  putBack(madeUp(w), 0, place, samples);
   assert.equal(w.plan.idx, work2);
   assert.equal(w.plan.left(), 3 * MIN);
   assert.equal(Math.round(w.log.avg(work1).watts), 200, 'interval 1 still counts');
@@ -125,10 +126,10 @@ test('Q: I nudged this interval up two watts. Is it still up when I come back, a
   was.saved = { low: 150, high: 170 };
   const place = JSON.parse(JSON.stringify(placeOf(was)));
   const w = workoutAt(0, 0);
-  putBack(w, 0, place, []);
+  putBack(madeUp(w), 0, place, []);
   assert.deepEqual([w.coach.low, w.coach.high], [192, 212]);
   for (const p of [place, { ...place, ms: [1] }]) { // the second: a version whose workout has other steps
-    const page = { start() { this.began = this.saved; this.plan = this.plan ?? null; }, freeRidden() {}, plan: null };
+    const page: { start: () => void, freeRidden: () => void, plan: null, began?: number } = { start() { this.began = this.saved; this.plan = this.plan ?? null; }, freeRidden() {}, plan: null };
     try { Workout.prototype.pickUp.call(page, was.coach, 0, p, []); } catch { /* putBack needs the whole page */ }
     assert.deepEqual(page.began, { low: 150, high: 170 }, 'not the step\'s, which the settings hold by now');
   }
@@ -146,7 +147,7 @@ test('An interval ridden at an eased target is still judged by that target after
   was.plan.steps[work1].lift = 0.98;
   was.level = new Difficulty(1.02);
   const w = workoutAt(0, 0);
-  putBack(w, 0, JSON.parse(JSON.stringify(placeOf(was))), []);
+  putBack(madeUp(w), 0, JSON.parse(JSON.stringify(placeOf(was))), []);
   assert.equal(w.plan.steps[work1].lift, 0.98);
   assert.equal(w.plan.steps[work2].lift, 1.02);
   const { lift, ...older } = placeOf(was);
@@ -158,7 +159,7 @@ test('A workout already finished stays finished', () => {
   const was = workoutAt(PLANS.threshold.steps.length - 1, 0);
   was.plan.done = true;
   const w = workoutAt(0, 0);
-  putBack(w, 0, placeOf(was), []);
+  putBack(madeUp(w), 0, placeOf(was), []);
   assert.ok(w.plan.done);
   assert.match(placeSaid(w), /workout is done/i);
 });

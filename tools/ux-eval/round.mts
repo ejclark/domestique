@@ -221,7 +221,7 @@ export function checkOut(out: string, root: string = ROOT, ignored: (p: string) 
 const gitIgnored = (p) => { try { execFileSync('git', ['check-ignore', '-q', '--no-index', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
 
 /** prep: render every part and write spawn.json. Returns the spawn object. */
-export function prep(o, io = {}) {
+export function prep(o, io: { changes?: typeof changedTasks } = {}) {
   const round = Number(o.round);
   if (!Number.isInteger(round)) throw new Error('prep needs --round <integer>');
   if (!o.out) throw new Error('prep needs --out <dir>');
@@ -322,7 +322,7 @@ export function logRound({ date, commit, round, blind, cost, tokens = null, inde
 }
 
 /** report: join, grade, write report.md and findings-draft.jsonl; with --log, log. */
-export function report(o, io = {}) {
+export function report(o, io: { csv?: string, costFile?: string, findings?: string, fold?: (e?: object) => string } = {}) {
   if (!o.out) throw new Error('report needs --out <dir> (the folder prep wrote spawn.json to)');
   const out = resolve(o.out);
   const spawn = JSON.parse(readFileSync(join(out, 'spawn.json'), 'utf8'));

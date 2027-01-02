@@ -139,7 +139,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }): Promise
   /** Say it to the coach; if nothing comes of it, answer its question or say it again, and in the end press the button. */
   const tell = async (intent, line, worked, press?, n = null) => {
     const at = sec();
-    const row = { intent, line, firstLine: line, tries: 0, asked: 0, sec: null };
+    const row: { intent: typeof intent, line: typeof line, firstLine: typeof line, tries: number, asked: number, sec: number|null, acts?: string[], ok?: boolean } = { intent, line, firstLine: line, tries: 0, asked: 0, sec: null };
     const text = () => (by === 'name' ? `coach, ${row.tries > 1 ? row.line : line}` : row.line);
     out.said.push(row);
     for (;;) {

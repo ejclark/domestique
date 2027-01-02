@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cameFrom, goBack, ours, wayTo } from '../src/home/return.ts';
 import { homeWay, wayHtml } from '../src/home/follow.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const SITE = 'https://rider.example/domestique/';
 const LAPTOP = 'http://localhost:8765/';
@@ -32,13 +33,13 @@ function win(pages, index = pages.length - 1) {
 }
 
 test('back is the browser’s own Back when that is the page before, and else that page in this one’s place', () => {
-  const at = (...pages) => { const w = win(pages.map((p) => `${SITE}${p}`)); goBack('strength.html?day=a', w); return w.did.join(); };
+  const at = (...pages) => { const w = win(pages.map((p) => `${SITE}${p}`)); goBack('strength.html?day=a', madeUp(w)); return w.did.join(); };
   assert.equal(at('', 'strength.html?day=a', 'devices.html'), 'back');
   assert.equal(at('strength.html?day=a', 'ride.html', 'devices.html'), `${SITE}strength.html?day=a`, 'another page is before it');
   assert.equal(at('devices.html'), `${SITE}strength.html?day=a`, 'opened in a tab of its own');
   const old = win([`${SITE}strength.html?day=a`, `${SITE}devices.html`]);
   delete old.navigation;
-  goBack('strength.html?day=a', old);
+  goBack('strength.html?day=a', madeUp(old));
   assert.deepEqual(old.did, [`${SITE}strength.html?day=a`], 'a browser that can’t say what was before');
 });
 

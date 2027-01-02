@@ -5,16 +5,17 @@ import { byId, storage } from './page-dom.ts';
 import { CLAUDE_KEY } from '../../src/talk-claude.ts';
 import { KEY } from '../../src/strength/store.ts';
 import { BUDDY_LOG, reportText } from '../../src/strength/buddy-log.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const said = [];
 let current = null;
-globalThis.speechSynthesis = {
+globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
   speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-};
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
+});
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
   declare aborted: boolean;
@@ -30,7 +31,7 @@ globalThis.fetch = async (url, o) => {
 };
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
 storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, superset: true })); // asked before: they didn't know
-globalThis.location = { pathname: '/strength.html', search: '?look=u4a', hash: '', href: 'http://localhost/strength.html?look=u4a' };
+globalThis.location = madeUp({ pathname: '/strength.html', search: '?look=u4a', hash: '', href: 'http://localhost/strength.html?look=u4a' });
 globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 250); // he moves, as on a phone: a page that stands still counts no reps in a rest
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.ts');

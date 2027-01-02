@@ -288,7 +288,7 @@ const pts = (x) => Math.round(x * 100);
  * binomial tail under ALPHA. Real tasks differ in difficulty, which lowers
  * true disagreement, so the line is conservative.
  * */
-export function agreement(panelRows: Array<{task, pass}>, sepRows: Array<{task, pass}>): {n: number, disagree: number, share: number|null, expected: number|null, p: number|null, flag: boolean} {
+export function agreement(panelRows: Array<{task, pass; rider?: string}>, sepRows: Array<{task, pass}>): {n: number, disagree: number, share: number|null, expected: number|null, p: number|null, flag: boolean} {
   const panel = byTask(panelRows), sep = byTask(sepRows);
   let n = 0, disagree = 0, passes = 0, answers = 0, size = 0;
   for (const [task, ss] of sep) {
