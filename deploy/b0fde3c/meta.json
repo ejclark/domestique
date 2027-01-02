@@ -1,21 +1,26 @@
 {
-  "before": "0fef901e4a7d710135fc22bf39951cfdcd95c090",
-  "after": "f15fc8b393cb1a9a369cf825face55fde3a7a59e",
-  "paths": 5,
+  "before": "3074276a7d44cf4cf2afd956e1f6a5736be4ebe4",
+  "after": "b0fde3cad891009658add38550a0bc7ea840f568",
+  "paths": 11,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "tools/e2e/lift-pair.mts"
+      "test/acceptance/one-count.test.ts",
+      "test/lessons/kit/say.ts",
+      "test/ship/e2e.test.ts",
+      "test/strength/buddy-gym.ts",
+      "test/strength/orders-in-talk.test.ts",
+      "tools/e2e/run.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 90324,
-    "total": 92604
+    "screens": 120983,
+    "total": 123747
   },
   "skipped": [],
   "screens": [
