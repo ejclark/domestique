@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/lift-need.mts",
+  "--out",
+  "{out}",
+  "--size",
+  "412x785,360x740,laptop"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 114
+}
