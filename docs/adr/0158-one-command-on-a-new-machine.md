@@ -39,3 +39,6 @@ Not bare: git, curl and Chrome were there already, and a new Mac asks to install
 - The release checks run the newest Node 24, a machine with mise the exact one: the same major, not always the same build.
 - A new machine still lacks the sign-in, the Claude key, sensors and the real weights. The app says each.
 - Started twice, the app used to end in a stack trace. It now says where it already runs.
+- No release check runs `mise run start` itself: what is checked is the version, the server's start and the sign-in's words. The whole way in is walked by hand with
+  `fresh-machine.mts` when `mise.toml` or `serve.mts` changes. Two small jobs of the release check (`same`, `inside`) name no Node and use the one GitHub's machine has.
+- A page on localhost that is told no home shows the signed-out You of a copy, not the public one. To see that one, set `globalThis.domestiqueHome`, as `tools/e2e/home.mts` does.

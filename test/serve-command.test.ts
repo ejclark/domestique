@@ -11,5 +11,6 @@ test('started twice, the app says where it already runs, in words and not as a c
   first.close();
   assert.equal(second.status, 1);
   assert.match(second.stderr, new RegExp(`already running at http://127.0.0.1:${port}/`));
+  assert.match(second.stderr, new RegExp(`mise run start ${Number(port) + 1} `), 'a command that works with only mise there');
   assert.doesNotMatch(second.stderr, /at Server|node:events/);
 });

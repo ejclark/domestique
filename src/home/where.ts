@@ -6,8 +6,8 @@
  * that server, `door` is the public window to sign in by, `kinds` what is copied there and `place` what the device is called.
  */
 const PUBLIC = { home: 'https://domestique-home.ejclark.workers.dev', google: '732755185275-2fbqs7nuv0qdqqq9v0dh03jgq23v71k3.apps.googleusercontent.com', laptop: 'http://localhost:8765' };
-/** A page of the laptop's own server, or of its practice, that nobody told where its home is: that server was started before it knew one. Google signs nobody in there (origin_mismatch, Dec 27). */
 /** Any other copy on somebody's own machine (`mise run start`): Google turns its address down, so You says where signing in works (copy). */
 const HERE = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+/** A page of the laptop's own server, or of its practice, that nobody told where its home is: that server was started before it knew one. Google signs nobody in there (origin_mismatch, Dec 27). */
 export const whereFor = (host, told) => told ?? (/^(localhost|127\.0\.0\.1):876[56]$/.test(host ?? '') ? { home: null, startAgain: true } : HERE.test(host ?? '') ? { ...PUBLIC, copy: true } : PUBLIC);
 export const WHERE = whereFor(globalThis.location?.host, globalThis.domestiqueHome);
