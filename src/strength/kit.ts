@@ -36,7 +36,7 @@ export const usesPlates = (kit) => LOADED.some((k) => kit[k]);
 /** Steps between settings in words: "5 to 52.5 lb", or the few there are. */
 const span = (ws) => (ws.length > 5 ? `${ws[0]} to ${ws.at(-1)} lb` : `${list(ws)} lb`);
 /** Plates as people count them: "45, 25, 10, 5 and 2.5 lb, a pair of each". */
-export function plateWords(plates) {
+export function plateWords(plates: number[]) {
   const own = [...new Set(plates)].sort((a, b) => b - a);
   const more = own.filter((p) => plates.filter((x) => x === p).length > 1);
   return `${list(own)} lb plates, ${more.length ? own.map((p) => `${plates.filter((x) => x === p).length} pairs of ${p}s`).filter((w) => !w.startsWith('1 ')).join(', ') + (more.length < own.length ? ', a pair of the others' : '') : 'a pair of each'}`;

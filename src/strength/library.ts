@@ -258,7 +258,7 @@ const NEAR_ENOUGH = 0.6;
  * The weight they have that does the work of this one: itself, or the nearest one below with the reps that make up for it (the same
  * sum as next-load.ts), 20 at most. Null when it is too far below (NEAR_ENOUGH), or when all they have is heavier: never more than their number to make it fit.
  * @param {{weight: number, reps: number}} it */
-export function fitLoad(ex, kit, { weight, reps }): {weight: number, reps: number}|null {
+export function fitLoad(ex, kit, { weight, reps }: {weight?: number, reps?: number}): {weight: number, reps: number}|null {
   const ws = weightsFor(ex, kit);
   if (ex.load === 'body' || ws.includes(weight)) return { weight, reps };
   const at = ws.findLast((w) => w <= weight);

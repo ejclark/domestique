@@ -104,7 +104,7 @@ export function coachVoice({ director, speaking, now = () => Date.now() }: {dire
 
 /** A step line that waited for the rider to finish: as it was for a few seconds, then where the ride is now, because
  * "in 10 seconds" goes stale. A choice waits as it is. @param f talkFacts */
-export const freshLine = (h: {text: string, kind: string, ageMs: number}, f: Loose|null) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
+export const freshLine = (h: {text: string, kind: string, ageMs: number}, f: Parameters<typeof answer>[1]|null) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
 
 /** What the open mic's trouble means, in words. */
 const MIC = {
