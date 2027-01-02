@@ -112,7 +112,7 @@ test('"I did it without the coach" counts the day\'s lifts as planned, and says 
   const lifts = plannedLifts(resolveDay('f3a', { kit: DEFAULT_KIT }));
   assert.equal(setsByArea([{ dayId: 'f3a', at: NOW, coached: false, lifts }], NOW).back, 3);
   assert.equal(lifts[0].sets, '3 planned');
-  assert.deepEqual(sessionLifts({ lifts: [{ ex: 'row', name: 'Row', done: 2, planned: 3, sets: '2 × 10, 9 at 20 lb', nextText: 'n', rir: null }] }), [{ ex: 'row', name: 'Row', done: 2, sets: '2 × 10, 9 at 20 lb', nextText: 'n', left: 1 }]);
+  assert.deepEqual(sessionLifts({ lifts: [{ ex: 'row', name: 'Row', done: 2, planned: 3, sets: '2 × 10, 9 at 20 lb', nextText: 'n', rir: null }] }), [{ ex: 'row', name: 'Row', done: 2, sets: '2 × 10, 9 at 20 lb', nextText: 'n' }]);
 });
 
 test('"I want to work my ..." every area gives one lift or two his gear can do, two different muscles where the area has them, with minutes', () => {

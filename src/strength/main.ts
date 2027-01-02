@@ -61,7 +61,7 @@ import { HurtAsk, soreNow, fitLift } from './hurt-ask.ts';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.ts';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.ts';
 import { SHORTS, likely } from './short-set.ts';
-import { StrengthStore } from './store.ts';
+import { StrengthStore, staysAsWritten } from './store.ts';
 import { isStarter, whosePlan } from './whose-plan.ts';
 import { copyNow, hasSets, isPhone } from '../home/follow.ts';
 import { asker as askHome, signedIn } from '../home/sync.ts';
@@ -171,7 +171,9 @@ const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { clim
 /** The day the screen is about, when it isn't today, and the workout taken into today by hand: this page's alone, never saved and never another device's, and gone with a reload, with Undo, with a workout and with time. */
 const HERE: {at: number|null, id: string|null, pulled: string|null, did: number} = { at: null, id: null, pulled: null, did: 0 };
 let looked = HERE;
-const viewWith = (more) => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
+/** The workout whose lifts were just taken back here (carry.ts): the line can turn it round again. */
+let tookBack: number|null = null;
+const viewWith = (more) => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), tookBack, ...more });
 const view = () => viewWith({ pick: looked.id ?? looked.pulled, pulled: looked.pulled });
 /** One of the seven days, pressed. */
 const showDay = (at) => { const row = vm.rows.find((d) => d.at === at); if (!row) return; looked = row.today ? { ...looked, at: null, id: null } : { ...looked, at, id: row.id }; if (placeOf(here()).name === 'lift') go('', { replace: true }); drawPick(); };
@@ -334,7 +336,7 @@ const LINE = {
   left: () => { looked = HERE; leftAsked = true; later = false; drawPick(); globalThis.scrollTo?.(0, 0); },
   easy: () => pullIn(vm.easy.id),
   note: () => noteBox.open(),
-  carry: () => { store.setPrefs({ asWritten: vm.carry.on ? vm.carry.at : null }); drawPick(); },
+  carry: () => { const { at, on } = vm.carry; tookBack = on ? at : null; store.edit((d) => staysAsWritten(d, at, on)); drawPick(); },
   mic: () => { go('#settings'); $('listen').scrollIntoView?.({ block: 'center' }); },
   usual: () => go('#usual'),
   in: () => globalThis.location?.assign(wayTo(location.href)),
@@ -2012,6 +2014,8 @@ function sumOff() {
 function stillAt(ex) {
   return putsDown(ex) ? { t: 0, solid: downSolid(ex, END_SEC) } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
 }
+/** When a workout cut short began, if its day is done all the same (week-plan.ts joined). */
+const countedAt = (row: Parameters<typeof rootOf>[0]|null): number|null => store.sessions.find((s) => row && s.joined && s.at === rootOf(row))?.at ?? null;
 /** Longer than any way of putting the weights down takes, seconds. */
 const END_SEC = 60;
 
@@ -2031,10 +2035,10 @@ function end({ not = false }: {not?: boolean} = {}) {
   let kept = true, saved = null, row = null, ending = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
-    const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum, { sore: Boolean(session.sore) }) };
+    const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), before);
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
-    kept = store.addSession(lift, next, detail);
+    kept = store.addSession(lift, next, detail, { asWritten: Boolean(workout.sore) });
     looked = HERE;
     ending = pendingFrom({ session, workout, sum, before, after: store.lifts });
     if (counted && kept) watch.ended(ending);
@@ -2085,7 +2089,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     const against = all && againstLast(wholeRows(others.filter((r) => rootOf(r) !== rootOf(me))), all.flatMap((r) => r.log), { at: rootOf(me), dayId, items: all.flatMap((r) => r.items) });
     const beat = against ? beatsOf(against) : d.beat, line = against ? resultLine(day, against, EXERCISES) : d.line ?? resultLine(sum);
     const rest = words || all ? { ...words, menu: menuOf(all ?? [me], words && still, kit, beat) } : {};
-    const vm = summaryView(day, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, beat, rest });
+    const vm = summaryView(day, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, counted: countedAt(me), beat, rest });
     drawSummary(vm, kit);
     const steps = [...mine.toSorted((a, b) => a.at - b.at).flatMap((r) => r.log.filter((l) => l.kind === 'work')), ...(d.steps ?? d.log)];
     openEnd({ steps, log: d.log, title: vm.title, line, at: `Done at ${clockAt(d.endedAt ?? Date.now())}${all ? `, ${all.length} visits` : ''}` }, framed());

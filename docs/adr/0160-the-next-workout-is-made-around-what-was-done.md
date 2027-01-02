@@ -2,7 +2,7 @@
 
 - Status: proposed (the owner, Jan 1: "I'm just trying to make sure workouts adjust to the lifts we have completed"). He sees it before it goes live
 - Date: 2027-01-01
-- Changes 0109: "under half its sets it still comes round again whole" holds only where something was sore, on plans without a calendar, and after Monday
+- Changes 0109: "under half its sets it still comes round again whole" holds only where something was sore, where he takes it back, on plans without a calendar, and after Monday
 
 ## Context
 On the four-day week a workout stopped before half its sets came back whole, finished lifts and all. Late in a week that second go also pushed another workout out.
@@ -13,7 +13,13 @@ On the four-day week a workout stopped before half its sets came back whole, fin
   same half of the body: the trade that closes most of what the week still lacks by muscle, never longer than planned, the first lift always stays.
 - It is said on the first screen in one line, and one press turns it round ("Picks up where Friday ended. Do it all?", "2 lifts from Friday came over. Undo?"). No setting.
   It never counts or names what wasn't done (0109): it says where the list comes from.
-- Something sore in that workout: nothing of it moves, and no `left` is written, so nothing says why. The day comes back whole, as before.
+- **What was missed is worked out, not saved**: the plan's sets less the sets saved for that day this week, over every time it was begun. A lift he swapped is done by the sets of the one in
+  its place. So a workout saved by an older version, or on another device, reads the same.
+- **Something hurt in any go of that workout, told before it, during it or on the finish page: none of its lifts move.** Early in the week the day comes back whole, as before; with no day left for it,
+  it counts and the next workout is as written. It is kept as what taking it back by hand keeps (`asWritten`, a list of workouts by their time), so nothing says which of the two it was. Two devices'
+  lists are put together: one that doesn't know of it can't bring a sore lift back.
+- Progress counts sets really done: a workout that counts only because the week has no day left is none for the weeks built up (`buildWeek`). The finish page says what becomes of the rest.
+- Shorter workouts: a lift comes over only if the shorter length would keep it.
 - More than half done stays as it was: the day is done. The week starts over on Monday. Plans of two and three days stay as they were.
 
 ## Measured

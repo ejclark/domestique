@@ -90,8 +90,7 @@ export function summarize(workout: {name?: string, items: Loose[]}, log: Loose[]
   };
 }
 
-/** A finished workout's lifts as they are kept: what was lifted and how many sets, beside the words the page shows. top and past: the heaviest, and whether it went past the plan (limits.ts reads them).
- * left: sets not done that the next workouts may take in (carry.ts). Not written where anything was sore that day: nothing held back for it is moved, and nothing says why. */
-export const sessionLifts = (sum, { sore = false }: {sore?: boolean} = {}) => sum.lifts.map(({ ex, name, done, planned, sets, nextText, top, past }) => ({ ex, name, done, sets, nextText, ...(!sore && planned > done && { left: planned - done }), ...(top != null && { top }), ...(past && { past }) }));
+/** A finished workout's lifts as they are kept: what was lifted and how many sets, beside the words the page shows. top and past: the heaviest, and whether it went past the plan (limits.ts reads them). */
+export const sessionLifts = (sum) => sum.lifts.map(({ ex, name, done, sets, nextText, top, past }) => ({ ex, name, done, sets, nextText, ...(top != null && { top }), ...(past && { past }) }));
 /** The same for a day marked done without the coach: its sets as planned, and labelled so. */
 export const plannedLifts = (workout) => workout.items.map((it) => ({ ex: it.ex, name: EXERCISES[it.ex].name, done: it.sets, sets: `${it.sets} planned` }));
