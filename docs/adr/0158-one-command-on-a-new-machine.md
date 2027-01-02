@@ -15,14 +15,14 @@ checks use 24, the README names none, and `npm run serve` on a machine without N
 - A copy on somebody's own machine no longer offers Google's button, which Google refuses there. You says so, and where signing in works.
 
 ## What was tried
-mise 2026.12.23 from its official npm package (its own site and GitHub's download page can't be reached from the cloud machine), on machines with no Node on the
-path and an empty home folder. `tools/look/fresh-machine.mts` is the trial, in this branch: real clone, real Chrome, on Linux and on a Mac.
+mise 2026.12.23, by Homebrew on a Mac as the README says, elsewhere from its official npm package (its own site can't be reached from the cloud machine), on machines with no Node on the
+path and an empty home folder. `tools/look/fresh-machine.mts` is the trial, asked for when the way in changes: real clone, real Chrome, on Linux and on a Mac.
 
 | From a clean clone | Commands | Time on this network, clone included |
 |---|---|---|
 | Before, no Node | find out which Node, install it, `npm run serve` | the machine's part is under 10 s; a person's search for the version isn't timed |
 | Before, Node there | `npm run serve` | 5 s |
-| mise, not there yet | install mise, `mise run start` | Linux 7 to 11 s (7 runs), Mac 16 to 33 s (mostly the clone) |
+| mise, not there yet | install mise, `mise run start` | Linux 7 to 11 s (8 runs); Mac 16 to 33 s, 30 s with `brew install mise` itself |
 | mise there | `mise run start` | 8 s, and 0.6 s from the second time on |
 | `./start`, 18 lines of our own that fetch the pinned Node and check its sum | `./start` | 8 s, and 0.6 s from the second time on |
 

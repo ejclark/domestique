@@ -374,7 +374,7 @@ brew install mise     # once, on a Mac; elsewhere: https://mise.jdx.dev/getting-
 mise run start        # every app, at http://127.0.0.1:8000
 ```
 
-With Node there already:
+With Node there already (without it, put `mise exec --` in front):
 
 ```sh
 npm test          # unit tests (node:test)
