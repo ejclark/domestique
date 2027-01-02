@@ -116,7 +116,7 @@ const byGoogle = (said: string) => `<h2>Sign in to copy them online</h2>
       <div id="dv-google" class="dv-google"></div>${said}<div class="dv-what">${GOES}</div>`;
 /** And on a copy on somebody's own machine (where.ts), where Google would say no after the press. */
 const elsewhere = (said: string) => `<h2>You can’t sign in on this copy</h2><p>It runs on your own machine, and Google signs nobody in at this address. Every app still works, and what you do here stays in this browser. <a href="${PUBLIC_PAGE}">Sign in on the public site</a></p>${said}`;
-const wayIn = (where: { copy?: boolean }, said: string) => (where.copy ? elsewhere(said) : byGoogle(said));
+const wayIn = (where: { home?: string|null, copy?: boolean }, said: string) => (where.copy ? elsewhere(said) : byGoogle(said));
 
 /**
  * The page's words and buttons.
