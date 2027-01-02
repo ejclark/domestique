@@ -1,5 +1,11 @@
 [
   {
+    "sha": "9a36faf",
+    "at": "2027-01-02T04:24:24.712Z",
+    "run": "53247564921",
+    "note": "Give the set and the figure their own places in the Lifting page. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9522262",
     "at": "2027-01-02T04:18:43.370Z",
     "run": "53246928398",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T21:46:17.622Z",
     "run": "53204268069",
     "note": "Have the made-up lifter pick up the coming set's weight. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "2cd79f3",
-    "at": "2027-01-01T20:44:04.324Z",
-    "run": "53196887080",
-    "note": "Kit: Retire three skills that a doc or a brief already covers. Nothing to rate: docs/test/tooling only."
   }
 ]
