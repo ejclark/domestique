@@ -1,0 +1,179 @@
+{
+ "ok": true,
+ "errors": [],
+ "pageMb": {
+  "1-start": 186,
+  "2-ready": 649,
+  "3-say": 541,
+  "4-sentence": 551,
+  "5-verdict": 315
+ },
+ "text": "It heard you, but the lifter wasn’t smooth\nHeard: 9 of 10 lines.\nSpeed: 0.3 seconds after you stop talking. The slowest took 0.4.\nLifter: 2 pictures a second while it listened, 2 before. The page stuck once for 1.3 seconds. He was slow before it listened too, so that isn’t the listener.\nOver the coach: 0 of 4 lines, with your headset on.\nThe coach’s voice: the microphone heard it, and took nothing for your order.\nMemory: the phone kept the page open to the end.\n\nYour sentence came out as “my left shoulder felt better on the second set”.\n\nCopy the report and paste it in your chat with Claude: it decides whether the coach gets this listener.\n\nCopy the report\n\nThe report holds the words it wrote down. No sound was kept or sent.\n\nListener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT.",
+ "report": {
+  "test": "phone-ear 2",
+  "ok": false,
+  "title": "It heard you, but the lifter wasn’t smooth",
+  "alone": 9,
+  "ofAlone": 10,
+  "over": 0,
+  "ofOver": 4,
+  "secs": [
+   0.36070000000000346,
+   0.32440000000000146,
+   0.34360000000000035,
+   0.37629999999999747,
+   0.3607999999999956,
+   0.33710000000000945,
+   0.31729999999999925,
+   0.37270000000001163,
+   0.3208000000000065
+  ],
+  "before": 2.3685457129322605,
+  "during": 2.2402191869132517,
+  "worst": 1316.5999999999985,
+  "first": {
+   "ready": true,
+   "man": "film"
+  },
+  "last": {
+   "ready": true,
+   "man": "film"
+  },
+  "why": "",
+  "fell": null,
+  "spoke": true,
+  "picked": true,
+  "headset": true,
+  "wrong": 0,
+  "heard": "9/14",
+  "lines": [
+   [
+    "ten reps",
+    "",
+    361,
+    "ten reps"
+   ],
+   [
+    "done",
+    "",
+    324,
+    "done"
+   ],
+   [
+    "ready",
+    "",
+    344,
+    "ready"
+   ],
+   [
+    "I got eight",
+    "",
+    376,
+    "i got eight"
+   ],
+   [
+    "skip this one",
+    "",
+    361,
+    "skip this one"
+   ],
+   [
+    "thirty pounds",
+    "",
+    337,
+    "thirty pounds (talk)"
+   ],
+   [
+    "pause",
+    "",
+    null,
+    "path (talk)"
+   ],
+   [
+    "go",
+    "",
+    317,
+    "go"
+   ],
+   [
+    "make it twenty five",
+    "",
+    373,
+    "make it twenty five"
+   ],
+   [
+    "yes",
+    "",
+    321,
+    "yes"
+   ],
+   [
+    "ready",
+    "over coach",
+    null,
+    "cy your sides and breatve out on the way up (talk)"
+   ],
+   [
+    "I got twelve",
+    "over coach",
+    null,
+    "on i i and stay tall through your back (talk)"
+   ],
+   [
+    "stop",
+    "over coach",
+    null,
+    "flow on your sides and breathe out on the way up (talk)"
+   ],
+   [
+    "done",
+    "over coach",
+    null,
+    "on the go down (talk) | and stay called through your back (talk)"
+   ]
+  ],
+  "readMs": [
+   100,
+   64,
+   81,
+   114,
+   101,
+   79,
+   53,
+   116,
+   63
+  ],
+  "lateMs": 223,
+  "coachAlone": [
+   [
+    "keep your elbows close to your sides and breathe out on the way up",
+    false
+   ],
+   [
+    "nice and slow on the way down",
+    false
+   ],
+   [
+    "and stay called through your bank",
+    false
+   ]
+  ],
+  "sentence": [
+   "my left shoulder felt better on the second set",
+   "9/9"
+  ],
+  "lifter": {
+   "frameMs": 704.6,
+   "loadMs": 23538,
+   "fps": 4
+  },
+  "mic": [
+   "MediaStreamAudioDestinationNode",
+   "speaker"
+  ],
+  "broughtSec": 0,
+  "loadedMs": 2729,
+  "cores": 4,
+  "agent": "Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+ }
+}
