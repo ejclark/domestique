@@ -1,5 +1,11 @@
 [
   {
+    "sha": "fc4e2d9",
+    "at": "2027-01-02T21:09:20.316Z",
+    "run": "53358265929",
+    "note": "Describe what the code that saves sets hands round; Keep those files as easy to follow as they were. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "b9f7fe9",
     "at": "2027-01-02T20:44:00.645Z",
     "run": "53355445513",
@@ -112,11 +118,5 @@
     "at": "2027-01-02T03:01:28.859Z",
     "run": "53238883466",
     "note": "Show \"Nothing counted\" on a phone's last page too; Let \"warm up with 12 pounds\" set the warm-up, not the sets; Keep a remark from raising a weight after pain, and hear more warm-ups; +2 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9680408",
-    "at": "2027-01-02T02:51:20.987Z",
-    "run": "53237989914",
-    "note": "Keep a weight for today said during the usual-weight question; Let the newest of a named weight and a weight for today count. Look at screens: lift-today."
   }
 ]
