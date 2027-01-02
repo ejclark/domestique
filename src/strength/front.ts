@@ -12,6 +12,7 @@ import { hasLoop } from '../lift-loop.ts';
 import { hasLesson } from '../lift-lesson.ts';
 import { benchSays } from './bench-set.ts';
 import { lessonOf } from './how-show.ts';
+import { BANDS } from './library.ts';
 import { tileName } from './lift-tile.ts';
 import { repPic } from './rep-box.ts';
 import { wears } from './wears.ts';
@@ -42,8 +43,8 @@ export function frontLine(vm: {today: Loose, note: Loose|null, easy: Loose; days
   return vm.today.part ? { say: vm.today.part.replace(/^Done today: /, 'Done: ').replace(/, ended early\.$/, ''), to: null } : null;
 }
 
-/** A weight in the row, short: "20 lb", "Light band", "no weight". */
-export const shortLoad = ({ load, weight }) => (load === 'body' ? 'no weight' : load === 'band' ? ['Light', 'Heavy', 'Both'][weight - 1] ?? 'band' : `${weight} lb`);
+/** A weight in the row, short: "20 lb", "medium band", "no weight". */
+export const shortLoad = ({ load, weight }) => (load === 'body' ? 'no weight' : load === 'band' ? BANDS[weight] ?? 'band' : `${weight} lb`);
 /** Rows of the small pictures: one, and two from seven lifts on. */
 export const rowsOf = (n) => (n > 6 ? 2 : 1);
 

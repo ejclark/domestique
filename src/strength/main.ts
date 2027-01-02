@@ -619,7 +619,7 @@ function drawEdit() {
     const row = el('div', { className: 'st-edit-row' });
     row.append(...[el('div', { className: 'st-ename' }, el('span', { textContent: ex.name })),
       num('reps', 'Target reps', { min: 1, max: 100 }),
-      ex.load === 'body' ? null : num('weight', ...((ex.load === 'band' ? ['Band (1 light, 2 heavy, 3 both)', { min: 1, max: 3 }] : ['Weight (lb)', { min: 0, max: 600, step: 0.5 }]) as [string, {min: number, max: number}]))].filter(Boolean));
+      ex.load === 'body' ? null : num('weight', ...((ex.load === 'band' ? ['Band (1 medium, 2 heavy, 3 both)', { min: 1, max: 3 }] : ['Weight (lb)', { min: 0, max: 600, step: 0.5 }]) as [string, {min: number, max: number}]))].filter(Boolean));
     return row;
   });
   const reset = actionNode('Back to the starting guesses for this day', { does: 'delete', type: 'button', class: 'st-ghost' }, () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });

@@ -57,7 +57,7 @@ export function weekendSaved(monday: number, finished: boolean) {
 /** A day with only the band left to do: the set before it just in. */
 function bandLeft(now: number) {
   const saved = lastSetIn(now, { 'split-squat': [10, 10, 10], row: [10, 10, 10], 'db-bench': [10, 10, 10], rdl: [10, 10, 10], 'leg-extension': [12, 12, 12], 'ez-curl': [10, 10, 10], 'lateral-raise': [12, 12], 'band-pull-apart': [15, 15] }), session = saved[K.liftOpen].session;
-  if (session) Object.assign(session, { i: session.steps.length - 3, log: session.log.filter((l) => l.ex !== 'band-pull-apart') });
+  if (session) Object.assign(session, { phase: 'rest', restSec: 30, i: session.steps.length - 3, log: session.log.filter((l) => l.ex !== 'band-pull-apart') });
   return saved;
 }
 /** The same day in goes: two lifts, then three more. */
@@ -608,16 +608,14 @@ export const WALKS = [
   { name: 'visits-sunday', now: SUNDAY, saved: sundaySaved(SUNDAY), async go(h, snap) {
     await snap('visits-sunday', 'It is Sunday. You did two lifts late last night, and your next workout is on Monday.');
   } },
-  { name: 'band-day', now: FIRST, path: 'strength.html?look=u4b', saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h: Hands, snap: Snap) { // every place that says which band (load-ui.ts, front.ts)
+  { name: 'band-day', now: FIRST, path: 'strength.html?look=u4b', saved: { [KEY]: { ...lastSetIn(FIRST, {})[KEY], days: 4 } }, async go(h: Hands, snap: Snap) { // every place that says which band (load-ui.ts, front.ts)
     await snap('band-day', 'You are about to lift and look at what you need.');
     await h.press('#plan [data-lift="band-pull-apart"]'); await h.run(2);
     await snap('band-large', 'You tapped one lift of the day to see it large.');
   } },
   { name: 'band-sets', now: FIRST, saved: bandLeft(FIRST), async go(h: Hands, snap: Snap) {
     await snap('band-open', 'You come back to a workout you left open.');
-    await h.tap('open-go'); await h.run(2);
-    if (await h.up('ask')) await h.press('#rir-row button:nth-of-type(3)');
-    await h.run(3);
+    await h.tap('open-go'); await h.run(3);
     await snap('band-next', 'You are resting before the last lift of the day.');
     await h.until(`${screen} === 'set'`, 400); await h.run(8);
     await snap('band-set', 'You are in the first set of the last lift.');
