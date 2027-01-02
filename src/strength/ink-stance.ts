@@ -70,7 +70,7 @@ export function stanceJoints(id) {
  * lift with no stance to show. One solid line a leg runs from the knee to the
  * toes it points at (a hinge: from the hip to the foot under it).
  */
-export function stancePanel(id, [x, y], { w = 68, h = 86 }: { w?: number; h?: number } = {}) {
+export function stancePanel(id, [x, y]: number[], { w = 68, h = 86 }: { w?: number; h?: number } = {}) {
   const told = STANCES[id];
   if (!told) return [];
   const squat = told.stance === 'squat';
@@ -102,7 +102,7 @@ export function placeStance(id, prims) {
   const { spot: own, w, h } = STANCES[id];
   if (own) return stancePanel(id, own, { w, h });
   const pts = prims.flatMap((p) => [...(p.pts ?? []), ...(p.a ? [p.a, p.b] : []), ...(p.k === 'circle' ? [-1, 0, 1].map((s) => [p.at[0] + s * p.r, p.at[1]]) : []), ...(p.k === 'text' ? [p.at] : [])]);
-  const gap = ([x, y]) => Math.min(...pts.map(([a, b]) => Math.hypot(Math.max(x - a, 0, a - x - SIZE.w), Math.max(y - b, 0, b - y - SIZE.h))));
+  const gap = ([x, y]: number[]) => Math.min(...pts.map(([a, b]) => Math.hypot(Math.max(x - a, 0, a - x - SIZE.w), Math.max(y - b, 0, b - y - SIZE.h))));
   const spot = [[5, 20], [127, 20], [5, 92], [127, 92]].reduce((best, s) => (gap(s) > gap(best) + 0.5 ? s : best));
   return stancePanel(id, spot, SIZE);
 }

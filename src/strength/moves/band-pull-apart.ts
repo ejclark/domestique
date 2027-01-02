@@ -12,7 +12,7 @@
  * way. Move file format: docs/strength-moves.md. Cues are standard
  * coaching cues, not trial results.
  */
-import { leg, arm, add, arrow, ghost } from '../figure.ts';
+import { leg, arm, add, arrow, ghost, type Mark } from '../figure.ts';
 import { miniSide } from '../figure-pulls.ts';
 
 const FEET = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
@@ -33,7 +33,7 @@ const side = { hip: [92, 98], lean: 0, head: 0, legs: { near: leg([93, 177], 0, 
  */
 const bandLine = (j, front = true) => {
   const pts = [add(j.far.wrist, [2, 0]), add(j.near.wrist, [-2, 0])];
-  const out = [{ k: 'line', pts, w: 7, c: 'bg' }, { k: 'line', pts, w: 3.5, c: 'kit' }]; // a navy edge parts it from the chest
+  const out: Mark[] = [{ k: 'line', pts, w: 7, c: 'bg' }, { k: 'line', pts, w: 3.5, c: 'kit' }]; // a navy edge parts it from the chest
   if (!front) return out;
   for (const [w, s] of [[j.near.wrist, 1], [j.far.wrist, -1]]) {
     const end = add(w, [s * 5, 16]);

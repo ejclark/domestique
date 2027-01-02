@@ -22,7 +22,7 @@ const KITS = [DEFAULT_KIT, ...Object.keys(DEFAULT_KIT).filter((k) => typeof DEFA
 const weighted = (it, kit) => !['body', 'band'].includes(EXERCISES[it.ex].load) && weightsFor(EXERCISES[it.ex], kit).length > 1;
 
 /** What the browser keeps, whole. */
-const box = (): Storage => ({ ...memoryStorage(), length: 0, clear() {}, key: () => null });
+const box = () => memoryStorage();
 /** A lifter's phone: a day as its list shows it, a lift's control, and the same phone opened again. */
 function phone(kit, startAt, storage = box()) {
   const store = new StrengthStore(storage, startAt);

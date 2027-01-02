@@ -198,7 +198,10 @@ function leftIn(t) {
   return null;
 }
 
-const SHORT = [
+/** One thing said to the coach, as a command: its kind, and the numbers and words it came with. */
+export type Heard = { type: string, n?: number, reps?: number, rir?: number|null, weight?: number, fix?: boolean, bare?: boolean, was?: boolean, back?: boolean, by?: number, on?: boolean, view?: string, what?: string, plain?: boolean, loose?: boolean, lift?: string|null, each?: boolean, changes?: Change[], undo?: boolean };
+
+const SHORT: [string, RegExp][] = [
   ['countoff', /^(stop counting|(the )?count(ing|er)? off|no (more )?count(ing)?|(please )?dont count|turn (the )?count(ing|er)? off|turn off the count(er)?)$/],
   ['recount', /^((please )?(start |begin )?count(ing)?( (again|with me|on|for me|me in|over|my reps|reps))?|start (over|again|now)|from (the top|zero)|(re)?start (the |my )?count( over| again)?|restart|turn (the )?count(ing|er)? on|turn on the count(er)?)$/],
   ['slower', /^((go |a bit |a little |count )*slower( please)?|slow (it )?down|(youre |its |thats )?too fast)$/],
@@ -251,7 +254,7 @@ const SHORT = [
 const FIXES = /^(?:(?:no|nope|nah|sorry|oops|wait|actually|i mean|i meant|i said|not that|correction|scratch that|make that) )+/;
 
 /** What a line says, "no, I mean ten" included: a number put right is that number ({..., fix: true}). */
-export function parseHeard(text: string) {
+export function parseHeard(text: string): Heard|null {
   const t = normal(String(text ?? ''));
   const rest = t.replace(FIXES, '');
   const cmd = rest !== t ? parseLine(rest) : null;
@@ -278,7 +281,7 @@ function gearHeard(text: string, t: string, words: number): {type: 'gear', undo?
  * @returns rir and reps come alone or together
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
-function parseLine(text: string): {type: string, n?: number, reps?: number, rir?: number}|null {
+function parseLine(text: string): Heard|null {
   const t = normal(String(text ?? '')
     .replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2') // "8/10" is how recognition may write it
     .replace(/\b(\d{1,2})\s?x\b(?!\s*\d)/gi, '$1 reps')); // and "13x", for thirteen
@@ -322,7 +325,7 @@ const RETOLD = /\b(not|dont|didnt|doesnt|never|no|said|says|saying|say|told|tell
  * A remark with a command run onto its end, as a slow microphone writes the two down: "the plates look odd make it 30". Only a weight that is
  * asked for in so many words ("make it", "change it to"); a bare "30 pounds" at the end belongs to the remark.
  * */
-export function lastWords(text: string): {type: 'weight', weight: number, lift?: string}|null {
+export function lastWords(text: string): Heard|null {
   const words = normal(String(text ?? '')).split(' ');
   for (let k = Math.min(9, words.length - 1); k >= 3; k -= 1) {
     const cmd = parseHeard(words.slice(-k).join(' '));

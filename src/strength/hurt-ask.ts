@@ -60,7 +60,7 @@ export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.wher
 export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
-  declare storage: any; declare day: any; declare workout: any; declare kit: any; declare sessions: any; declare now: any;
+  declare storage: KeepsShelf; declare day: any; declare workout: any; declare kit: any; declare sessions: any; declare now: any;
   declare onDay: any; declare onClose: any; declare hurts: any; declare area: any; declare asked: number;
   declare said: string; declare hurried: boolean; declare torn: boolean; declare at: number; declare step: string;
   declare told: boolean; declare ruled: string;
@@ -68,7 +68,7 @@ export class HurtAsk {
    * @param o
    *   sessions, misses: saved workouts and missed days; onDay: the day changed; onClose: answered; go: they also said they are ready
    */
-  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }: {storage: Storage, workout: Loose, kit: Loose, sessions?: Loose[], misses?: Loose[], now?: number,   onDay?: (workout: Loose) => void, onClose?: (o: {go: boolean}) => void}) {
+  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }: {storage: KeepsShelf, workout: Loose, kit: Loose, sessions?: Loose[], misses?: Loose[], now?: number,   onDay?: (workout: Loose) => void, onClose?: (o: {go: boolean, off?: boolean}) => void}) {
     Object.assign(this, { storage, day: workout, workout, kit, sessions, now, onDay, onClose });
     this.hurts = {}; // area -> 'move' | 'load' | 'rest'
     this.area = null;

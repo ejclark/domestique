@@ -130,7 +130,7 @@ test('Q: "Way too light!" After one set, 50 is one pick for every set that is le
 });
 
 test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on every day, also the light one, whatever they said they usually lift', () => {
-  const kept = new Map(), store = new StrengthStore({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) });
+  const kept = new Map(), store = new StrengthStore({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) });
   store.setUsual({ row: 40, 'db-bench': 50 });
   const at = (day, ex) => resolveDay(day, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === ex);
   assert.ok(at(EASY, 'row').weight < 40, 'light on purpose until they say otherwise');
@@ -195,7 +195,7 @@ test('Q: "50, and how many?" A jump aims for the low end of the plan, never for 
 });
 
 test('Q: "I only told it my bench. Why did the row change?" Telling one lift leaves what they set for another', () => {
-  const store = new StrengthStore({ getItem: () => null, setItem: () => {}, removeItem: () => {} });
+  const store = new StrengthStore({ getItem: () => null, setItem: () => {} });
   store.setUsual({ row: 40 }); store.setLifts({ row: { weight: 45, guess: false, own: true } });
   store.setUsual({ row: 40, 'db-bench': 50 }, 1, { 'db-bench': 50 });
   assert.equal(resolveDay(EASY, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === 'row').weight, 45);
@@ -258,7 +258,7 @@ test('A tap in a set leaves that set alone, so what is written down is what was 
 });
 
 test('What they picked during a set stays when they answer how many more they had', async () => {
-  for (const [to, id] of [[10, 'r0'], [15, 'r3'], [25, 'r2']]) {
+  for (const [to, id] of [[10, 'r0'], [15, 'r3'], [25, 'r2']] as const) {
     const g = gym({ workout: { name: 'One lift', items: [{ ex: 'curl', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] } }), s = g.session;
     await g.wait(3); await g.say('ready');
     for (let k = 0; k < 60 && s.phase !== 'set'; k += 1) await g.wait(1);

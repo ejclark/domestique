@@ -53,7 +53,7 @@ export const lostFileScenario = {
     await first.send('Network.setBypassServiceWorker', { bypass: true });
     await first.go(page);
     await first.waitFor(READY, 'the lifting page');
-    const files = [...new Set(first.requests.filter((u) => u.startsWith(base) && /\.([jt]s|css)(\?|$)/.test(u)))];
+    const files = [...new Set<string>(first.requests.filter((u) => u.startsWith(base) && /\.([jt]s|css)(\?|$)/.test(u)))];
     must(files.length > 60, `only ${files.length} files seen: the list is wrong`);
     const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), bad = [], mine = pick(files, await first.evaluate(`fetch('strength.html').then((r) => r.text())`), part), left = [...mine];
     let again = 0;

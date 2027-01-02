@@ -46,6 +46,9 @@ const skull = (move) => { const feet = feetOf(move); return {
   ],
 }; };
 
+/** How somebody gets seated with the weights: where the hips, hands and feet are, and what each step says. */
+type Seated = {feet?: {near: number[], far: number[]}, hip: number[], at: number[], lean: number, x?: number, nod?: number, rest: number[], say: string[], one?: boolean, scale?: number, says?: Record<string, string>, supports?: object[], then?: string[], back?: {hip: number[], hands: number[]}};
+
 /**
  * A bench with its back pad up: the feet stand either side of the seat
  * (read off the lift), so you stand over it, sit near the front,
@@ -53,7 +56,7 @@ const skull = (move) => { const feet = feetOf(move); return {
  * back to the pad. seat: { hip } sitting near the front; lean: how far to
  * tip for the handles; at: where the near dumbbell waits.
  */
-const seatLead = (move, { feet = feetOf(move), hip, at, lean, x = (feet.near[0] + feet.far[0]) / 2, nod = 34, rest, say, one = false, scale = 1, says = { 'setup-1': UP }, supports, then, back }) => {
+const seatLead = (move, { feet = feetOf(move), hip, at, lean, x = (feet.near[0] + feet.far[0]) / 2, nod = 34, rest, say, one = false, scale = 1, says = { 'setup-1': UP }, supports, then, back }: Seated) => {
   const legs = legsAt(feet);
   // one: a single light dumbbell, taken from the start the way it will be held, both palms under its top end
   const gearAt = () => (one ? cupped(at, { scale }) : pairAt(at, { scale }));

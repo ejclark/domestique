@@ -16,7 +16,7 @@ const BARE_STEPS = [2.5, 5, 10];
 const MOST_UP_BY = 10;
 
 /** [which way, the words, whether pounds have to be named ("add five" may be reps), whether a "to" may have been lost] */
-const POUNDS = [
+const POUNDS: [number, RegExp, boolean|'more', boolean?][] = [
   [-1, line(`(?:(?:go|come|move|step|bring|knock|drop|bump|take|dial)${IT} down|(?:lower|reduce|decrease)${IT}) ${LB}`), false, true],
   [-1, line(`down ${LB}`), true, true],
   [-1, line(`(?:(?:take|knock|drop|cut)(?: off)?|minus|subtract) ${LB}(?: off)?`), true],
@@ -63,7 +63,7 @@ const MORE = [
 /** @param t in lower case, no marks @returns reps more or fewer than the set is kept as */
 export function repsBy(t: string): number|null {
   if (/\b(next|lets|want|need|can|could)\b/.test(t)) return null; // a plan, and the set is done
-  for (const [way, all] of [[-1, FEWER], [1, MORE]]) for (const r of all) {
+  for (const [way, all] of [[-1, FEWER], [1, MORE]] as [number, RegExp[]][]) for (const r of all) {
     const n = t.match(r)?.[1];
     if (n) return way * (NUM[n] ?? Number(n));
   }

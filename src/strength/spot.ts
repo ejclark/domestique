@@ -45,7 +45,7 @@ export const letGo = () => { held = null; };
 for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) win.addEventListener?.(type, letGo, { capture: true, passive: true });
 
 /** One step towards the spot. @returns there */
-function step({ y, piece }): boolean {
+function step({ y, piece }: ReturnType<typeof spotNow>): boolean {
   const node = piece ? find(piece) : null, seen = node?.getClientRects?.().length;
   const want = Math.max(0, seen ? win.scrollY + node.getBoundingClientRect().top - piece.at : y);
   if (Math.abs(want - (win.scrollY ?? 0)) > 1) win.scrollTo?.({ top: want, behavior: 'instant' });

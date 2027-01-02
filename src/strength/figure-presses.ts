@@ -35,6 +35,7 @@
 import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, worn, FLOOR, THICK } from './figure.ts';
 import { fromAbove } from './figure-views.ts';
 import { gear, unmarked } from './rig.ts';
+import type { Mark } from './figure.ts';
 
 /** The shoulder in lime: the deltoid, a round cap where the upper arm meets the torso. */
 export function delts(j, c = 'lime') {
@@ -104,7 +105,7 @@ export function overShoulder(pose, reach = 54.7) {
  * straight up over the shoulders, 1 the bottom), solved in depth (figure.ts
  * openArm) from the lift's numbers. depth: how far off the far side is drawn.
  * */
-export function pressed(pose: Loose, k: number, how: { open: number, dip: number }, depth = [4, -2]) {
+export function pressed(pose: Loose, k: number, how: { open: number, dip: number, top?: number[] }, depth = [4, -2]) {
   const arms = (nudge) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
   const p = { ...pose, arms: { near: arms([0, 0]), far: arms(depth) } };
   const j = joints(p);
@@ -135,7 +136,7 @@ export function elbowsFromFeet(x, y, { wide = false, tone = 'amber', label = 'fr
   const cx = x + W / 2;
   const sy = y + 56;
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   P.push({ k: 'line', pts: [[x + 14, sy + 12], [x + W - 14, sy + 12]], w: 3, c: 'kit' });
   const right = wide ? 'ghost' : 'body';
   for (const s of [-1, 1]) P.push(cap([cx + s * 13, sy], [cx + s * 13, sy - 30], 7, right), { k: 'circle', at: [cx + s * 13, sy - 30], r: 3.5, c: right });
@@ -176,7 +177,7 @@ export function elbowsUpFromAbove(x, y, { wide = false }: { wide?: boolean } = {
   const sy = y + 34; // shoulder line
   const barY = y + 10;
   const cap = (a, b, w, c) => ({ k: 'cap', a, b, w, c });
-  const P = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: 84, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   const arms = (ex, c) => [-1, 1].flatMap((s) => {
     const elbow = [cx + s * ex, sy - 9];
     return [cap([cx + s * 10, sy], elbow, 5, c), cap(elbow, [cx + s * 8, barY], 4, c), { k: 'circle', at: elbow, r: 3.4, c }];
@@ -257,7 +258,7 @@ export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = nul
     const a = a1 + ((a2 - a1) * i) / 8;
     arc.push([s[0] + r * Math.cos(a), s[1] + r * Math.sin(a)]);
   }
-  const P = [
+  const P: Mark[] = [
     { k: 'line', pts: [[s[0], s[1] - 16], [s[0], s[1] - up]], w: 2, c: 'cyan', dash: [4, 3] },
     { k: 'line', pts: arc, w: 3, c: 'cyan' },
   ];
@@ -285,7 +286,7 @@ export function cupped(at, { scale = 0.6, faint = false, tilt = 0 }: { scale?: n
  */
 export function cupGrip(x, y, { label = 'cup the top' }: { label?: string } = {}) {
   const cx = x + 38;
-  const P = [{ k: 'rect', x, y, w: 76, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: 76, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   // the top plate (a wide block), the handle down from it, the lower plate
   P.push({ k: 'rect', x: cx - 18, y: y + 7, w: 36, h: 11, rx: 2, c: 'panel', stroke: 'kit', sw: 2.4 });
   P.push({ k: 'line', pts: [[cx, y + 18], [cx, y + 44]], w: 4, c: 'kit' });
@@ -392,7 +393,7 @@ export function ezFrontBare(cx, cy, w) {
   const z = w * 0.07;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
     [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
-  const p = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  const p: Mark[] = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
   for (const s of [-1, 1]) p.push({ k: 'rect', x: s < 0 ? cx - h : cx + h * 0.66, y: cy - 3, w: h * 0.34, h: 6, rx: 2, c: 'panel', stroke: 'kit', sw: 1.6 });
   for (const s of [-1, 1]) p.push({ k: 'rect', x: cx + s * h * 0.12 - 5, y: cy - 6, w: 10, h: 12, rx: 4, c: 'body' });
   return p;

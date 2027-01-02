@@ -6,7 +6,7 @@ import { RideLog } from '../src/ride-log.ts';
 /** Minimal in-memory stand-in for localStorage. */
 function memStorage() {
   const m = new Map();
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 }
 
 test('an unstopped, recent ride can be resumed', () => {

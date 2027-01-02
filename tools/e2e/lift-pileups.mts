@@ -33,7 +33,7 @@ export const liftPileupsScenario = {
     const seen = new Map(); let looked = 0;
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-    const size = ([width, height]) => p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    const size = ([width, height]: number[]) => p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     const run = (sec) => p.evaluate(`rehearsal.run(${Math.round(sec * 1000)})`), stage = () => p.evaluate(`(() => { const l = document.getElementById('live'); return l.hidden ? 'none' : l.dataset.screen; })()`);
     const lost = () => p.evaluate('rehearsal.ear.lost.length');
     const say = async (t, sec = 3) => { for (let k = 0; k < 4; k += 1) { const was = await lost(); await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(t.split(' ').length * 0.33 + 0.5 + sec); if (await lost() === was) return; } };

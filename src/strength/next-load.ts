@@ -24,7 +24,7 @@ const fits = (ex) => ['each', 'one', 'ez'].includes(ex.load) && !ex.muscles.some
 /**
  * Reps to shoot for at another weight, or null when it can't be said (no reps-left answer, legs, bands, the attachment).
  * @param row the set just done */
-export function repsAt(row: {ex: string, reps: number, rir: number|null, weight: number}, to: number) {
+export function repsAt(row: {ex?: string, reps?: number, rir?: number|null, weight?: number, unsure?: boolean, aim?: number[]}, to: number) {
   const ex = EXERCISES[row.ex];
   if (row.rir == null || row.unsure || !(row.weight > 0) || !(to > 0) || !fits(ex)) return null;
   const most = Math.min(row.reps + row.rir, 30); // the equation runs out at 37

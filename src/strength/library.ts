@@ -282,7 +282,7 @@ function standIns(from, first) {
  * nothing is left for that muscle, the lift is left out and named (`without`).
  * @param own their own numbers for a lift that stands in (program.ts withNumbers)
  */
-export function fitKit(workout: {items: Loose[]}, kit: typeof DEFAULT_KIT, own: (it: Loose) => Loose = (it) => it): { [k: string]: any; items: Loose[]; without?: string[] } {
+export function fitKit<W extends {items: Loose[]}>(workout: W, kit: Partial<typeof DEFAULT_KIT>, own: (it: Loose) => Loose = (it) => it): Omit<W, 'items'> & {items: (import('./progression.ts').Planned & Loose)[], without?: string[]} {
   const day = new Set(workout.items.map((it) => it.ex));
   const without = [];
   const items = workout.items.flatMap((it) => {
@@ -303,7 +303,7 @@ export function fitKit(workout: {items: Loose[]}, kit: typeof DEFAULT_KIT, own: 
     without.push(it.ex);
     return [];
   });
-  return { ...workout, items, ...(without.length && { without }) };
+  return { ...workout, items: items as (import('./progression.ts').Planned & Loose)[], ...(without.length && { without }) };
 }
 
 /** Exercises the kit can do. */

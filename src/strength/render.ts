@@ -44,7 +44,7 @@ export const SWITCHES = {
 /** The switch that makes every workout from now on shorter: it stays on, so its name must not sound like today's. */
 export const SHORTER = 'Shorter workouts';
 
-export const effortLine = ([low, high] = [2, 3]) => `How hard: stop each set while you could still do ${low} to ${high} more good reps, on every lift. Most people guess about one rep low.`;
+export const effortLine = ([low, high]: number[] = [2, 3]) => `How hard: stop each set while you could still do ${low} to ${high} more good reps, on every lift. Most people guess about one rep low.`;
 export const EFFORT_LINE = effortLine();
 export const RULE_LINES = [
   'Each lift has a rep range, 8 to 12 for many. The number on its card is what to aim for today, inside that range.',
@@ -140,7 +140,7 @@ const FETCH = [['bench', 'bench'], ['legext', 'leg attachment'], ['legcurl', 'le
 /** What a workout needs within reach, before Start: "Get out: bench, adjustable dumbbells, fixed dumbbells (8 lb)". */
 export function gearOut(workout, kit) {
   const needs = new Set();
-  const fixed = new Set();
+  const fixed = new Set<number>();
   for (const it of workout.items) {
     const ex = EXERCISES[it.ex];
     for (const k of ex.kit) if (!['dumbbells', 'lightdb'].includes(k)) needs.add(k);
@@ -443,7 +443,7 @@ function leftLine(sum, dayId) {
 }
 
 /** Every lift of the day for the recap's tiles (finish/recap.ts): what was done of it, or that it was skipped. @param beat by lift, how it beat its last time */
-export const dayMenu = (sum: {lifts: Loose[]}, beat: Loose = {}) => sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, ...newsOf(l, beat?.[l.ex]), said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) }));
+export const dayMenu = (sum: {lifts?: Loose[]}, beat: Loose = {}) => sum.lifts.map((l) => ({ id: l.ex, name: short(l.name), did: l.done > 0, ...(l.done ? { dose: repsText(l.reps, l.unsure), load: l.last, ...newsOf(l, beat?.[l.ex]), said: `${l.sets}${EXERCISES[l.ex]?.side ? ', each side' : ''}` } : { brief: 'skipped', said: 'skipped' }) }));
 
 /**
  * After the workout. @param o kept: it read back from the phone (store.ts); if not, the lift is still open;

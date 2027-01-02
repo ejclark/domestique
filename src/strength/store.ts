@@ -46,7 +46,7 @@ const MISSES = 20;
 const MOVED = { from: 3, to: 4 };
 
 /** What the phone holds, with whatever an older version lacked filled in. */
-function readFrom(storage: Storage, now: number) {
+function readFrom(storage: KeepsShelf, now: number) {
   let saved: Loose = {};
   try {
     saved = JSON.parse(storage.getItem(KEY) ?? '{}') ?? {};
@@ -54,16 +54,16 @@ function readFrom(storage: Storage, now: number) {
     saved = {};
   }
   const fresh = blank(now);
-  const data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
+  const data: Saved & {pick?: unknown, pickAt?: unknown} = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
   if (!SPLITS[data.days]) data.days = DEFAULT_DAYS;
   delete data.pick; delete data.pickAt; // a workout looked at is never kept (main.ts `look`): kept, it stood in for today's all day, on every device (Dec 31)
   return { data, started: Boolean(saved.startAt), said: saved.days };
 }
 
 export class StrengthStore {
-  declare storage: any; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
+  declare storage: KeepsShelf; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
   /** @param now start date for a fresh program */
-  constructor(storage: Storage, now: number = Date.now()) {
+  constructor(storage: KeepsShelf, now: number = Date.now()) {
     this.storage = storage;
     this.kept = new Set(); // sessions that have a row of their own, by `at`: only these may drop off the end of the list
     this.unsaved = []; // changes a full phone turned down, made again with the next one
@@ -161,7 +161,7 @@ export class StrengthStore {
   }
 
   /** Merge per-lift numbers set by hand. When is kept beside them (hand), so that a workout from before then, arriving later, leaves them (settle.ts). */
-  setLifts(updates, now = Date.now()) {
+  setLifts(updates: Record<string, Loose>, now = Date.now()) {
     this.edit((d) => {
       mergeLifts(d, updates);
       byHand(d, Object.keys(updates), now);

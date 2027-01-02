@@ -37,9 +37,9 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 type Kept = {v?: number, uses: number, tap?: number, voice?: number, slips?: number, offered?: number, tries?: number, state?: string, by?: string, at?: number};
 
 export class Checks {
-  declare storage: any; declare list: any; declare trace: any; declare mem: Record<string, Kept>; declare off: boolean; declare was: any;
+  declare storage: KeepsShelf|null; declare list: any; declare trace: any; declare mem: Record<string, Kept>; declare off: boolean; declare was: any;
   declare ride: any; declare why: any;
-  constructor({ storage = null, list = CHECKS, trace = () => {} }: {storage?: ReadsShelf|null, list?: Loose[], trace?: (type: string, detail: Loose) => void} = {}) {
+  constructor({ storage = null, list = CHECKS, trace = () => {} }: {storage?: KeepsShelf|null, list?: Loose[], trace?: (type: string, detail: Loose) => void} = {}) {
     Object.assign(this, { storage, list, trace });
     this.mem = this.kept().mem; // by id: { v, uses, tap, voice, slips, offered, tries, state, by, at }
     this.start(0, { off: true });

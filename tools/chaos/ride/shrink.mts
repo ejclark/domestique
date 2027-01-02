@@ -43,7 +43,7 @@ export async function causes(broken: {ride: Loose, found: {rule: string, sec: nu
       const less = trouble.toSpliced(i, 1);
       if (await breaks(less)) trouble = less;
     }
-    const kinds = [...new Set(trouble.map((t) => t.kind))].sort();
+    const kinds = [...new Set<string>(trouble.map((t) => t.kind))].sort();
     const key = `${f.rule} ${repeats ? kinds.join() : `? ${f.ride.seed}`}`;
     const was = out.get(key);
     if (was) return void (was.times += f.times);

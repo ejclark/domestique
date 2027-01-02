@@ -21,8 +21,10 @@ import { buildSteps } from './planner.ts';
 import { planMin } from './pace.ts';
 import { liftDay, mondayOf } from '../day.ts';
 
+/** A day of the plan, and what sets it apart. */
+type Day = {id: string, name: string, focus: string, items: ReturnType<typeof S>[], straight?: boolean, outside?: boolean, brisk?: boolean};
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
-const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
+const S = (ex, sets, low, high, weight, more: {alt?: string, keep?: boolean, light?: boolean, reps?: number, warm?: number} = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
 
 /**
  * Lifts start at the easier version where a beginner learns faster alone
@@ -32,7 +34,7 @@ const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, re
  * lifts (the coach's round 3 review, Dec 19): light enough to learn the
  * pattern with 2-3 reps in the tank; the adjust rule climbs from set 1.
  */
-export const DAYS = {
+export const DAYS: Record<string, Day> = {
   f3a: { id: 'f3a', name: 'Day A', focus: 'Split squat, bench, row', items: [
     S('split-squat', 3, 8, 12, 10), S('row', 3, 8, 12, 20),
     S('db-bench', 3, 8, 12, 20), S('rdl', 3, 8, 12, 15),
@@ -261,7 +263,7 @@ export function resolveDay(dayId: string, { kit, block = 1, lifts = {}, told = {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
-    const base = { ...slot, ex, slot: slot.ex };
+    const base: {ex: string, slot: string, weight?: number, warm?: number} = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
     slots.set(ex, base);
     return withNumbers(base, day, numbers);
@@ -341,7 +343,7 @@ const OVER_MIN = 1;
  * superset pairs until it fits (a fourth set goes before a lift does), then take main lifts to 2 sets if it still
  * doesn't. Main lifts always stay. Returns what was dropped, for the screen.
  * */
-export function fitMinutes(workout: {items: Loose[]}, minutes: number, kit: Loose) {
+export function fitMinutes(workout: {items: Loose[]; brisk?: boolean}, minutes: number, kit: Loose) {
   let items = workout.items.slice();
   const dropped = [];
   const fits = (its) => planMin(buildSteps({ brisk: workout.brisk, items: its }, { superset: true, kit })) <= minutes + OVER_MIN;

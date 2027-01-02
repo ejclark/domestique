@@ -11,7 +11,7 @@ import { say as tell } from './kit/say/said.ts';
 
 const $ = (id) => document.getElementById(id);
 
-export function setupLaps({ storage, note, say, buzz, riding }: {storage: Storage, note: Function, say: (line: string) => void, buzz: () => void, riding: () => boolean}) {
+export function setupLaps({ storage, note, say, buzz, riding }: {storage: KeepsShelf, note: Function, say: (line: string) => void, buzz: () => void, riding: () => boolean}) {
   let laps = new Laps(loadRule(storage));
   let timer = null;
   let speed = false; // the last second had a speed, so miles add up

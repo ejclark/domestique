@@ -25,7 +25,7 @@ export const liftName = (step) => (moveFor(step.ex)?.short ?? step.name).replace
 /** Shorter still on the screen, where the figure shows the rest of it. Every other lift goes by its move file's own short name. */
 const SHORT = { row: 'Row' };
 /** A lift's name in a workout: short enough for one line, on the set, the rest and the get-ready screen. The full one stays in its sheet and in what is saved. */
-export const shortName = ({ ex, name = '' }: {ex: string, name?: string}) => SHORT[ex] ?? moveFor(ex)?.short ?? name;
+export const shortName = ({ ex, name = '' }: {ex?: string, name?: string}) => SHORT[ex] ?? moveFor(ex)?.short ?? name;
 
 /** Words for a voice: symbols spelled out. */
 const say = (s: string) => s.replace(/°/g, ' degrees').replace(/(\d)\s?-\s?(\d)/g, '$1 to $2').replace(/1½/g, 'one and a half').replace(/\blb\b/g, 'pounds').replace(/\s+/g, ' ').trim();
@@ -222,7 +222,7 @@ const callIt = (step) => (/lateral|incline|floor|hammer|shoulder|close-grip/i.ex
 export const otherLine = (row) => `And the ${callIt(row)}?`; // never "one-arm row": a "one" said to it would pass for its echo
 
 /** Reps left, noted, when there is no Claude to answer: a few words. */
-export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : NOTED_LINE);
+export const ackLine = ({ rir, reps: n }: {rir?: number|null, reps?: number|null}) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : NOTED_LINE);
 
 /** A count, said back with the next set it leads to; beat: what it was against last time, in place of the count. */
 export const countLine = ({ reps: n, rir, next, beat = '' }: {reps: number, rir: number|null, next: Loose|null, beat?: string}, kit?) => `${beat || `${n} reps${rir != null ? `, ${rir >= 4 ? '4 or more' : rir} left` : ''}.`} ${next ? `Next set, ${next.reps} at ${loadSay(next, kit)}.` : ''}`.trim();

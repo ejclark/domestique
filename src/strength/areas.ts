@@ -93,7 +93,7 @@ export function bodyView(s: {sessions: Loose[], days: number, kit: Loose, lifts:
 }
 
 /** An area's lifts as a workout for the coach. It is not a program day, so it carries no day id. @param lifts how many, or the choice itself */
-export const areaWorkout = (view, area, lifts: number|{items: Loose[]}) => ({ id: null, name: AREAS[area].name, items: (lifts.items ? lifts : view.options[area][lifts - 1]).items });
+export const areaWorkout = (view, area, lifts: number|{items: Loose[]}) => ({ id: null, name: AREAS[area].name, items: (typeof lifts === 'object' ? lifts : view.options[area][lifts - 1]).items });
 
 const shortName = (it) => EXERCISES[it.ex].name.replace(/ \(.*\)$/, '');
 /** What a picked area offers, in the words on its buttons: each lift by itself, then both. */

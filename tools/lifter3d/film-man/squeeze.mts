@@ -18,7 +18,7 @@ import { MARK, VERSION, cubes, hairs, solid, unfold, walk } from '../../../src/l
 
 const WIDE = { P: 3, N: 4, Q: 4, W: 4, A: 1, U: 2 };
 /** A column as the maker's scripts write it. */
-export function column(b, [at, n, wide, bytes]) {
+export function column(b, [at, n, wide, bytes]: number[]) {
   const out = bytes === 2 ? new Uint16Array(n * wide) : new Uint8Array(n * wide), all = n * wide;
   for (let c = 0; c < wide; c++) for (let i = 0, v = 0, k = at + c * n; i < n; i++, k++) {
     if (bytes === 1) v = (v + b[k]) & 255; else { const z = b[k] | (b[k + all] << 8); v = (v + ((z >>> 1) ^ -(z & 1))) & 65535; }

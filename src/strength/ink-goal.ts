@@ -8,8 +8,8 @@
 import { sub, len, lerp2, partPoint, THICK } from './figure.ts';
 
 /** The parts that may be asked to reach a height, and how far each one's edge is from its joint. */
-const PARTS = [['wrist', 13], ['elbow', 7], ['knee', 8], ['heel', 5], ['toe', 5]];
-const TRUNK = [['hip', 14], ['shoulder', 13], ['head', 13], ['chest', 3]];
+const PARTS: [string, number][] = [['wrist', 13], ['elbow', 7], ['knee', 8], ['heel', 5], ['toe', 5]];
+const TRUNK: [string, number][] = [['hip', 14], ['shoulder', 13], ['head', 13], ['chest', 3]];
 /** When two parts both fit, the one a lifter would be told about: the trunk first, the far side and the elbow last. */
 const prefer = (p) => (p.side ? (p.side === 'far' ? 4 : 0) + (p.part === 'elbow' ? 3 : 0) : p.part === 'chest' ? 2 : -4);
 /** How near a part must end to the drawn height to be what the height is about. */
@@ -24,7 +24,7 @@ const spot = (j, part) => (part === 'chest' && j.view !== 'front' ? partPoint(j,
 /** The part the move's depth line is about: it travels, and ends nearest that height (and that place, when two tie). */
 export function reaching({ x0, x1, y }, from, to) {
   const mid = (x0 + x1) / 2;
-  const list = [
+  const list: {part: string, side?: string, r: number, a: number[], b: number[]}[] = [
     ...TRUNK.map(([part, r]) => ({ part, r, a: spot(from, part), b: spot(to, part) })),
     ...['near', 'far'].flatMap((s) => PARTS.map(([part, r]) => ({ part, side: s, r, a: from[s][part], b: to[s][part] }))),
   ].filter((p) => fits(p, to.view === 'front') && len(sub(p.b, p.a)) > MOVES && Math.abs(p.b[1] - y) < NEAR * (to.view === 'front' || p.part === 'hip' ? 1.6 : 1));

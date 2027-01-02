@@ -19,8 +19,11 @@ export const TEACHES = 2;
 export const GAP_DAYS = 28;
 const DAY_MS = 86400000;
 
+/** One lesson: the mistake, how it goes right, and why it matters. */
+export type Lesson = {ex: string, wrong: string|null, right: string, why: string, risk: string|null, at?: string|null, look?: string|null};
+
 /** A lift's one lesson, its words whole, or null. @returns at: where in the rep the cue belongs (teaching/) */
-export function mainLesson(ex): {ex: string, wrong: string|null, right: string, why: string, risk: string|null, at: string|null}|null {
+export function mainLesson(ex): Lesson|null {
   const l = LESSONS[ex];
   if (!l) return null;
   const cue = l.cue && teachingFor(ex)?.cues.find((c) => c.role === l.cue);
@@ -38,7 +41,7 @@ export function feltLesson(ex, spot) {
  * @param sessions as saved (store.ts) @param o felt: their last answer about it (body-log.ts)
  * @returns null: this lift has no lesson, and teaches the way it did before; first: never done, so with the way in
  */
-export function lessonFor(ex: string, sessions: Loose[], now: number, { felt = null, on = ON }: {felt?: {at: number, where: string}|null, on?: string[]} = {}): {lesson: Loose|null, first: boolean}|null {
+export function lessonFor(ex: string, sessions: Loose[], now: number, { felt = null, on = ON }: {felt?: {at: number, where: string}|null, on?: string[]} = {}): {lesson: Lesson|null, first: boolean}|null {
   if (!on.includes(ex) || !LESSONS[ex]) return null;
   const days = daysOf(ex, sessions).map((d) => d.at);
   const other = days.length && felt ? feltLesson(ex, felt.where) : null;

@@ -78,7 +78,7 @@ const oneWarm = (it, kit) => {
  * A day's one light set was enough for the weight it was planned with. For a new one that is too far above it, the two that lead
  * there: in its place, or the second of them when the light one is done or under way. Not once they stand at the first set with the weight in hand.
  * @param i the step at hand @param ready it can still change */
-export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, weight: number, kit: Loose) {
+export function warmTo(steps: Loose[], i: number, ready: boolean, ex: string, weight: number, kit: Loose): Loose[] {
   const first = steps.findIndex((s) => s.ex === ex && s.kind === 'work');
   const light = first - 1;
   if (light < 0 || first <= i || !steps[light].fixed || steps[light].ex !== ex || weight <= steps[light].weight * ONE_WARM) return steps;
@@ -104,8 +104,8 @@ const sameMuscle = (a, b) => Boolean(EXERCISES[a.ex]?.muscles.some((m) => EXERCI
 export function groups(items, superset) {
   const out = [];
   for (let i = 0; i < items.length; i += 2) {
-    const pair = items.slice(i, i + 2);
-    out.push(...(superset && !(pair[1] && sameMuscle(...pair)) ? [pair] : pair.map((it) => [it])));
+    const pair: Loose[] = items.slice(i, i + 2), [one, two] = pair;
+    out.push(...(superset && !(two && sameMuscle(one, two)) ? [pair] : pair.map((it) => [it])));
   }
   return out;
 }
@@ -122,7 +122,7 @@ const aloneRest = (it, workout) => (workout.brisk && EXERCISES[it.ex].kind === '
 export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?: boolean}, { superset = false, kit, warmup = true }: {superset?: boolean, kit: Loose, warmup?: boolean}) {
   if (workout.straight) superset = false;
   const [first, second] = workout.items;
-  const steps = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
+  const steps: Loose[] = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
   const next = warmup && !workout.straight && EXERCISES[first?.ex]?.climbs ? warmups(second, kit) : []; // a lift their gear put in front of the day's own first one: that one keeps its warm-up
   for (const g of groups(workout.items, superset)) {
     if (g.includes(second)) steps.push(...next);
@@ -144,7 +144,7 @@ export function buildSteps(workout: {items: Loose[], straight?: boolean, brisk?:
 
 /** Rest words for one group of the plan, as the week list shows them. */
 export function restText(group, superset, kit?, workout = {}) {
-  if (group.length === 2 && superset) return `rest ${moveSec(...group, kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
+  if (group.length === 2 && superset) return `rest ${moveSec(group[0], group[1], kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
   return `rest ${aloneRest(group[0], workout)} s between sets`;
 }
 

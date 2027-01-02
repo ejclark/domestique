@@ -87,12 +87,12 @@ test('esc makes text safe for HTML', () => {
 });
 
 test('a phone that saved a look keeps it; an unknown one, a part that is gone and a broken store fall back to the default', () => {
-  const store = (text) => ({ getItem: (k) => (k === 'domestique:parts-picks' ? text : null) });
+  const store = (text) => ({ getItem: (k) => (k === 'domestique:parts-picks' ? text : null), setItem() {} });
   const picks = savedPicks(store(JSON.stringify({ 'gauge.sleep': 'ring', 'gauge.hrv': 'nope', 'gauge.reps': 'toString', 'gauge.power': 'arc', 'cluster.ship': 'stack', 'atom.state': 'dot' })));
   assert.match(draw(PARTS['gauge.sleep'], STATES.on, { picks }), /pt-gauge pt-ring[\s\S]*pt-ring-fill/);
   assert.match(draw(PARTS['gauge.reps'], STATES.on, { picks }), /pt-gauge pt-bar[\s\S]*pt-state pt-dot/, 'a pick of an atom shows on every gauge');
   assert.match(draw(PARTS['gauge.hrv'], STATES.on, { picks }), /pt-gauge pt-bar/);
-  for (const s of [store('{oops'), store('null'), store(null), null, { getItem() { throw new Error('private'); } }]) assert.deepEqual(savedPicks(s), {});
+  for (const s of [store('{oops'), store('null'), store(null), null, { getItem() { throw new Error('private'); }, setItem() {} }]) assert.deepEqual(savedPicks(s), {});
 });
 
 test('parts.css uses theme tokens only, so day mode darkens every part', () => {

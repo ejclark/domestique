@@ -8,7 +8,7 @@ import { AREAS } from './areas.ts';
 export const BOX = { x: 10, y: 0, w: 180, h: 366 };
 
 /** Half a body each (x up to 100); drawn twice, mirrored. 'rest' parts belong to no area. */
-const PARTS = {
+const PARTS: Record<string, Record<string, string[]>> = {
   front: {
     back: ['M97 60 L97 68 L66 72 Q82 66 88 56z'],
     chest: ['M97 74 L97 104 Q80 114 65 101 Q61 92 74 77z'],
@@ -51,7 +51,7 @@ const twice = (d) => `<path d="${d}"/><path d="${d}" transform="translate(200 0)
 export function workoutSvg(sets: Record<string, number>) {
   const most = Object.keys(sets).reduce((a, b) => (sets[b] > sets[a] ? b : a));
   const side = sideFor(most);
-  const tone = (a) => (!(sets[a] > 0) ? 'none' : a === most ? 'aim' : 'part');
+  const tone = (a: string) => (!(sets[a] > 0) ? 'none' : a === most ? 'aim' : 'part');
   const parts = [PARTS[side], PARTS.both].flatMap((set) => Object.entries(set)).map(([a, ds]) => `<g data-m="${a}" data-tone="${tone(a)}">${ds.map(twice).join('')}</g>`).join('');
   const words = `Trains ${Object.keys(sets).filter((a) => sets[a] > 0).sort((a, b) => sets[b] - sets[a]).map((a) => AREAS[a].name.toLowerCase()).join(', ')}, most first.`;
   return `<svg class="st-bm" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" role="img" aria-label="${words}">${HEAD}${parts}</svg>`;

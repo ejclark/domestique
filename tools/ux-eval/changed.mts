@@ -186,7 +186,7 @@ export function unseen(files: string[], closure: Set<string>): string[] {
 
 /** Repo paths screens.mts imports, directly or not, at one commit (read with git show). */
 export function closureAt(root, sha, start = SCREENS_REL) {
-  const seen = new Set(), todo = [start];
+  const seen = new Set<string>(), todo = [start];
   while (todo.length) {
     const f = todo.pop();
     if (seen.has(f)) continue;

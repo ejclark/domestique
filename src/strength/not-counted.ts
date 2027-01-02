@@ -32,7 +32,7 @@ export const notCountedIn = (text): boolean|null => (NOT.test(said(text)) ? true
  * reps from the watch stops waiting, or waits again.
  * @returns whether it is on the device
  */
-export async function setNotCounted({ storage, rows, store, log }: {storage: Storage, rows: ReturnType<typeof import('../saved.ts').records>, store: import('./store.ts').StrengthStore, log?: import('./buddy-log.ts').BuddyLog}, id: number, on: boolean, now = Date.now()): Promise<boolean> {
+export async function setNotCounted({ storage, rows, store, log }: {storage: KeepsShelf, rows: ReturnType<typeof import('../saved.ts').records>, store: import('./store.ts').StrengthStore, log?: import('./buddy-log.ts').BuddyLog}, id: number, on: boolean, now = Date.now()): Promise<boolean> {
   try {
     const row = await rows.get(id);
     if (!row) return false;

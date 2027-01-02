@@ -46,7 +46,7 @@ test('Q3 "What do FTP, load and Z3/Z4/Z5 on these cards mean?" Every term on a c
   const key = wordsKey().replace(/<[^>]+>/g, ' ');
   assert.match(key, /FTP[^.]*power you can hold for about an hour/);
   assert.match(key, /an hour at FTP scores 100/i);
-  const terms = new Set();
+  const terms = new Set<string>();
   for (const p of Object.values(PLANS)) {
     for (const z of `${p.name} ${p.blurb}`.match(/Z\d/g) ?? []) terms.add(z);
     for (const w of ['tempo', 'sweet spot', 'threshold', 'VO2']) if (`${p.name} ${p.blurb}`.toLowerCase().includes(w.toLowerCase())) terms.add(w);

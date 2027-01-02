@@ -57,7 +57,7 @@ export function makePair(host, { box }) {
   const halves = ['right', 'wrong'].map((kind) => {
     const node = document.createElement('div'), canvas = document.createElement('canvas'), sign = document.createElement('i'); node.className = 'lift-half'; node.dataset.kind = kind; sign.innerHTML = SIGN[kind]; node.append(canvas, sign); return { kind, node, canvas };
   });
-  host.append(...halves.map((h) => h.node)); const red = getComputedStyle(host).getPropertyValue('--warn').trim() || '#ff5a76'; let last = null;
+  host.append(...halves.map((h) => h.node)); const red = getComputedStyle(host).getPropertyValue('--warn').trim() || '#ff5a76'; let last: [from: HTMLVideoElement & HTMLImageElement, t: number]|null = null;
   const pair = {
     lines: null,
     sizes() { for (const { node, canvas } of halves) { const k = Math.min(devicePixelRatio || 1, DOTS), w = Math.round(node.clientWidth * k), h = Math.round(node.clientHeight * k); if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h }); } if (last) pair.draw(...last); },

@@ -71,7 +71,7 @@ const lastWeight = (goes, ex) => goes.flatMap((g) => g.log ?? []).findLast((l) =
  * Does the page open on what is left? Of a workout begun today, always. Of last night's, while today has none of its own or has the same one again; another one
  * leads today, and the rest is a row under it. @param todayId the plan's own for today, null for none
  */
-export const leadsToday = (open: {at: number, dayId: string|null}, todayId: string|null, now) => liftDay(open.at) === liftDay(now) || !todayId || todayId === open.dayId;
+export const leadsToday = (open: {at?: number, dayId?: string|null}, todayId: string|null, now) => liftDay(open.at) === liftDay(now) || !todayId || todayId === open.dayId;
 /** What is left, as a workout to do. A lift begun in an earlier go goes on at the weight of its last set (asIs), and its sets go on counting from there (`before`). */
 export function restOf(open) {
   const { straight, brisk, focus } = DAYS[open.dayId] ?? {};

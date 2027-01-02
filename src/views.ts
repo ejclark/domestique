@@ -64,7 +64,7 @@ export function lineOf(view: string, { group = false, trial = false, added = [],
  * The views this phone has added. A phone from before views were added keeps the one it was on, whichever that was: it
  * is what its rider opens on, so it stays in the line without being asked for.
  * */
-export function addedViews(storage: Storage): string[] {
+export function addedViews(storage: KeepsShelf): string[] {
   let list = null;
   try { list = JSON.parse(storage.getItem(ADDED_KEY) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   if (!Array.isArray(list)) {
@@ -90,7 +90,7 @@ export function neighbor(view: string, dir: 1|-1, has?: {group?: boolean, trial?
  * The view a phone opens on: the one last used. One that is gone (Bars, the Lab stop) is Overview, also for a ride that was
  * on it when the page took an update.
  * */
-export function firstView(storage: Storage) {
+export function firstView(storage: KeepsShelf) {
   const kept = storage.getItem(KEY);
   return VIEWS.includes(kept) ? kept : VIEWS[0];
 }
@@ -99,7 +99,7 @@ export function firstView(storage: Storage) {
  * Wire the view pills and swipes.
  * @returns set the view
  */
-export function setupViews(storage: Storage): (view: string) => void {
+export function setupViews(storage: KeepsShelf): (view: string) => void {
   const body = document.body;
   const pills = document.querySelectorAll('[data-view-pill]');
   const main = document.querySelector('main.ride');
@@ -107,7 +107,7 @@ export function setupViews(storage: Storage): (view: string) => void {
   const current = () => (body.dataset.lens === 'data' || FOCUS_LENSES.includes(body.dataset.lens) ? body.dataset.lens : body.dataset.view);
   let aside = null; // the view this phone opens on, while the ride can't fill it
   let added = addedViews(storage);
-  const has = () => ({ group: body.dataset.group === 'on', trial: loadLab(storage).trial, added, lead: body.dataset.lead, sensed: body.dataset.sensed?.split(' ') });
+  const has = () => ({ group: body.dataset.group === 'on', trial: loadLab(storage).trial, added, lead: body.dataset.lead as 'hr'|'power', sensed: body.dataset.sensed?.split(' ') });
   const beside = (view, dir) => neighbor(view, dir, has());
   /** Say on each arrow where it goes; again when a group ride starts or ends, because Riders comes and goes. */
   const nameSteps = (view) => steps.forEach((b) => {

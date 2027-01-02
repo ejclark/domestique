@@ -23,8 +23,8 @@ let at = null; // where they are, or null: closed
 let t = 0; // seconds into the move of this step
 let shown = null; // the scene: { lift, way, lessons }
 let flat = false; // a still stands in for him
-let late = 0; // the timer for a slow one
-let ear = null, byTap = false, taken = null, raf = 0, was = 0, told = 0;
+let late: ReturnType<typeof setTimeout>|0 = 0; // the timer for a slow one
+let ear = null, byTap = false, taken = null, raf = 0, was = 0, told: ReturnType<typeof setTimeout>|0 = 0;
 
 const say = (words, yes = false) => { tell($('position-ears'), words); $('position-ears').dataset.heard = String(yes); };
 

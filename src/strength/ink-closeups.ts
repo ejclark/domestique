@@ -136,7 +136,7 @@ function shelf(p, half) {
  * The close-up for a grip (grips.ts gripOf): a circle at [x, y], radius r, or
  * [] when there is nothing to hold.
  */
-export function closeup({ grip, bar = false, band = false, press = null, one = false, half = false }: { grip?: any; bar?: boolean; band?: boolean; press?: any; one?: boolean; half?: boolean } = {}, [x, y], r = 27) {
+export function closeup({ grip, bar = false, band = false, press = null, one = false, half = false }: { grip?: any; bar?: boolean; band?: boolean; press?: any; one?: boolean; half?: boolean } = {}, [x, y]: number[], r = 27) {
   if (!shows({ grip })) return [];
   const { at: up, k } = space([x, y], r);
   const at = press ? (a, b) => up(-a, -b) : up; // a press: the arm comes from below, and from in front you see the palm
@@ -162,7 +162,7 @@ const SPOTS = [[168, 38], [32, 38], [168, 92], [32, 92], [168, 132], [32, 132]];
 export function placeCloseup(id, told, prims, r = 26) {
   if (!shows(told)) return [];
   const pts = prims.flatMap((p) => [...(p.pts ?? []), ...(p.a ? [p.a, p.b] : []), ...(p.k === 'circle' ? [p.at] : [])]);
-  const room = ([x, y]) => Math.min(...pts.map(([a, b]) => Math.hypot(a - x, (b - y - 4) * 0.9)));
+  const room = ([x, y]: number[]) => Math.min(...pts.map(([a, b]) => Math.hypot(a - x, (b - y - 4) * 0.9)));
   const spot = SPOTS.reduce((best, s) => (room(s) > room(best) + 1 ? s : best));
   const lines = [14, 16, 20].map((n) => wrap(palmWords(id), n)).find((l) => l.length < 3) ?? [];
   const half = Math.max(0, ...lines.map((l) => l.length)) * 2.6 + 5; // the words stay inside the card
