@@ -10,11 +10,18 @@ const SAID = { dials: 'Adjustable dumbbells', fixed: 'Fixed dumbbells' };
 /** What stands beside the picture: the weights, or the word that tells one piece from another. */
 const shown = (p: Piece): string[] => [...(p.id === 'band' ? [p.name.replace(/ bands?$/, '')] : p.id === 'other' ? [p.name] : []), ...p.weights.map(String)];
 
+/** What it is drawn at. The bar stands bare: at this size the numbers on its plates can't be read. */
+function drawnAt(p: Piece, kit: Kit) {
+  if (p.id === 'bar') return kit.ezBar ?? 20;
+  if (p.id === 'band') return /heavy/i.test(p.name) ? 2 : 1;
+  return p.weights[0];
+}
+
 /** One piece. */
 function piece(p: Piece, kit: Kit) {
   const pic = el('span', 'st-need-pic');
   if (p.id === 'bench') pic.innerHTML = BENCH;
-  else if (p.id !== 'other') pic.innerHTML = gearSvg({ load: LOADS[p.id], weight: p.weights[0] ?? (/heavy/i.test(p.name) ? 2 : 1) }, kit);
+  else if (p.id !== 'other') pic.innerHTML = gearSvg({ load: LOADS[p.id], weight: drawnAt(p, kit) }, kit);
   const face = el('span', 'st-need-face', pic, ...shown(p).map((t) => el('b', '', t)));
   face.setAttribute('aria-hidden', 'true');
   const li = el('li', '', el('span', 'st-off', `${SAID[p.id] ?? p.name}${p.weights.length ? `: ${p.weights.join(', ')} lb` : ''}`), face);

@@ -169,7 +169,7 @@
   .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-open="true"])) { --top: 116px; }
   .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 44px; --lb: 20px; padding-inline: 12px;
     grid-template: "far far" 52px "week week" 52px "name line" 48px "needs needs" auto "lifts lifts" auto / auto minmax(0, 1fr);
-    &:has(> .st-needs:not([hidden])) { --top: 188px; --least: 158px; } & > .st-needs { height: 30px; margin-bottom: 6px; flex-wrap: nowrap; gap: 11px; & .st-need-face { gap: 5px; } & b { font-size: 14px; } & .st-load-pic { --tall: 19px; } @media (max-width: 380px) { gap: 8px; & .st-need-face { gap: 4px; } & b { font-size: 13px; } & .st-load-pic { --tall: 16px; } } }
+    &:is([data-one=""], :not([data-one])):has(> .st-needs:not([hidden])) { --top: 188px; --least: 158px; } & > .st-needs { height: 30px; margin-bottom: 6px; flex-wrap: nowrap; gap: 11px; & .st-need-face { gap: 5px; } & b { font-size: 14px; } & .st-load-pic { --tall: 19px; } @media (max-width: 380px) { gap: 8px; & .st-need-face { gap: 4px; } & b { font-size: 13px; } & .st-load-pic { --tall: 16px; } } }
     & > .st-far { gap: 16px; } & > .st-far > button { min-width: 40px; min-height: 40px; font-size: 15px; text-align: center; }
     & > .fr-bar .fr-home { width: 42px; height: 42px; }
     & .st-front-date { display: none; }
