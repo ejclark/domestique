@@ -17,7 +17,7 @@ import { FILM, outfit as dress } from './outfits.ts';
 
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
 function makeGhost(body, pictures) {
-  const g = makeBody(body, { pictures }), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
+  const g: ReturnType<typeof makeBody> & {flat?: object} = makeBody(body, { pictures }), flat = new T.MeshBasicMaterial({ color: 0x4f74c4, transparent: true, opacity: 0, depthWrite: false }), first = new T.MeshBasicMaterial({ colorWrite: false });
   for (const m of [flat, first]) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 600 }); // where the two bodies share a place, the real one is in front
   const twins = [];
   g.group.traverse((m) => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = false; m.material = flat; m.renderOrder = 6; twins.push(m); });
@@ -51,14 +51,14 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const scene = new T.Scene(); scene.background = backdrop(L.back);
   const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth, dots: q.floor }); scene.add(floor);
   const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.ts onSkin)
-  const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
+  const wear = Object.fromEntries(Object.entries<[number, number, number?]>(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   let man = null, worn = outfit; const wearAsDrawn = lifter.wear; lifter.wear = (want) => { worn = want; wearAsDrawn(man ? { ...dress(want), ...FILM } : want); };
   /** The film man takes the drawn one's place, on the same bones (film-man.ts): files from loadMan(). null: the drawn one again, and so it is where he can't be made. @returns the film man or null */
   const be = (files) => { if (man) { man.off(); man = null; } if (files) try { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } catch { lifter.meshes.skin.visible = true; } lifter.wear(worn); return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
-  const set = (want: {bench?: {at?: number[], turn?: number}|null, mat?: number[]|boolean|null, step?: number[]|boolean|null, [more: string]: unknown} = {}) => {
+  const set = (want: {bench?: {at?: number[], turn?: number}|null, mat?: number[]|boolean|null, step?: number[]|boolean|null, lb?: number|null, bells?: string, [more: string]: unknown} = {}) => {
     if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
     if (want.mat !== undefined) { mat.visible = !!want.mat; if (Array.isArray(want.mat)) mat.position.set(want.mat[0], 0, want.mat[1]); }
     if (want.step !== undefined) { step.visible = !!want.step; if (Array.isArray(want.step)) step.position.set(want.step[0], 0, want.step[1]); }
@@ -94,7 +94,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
   /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.ts lensOf). */
-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null }: { held?: boolean; view?: any; load?: number; light?: number; breath?: any; lens?: any } = {}) => {
+  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null }: { held?: boolean|string; view?: any; load?: number; light?: number; breath?: any; lens?: any } = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved); man?.pose();
     for (const s of SIDES) { const g = bellAt(solved, s); bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, g.palm)), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }

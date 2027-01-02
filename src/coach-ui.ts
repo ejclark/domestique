@@ -211,7 +211,7 @@ export function wireCoachControls(coach: Coach, { onChange, onSettle }: {onChang
   wireAdjustPanel(coach, onChange, gauge);
   $('coach-mode').addEventListener('change', () => {
     const mode = $('coach-mode').value;
-    coach.setBand(mode, ...coach.bands[mode]);
+    { const [low, high] = coach.bands[mode]; coach.setBand(mode, low, high); }
     onChange();
   });
   for (const id of ['band-low', 'band-high']) {

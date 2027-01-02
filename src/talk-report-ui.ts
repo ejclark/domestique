@@ -79,6 +79,6 @@ export function mountReport(host: HTMLElement|null, { log, env, sent = () => '',
     wipe.textContent = WIPE;
     read.open = false;
     const heard = (log.sessions as Partial<TalkPart>[]).reduce((n, s) => n + tally(s).heard, 0);
-    about.textContent = `${count(heard, 'line')} heard ${log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
+    about.textContent = `${count(heard, 'line')} heard ${'past' in log && log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
   }, { copy: copyIt });
 }

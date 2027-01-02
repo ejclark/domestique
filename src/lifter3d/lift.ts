@@ -29,7 +29,7 @@ const breathOf = (b, sec) => { const whole = b.down + b.turn + b.up + b.top, x =
  * use(on): puts this lift's own gear, bench and working muscles out, or away again, when several lifts share one stage. It is out to begin with.
  */
 export async function liftFor(id, body, stage, kind = 'round', { even = false }: { even?: boolean } = {}) {
-  const bell = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
+  const bell: [number, number] = kind === 'dial' ? [0.21, 0.1] : [0.17, 0.07];
   if (id === 'db-bench') {
     const low = undersides(body), clock = repClock(), posed = (k, drift, blades?) => lying(k, { ...PRESS, open: mix(ELBOWS[id].good, ELBOWS[id].wide, drift) }, { blades }), kept = steady(body.rig, (k, drift) => solve(body.rig, posed(k, drift)));
     const solved = (sec, drift = 0, blades = undefined) => { const k = clock.at(sec); return settle(body.rig, kept(posed(k, drift, blades), k, { off: drift }), (s) => low(s) - BENCH.top).solved; }, reach = (s) => { const a = s.joints.L; return Math.hypot(a.wrist[0] - a.shoulder[0], a.wrist[2] - a.shoulder[2]); }, bottom = clock.beat.down, most = reach(solved(bottom));

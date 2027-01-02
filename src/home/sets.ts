@@ -388,6 +388,6 @@ const LATELY = 7 * 86400000;
 export function setsPage(storage, person, at = Date.now()): {here: Record<string, Loose>, ask: Loose, undo: Record<string, {at: number, set: Loose}[]>} {
   const { ask, undo } = setsNote(storage, person);
   const here = Object.fromEntries(names.map((g) => [g, GROUPS[g].read(storage)]));
-  const lately = Object.entries(undo).map(([g, all]) => [g, all.filter((u) => Math.abs(at - u.at) < LATELY && here[g] && !GROUPS[g].same(u.set, here[g]))]);
+  const lately = Object.entries<Loose[]>(undo).map(([g, all]) => [g, all.filter((u) => Math.abs(at - u.at) < LATELY && here[g] && !GROUPS[g].same(u.set, here[g]))]);
   return { here, ask, undo: Object.fromEntries(lately.filter(([, all]) => all.length)) };
 }

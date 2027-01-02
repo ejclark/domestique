@@ -98,7 +98,7 @@ export function writeMark(storage, mark): boolean {
 }
 
 /** Is this row, as it is now, known to be online? */
-const isOnline = (mark: {sent?: Loose}, kind: string, row: {id: number, changed?: number}) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
+const isOnline = (mark: {sent?: Loose}, kind: string, row: {id?: number, changed?: number}) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
 
 /**
  * The workouts that are on this device and, as far as anyone looked, nowhere else: newest first. One thrown away isn't one.
@@ -224,7 +224,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     believe(); // also when this round goes no further: what was thought copied, and isn't there, is said
     /** One that didn't get through steps back behind the others: whichever it is, it can't keep them waiting round after round. */
     const stepsBack = (name, why) => {
-      mark.failed = { ...mark.failed, [name]: Math.max(0, ...Object.values(mark.failed ?? {})) + 1 }; // a count, not the time: a phone's clock jumps
+      mark.failed = { ...mark.failed, [name]: Math.max(0, ...Object.values<number>(mark.failed ?? {})) + 1 }; // a count, not the time: a phone's clock jumps
       left.push(why);
       soon = true;
       keep();

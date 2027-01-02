@@ -60,7 +60,7 @@ export function onSkin(look, d) {
   const len = Math.hypot(...d) || 1, u = d.map((v) => v / len);
   // a body is round: the side to the camera and what is turned half away from it, up, down, left and right
   const flat = Math.hypot(u[0], u[2]), side = flat > 0.05 ? [u[2] / flat, 0, -u[0] / flat] : [1, 0, 0], high = [u[1] * side[2] - u[2] * side[1], u[2] * side[0] - u[0] * side[2], u[0] * side[1] - u[1] * side[0]];
-  const faces = [u, u, ...[[high, 1], [high, -1], [side, 1], [side, -1]].map(([v, s]) => u.map((x, i) => (x + s * v[i]) * Math.SQRT1_2))];
+  const faces = [u, u, ...([[high, 1], [high, -1], [side, 1], [side, -1]] as [number[], number][]).map(([v, s]) => u.map((x, i) => (x + s * v[i]) * Math.SQRT1_2))];
   const lamps = [look.key, ...look.rims].map(({ color, power, at }) => ({ color: linear(color), power, at: at.map((v) => v / Math.hypot(...at)) }));
   if (look.front) lamps.push({ color: linear(FRONT), power: look.front, at: u });
   const above = linear(look.sky.above), below = linear(look.sky.below), sum = [0, 0, 0];

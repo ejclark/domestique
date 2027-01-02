@@ -165,7 +165,7 @@ function renderCards() {
  * The Demo page's line over "Watch it ride": what will play. A workout plays a cut-down version (plan.ts quickSteps),
  * so it says so: "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
  * */
-export function demoLine({ plan }: {plan: {name: string, steps: Loose[]}}): string {
+export function demoLine({ plan }: {plan: {name: string, steps: Parameters<typeof quickSteps>[0]}}): string {
   if (!plan.steps.length) return `${plan.name}: a made-up ride with no plan. Hold Stop when you've seen enough.`;
   const quick = quickSteps(plan.steps);
   const reps = quick.filter((s) => s.kind === 'work').length;

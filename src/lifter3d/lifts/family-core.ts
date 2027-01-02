@@ -38,7 +38,7 @@ export const palmsOnWall = (...sides) => (rig, solved) => sides.reduce((b, s) =>
 // ---- lying or sitting on something, with legs that hang free
 const found = new WeakMap();
 /** How high the hips go so his skin just rests on a pad: make(h) is the pose with the hips at height h. Found once a body and kept. */
-export function restingAt(body, name, make, { bones, from, up = [0, 1, 0], inside, sunk = 0.012, start = 0.55 }) {
+export function restingAt(body, name, make, { bones, from, up = [0, 1, 0], inside, sunk = 0.012, start = 0.55 }: {bones: RegExp, from: number[], up?: number[], inside?: (p: number[]) => boolean, sunk?: number, start?: number}) {
   const seen = found.get(body) ?? found.set(body, {}).get(body); if (seen[name] !== undefined) return seen[name];
   const skin = skinOf(body, bones); let h = start;
   for (let n = 0; n < 5; n++) h -= (gap(skin.at(solve(body.rig, make(h))), from, up, inside) + sunk) / up[1];
@@ -63,7 +63,7 @@ export function legBy(s, hips, pelvis, thigh, shin, toe, pointed) {
 
 // ---- the bench's leg lever: it turns about the knees, its roller stays at one place on the shins
 /** Lever and roller from the solved legs. down: how far down the shin (0 knee, 1 ankle); side: +1 on the front of the shin, -1 on the calf's side; off: from the bone to the roller's middle; faces: -1 when he faces the head end. */
-export const leverOn = ({ down = 0.8, off = 0.09, side = 1, faces = 1, ...more } = {}) => (solved) => {
+export const leverOn = ({ down = 0.8, off = 0.09, side = 1, faces = 1, ...more }: {down?: number, off?: number, side?: number, faces?: number, from?: number[]} = {}) => (solved) => {
   const { L, R } = solved.joints, mid = (n) => [(L[n][0] + R[n][0]) / 2, (L[n][1] + R[n][1]) / 2], K = mid('knee'), A = mid('ankle'), l = Math.hypot(A[0] - K[0], A[1] - K[1]), d = [(A[0] - K[0]) / l, (A[1] - K[1]) / l];
   // the front of a shin is on the left of the way it points when he faces the foot end
   const n = [d[1] * side * faces, -d[0] * side * faces], roller = [K[0] + d[0] * l * down + n[0] * off, K[1] + d[1] * l * down + n[1] * off];

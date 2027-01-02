@@ -205,7 +205,7 @@ const inBandPct = () =>
 const LAB_IDS = ['drift', 'ghost', 'lanes'];
 
 /** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param s the ride state */
-const shown = (s: Loose) => {
+const shown = (s: Loose): Loose => {
   const easing = coach.hot?.kind === 'ease';
   return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost, fallback: lostFallback };
 };
@@ -217,7 +217,7 @@ const shown = (s: Loose) => {
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
   // the glance view (Loop): the number against its band, time left, what's next
-  .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s), asked: shown(s).band, strips: stripsNow(shown(s)) })))
+  .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s) as Parameters<typeof glanceModel>[0], asked: shown(s).band, strips: stripsNow(shown(s)) })))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
   .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes, lost: s.lost, fallback: lostFallback }))
@@ -957,16 +957,18 @@ function feedDemo() {
   if (p.hr) breath.push(demoRr(p.hr, 16 + (p.watts ?? 0) * 0.09, Math.floor(now / 1000)), now);
 }
 
+/** Where made-up readings come from. played: a show that stops early says how many steps it plays; anchor: one that rides on this rider's own numbers. */
+type Demo = (DemoRide|LogReplay) & {played?: number, anchor?: (anchors: typeof coach.anchors) => void};
 /**
  * Start simulated sensors and a demo ride.
  * @param plan workout to demo (the quick demo button runs VO2)
  */
-function startDemo(source: DemoRide|LogReplay, plan?: string) {
+function startDemo(source: Demo, plan?: string) {
   runDemo(source);
   startRide(null, { demo: true, plan, played: source.played }); // the show stops early: its opening line says how many it plays (P-236)
 }
 /** The simulated readings, once a second. */
-function runDemo(source: DemoRide|LogReplay) {
+function runDemo(source: Demo) {
   demoLast = null;
   demoSource = source;
   source.anchor?.(coach.anchors); // the simulated heart rides on this rider's FTP, threshold and max (P-193)

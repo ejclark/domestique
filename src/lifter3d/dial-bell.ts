@@ -10,7 +10,7 @@ import { rod, slab, turned, moved, mesh } from './shapes.ts';
 /** The same shapes on the other end too, turned over so the slots still open the same way. */
 const twice = (list) => list.flatMap((g) => [g, g.clone().rotateX(Math.PI)]);
 /** A round plate standing across the handle from z = at outward, with a slot from the open side to the middle. */
-function plate({ at, thick, r: whole }) {
+function plate({ at, thick, r: whole }: {at?: number, thick: number, r: number}) {
   const e = Math.min(0.0018, thick * 0.3), r = whole - e, s = DIAL.slot, p = new T.Shape(), open = Math.asin((s + 0.008) / r);
   // round from one lip of the slot (at -x) to the other; then down into the slot and back out
   p.moveTo(-r * Math.cos(open), -r * Math.sin(open)); p.absarc(0, 0, r, Math.PI + open, 3 * Math.PI - open, false);

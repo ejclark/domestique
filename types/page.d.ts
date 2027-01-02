@@ -17,7 +17,7 @@ interface Document { getElementById(id: string): Found }
 interface Element { closest(ask: string): Found }
 interface EventTarget { className?: string; remove?(): void; closest?(ask: string): Found; id?: string; dataset?: DOMStringMap; value?: any; nextElementSibling?: any; checked?: boolean }
 /** What our own parts of a page tell each other. came: it is the home's own copy, so it needn't go back. */
-interface WindowEventMap { 'domestique:kept': CustomEvent<{ came?: boolean } | null>; 'domestique:round': CustomEvent<{ did: string, at?: number }>; 'domestique:set': CustomEvent<null> }
+interface WindowEventMap { 'domestique:kept': CustomEvent<{ came?: boolean } | null>; 'domestique:round': CustomEvent<{ did: string, at?: number }>; 'domestique:set': CustomEvent<null>; 'domestique:show': CustomEvent<{ source: import('../src/show.ts').ShowRide, plan: string }> }
 interface Window { MutationObserver: typeof MutationObserver; Element: typeof Element }
 /** What a rehearsal leaves on the page for the walk to read (tools/rehearse). */
 interface Window { rehearsal?: Loose }

@@ -24,7 +24,7 @@ const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun: L
 /** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
 const fetched = (size, late) => Promise.all([import('./film-man.ts'), import('./film-man-file.ts')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);
 /** late: nobody waits for him any more. His files still come down and are kept for the next time, but they aren't worked out now: the drawn man is being put together, and a phone has one pair of hands. */
-const ask = (size, load) => { const on = { late: false }; on.files = load(size, () => on.late); return on; };
+const ask = (size, load) => { const on: {late: boolean, files?: Promise<unknown>} = { late: false }; on.files = load(size, () => on.late); return on; };
 /** Begin with his files now, for whoever asks for him next: once the body he rides on is here, the line is free while the rest is still being worked out. */
 export function early(quality, man = filmed(), load = fetched) { if (man) begun[sizeOf(quality)] ??= ask(sizeOf(quality), load); }
 /** His files, on their way: nothing for the drawn man, or where they can't be had. @param quality of the stage: a phone gets the small ones @returns ask with how long to wait */

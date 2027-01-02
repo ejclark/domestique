@@ -28,7 +28,7 @@ export function pack(info, { pos, index, who, how, tone }) {
   const n = info.points, t = index.length, out = new Uint8Array(n * 6 + t * 2 + n * 9), step = longest(info) / FINE;
   let at = 0; const two = (list) => { list.forEach((v, i) => { out[at + i] = v; out[at + list.length + i] = v >> 8; }); at += list.length * 2; };
   for (let a = 0; a < 3; a++) { let was = 0; two(Array.from({ length: n }, (_, i) => { const v = Math.round((pos[i * 3 + a] - info.lo[a]) / step), d = v - was; was = v; return (d << 1) ^ (d >> 31); })); }
-  let top = 0; two(Array.from(index, (v) => { const d = top - v; if (d < 0) throw new Error('points must be numbered in the order the triangles first use them'); if (!d) top++; return d; }));
+  let top = 0; two(Array.from<number, number>(index, (v) => { const d = top - v; if (d < 0) throw new Error('points must be numbered in the order the triangles first use them'); if (!d) top++; return d; }));
   out.set(who, at); at += n * 4;
   for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) out[at++] = how[i * 4 + k] - (i ? how[i * 4 - 4 + k] : 0);
   for (let i = 0; i < n; i++) out[at++] = tone[i] - (i ? tone[i - 1] : 0);

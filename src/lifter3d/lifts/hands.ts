@@ -7,7 +7,7 @@ import { sign } from '../rig.ts';
  * fingers lie side by side; thumb 0..1: how far it comes across the palm; flat: degrees the thumb swings from in front of the palm to beside it, for a hand
  * that lies on something; beside: degrees it is turned in to lie along the first finger. Answers the solved body with new finger bones.
  */
-export function fingers(rig, solved, s, { bend = [20, 30, 15], near = 0.8, thumb = 0.35, fan = 0, flat = 0, beside = 0 }: { bend?: any; near?: number; thumb?: number; fan?: number; flat?: number; beside?: number } = {}) {
+export function fingers(rig, solved, s, { bend = [20, 30, 15], near = 0.8, thumb = 0.35, fan = 0, flat = 0, beside = 0 }: { bend?: any; near?: number; thumb?: number|number[]; fan?: number; flat?: number; beside?: number } = {}) {
   const { hand } = rig[s], o = sign(s), W = solved.bones[rig.at[`wrist.${s}`]], H = W.q, bones = [...solved.bones];
   for (let n = 1; n <= 5; n++) {
     let at = add(W.p, turn(H, sub(rig.head(`finger${n}-1.${s}`), rig.head(`wrist.${s}`)))), all = 0;
