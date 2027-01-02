@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/mic/run.mts",
+  "--out",
+  "{out}",
+  "--plan",
+  "[[\"say\",\"ready when you are my friend\",2.8],[\"say\",\"done with the laundry already\",2.8],[\"say\",\"skip the first part of the movie\",2.8],[\"say\",\"stop by the store on the way home\",2.8],[\"say\",\"yes we went there last week\",2.8],[\"say\",\"no I do not think that is right\",2.8],[\"say\",\"go back to the kitchen and get some water\",2.8],[\"say\",\"make it a little longer next time\",2.8],[\"say\",\"hold on to the bar with both hands\",2.8],[\"say\",\"end of the day I was so tired\",2.8],[\"say\",\"undo the top strap first\",2.8],[\"say\",\"eight people came to dinner\",2.8],[\"say\",\"twenty five people were there\",2.8],[\"say\",\"pause the movie before you go\",2.8],[\"say\",\"more time with the kids would be nice\",2.8],[\"say\",\"thirty pounds of potatoes in the garage\",2.8],[\"say\",\"I got eight of them at the market\",2.8],[\"say\",\"two left shoes in the box\",2.8],[\"say\",\"what's next on the list for tomorrow\",2.8],[\"say\",\"carry on without me today\",2.8],[\"say\",\"too heavy for the little one to carry\",2.8],[\"say\",\"take a rep off the list of contacts\",2.8],[\"ramble\",70,0.6],[\"quiet\",3],[\"say\",\"ready when you are my friend\",2.8],[\"say\",\"done with the laundry already\",2.8],[\"say\",\"skip the first part of the movie\",2.8],[\"say\",\"stop by the store on the way home\",2.8],[\"say\",\"yes we went there last week\",2.8],[\"say\",\"no I do not think that is right\",2.8],[\"say\",\"go back to the kitchen and get some water\",2.8],[\"say\",\"make it a little longer next time\",2.8],[\"say\",\"hold on to the bar with both hands\",2.8],[\"say\",\"end of the day I was so tired\",2.8],[\"say\",\"undo the top strap first\",2.8],[\"say\",\"eight people came to dinner\",2.8]]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 296
+}
