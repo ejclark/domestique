@@ -11,7 +11,7 @@ const BYE = 'Good work. Tomorrow is bench and row.';
 const AGAIN = 'Good work. Next up is bench and row.';
 /** One set done, and its answer: the coach is at its goodbye. */
 async function ended() {
-  const did = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
+  const did: { rated: number[], not?: number } = { rated: [] }, g = gym({ workout: ONE }), { finished } = g.buddy;
   g.buddy.finished = (line) => finished.call(g.buddy, line, { rate: (n) => { did.rated.push(n); return { kept: true }; }, rated: () => did.rated.length > 0 || did.not, not: async (on) => { did.not = on; return true; } }, () => (did.not ? AGAIN : BYE));
   await g.wait(12);
   await g.say('ready');

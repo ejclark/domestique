@@ -5,11 +5,12 @@ import { byId, startWell, storage } from './page-dom.ts';
 import { ICU_KEY } from '../../src/icu.ts';
 import { KEY } from '../../src/strength/store.ts';
 import { gzBuffer } from './watch-fit.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const said = [];
-globalThis.speechSynthesis = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, speak(u) { said.push(u.text); u.onstart?.(); u.onend?.(); } };
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
+globalThis.speechSynthesis = madeUp({ speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, speak(u) { said.push(u.text); u.onstart?.(); u.onend?.(); } });
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
 let acts = [];
 let file = null;
 globalThis.fetch = async (url) => (String(url).includes('intervals.icu') ? { ok: true, status: 200, json: async () => acts, arrayBuffer: async () => file } : { ok: false });

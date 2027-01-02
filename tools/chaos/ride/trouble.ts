@@ -141,7 +141,7 @@ export function trouble() {
   };
   const cutMic = () => { const r = open; if (r && w.ear.open) { r.onerror?.({ error: mic.how === 'nonet' ? 'network' : 'audio-capture' }); r.finish(); } };
   /** Say it: garbled when the mic mishears; lost when it can't hear. */
-  const speak = (text, { mishear = false }: { mishear?: boolean } = {}): {until: number, lost: () => boolean} => {
+  const speak = (text, { mishear = false }: { mishear?: boolean } = {}): {until: number, lost: () => boolean, line?: string} => {
     if (mic.how !== 'ok') return { until: w.now(), lost: () => true };
     const wrong = { power: 'flower', next: 'text', left: 'lift', heart: 'hard', ease: 'cheese', lap: 'nap', coach: 'couch', legs: 'eggs', ride: 'bride' };
     const line = mishear ? text.split(' ').map((x) => wrong[x] ?? x).join(' ') : text;

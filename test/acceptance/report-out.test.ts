@@ -21,7 +21,7 @@ const ME = 'lifter@example.com', OTHER = 'other@example.com';
 /** A device with a workout on it: its account, its signal, and pages that open on the same storage. */
 async function device({ who = ME, h = home({ invited: `${ME}, ${OTHER}` }), door, ...o } = {}) {
   const g = gym({ key: '', ...o }), { storage } = g, disk = memoryRows();
-  const net = { up: true, lose: 0, asked: 0, small: null }, timers = [];
+  const net: { up: boolean, lose: number, asked: number, small: number|null, refuse?: number } = { up: true, lose: 0, asked: 0, small: null }, timers = [];
   const cardFor = async (x) => (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card(x) }) })).json();
   const signIn = async (x = ME) => { const card = await cardFor(x); storage.setItem(K.homeSignIn, JSON.stringify(card)); storage.setItem(K.homeWas, card.who); return card; };
   const signOut = () => storage.removeItem(K.homeSignIn);

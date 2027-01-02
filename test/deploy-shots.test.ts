@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { classify, themesFor, visible, MIN_STRONG, keepPairs, whereChanged, pairFiles, voiceDiff, numbersDiff, noteText, pickBefore, updateIndex, SCREENS } from '../tools/deploy-shots/plan.mts';
 import { decodePng, comparePng } from '../tools/deploy-shots/png.mts';
 import { RIDES } from '../tools/deploy-shots/voice.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -213,8 +214,8 @@ test('note: one line saying what changed and where to look, or that there is not
 
 test('range: compare with what the previous push deploy shipped, else the parent', () => {
   const runs = [{ id: 30, head_sha: 'c' }, { id: 20, head_sha: 'c' }, { id: 10, head_sha: 'a' }];
-  assert.equal(pickBefore(runs, { runId: 30, after: 'c', parent: 'b' }), 'a', 'skips an older run of the same commit');
-  assert.equal(pickBefore(runs, { runId: 99, after: 'c', parent: 'b' }), 'b', 'unknown run: the parent');
+  assert.equal(pickBefore(madeUp(runs), { runId: 30, after: 'c', parent: 'b' }), 'a', 'skips an older run of the same commit');
+  assert.equal(pickBefore(madeUp(runs), { runId: 99, after: 'c', parent: 'b' }), 'b', 'unknown run: the parent');
   assert.equal(pickBefore([], { runId: null, after: 'c', parent: 'b' }), 'b');
 });
 
@@ -225,7 +226,7 @@ test('index: newest first, one entry per deploy, keep the last 20 and name the r
   assert.equal(index[0].sha, 's21');
   const r = updateIndex(index, { sha: 'new', at: 'x' });
   assert.deepEqual(r.drop, ['s2']);
-  const again = updateIndex(r.index, { sha: 's21', at: 'y' });
+  const again = updateIndex(madeUp(r.index), { sha: 's21', at: 'y' });
   assert.equal(again.index[0].at, 'y');
   assert.equal(again.index.filter((e) => e.sha === 's21').length, 1);
 });

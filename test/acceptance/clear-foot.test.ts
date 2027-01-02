@@ -8,16 +8,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SWITCHES, gearRow, lostHtml, lostSaid, lostSensors, setupGear, SIGN_MS } from '../../src/gear.ts';
 import { onNumber, setupEffortPop, OPEN_MS } from '../../src/effort-pop.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const html = read('ride.html');
 
 /** A corner to fill: enough of an element for setupGear. */
 function corner() {
-  const el = () => ({ dataset: {}, attrs: {}, on: {}, hidden: true, innerHTML: '', setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { this.on[t] = f; } });
+  const el = () => ({ dataset: {} as DOMStringMap, attrs: {}, on: {} as Record<string, () => void>, hidden: true, innerHTML: '', setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { this.on[t] = f; } });
   const [mark, mic, voice] = [el(), el(), el()];
   const taps = [];
-  const gear = setupGear({ set innerHTML(v) {}, children: [mark, mic, voice] }, { mic: () => taps.push('mic'), voice: () => taps.push('voice') });
+  const gear = setupGear(madeUp({ set innerHTML(v) {}, children: [mark, mic, voice] }), { mic: () => taps.push('mic'), voice: () => taps.push('voice') });
   return { mark, mic, voice, taps, ...gear };
 }
 
@@ -80,11 +81,11 @@ test('Q: How do I ask the coach how it is going? A button in the step it is abou
 
 /** Just enough of a page for the pop: elements that remember their listeners. */
 function page() {
-  const el = (o = {}) => ({ on: {}, attrs: {}, style: { setProperty() {} }, addEventListener(t, f) { this.on[t] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getBoundingClientRect: () => ({ top: 700 }), ...o });
+  const el = (o = {}) => ({ on: {} as Record<string, (e?: object) => void>, attrs: {}, style: { setProperty() {} }, addEventListener(t, f) { this.on[t] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getBoundingClientRect: () => ({ top: 700 }), ...o });
   const [ride, bar, btn, controls] = [el(), el(), el(), el()];
-  const body = { dataset: {} };
+  const body = { dataset: {} as Record<string, string> };
   const timers = [];
-  const pop = setupEffortPop({ ride, bar, btn, foot: () => controls, isRiding: () => true, body, set: (f, ms) => timers.push([f, ms]), clear: () => { timers.length = 0; }, height: () => 800 });
+  const pop = setupEffortPop(madeUp({ ride, bar, btn, foot: () => controls, isRiding: () => true, body, set: (f, ms) => timers.push([f, ms]), clear: () => { timers.length = 0; }, height: () => 800 }));
   return { ride, bar, btn, body, timers, pop };
 }
 /** A tapped element inside a drawing. */

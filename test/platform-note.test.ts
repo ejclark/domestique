@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { platformHealth } from '../src/platform-note.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 /** Just enough of a page for them. */
 function fakeDoc() {
@@ -15,7 +16,7 @@ function fakeDoc() {
 
 test('each trouble is a note of its own, a button where a tap mends it; both sensors are one note, and a note is taken back when it is over', () => {
   const restore = globalThis.document;
-  globalThis.document = fakeDoc();
+  globalThis.document = madeUp(fakeDoc());
   try {
     const taps = [], up: Loose = {}, box = document.createElement('div');
     let riding = true;

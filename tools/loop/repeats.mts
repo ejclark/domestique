@@ -49,7 +49,7 @@ export function fixFor(rows, fixed?) {
 /**
  * Kinds with three or more misses since their last fix, the most recent-heavy first.
  * */
-export function due(rows: Array<{at: string, miss?: string, catch?: string}>, reg: {kinds: Array<{id: string, name: string, fix?: {kind: string, at: string}|null}>}, now = new Date()) {
+export function due(rows: Array<{at: string, miss?: string, catch?: string}>, reg: {kinds: Array<{id: string, name: string, fix?: {kind: string, at: string}|null}>; on?: boolean}, now = new Date()) {
   if (reg.on === false) return [];
   const week = new Date(now - 7 * DAY).toISOString();
   return reg.kinds.map((k) => {

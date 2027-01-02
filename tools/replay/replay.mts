@@ -153,7 +153,7 @@ function targetFor(workout, coach, rider) {
  * @returns
  *   ahead: a heads-up about the next step ("in 10 seconds"), not about now
  */
-export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean} {
+export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean; floor?: number|null, edge?: { side: string, at: number }|null} {
   const ahead = /\bin \d+ seconds\b/.test(text);
   const nudge = /\b(Push|Ease) \d+ (watts|beats?)\b/.exec(text);
   const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
@@ -175,7 +175,7 @@ export function readCue(text: string): {dir: 'up'|'down'|null, band: [number, nu
  * it agrees, and one naming another number doesn't.
  * @returns why it contradicts, or null
  */
-export function contradiction(line: {text: string, screen?: {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null}}): string|null {
+export function contradiction(line: {text: string, screen?: {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null}; kind?: string}): string|null {
   const s = line.screen;
   if (!s) return null;
   const c = readCue(line.text);
@@ -206,7 +206,7 @@ export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 
  * @param total seconds ridden
  * @param settled zones as settledZone judges them; inBandSettledPct is null without
  */
-export function score(lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, zones: Array<string|null>, total: number, settled: Array<string|null> = null) {
+export function score(lines: Array<{t: number, text: string, kind: string, spoken: boolean; chime?: boolean}>, zones: Array<string|null>, total: number, settled: Array<string|null> = null) {
   const heard = lines.filter((l) => l.spoken);
   const spoken = heard.filter((l) => !l.chime); // words; a chime takes no airtime
   const byKind: Loose = {};

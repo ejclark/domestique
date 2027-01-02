@@ -28,7 +28,7 @@ async function device(h, n = 0, answer: (...a: any[]) => any = () => null) {
   for (const s of Object.values(store)) s.remove = () => assert.fail('the copying took a row off the device');
   const rows = { ride: records('ride', { rows: store.ride }), lift: records('lift', { rows: store.lift }) };
   const d = { storage, store, rows, answer, purge, asked: [] };
-  const get = async (url, o = {}) => {
+  const get = async (url, o: Record<string, string> = {}) => {
     const [, kind, id] = url.slice(HOME.length).match(/^\/row\/(\w+)\/(\d+)/) ?? [];
     const which = id && (Number(id) - T) / 1e7;
     if (id) d.asked.push(`${o.method ?? 'GET'} ${kind} ${which}`);

@@ -10,6 +10,7 @@ import { eachLeft, moreLeft, parseHeard } from '../../src/strength/heard.ts';
 import { once } from '../../src/strength/due-word.ts';
 import { micLook } from '../../src/strength/mic-look.ts';
 import { heldWord, waitLine } from '../../src/strength/buddy-ui.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const PAIR = { name: 'Day T', items: [{ ex: 'incline-press', sets: 4, low: 8, high: 12, reps: 8, weight: 20 }, { ex: 'curl', sets: 4, low: 10, high: 15, reps: 10, weight: 15 }] };
 const STORY = ['so I was thinking the other day that we should paint the garage door blue', 'and then the neighbour came by with a ladder and we talked for a good while', 'anyway the whole thing took about three hours and I was wiped out after'];
@@ -192,8 +193,8 @@ test('the words by themselves: the lower of a range, and what is no answer', () 
 
 test('Q: The screen says Got “…” with a tick. Did it do something with it? Only then', () => {
   const v = { heard: 'the door is blue', heardAt: 1000 };
-  assert.deepEqual(micLook({ ...v, took: true }, 2000), { sign: 'noted', title: 'Got “the door is blue”', moving: false });
-  assert.deepEqual(micLook({ ...v, took: false }, 2000), { sign: '', title: 'Heard “the door is blue”', moving: false });
+  assert.deepEqual(micLook(madeUp({ ...v, took: true }), 2000), { sign: 'noted', title: 'Got “the door is blue”', moving: false });
+  assert.deepEqual(micLook(madeUp({ ...v, took: false }), 2000), { sign: '', title: 'Heard “the door is blue”', moving: false });
 });
 
 test('Q: I say something it can do nothing with. Is that shown as taken?', async () => {

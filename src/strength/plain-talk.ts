@@ -119,7 +119,7 @@ const SWAP_AROUND = set('swap swapping switch switching trade out for with this 
 /**
  * What a line says to a trainer at this moment, or null.
  * */
-export function plainTalk(text: string, at: 'ready'|'set'|'rest'|'checkin'|'paused'): {type: string, reps?: number, rir?: number, n?: number, weight?: number, plain: boolean, loose?: boolean}|null {
+export function plainTalk(text: string, at: 'ready'|'set'|'rest'|'checkin'|'paused'): {type: string, reps?: number, rir?: number, n?: number, weight?: number, plain: boolean, loose?: boolean, view?: string}|null {
   const t = normal(text);
   const n = wordsOf(t).length;
   if (STOP.test(t)) return { type: 'pause', plain: true };

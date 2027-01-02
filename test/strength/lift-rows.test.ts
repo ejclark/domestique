@@ -8,6 +8,7 @@ import { StrengthStore, memoryStorage, KEY, KEEP } from '../../src/strength/stor
 import { keepLift, liftDetail, takeIn } from '../../src/strength/lift-rows.ts';
 import { saveReps } from '../../src/strength/watch-save.ts';
 import { memoryRows, records } from '../../src/saved.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const DAY = 86400000;
 const T0 = 1_700_000_000_000;
@@ -193,7 +194,7 @@ test('reps put right by the watch reach the row: the sets, the reps and the weig
   const items = [{ ex: 'db-bench', sets: 1, low: 8, high: 12, weight: 45 }];
   const log = [{ kind: 'work', ex: 'db-bench', name: 'Bench', load: 'db', set: 1, of: 1, reps: 12, weight: 45, rir: 2, t: at }];
   st.addSession({ name: 'Day B', at, reps: 12, lifts: [] }, { 'db-bench': { weight: 50 } });
-  await keepLift(st, rows, { ...st.sessions[0], ...liftDetail({ items }, st.lifts, { log, endedAt: at + 1000, awayMs: 0 }) });
+  await keepLift(st, rows, { ...st.sessions[0], ...liftDetail({ items }, st.lifts, madeUp({ log, endedAt: at + 1000, awayMs: 0 })) });
   assert.deepEqual([(await raw.get(at)).weights['db-bench'].weight, (await raw.get(at)).end], [50, at + 1000]);
   st.setPrefs({ watched: { at, end: at + 1000, name: 'Day B', items, log, before: { 'db-bench': { weight: 45, reps: 10 } }, after: { 'db-bench': { ...st.lifts['db-bench'] } } } });
   assert.equal(saveReps(st, [{ i: 0, reps: 3 }], at - DAY), null, 'reps matched to another lift change nothing');

@@ -24,7 +24,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000 }: { reply?: (...a: any
   const now = () => t;
   const setTimer = (fn, d) => { q.push({ id: ++id, at: t + d, fn }); return id; };
   const clearTimer = (h) => { q = q.filter((x) => x.id !== h); };
-  const s = { hot: null, reply }; const spoken = []; const asked = []; const tones = [];
+  const s: { hot: { kind: string, hr: number, over: boolean }|null, reply: typeof reply, usage?: object } = { hot: null, reply }; const spoken = []; const asked = []; const tones = [];
   let line = null; // what the phone is saying: { text, from, to }
   const speaking = () => Boolean(line) && t < line.to;
   const director = new Director({

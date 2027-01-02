@@ -20,6 +20,7 @@ import { whereFor } from '../src/home/where.ts';
 import { takeCard } from '../src/home/signin.ts';
 import { loadBests } from '../src/summary.ts';
 import { home } from '../tools/home/stand-in.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const HOME = 'http://home.test';
 const T = Date.parse('2026-12-20T15:00:00Z');
@@ -80,7 +81,7 @@ test('"What did it send?" Only what is on the list: never the coach’s report, 
   assert.doesNotMatch(JSON.stringify(row), /pretend words|private/);
   // and nothing a ride or a lift needs is left behind: a field added there must be put on the list, or kept off it on purpose
   assert.deepEqual(Object.keys(ride()).filter((k) => !TRAVELS.ride.includes(k)), ['talk']);
-  const detail = liftDetail({ items: [] }, {}, { log: [], endedAt: 1, awayMs: 0 });
+  const detail = liftDetail({ items: [] }, {}, madeUp({ log: [], endedAt: 1, awayMs: 0 }));
   assert.deepEqual(Object.keys({ ...lift(1), ...detail }).filter((k) => !TRAVELS.lift.includes(k)), []);
   assert.deepEqual(forTheRoad('ride', { id: 1, talk: [1] }), { id: 1 });
 });
