@@ -51,6 +51,9 @@ export const NEAR = 2;
 /** Is one step up a lot here: an eighth or more, on a small muscle by itself, or the triceps? */
 const bigStep = (ex: Exercise, from: number, up: number) => ex.load !== 'band' && up / from >= 1.125 && (ex.kind === 'isolation' || ex.muscles[0] === 'triceps');
 
+/** What a harder lift begins at: the same weight, or its own first one where it is loaded another way. */
+const firstOf = (to: Exercise, ex: Exercise, kit: Kit, from: number) => (to.load === ex.load ? from : startFor(to, kit, ex, from));
+
 /** Which rung comes next for a lift that has topped out. */
 export function ceilingStage(item: {high: number, tempo?: boolean, sets: number, fixedSets?: boolean}, ex: Pick<Exercise, 'harder'>) {
   if (item.high < CEILING.high) return 'reps';
@@ -86,10 +89,10 @@ export function ownWeight(item: Day, kit: Kit): number|null {
 }
 /** Is a lift at less than their own weight that for this day only? */
 export const onlyToday = (item: Day, lb: number, kit: Kit): boolean => lb < (ownWeight(item, kit) ?? 0);
-/** They took it lighter for the day, by voice or by tap, and the first set of that had its reps. Short there too, stuck or hurting is no light day; a last set that fell short is what a tired day looks like. */
-function lightDay(item: Day, sets: Did[], kit: Kit) {
+/** They took it lighter for the day, by voice or by tap, and the first set of that had its reps. Short there too, stuck or hurting is no light day; a last set that fell short is what a tired day looks like. @returns the weight to go back to, null when it was no light day */
+function lightDay(item: Day, sets: Did[], kit: Kit): number|null {
   const own = ownWeight(item, kit), first = sets.findIndex((s) => s.weight < (own ?? 0));
-  return onlyToday(item, sets[sets.length - 1].weight, kit) && sets.every((s, k) => !s.cut && (k > first || s.reps >= item.low));
+  return onlyToday(item, sets[sets.length - 1].weight, kit) && sets.every((s, k) => !s.cut && (k > first || s.reps >= item.low)) ? own : null;
 }
 
 /**
@@ -140,7 +143,7 @@ export function nextTime(item: Planned, sets: Did[], kit: Kit): Next {
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
   if (ex.climbs === 'reps') return climbReps(item, sets, ex);
-  const rirLow = item.assume && item.rir ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
+  const rirLow = ((item.assume ? item.rir : null) ?? RIR_FLOOR[ex.kind])[0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
   // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others
   const past = sets.length > 1 && sets[sets.length - 1].reps >= item.high + OVER && sets.every((s) => s.reps >= item.low);
@@ -154,8 +157,8 @@ export function nextTime(item: Planned, sets: Did[], kit: Kit): Next {
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
   const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.ts)
   if (half && steppedDown(item, sets, ex, kit)) return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
-  const own = ownWeight(item, kit);
-  if (own != null && lightDay(item, sets, kit)) return { ...hold, weight: own, reps: item.reps ?? item.low, from, why: 'light-day', back: true };
+  const own = lightDay(item, sets, kit);
+  if (own != null) return { ...hold, weight: own, reps: item.reps ?? item.low, from, why: 'light-day', back: true };
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
@@ -180,7 +183,7 @@ export function nextTime(item: Planned, sets: Did[], kit: Kit): Next {
   if (stage === 'tempo') return { ...max, reps: item.low };
   if (stage === 'harder' && ex.harder) {
     const to = EXERCISES[ex.harder];
-    return { ...max, to: to.id, toName: to.name, toLoad: to.load, weight: to.load === ex.load ? from : startFor(to, kit, ex, from), reps: item.low };
+    return { ...max, to: to.id, toName: to.name, toLoad: to.load, weight: firstOf(to, ex, kit, from), reps: item.low };
   }
   return { ...max, reps: item.low };
 }

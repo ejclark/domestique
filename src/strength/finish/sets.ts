@@ -48,7 +48,7 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
   /** Another stretch of numbers. */
   const other = (text: string, to: number[]) => tap(text, 'open', () => turn(() => { list = to; }));
   /** The numbers to press for a set, with a way to lower ones, and at the end the way to higher ones, or something else. */
-  const numbers = (now: number[], i: number, end = other('More', likely(now[now.length - 1] + 2))) => el('div', { className: 'st-open-row' }, ...[...(now[0] > 1 ? [other('Fewer', likely(now[0], true))] : []), ...now.map((n: number) => tap(String(n), 'save', () => fixSet(i, n), false)), end]);
+  const numbers = (now: number[], i: number, end = other('More', likely(now[now.length - 1] + 2))) => el('div', { className: 'st-open-row' }, ...[now[0] > 1 && other('Fewer', likely(now[0], true)), ...now.map((n: number) => tap(String(n), 'save', () => fixSet(i, n), false)), end].filter((x) => typeof x !== 'boolean'));
 
   /** The first set nobody has spoken for. */
   const openSet = (): Open|null => (w ? open[0] ?? null : null);

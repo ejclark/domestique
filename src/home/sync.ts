@@ -150,6 +150,14 @@ export function mayForget(storage: KeepsShelf) {
 /** The home turned this device away: signed out elsewhere, deleted, or off the list. */
 export class SignedOut extends Error {}
 
+/**
+ * What this device keeps once a row has come. Discarded since the list was read: only that word came, so what this device has stays whole, to
+ * put back. An older version sends a second go without saying whose it is, so that stays from here too.
+ * @param mine what was here before, if anything @returns null for a discard of something this device never had: it needs nothing
+ */
+const together = (got: Workout, mine: Workout | null): Workout | null => (got.discarded ? mine && { ...mine, discarded: got.discarded }
+  : { ...(mine?.talk ? { talk: mine.talk } : null), ...(mine?.partOf && { partOf: mine.partOf }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) });
+
 /** Ask the home one thing. */
 export const asker = (home: string, token: string, get: typeof fetch = globalThis.fetch.bind(globalThis)) => async (path: string, { headers, ...o }: RequestInit = {}) => {
   const res = await get(home + path, { ...o, headers: { authorization: `Bearer ${token}`, ...headers }, signal: AbortSignal.timeout(20_000), credentials: 'omit' });
@@ -366,9 +374,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           if (!got) continue;
           const { mine, wins } = await newer(); // again: it may have been changed or thrown away here while the home's was on its way
           if (!wins) continue;
-          // discarded since the list was read: only that word came, so what this device has stays whole, to put back; an older version sends a second go without saying whose it is
-          const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...(mine?.partOf && { partOf: mine.partOf }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
-          if (row) { // a discard of something this device never had needs nothing
+          const row = together(got, mine);
+          if (row) {
             await shelf(kind).put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });
             try { came(kind, row, mine, seq); } catch { /* no room for what it sets beside it: the workout itself is here */ }
