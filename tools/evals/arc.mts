@@ -20,7 +20,7 @@
 import { replay } from '../replay/replay.mts';
 
 export const ARC_PLANS = ['vo2', 'threshold'];
-export const ARC_MODES = ['power', 'hr'];
+export const ARC_MODES = ['power', 'hr'] as const;
 export const ARC_PERSONAS = ['steady', 'fader', 'eager', 'ignorer'];
 
 /** Ride the arc sweep once: structured plans x modes x personas. */

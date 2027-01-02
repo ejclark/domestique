@@ -12,7 +12,7 @@ import { SETTLE_MS } from '../../src/talk-listen.ts';
 import { askClaude, MODEL } from '../../src/talk-claude.ts';
 import { TURN_MS } from '../../src/strength/buddy.ts';
 import { SCHEMA, SYSTEM, buddyRequest, readBuddy, turnText } from '../../src/strength/buddy-claude.ts';
-import { createClaude } from './claude.mts';
+import { createClaude, type Answer } from './claude.mts';
 
 /** Made up. Said between sets, one after another. */
 export const SAID = ['that felt pretty easy', 'why am I doing rows after the squat', 'I got nine and could have done two more', 'give me a bit longer', 'what is next'];
@@ -23,7 +23,7 @@ export const OURS = { settle: SETTLE_MS, thought: TURN_MS, look: 125 };
 const median = (xs) => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 /** @param gap between two questions, as a set would be */
-export async function timeAnswers(ask: (turn: Loose) => Promise<Loose>, { said = SAID, gap = 0, now = () => performance.now() }: number = {}) {
+export async function timeAnswers(ask: (turn: Parameters<typeof turnText>[0]) => Promise<Partial<Answer>>, { said = SAID, gap = 0, now = () => performance.now() }: { said?: string[]; gap?: number; now?: () => number } = {}) {
   const rows = [];
   const history = [];
   for (const words of said) {
@@ -51,7 +51,7 @@ export const line = (x) => (x.error ? `${x.name}: no answer (${x.error})` : `${x
 
 async function main(argv) {
   const out = [];
-  for (const [keep, name] of [['ready', 'One kept waiting (what the app uses)'], ['open', 'One session kept open'], ['none', 'Started for each answer']]) {
+  for (const [keep, name] of [['ready', 'One kept waiting (what the app uses)'], ['open', 'One session kept open'], ['none', 'Started for each answer']] as const) {
     const c = createClaude({ system: SYSTEM, schema: SCHEMA, model: MODEL, keep, answerMs: 30000 });
     await new Promise((ok) => setTimeout(ok, 3000)); // as in a workout, where it has had a whole set to start
     out.push({ name, rows: await timeAnswers((turn) => c.ask(turnText(turn)), { gap: 3000 }) });

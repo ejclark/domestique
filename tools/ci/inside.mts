@@ -64,7 +64,7 @@ export function unsaid(drafts, body) {
 /** Once more after a moment: the line to GitHub drops now and then, and that is no reason to hold a release. */
 const twice = (fn) => { try { return fn(); } catch { execFileSync('sleep', ['3']); return fn(); } };
 
-function main([number, ...flags]) {
+function main([number, ...flags]: string[]) {
   if (!/^\d+$/.test(number ?? '')) { console.error('Which pull request? node tools/ci/inside.mts <number> [--tell]'); process.exit(2); }
   const repo = process.env.GITHUB_REPOSITORY ?? 'ejclark/domestique';
   const api = (path) => JSON.parse(twice(() => execFileSync('gh', ['api', `repos/${repo}/${path}`], { encoding: 'utf8', maxBuffer: 1 << 28 })));

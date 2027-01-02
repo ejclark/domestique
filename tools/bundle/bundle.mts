@@ -36,6 +36,11 @@ const readable = (rspack) => ({ apply: (c) => c.hooks.thisCompilation.tap('reada
   for (const f of Object.keys(assets)) if (/^run-.*\.[jt]s$/.test(f)) all.updateAsset(f, (was) => { const now = new rspack.sources.ReplaceSource(was); for (const m of `${was.source()}`.matchAll(/import\("\.\/"/g)) now.replace(m.index + 7, m.index + 10, '`./`'); return now; });
 })) });
 
+/** What the bundler says it made, as far as we read it. */
+type Module = { modules?: Module[], moduleType?: string, nameForCondition?: string, providedExports?: string[], usedExports?: string[]|boolean };
+type Chunk = { id: string, files: string[], children: string[], entry: boolean, modules?: Module[] };
+type Stats = { chunks: Chunk[], entrypoints: Record<string, { chunks: string[] }>, modules?: Module[] };
+
 /** @param o maps: beside each script, where each piece of it came from; never published (where.mts) */
 export async function bundle(site: string, version: string, { maps = false, split = {} }: { maps?: boolean, split?: Loose } = {}) {
   const rspack = await pinned();
@@ -46,7 +51,7 @@ export async function bundle(site: string, version: string, { maps = false, spli
   const group = (p) => pages.find((o) => `${asked[o]}` === `${asked[p]}`), name = (p, src) => `${basename(group(p), '.html')}~${src}`, entries = pages.filter((p) => group(p) === p).flatMap((p) => asked[p].map((src) => [p, src])); // the list of apps has two addresses
   const own = filesIn(join(site, 'src')).filter((f) => f.endsWith('.js')), was = new Map<string, string>(own.map((f) => [f, readFileSync(f, 'utf8')]));
   for (const [f, js] of was) { const now = places(js, f, join(site, DIR)); if (now !== js) writeFileSync(f, now); }
-  const stats = !entries.length ? { chunks: [], entrypoints: {} } : await new Promise((ok, no) => {
+  const stats = !entries.length ? { chunks: [], entrypoints: {} } : await new Promise<Stats>((ok, no) => {
     const all = rspack({
       mode: 'production', context: site, target: ['web', 'es2022'], devtool: 'hidden-source-map', performance: false, // always made, or the names would differ from those of a build that keeps them; the script itself never says so
       entry: Object.fromEntries(entries.map(([p, src]) => [name(p, src), `./${src}`])),
@@ -63,7 +68,7 @@ export async function bundle(site: string, version: string, { maps = false, spli
   const outputs = Object.fromEntries(stats.chunks.flatMap((c) => js(c).map((f) => [f, { entryPoint: first[f], inputs: code(c.modules ?? []), bytes: readFileSync(join(site, f)).length }])));
   /** What an entry can't start without; later: and everything it can ever ask for. */
   const starts = (e) => stats.entrypoints[e].chunks.flatMap((id) => js(by.get(id)));
-  const later = (e) => { const got = new Set(), go = (id) => { if (!got.has(id)) { got.add(id); by.get(id).children.forEach(go); } }; stats.entrypoints[e].chunks.forEach(go); return [...got].flatMap((id) => js(by.get(id))); };
+  const later = (e) => { const got = new Set<string>(), go = (id) => { if (!got.has(id)) { got.add(id); by.get(id).children.forEach(go); } }; stats.entrypoints[e].chunks.forEach(go); return [...got].flatMap((id) => js(by.get(id))); };
   const ever: Loose = {};
   for (const p of pages) {
     const mine = asked[p].map((src) => name(p, src)), sheets = [...html[p].matchAll(SHEET)].map((m) => m[1]); let text = html[p];

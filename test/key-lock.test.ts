@@ -14,7 +14,7 @@ const bank = JSON.parse(readFileSync(new URL('./ux/tasks.json', import.meta.url)
 
 test('every answer key agrees with its screen (or is listed in known.json with a reason)', () => {
   // rendering the screens (~1 s, mostly live-12/13's simulated rides) is render.mts's cost; the lock itself is timed alone
-  const prompts = new Map(bank.tasks.map((t) => [t, promptFor(t, bank.personas)]));
+  const prompts = new Map<unknown, string>(bank.tasks.map((t) => [t, promptFor(t, bank.personas)]));
   const t0 = performance.now();
   const known = loadKnown();
   const { stale, unused } = check(bank, (t) => prompts.get(t), known);

@@ -188,7 +188,7 @@ export function agree({ rows, moments }) {
 const sentenceWith = (t, n) => t.split(/(?<=[.?!]) /).find((x) => new RegExp(`\\b${n}\\b`).test(x)) ?? t;
 
 /** Does what was announced come? */
-export function promise({ moments }) {
+export function promise({ moments }: { moments: Loose[], rows?: unknown[] }) {
   const out = [];
   for (let i = 1; i < moments.length; i += 1) {
     const [a, b] = [moments[i - 1], moments[i]];

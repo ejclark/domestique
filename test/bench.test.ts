@@ -14,7 +14,7 @@ const registry = loadLenses();
 const items = fold('{"id":"self-review","state":"benched","at":"2026-12-27","name":"own walk","why":"w","run":"r"}');
 const keys = Array.from({ length: 4000 }, (_, i) => `commit-${i}`);
 const no = keys.find((k) => !picked(k)), yes = keys.find(picked);
-const go = (files, o = {}) => sit(route(files, o.added ?? [], registry), { files, items, key: no, lenses: registry.lenses, ...o });
+const go = (files, o: { added?: string[] } & Partial<Parameters<typeof sit>[1]> = {}) => sit(route(files, o.added ?? [], registry), { files, items, key: no, lenses: registry.lenses, ...o });
 
 test('Q: a lifting change, nothing special: does the builder still grade itself? No, and it is told so', () => {
   const r = go(['src/strength/live-ui.ts', 'strength-set.css', 'test/strength/live-ui.test.ts']);

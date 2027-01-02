@@ -199,10 +199,11 @@ export const listed = (lessonsText, archiveText = '', news = []): string => [...
 /** At most this many lessons go in a brief: a long list reads like the index the builder already has. */
 export const BRIEF_MAX = 3;
 
+type Entry = ReturnType<typeof parse>['sections'][number]['entries'][number];
 /** The picked lessons as a block for a builder's brief. @param ids a number, or a new one's name */
 export function forBrief(ids: (number|string)[], lessonsText, archiveText = '', news = []): string {
   if (!ids.length || ids.length > BRIEF_MAX) throw new Error(`Name 1 to ${BRIEF_MAX} lessons, e.g. --show 33,64,40`);
-  const all = new Map([...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map((e) => [entryId(e), e]), ...news.map((e) => [e.name, e])]);
+  const all = new Map<number|string, Entry>([...[...entriesOf(parse(lessonsText)), ...entriesOf(parse(archiveText))].map((e): [number, Entry] => [entryId(e), e]), ...news.map((e): [string, Entry] => [e.name, e])]);
   const gone = ids.filter((id) => !all.has(id));
   if (gone.length) throw new Error(`No lesson ${gone.join(', ')}`);
   return ['Past misses closest to this job:', ...ids.map((id) => `- LESSONS ${oneLine(all.get(id))}`)].join('\n');

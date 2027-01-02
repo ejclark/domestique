@@ -41,11 +41,19 @@ const ROUGH = {
   14: { rest: { late: 70 } },
 };
 
+/** What he does in one set, and in the rest after it. */
+type Turn = { set?: { sec?: number; mid?: string; say?: string }; rest?: { quiet?: boolean; late?: number; away?: number; tap?: [number, string][]; say?: [number, string][] } };
+/** How far he is, kept on the page. did: what was done on this screen, and when he said it. */
+export type Walking = {
+  log: [number, string, string][]; sets: number; saysAt: number; key: string; text: string; since: number; from: number; plan: Record<number, Turn>; had?: string[]; slips?: Record<string, boolean>;
+  did: { saidAt?: number; readyAt?: number; [what: string]: number|boolean }; throughAt?: number; answered?: number;
+};
+
 /** In the page: turns the clock until a new screen, and does what the lifter does. State lives in window.walking. */
 async function onward({ plan: first, follow }) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
-  const w = (window.walking ??= { log: [], sets: 0, saysAt: 0, key: '', text: '', since: r.now(), did: {}, from: r.now(), plan: first });
+  const w: Walking = (window.walking ??= { log: [], sets: 0, saysAt: 0, key: '', text: '', since: r.now(), did: {}, from: r.now(), plan: first });
   const { plan } = w;
   const t = () => Math.round((r.now() - w.from) / 100) / 10;
   const note = (who, what) => w.log.push([t(), who, what]);
@@ -61,7 +69,7 @@ async function onward({ plan: first, follow }) {
   /** What the screen says, without what only counts. */
   const words = () => {
     const out = [];
-    const walk = (n) => { for (const c of n.children) { if (!(c instanceof HTMLElement) || !c.checkVisibility()) continue; if ([...c.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) out.push(c.innerText.replace(/\s+/g, ' ').trim()); else walk(c); } };
+    const walk = (n) => { for (const c of n.children) { if (!(c instanceof HTMLElement) || !c.checkVisibility()) continue; if ([...c.childNodes].some((x) => x.nodeType === 3 && (x as Text).data.trim())) out.push(c.innerText.replace(/\s+/g, ' ').trim()); else walk(c); } };
     const p = part();
     if (p) walk(p);
     return out.filter((x) => !/^\d+:\d\d$|min left$|^\d+ of \d+ sets/.test(x));

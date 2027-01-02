@@ -18,9 +18,9 @@ test('as an element it is the same box', () => {
 });
 
 test('a field nobody can name, or one that is another part, is refused', () => {
-  const lies = { 'no words': [null, {}], 'only what goes as he types': [null, { placeholder: 'Name' }], 'empty words': [['<b></b>'], {}], 'a number': [['Age'], { kind: 'number' }], 'a tick': [['Yes'], { kind: 'checkbox' }], 'a type by hand': [['Age'], { type: 'number' }], 'wrong by hand': [['Age'], { 'aria-invalid': 'true' }], 'a name by hand': [['Age'], { 'aria-label': 'Height' }] };
-  for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => field(words, is), /^Error: atom\.field: /, what);
-  assert.throws(() => copyBox({}), /atom\.copybox: say its name/);
+  const lies: Record<string, [string[]|null, Record<string, unknown>]> = { 'no words': [null, {}], 'only what goes as he types': [null, { placeholder: 'Name' }], 'empty words': [['<b></b>'], {}], 'a number': [['Age'], { kind: 'number' }], 'a tick': [['Yes'], { kind: 'checkbox' }], 'a type by hand': [['Age'], { type: 'number' }], 'wrong by hand': [['Age'], { 'aria-invalid': 'true' }], 'a name by hand': [['Age'], { 'aria-label': 'Height' }] };
+  for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => field(words, is as Parameters<typeof field>[1]), /^Error: atom\.field: /, what);
+  assert.throws(() => copyBox({} as Parameters<typeof copyBox>[0]), /atom\.copybox: say its name/);
 });
 
 test('what is wrong is said under it and by the box itself, and goes when it is right', () => {

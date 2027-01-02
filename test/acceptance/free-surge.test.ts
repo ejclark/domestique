@@ -20,7 +20,7 @@ import { traceSvg } from '../../src/trace.ts';
 import { replay } from '../../tools/replay/replay.mts';
 
 const KNOWN = { hr: 190, power: 200, lthr: 173 };
-const NEW = { hr: 190, power: 200 };
+const NEW: { hr: number; power: number; lthr?: number } = { hr: 190, power: 200 };
 const NOW = 1_000_000;
 
 /**
@@ -143,7 +143,7 @@ test('Simulate free ride (DemoRide, no plan): its surge never shows or says ease
     }
     assert.ok(spike > 100, `the surge did reach near max (${spike} s)`);
     // and through the replay harness, voice and screen together
-    for (const mode of ['power', 'hr']) {
+    for (const mode of ['power', 'hr'] as const) {
       const src = new DemoRide();
       src.anchor(anchors);
       const r = replay({ source: { next: () => src.next(), hear() {} }, plan: 'steady', mode, seconds: 720, ftp: anchors.power, maxHr: anchors.hr, lthr: anchors.lthr ?? null });

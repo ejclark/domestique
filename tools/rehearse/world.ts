@@ -23,15 +23,15 @@ export function world(opts: Record<string, string> = {}) {
     due.set(id, { fn, src, at: t + Math.max(every ? 1 : 0, Number(ms) || 0), every: every ? Math.max(1, Number(ms) || 0) : 0 });
     return id++;
   };
-  window.setTimeout = (fn, ms, ...a) => add(() => fn(...a), ms, false, fn);
-  window.setInterval = (fn, ms, ...a) => add(() => fn(...a), ms, true, fn);
+  window.setTimeout = ((fn, ms, ...a) => add(() => fn(...a), ms, false, fn)) as typeof window.setTimeout;
+  window.setInterval = ((fn, ms, ...a) => add(() => fn(...a), ms, true, fn)) as typeof window.setInterval;
   window.clearTimeout = window.clearInterval = (h) => void due.delete(h);
   window.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
   performance.now = () => t - t0;
-  window.Date = class extends Real.Date {
-    constructor(...a) { a.length ? super(...a) : super(t); }
+  window.Date = (class extends Real.Date {
+    constructor(...a: [at?: number | string]) { a.length ? super(...a) : super(t); }
     static now() { return t; }
-  };
+  }) as DateConstructor;
   const chan = new MessageChannel();
   const waits = [];
   chan.port1.onmessage = () => waits.shift()?.();
@@ -125,7 +125,7 @@ export function world(opts: Record<string, string> = {}) {
     addEventListener() {}, removeEventListener() {},
   };
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
-  window.SpeechSynthesisUtterance = Utterance;
+  window.SpeechSynthesisUtterance = Utterance as typeof window.SpeechSynthesisUtterance;
 
   /* ---------- the microphone ---------- */
   let rec = null; // the open session
@@ -194,22 +194,22 @@ export function world(opts: Record<string, string> = {}) {
     Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) }, configurable: true });
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => { const track = { muted: false, readyState: 'live', stop() {} }; return { getAudioTracks: () => [track], getTracks: () => [track] }; } }, configurable: true });
     {
-      window.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
-      window.AudioContext.prototype.createAnalyser = () => ({ fftSize: 8, getFloatTimeDomainData: (d) => d.fill(ear.level) });
+      window.AudioContext.prototype.createMediaStreamSource = () => ({ connect(): undefined {} }) as Partial<MediaStreamAudioSourceNode> as MediaStreamAudioSourceNode;
+      window.AudioContext.prototype.createAnalyser = () => ({ fftSize: 8, getFloatTimeDomainData: ((d) => d.fill(ear.level)) as (d: Float32Array) => void }) as AnalyserNode;
     }
   }
 
   /* ---------- Claude and the outside ---------- */
-  const claude = { calls: [], reply: () => ({ say: 'Nice and steady.' }) };
+  const claude: { calls: object[]; reply: (body: object) => string | object } = { calls: [], reply: () => ({ say: 'Nice and steady.' }) };
   const realFetch = window.fetch.bind(window);
   window.fetch = (url, init) => {
-    const u = String(url?.url ?? url);
+    const u = String((url as Request)?.url ?? url);
     if (!/^https?:/.test(u) || u.startsWith(location.origin) || (opts.home && u.startsWith(opts.home))) return realFetch(url, init);
     if (!u.startsWith('https://api.anthropic.com/')) {
       window.rehearsal.outside.push(u);
       return Promise.reject(new TypeError('offline in a rehearsal'));
     }
-    const body = JSON.parse(init.body);
+    const body = JSON.parse(init.body as string);
     claude.calls.push({ at: t, body });
     const text = claude.reply(body);
     return new Promise((ok) => window.setTimeout(() => ok(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: typeof text === 'string' ? text : JSON.stringify(text) }], usage: { input_tokens: 900, output_tokens: 40 } }), { status: 200 })), 1800));
@@ -222,7 +222,7 @@ export function world(opts: Record<string, string> = {}) {
     let live = false;
     let revs = 0;
     let crankAt = 0;
-    const dev = new EventTarget();
+    const dev = new EventTarget() as EventTarget & { gatt: { connected: boolean }; drop(): void };
     Object.assign(ch, { startNotifications: async () => { live = true; } });
     const server = { getPrimaryService: async () => ({ getCharacteristic: async (c) => { if (c !== (kind === 'hr' ? 0x2a37 : 0x2a63)) throw new Error('no such characteristic'); return ch; } }) };
     Object.assign(dev, { id: `${kind}-made-up`, name, gatt: { connected: false, connect: async () => { if (!ble.on) throw new Error('out of range'); dev.gatt.connected = true; return server; }, disconnect: () => dev.drop() } });

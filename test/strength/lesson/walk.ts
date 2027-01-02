@@ -7,6 +7,7 @@ import { byId, storage, nothingHurts } from '../page-dom.ts';
 import { KEY } from '../../../src/strength/store.ts';
 import { madeUp } from '../../../tools/types/made-up.mts';
 
+declare const setTimeout: Window['setTimeout']; // the page's own answers a number
 const DAY = 86400000;
 export const FRI = new Date(2030, 0, 11, 8).getTime();
 const day = (dayId, ago) => ({ dayId, name: dayId, at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: [] });

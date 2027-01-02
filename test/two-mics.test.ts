@@ -66,7 +66,7 @@ test('our listener takes the one inside the page for the browser’s own', async
     l.stop();
     ear.close();
     assert.ok(stopped);
-  } finally { globalThis.MediaStreamTrackProcessor = sound; delete globalThis.navigator.mediaDevices; }
+  } finally { globalThis.MediaStreamTrackProcessor = sound; delete (globalThis.navigator as { mediaDevices?: MediaDevices }).mediaDevices; }
 });
 
 test('an engine that never comes is no microphone, not a wait for ever', async () => {

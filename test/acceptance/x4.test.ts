@@ -23,7 +23,7 @@ test('Q: How did my first interval go? A: 184 W, under its 190–210 W band, nev
   assert.doesNotMatch(screen, /Interval 1 on target/);
   assert.match(screen, /Interval 1 under target; 2 to go/); // said like a person (H28)
   assert.match(screen, /^1 ! 2 3$/m, 'the strip marks a miss, not a tick (a just-under one gets the chip\'s arrow)');
-  const said = heard.map((h) => (typeof h === 'string' ? h : h.text)).join(' ');
+  const said = heard.map((h: string | { text: string }) => (typeof h === 'string' ? h : h.text)).join(' ');
   assert.doesNotMatch(said, /averaged 184 watts, on target/);
   assert.match(said, /averaged 184 watts, under target/);
 });

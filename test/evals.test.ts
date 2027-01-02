@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { rng, runCase, passHatK, gherkin } from '../tools/evals/core.mts';
 import { kappa, score } from '../tools/evals/judge.mts';
 import { summary } from '../tools/evals/run.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 import { history, readinessCases, difficultyCases } from '../tools/evals/coach.mts';
 
 test('seeded samples are the same every run', () => {
@@ -64,7 +65,7 @@ test('judge scoring reads the first judge for rates and both for agreement', () 
 
 test('summary: the share of regression cases at 100%, and the mean of what we are growing', () => {
   const r = [{ kind: 'regression', area: 'readiness', n: 10, ok: true }, { kind: 'regression', area: 'voice', n: 10, ok: false }, { kind: 'capability', area: 'voice', n: 10, rate: 0.8 }];
-  assert.deepEqual(summary(r), { regression: 0.5, coach: 0.8 });
+  assert.deepEqual(summary(madeUp(r)), { regression: 0.5, coach: 0.8 });
   assert.deepEqual(summary([]), { regression: null, coach: null });
 });
 

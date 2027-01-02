@@ -35,7 +35,7 @@ export function look({ ask, root, out, ours = OURS, ms = mostMs() }: {ask: strin
   const wrong = askProblem(ask) ?? (existsSync(join(from, ask[0])) ? null : `${ask[0]} isn't in the commit that is looked at`);
   if (wrong) return end(2, `${wrong}\n`);
   const r = spawnSync(process.execPath, ask.map((w) => w.replaceAll('{out}', out).replaceAll('{root}', root)), { cwd: from, encoding: 'utf8', timeout: ms, maxBuffer: 64e6 });
-  return end(r.status ?? 124, `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`, r.status !== null || r.error?.code === 'ETIMEDOUT');
+  return end(r.status ?? 124, `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? `\n${r.error.message}` : ''}`, r.status !== null || (r.error as NodeJS.ErrnoException)?.code === 'ETIMEDOUT');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

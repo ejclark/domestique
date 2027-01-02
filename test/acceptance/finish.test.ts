@@ -25,7 +25,7 @@ const T0 = Date.UTC(2026, 11, 23, 15, 0);
 /** A made-up ride's log: `sec` seconds at `watts`, last saved as its last second was written. */
 function logOf(sec, { at = T0, watts = 160, hr = 140, stopped = false, open = true }: { at?: any; watts?: number; hr?: number; stopped?: boolean; open?: boolean } = {}) {
   const samples = Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr, rpm: 85, mph: 18 }));
-  const events = [{ t: at, type: 'ride-start' }, ...(stopped ? [{ t: at + sec * 1000, type: 'ride-stop' }] : [])];
+  const events: { t: number; type: string; text?: string }[] = [{ t: at, type: 'ride-start' }, ...(stopped ? [{ t: at + sec * 1000, type: 'ride-stop' }] : [])];
   return { startedAt: new Date(at).toISOString(), version: 'test', open, samples, events, savedAt: at + sec * 1000 };
 }
 const rider = { ftp: 200, maxHr: 190, lthr: 173 };
@@ -110,9 +110,9 @@ test('2. A ride discarded in the app from before ADR 0046 stays discarded: the f
 });
 
 test('1. A save the phone gives up on as it commits is an error, not a silence', async () => {
-  const tx = { objectStore: () => ({ put: () => ({}) }), error: new Error('QuotaExceededError') };
+  const tx: { objectStore: () => object; error: Error; onabort?: () => void } = { objectStore: () => ({ put: () => ({}) }), error: new Error('QuotaExceededError') };
   const db = { transaction: () => { setTimeout(() => tx.onabort?.()); return tx; } };
-  const idb = { open: () => { const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
+  const idb = { open: () => { const req: { result: object; onsuccess?: () => void } = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
   const late = new Promise((ok) => setTimeout(ok, 200, 'silence'));
   assert.match(String(await Promise.race([idbRows({ db: 'x', store: 'x' }, madeUp(idb)).put({ id: 1 }).catch((e) => e), late])), /Quota/);
 });

@@ -84,10 +84,10 @@ test('Q: The first weight is a guess and too light. Can I just say so before I l
 
 /** A stand-in for Workout: what ride-place.ts reads and writes, without the page. */
 function workoutAt(idx, inStep) {
-  const w = { coach: new Coach({ mode: 'power' }), plan: new Plan(PLANS.threshold.steps), running: 'threshold', level: new Difficulty(1), log: new StepLog(), vo2At: 0, demo: false, enterStep() {
+  const w: Workout & { enterStep(): void } = madeUp({ coach: new Coach({ mode: 'power' }), plan: new Plan(PLANS.threshold.steps), running: 'threshold', level: new Difficulty(1), log: new StepLog(), vo2At: 0, demo: false, enterStep() {
     const s = this.plan.current();
     Object.assign(this.coach, s.kind === 'rest' ? { low: 0, high: 110 } : { low: 190, high: 210 });
-  } };
+  } });
   w.coach.anchors = { hr: 190, power: 200 };
   Object.assign(w.plan, { idx, inStep });
   w.enterStep();
@@ -114,7 +114,7 @@ test('Q: The phone closed Chrome in interval 2 of 3. Does Resume know where I wa
 });
 
 test('A free ride or a plan this app no longer has goes back to a free ride', () => {
-  assert.equal(placeOf({ plan: null, coach: {} }), null);
+  assert.equal(placeOf(madeUp({ plan: null, coach: {} })), null);
   assert.equal(knownPlace(null), false);
   assert.equal(knownPlace({ plan: 'gone', idx: 0, ms: [1] }), false);
   assert.equal(knownPlace({ plan: 'threshold', idx: 0, ms: [1, 2] }), false, 'rewritten since');

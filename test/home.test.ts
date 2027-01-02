@@ -495,7 +495,7 @@ test('putting it live: the database’s id goes in at deploy time only, and the 
   assert.equal(invitedCount(' rider@pretend.com,\n two@pretend.co.uk '), 2);
   for (const none of [undefined, '', ' , \n']) assert.throws(() => invitedCount(none), /missing or empty/);
   for (const bad of ['Sam', 'sam@', '@pretend.com', 'Sam <sam@pretend.com>', '"sam@pretend.com"', 'sam@pretend', 'sam@example.com', 'rider@pretend.com;sam@pretend.com', 'a@pretend.com, sam']) {
-    assert.throws(() => invitedCount(bad), (err) => /entry \d of \d is not an email/.test(err.message) && !/sam|pretend/i.test(err.message), bad);
+    assert.throws(() => invitedCount(bad), (err: Error) => /entry \d of \d is not an email/.test(err.message) && !/sam|pretend/i.test(err.message), bad);
   }
 });
 

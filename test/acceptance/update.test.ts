@@ -20,16 +20,16 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
   const btn = el({ textContent: 'plain', replaceChildren(...w) { btn.textContent = w.map((x) => x.textContent ?? x).join(''); } });
   const line: Loose = {};
   const link = { getAttribute: () => `theme.css?v=${stamp}` };
-  const doc = {
+  const doc: Document & { hidden: boolean } = madeUp({
     hidden: false,
     getElementById: () => btn,
     querySelector: (q) => (q.startsWith('link') ? (stamp ? link : null) : null),
     querySelectorAll: () => [line],
     addEventListener: (k, f) => { on[k] = f; },
     createElement: () => ({ textContent: '' }),
-  };
+  });
   const real = globalThis.setInterval;
-  globalThis.setInterval = (f) => { on.tick = f; return 0; };
+  globalThis.setInterval = ((f) => { on.tick = f; return 0; }) as typeof setInterval;
   const u = setupUpdateNote({
     isActive: () => s.active,
     isHeld: () => s.held,
@@ -43,7 +43,7 @@ async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held
     win: { addEventListener: (k, f) => { on[k] = f; } },
     storage: { getItem: (k) => s.kept[k] ?? null, setItem: (k, v) => { s.kept[k] = v; } },
     reload: () => { s.reloads += 1; },
-    later: (f, ms) => s.timers.push({ f, ms }),
+    later: ((f, ms) => s.timers.push({ f, ms })) as typeof setTimeout,
     clock: () => s.now,
   });
   globalThis.setInterval = real;
@@ -144,7 +144,7 @@ test('a page out of sight asks nothing', async () => {
 });
 
 test('what a page is running is read from the page, not from the site', () => {
-  const page = (href) => ({ querySelector: () => (href ? { getAttribute: () => href } : null) });
+  const page = (href): Document => madeUp({ querySelector: () => (href ? { getAttribute: () => href } : null) });
   assert.equal(pageBuild(page('theme.css?v=b763aa4')), 'b763aa4');
   assert.equal(pageBuild(page(null)), 'dev');
 });

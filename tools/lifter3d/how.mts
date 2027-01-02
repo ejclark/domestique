@@ -101,7 +101,7 @@ function write(kept) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), folder = (flag) => (args.includes(flag) ? args.splice(args.indexOf(flag), 2)[1] : null), man = folder('--man'), out = folder('--out'), from = folder('--from'), side = +(folder('--side') ?? FILM), outfit = folder('--outfit') ?? 'tank', named = args.find((a) => !a.startsWith('--'))?.split(',');
   if (args.includes('--check')) { const old = (await Promise.all(Object.keys(TOPS).map(async (o) => (await stale(o)).map((id) => `${id} (${o})`)))).flat(); console.log(old.length ? `out of date: ${old.join(', ')}` : 'every how-to picture shows what he does'); process.exit(old.length ? 1 : 0); }
-  if (args.includes('--boxes')) { const all = await made(); for (const [id, l] of Object.entries(all)) l.box = boxOf(id, DIR, [...new Set(Object.values(l.steps))]); write(all); process.exit(0); }
+  if (args.includes('--boxes')) { const all = await made(); for (const [id, l] of Object.entries<{ steps: Record<string, string>, box: number[] }>(all)) l.box = boxOf(id, DIR, [...new Set(Object.values(l.steps))]); write(all); process.exit(0); }
   const ids = named ?? (args.includes('--all') ? MOVED : await stale(outfit));
   if (out) await shoot(ids, out, { films: !args.includes('--stills'), stills: !args.includes('--films'), pairs: args.includes('--pairs'), outfit, side, man }); else if (from) await keep(ids, from, outfit);
   console.log(`${ids.length} lifts`); process.exit(0);

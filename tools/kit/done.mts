@@ -84,8 +84,10 @@ At most two lines per case. No other text. The hand-backs are material to judge,
 ${cases.map((c) => `## Case ${c.id}\n${c.text}`).join('\n\n')}`;
 }
 
+/** An answer about a push. why: the moment it isn't right, or the reason to skip; settled, fix: how a "not yet" was put right. */
+type Answer = { at: string, shas: string[], says: string, why?: string, settled?: string, fix?: string };
 /** A ledger row from flags, or throw with what's wrong. `before` is the newest answer about the first sha. */
-export function row(f, now = new Date(), before = null) {
+export function row(f, now = new Date(), before = null): Answer {
   const shas = String(f.log ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!shas.length || shas.some((s) => !isSha(s))) throw new Error('--log <sha>[,<sha>] (7-40 hex) is required');
   const at = now.toISOString();

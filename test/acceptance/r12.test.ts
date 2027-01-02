@@ -255,7 +255,7 @@ test('Q6 a live ride reads as Overview, as the page draws it, on a step, a free 
 });
 
 test('F-75 the zone of the number I am coached by stands beside it on Overview, by power and by heart rate', () => {
-  for (const [mode, name] of [['power', 'power'], ['hr', 'heart rate']]) {
+  for (const [mode, name] of [['power', 'power'], ['hr', 'heart rate']] as const) {
     const { screen } = liveScreen({ glance: true, plan: 'threshold', mode, at: 1000 });
     const lit = new RegExp(`\\(${name} strip, \\d zones: (Z\\d) is lit`).exec(screen)?.[1];
     assert.ok(lit, screen);

@@ -53,7 +53,7 @@ function talk(voice, seed, dir): {voice: string, truth: Loose[], sound: Float32A
   const rnd = dice(seed), parts = [hush(0.5)], truth = [], f = join(dir, 'line.wav'), puts = [...PUT].map((p) => [rnd(), p] as const).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
   LINES.forEach((line, i) => {
     const w = plan(LINES[(i + seed) % LINES.length], puts[i], rnd), text = marked(w, voice);
-    execFileSync(...(voice === 'pico' ? ['pico2wave', ['-l', 'en-US', '-w', f, text]] : ['espeak-ng', ['-m', '-v', voice, '-s', '160', '-w', f, `<speak>${text}</speak>`]]));
+    execFileSync(...(voice === 'pico' ? ['pico2wave', ['-l', 'en-US', '-w', f, text]] : ['espeak-ng', ['-m', '-v', voice, '-s', '160', '-w', f, `<speak>${text}</speak>`]]) as [string, string[]]);
     parts.push(trim(read16(f)), hush(0.45));
     truth.push(...w);
   });

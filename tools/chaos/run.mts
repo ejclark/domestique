@@ -26,7 +26,8 @@ const FLAGS = ['--experimental-vm-modules', '--no-warnings'];
 const WORKER = fileURLToPath(new URL('./worker.mts', import.meta.url));
 const KNOWN = new URL('./known.json', import.meta.url);
 
-export const readArgs = (argv: string[]): Record<string, string|true> => Object.fromEntries(argv.map((a, i) => [a, argv[i + 1]]).filter(([a]) => a.startsWith('--')).map(([a, v]) => [a.slice(2), v && !v.startsWith('--') ? v : true]));
+type Args = Partial<Record<'app'|'case'|'seed'|'out'|'from'|'n'|'minutes'|'only'|'plant'|'shrink', string> & Record<'known'|'show'|'clean'|'no-shrink'|'json'|'gate', string|true>>;
+export const readArgs = (argv: string[]): Args => Object.fromEntries(argv.map((a, i) => [a, argv[i + 1]]).filter(([a]) => a.startsWith('--')).map(([a, v]) => [a.slice(2), v && !v.startsWith('--') ? v : true])) as Args;
 
 /**
  * Many workouts, side by side.
@@ -92,7 +93,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
     const todo = causes.flatMap((c) => { c.short = []; return c.first.slice().sort((a, b) => a.faults.length - b.faults.length).slice(0, shrinkEach).map((x) => ({ c, x })); });
     const bee = () => new Promise<void>((ok) => {
       const kid = fork(WORKER, [], { execArgv: FLAGS, serialization: 'json' });
-      const give = () => { const j = todo.shift(); if (!j) { kid.kill(); return ok(); } kid.once('message', (r) => { if (r.short) j.c.short.push(r.short); give(); }); kid.send({ do: 'shrink', job: j.x, name: j.c.id, plant }); };
+      const give = () => { const j = todo.shift(); if (!j) { kid.kill(); return ok(); } kid.once('message', (r: { short?: object }) => { if (r.short) j.c.short.push(r.short); give(); }); kid.send({ do: 'shrink', job: j.x, name: j.c.id, plant }); };
       give();
     });
     await Promise.all(Array.from({ length: jobs }, bee));

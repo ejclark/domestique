@@ -186,7 +186,7 @@ export class Watch { declare gated: boolean;
     if (JSON.stringify(older) !== JSON.stringify(sim.old)) this.fail('kept', 'older-touched', 'a workout from last week changed');
     this.sessions = mine;
     if (mine.length > 1) this.fail('kept', 'twice', `saved ${mine.length} times: ${mine.map((x) => `${x.name}, ${x.setsDone} sets`).join('; ')}`);
-    for (const [ex, l] of Object.entries(data.lifts ?? {})) if (!(l.weight >= 0) || !(l.reps >= 1)) this.fail('kept', 'next-time', `${ex}: next time ${l.reps} reps at ${l.weight}`);
+    for (const [ex, l] of Object.entries<{ weight: number, reps: number }>(data.lifts ?? {})) if (!(l.weight >= 0) || !(l.reps >= 1)) this.fail('kept', 'next-time', `${ex}: next time ${l.reps} reps at ${l.weight}`);
     this.detail = data.forRows?.[0] ?? null;
   }
 
@@ -410,7 +410,7 @@ export class Watch { declare gated: boolean;
   end() {
     const { sim } = this;
     const { lifter, world, tab } = sim;
-    const at = tab && !tab.closed ? readScreen(tab) : { where: 'closed' } as const;
+    const at: Partial<ReturnType<typeof readScreen>> = tab && !tab.closed ? readScreen(tab) : { where: 'closed' } as const;
     const log = this.rows.filter((r) => r.kind === 'work');
     if (!lifter.over) return this.fail('wayout', `no-end:${at.phase ?? at.where}`, `Finish pressed ${lifter.outTries ?? 0} times, and the workout is still on: ${at.phase ?? at.where}`);
     if (at.where !== 'summary') return;

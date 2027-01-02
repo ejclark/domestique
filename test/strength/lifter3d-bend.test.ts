@@ -19,6 +19,8 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.ts';
 import { perform } from '../../src/lifter3d/lifts/move.ts';
 import { skinOf } from '../../src/lifter3d/lifts/skin.ts';
 
+/** A pad of the bench: where it begins, which way it runs, and its size. */
+type Slab = { from: number[], along: number[], up: number[], long: number, wide: number, mid: number };
 const at = (f) => readFileSync(new URL(`../../src/lifter3d/man/phone/${f}`, import.meta.url)), { parts } = await unfold(JSON.parse(at('shape.json')), new Uint8Array(gunzipSync(at('shape.bin'))));
 const read = (p) => ({ ...p, P: points(p), N: facing(p) });
 const body = await readBody(), file = read(parts.skin), skin = finer(file, body), cloth = read(parts.shorts), down = lain(cloth, skin), n = cloth.P.length / 3;
@@ -48,7 +50,7 @@ test('Q: "Is that a round knee?" no edge of his skin that bends is long, and whe
 });
 test('Q: "Is he on the seat or in it?" in every lift on the bench his legs sink into a pad no deeper than a cushion gives', () => {
   const legs = skinOf(body, /leg|foot/, { every: 2 }), joint = (d) => body.rig.bones[body.rig.at[`knee.${d}`]].head, slope = (6 * Math.PI) / 180, along = [Math.cos(slope), Math.sin(slope), 0];
-  const slabs = (l) => { const { back, seat } = pads(l.bench), all = [[back, BENCH.back], [seat, BENCH.seat]].map(([p, long]) => ({ ...p, long, wide: BENCH.wide / 2, mid: 0 })); if (l.gear.some((g) => g.kind === 'legs')) for (const s of [1, -1]) { const { x, top, deep, wide } = LEG.pad; all.push({ from: [x + 0.015 - (along[0] * deep) / 2, top - (along[1] * deep) / 2], along, up: [-along[1], along[0]], long: deep, wide: wide / 2, mid: s * (0.055 + wide / 2) }); } return all; };
+  const slabs = (l) => { const { back, seat } = pads(l.bench), all = ([[back, BENCH.back], [seat, BENCH.seat]] as const).map(([p, long]): Slab => ({ ...p, long, wide: BENCH.wide / 2, mid: 0 })); if (l.gear.some((g) => g.kind === 'legs')) for (const s of [1, -1]) { const { x, top, deep, wide } = LEG.pad; all.push({ from: [x + 0.015 - (along[0] * deep) / 2, top - (along[1] * deep) / 2], along, up: [-along[1], along[0]], long: deep, wide: wide / 2, mid: s * (0.055 + wide / 2) }); } return all; };
   let many = 0; for (const [id, l] of Object.entries(LIFTS)) if (l.bench) { many += 1; const show = perform(l, body); for (const k of [0, 0.5, 1]) {
     const s = show.by(k), fold = { L: creaseOf(s, 'L'), R: creaseOf(s, 'R') }; let deep = 0;
     legs.at(s).forEach((q, x) => { const i = legs.pick[x], rest = three(body.pos, i), d = rest[0] > 0 ? 'L' : 'R', p = crease(rest, joint(d), q, fold[d]); for (const b of slabs(l)) { const v = [p[0] - b.from[0], p[1] - b.from[1]], u = v[0] * b.along[0] + v[1] * b.along[1], h = v[0] * b.up[0] + v[1] * b.up[1]; if (h > 0 || h < -BENCH.thick) continue; deep = Math.max(deep, Math.min(-h, u, b.long - u, b.wide - Math.abs(p[2] - b.mid))); } });

@@ -10,9 +10,9 @@ import { open } from './film.mts';
 
 const argv = process.argv.slice(2), opt = (f, or) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), out = opt('--out', 'out'), calm = argv.includes('--calm'), bad = [];
 mkdirSync(out, { recursive: true });
-const site = await serve(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), SIZES = { phone: [412, 780], laptop: [1512, 860] };
+const site = await serve(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), SIZES: Record<string, [w: number, h: number]> = { phone: [412, 780], laptop: [1512, 860] };
 const LESS = `{ const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/prefers-reduced-motion: reduce/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : real(q)); }`;
-const page = async (hash, size) => {
+const page = async (hash: string, size: string) => {
   const p = await open(`${site.url}strength.html?lifter=3d-any${hash}`, ...SIZES[size], { before: `${calm ? LESS : ''}${argv.includes('--bare') ? `;localStorage.setItem('domestique:strength:v2', '{"top":"bare"}');` : ''}`, ready: `document.documentElement?.dataset.ready === 'strength'` }), json = (js) => p.run(`JSON.stringify(${js})`).then(JSON.parse);
   const until = async (what, most = 60) => { for (let i = 0; i < most * 5; i++) { if (await p.run(`!!(${what})`)) return true; await wait(200); } bad.push(`${hash} ${size}: never came: ${what}`); return false; };
   return { p, json, until, shot: async (name) => writeFileSync(join(out, `${name}-${size}${calm ? '-calm' : ''}.png`), Buffer.from((await p.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')) };

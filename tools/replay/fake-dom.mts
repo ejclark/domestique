@@ -9,18 +9,18 @@
  */
 
 /** An element that takes anything: unknown properties read as no-op functions. */
-function inert() {
+function inert(): Found {
   const store = {
     dataset: {},
-    style: { setProperty() {}, removeProperty() {} },
-    children: [],
+    style: { setProperty() {}, removeProperty(): undefined {} } as Pick<CSSStyleDeclaration, 'setProperty'|'removeProperty'>,
+    children: [] as ArrayLike<Element>,
     hidden: false,
     textContent: '',
     innerHTML: '',
     value: '',
     clientWidth: 0, // no size, like a hidden one: the plan strip then skips drawing, which was 85% of a replay's time
     clientHeight: 0,
-    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    classList: { add() {}, remove() {}, toggle(): undefined {}, contains: () => false } as Pick<DOMTokenList, 'add'|'remove'|'toggle'|'contains'>,
   };
   const call = () => proxy;
   const proxy = new Proxy(store, {
@@ -34,7 +34,7 @@ function inert() {
       return true;
     },
   });
-  return proxy;
+  return proxy as Found;
 }
 
 /**
@@ -50,11 +50,11 @@ export function installFakeDom(): () => void {
     documentElement: inert(),
     getElementById: (id) => (els.has(id) ? els.get(id) : els.set(id, inert()).get(id)),
     querySelector: () => inert(),
-    querySelectorAll: () => [],
+    querySelectorAll: () => [] as ArrayLike<Found> as NodeListOf<Found>,
     createElement: () => inert(),
-    createElementNS: () => inert(),
+    createElementNS: () => inert() as Found & SVGElement & MathMLElement,
     addEventListener() {},
-  };
+  } as Partial<Document> as Document;
   // vibrate is counted by the harness itself, so the phone's buzz is a no-op here
   Object.defineProperty(globalThis, 'navigator', { value: { vibrate: () => true }, configurable: true, writable: true });
   globalThis.localStorage = undefined;

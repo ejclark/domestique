@@ -4,6 +4,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -70,10 +71,10 @@ test('Q: The API or my laptop answers. Does the coach get the same thing either 
 });
 
 test('Q: Can the public site reach a helper on my laptop, or on anyone’s?', () => {
-  const doc = { querySelector: () => ({ content: 'mark' }) };
-  assert.equal(laptopMark(doc, { hostname: 'ejclark.github.io' }), null);
-  assert.equal(laptopMark({ querySelector: () => null }, { hostname: 'localhost' }), null);
-  assert.equal(laptopMark(doc, { hostname: 'localhost' }), 'mark');
+  const doc: Document = madeUp({ querySelector: () => ({ content: 'mark' }) });
+  assert.equal(laptopMark(doc, madeUp({ hostname: 'ejclark.github.io' })), null);
+  assert.equal(laptopMark(madeUp({ querySelector: () => null }), madeUp({ hostname: 'localhost' })), null);
+  assert.equal(laptopMark(doc, madeUp({ hostname: 'localhost' })), 'mark');
   assert.doesNotMatch(readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), /coach-laptop|\/local\//);
 });
 
@@ -135,9 +136,9 @@ test('Q: Claude Code isn’t on this machine. Does stopping it stop something el
 
 test('Q: Who can ask the helper anything? Only the page it served', async () => {
   const s = await serve();
-  assert.equal(s.local.server.address().address, '127.0.0.1', 'nothing else on the network can connect');
+  assert.equal((s.local.server.address() as AddressInfo).address, '127.0.0.1', 'nothing else on the network can connect');
   assert.match((await s.post('/local/coach', TURN)).text, /Heard that was easy/);
-  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]]) {
+  for (const [why, headers] of [['another site', { origin: 'https://ejclark.github.io' }], ['no mark', { 'x-coach-laptop': '' }], ['a wrong mark', { 'x-coach-laptop': 'x'.repeat(s.local.mark.length) }], ['a form', { 'content-type': 'text/plain' }], ['another name for this machine', { host: 'evil.example' }]] as [string, Record<string, string>][]) {
     assert.equal((await s.post('/local/coach', TURN, headers)).status, 403, why);
   }
   const pre = await s.send('OPTIONS', '/local/coach', { headers: { origin: 'https://ejclark.github.io' } });
@@ -282,7 +283,7 @@ test('Q: "Isn’t signed in." Is it ever that when signing in wouldn’t help?',
 });
 
 test('Q: Do I find out before the workout, not in the middle of a set?', async () => {
-  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise<void>(() => {}) }) => {
+  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise<void>(() => {}) }: { states: { loggedIn?: boolean; missing?: boolean }[]; answers?: { text?: string; error?: string; detail?: string; parts?: { allMs: number } }[]; skip?: Promise<void>|null }) => {
     const said = [];
     const end = await coachReady({ status: async () => (states.length > 1 ? states.shift() : states[0]), ask: async () => (answers.length > 1 ? answers.shift() : answers[0]), trouble: { limit: 'at its limit' }, say: (s) => said.push(s), skip, pause: async () => {} });
     return { end, said: said.join('\n') };
@@ -444,7 +445,7 @@ test('Q: I talk with Claude from my laptop. Does only that page get to ask, and 
     for (const headers of [{ ...s.good, origin: 'https://evil.example' }, { ...s.good, origin: `http://localhost:${s.port + 1}` }, { ...s.good, origin: `https://localhost:${s.port}` }, { ...s.good, origin: `http://127.0.0.1:${s.port}` }, { ...s.good, origin: 'null' }, without('origin'), { ...s.good, 'x-coach-laptop': 'guess' }, without('x-coach-laptop'), { ...s.good, 'content-type': 'text/plain' }, { ...s.good, host: `evil.example:${s.port}` }, { ...s.good, host: `192.168.1.20:${s.port}` }]) assert.equal((await all(headers)).status, 403, JSON.stringify(headers));
     for (const method of ['GET', 'PUT', 'OPTIONS']) assert.notEqual((await s.send(method, '/local/talk', { headers: s.good })).status, 200, method);
     assert.equal(asked.length, 1, 'none of them reached Claude');
-    assert.equal(s.local.server.address().address, '127.0.0.1', 'no other device on the network gets as far as the door');
+    assert.equal((s.local.server.address() as AddressInfo).address, '127.0.0.1', 'no other device on the network gets as far as the door');
     const page = (await s.send('GET', '/how-said-talk.html', { headers: { origin: 'https://evil.example' } })).headers;
     assert.deepEqual([page['access-control-allow-origin'], page['x-frame-options'], page['cross-origin-resource-policy']], [undefined, 'DENY', 'same-origin'], 'the mark in the page is read by nobody else, and the page stands in nobody else’s');
     assert.equal((await s.send('GET', '/voice/reader.onnx', { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);

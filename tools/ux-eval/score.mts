@@ -31,6 +31,11 @@ export function grade(task: {must?: string[][], mustNot?: string[]}, answer: str
   return { pass: text.trim() !== '' && !missing.length && !forbidden.length, missing, forbidden };
 }
 
+/** One task as a rider answered it. rider: the reply's file; idea, friction: what else they were asked (render.mts batchHead). */
+export type Answer = { id: string, answer: string, ease?: number, persona?: string, rider?: string, idea?: string, friction?: Loose[] };
+/** The same, graded. */
+export type Row = { task: string, persona: string, area: string, pass: boolean, ease: number|null, answer: string, missing: string[][], forbidden: string[], rider?: string|null, idea?: string };
+
 /**
  * Grade a round. A task with no answer counts as a fail with no ease. A
  * task ridden by several personas (render.mts --personas) gives one row per
@@ -42,7 +47,7 @@ export function grade(task: {must?: string[][], mustNot?: string[]}, answer: str
  * of the ratings. Both treat each answer as independent (one rider's tasks
  * are a cluster, so the honest interval is wider).
  * */
-export function scoreRound(tasks: Loose[], answers: {id: string, answer: string, ease?: number, persona?: string}[]): {rows: Loose[], successPct: number, ease: number|null, successCi: Loose|null, easeCi: Loose|null} {
+export function scoreRound(tasks: Loose[], answers: Answer[]): {rows: Row[], successPct: number, ease: number|null, successCi: Loose|null, easeCi: Loose|null} {
   const byId = new Map();
   for (const a of answers) byId.set(a.id, [...(byId.get(a.id) ?? []), a]);
   const rows = tasks.flatMap((t) => (byId.get(t.id) ?? [undefined]).map((a) => {

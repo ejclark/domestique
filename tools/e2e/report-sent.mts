@@ -84,7 +84,7 @@ export function reportSentScenario() {
     async run(_, base) {
       const h = await serveHome(new URL(base).origin), browsers = [];
       try {
-        return await Promise.all([['rider@example.com', false], ['partner@example.com', true]].map(async ([email, cut]) => {
+        return await Promise.all(([['rider@example.com', false], ['partner@example.com', true]] as const).map(async ([email, cut]) => {
           const person = await (await fetch(`${h.url}/signin`, { method: 'POST', headers: { origin: new URL(base).origin }, body: JSON.stringify({ credential: h.card(email) }) })).json();
           const browser = await launch(findChrome());
           browsers.push(browser);

@@ -34,7 +34,7 @@ const NAMES = Object.keys(RANGES), KS = Array.from({ length: 17 }, (_, i) => i /
 function dice(seed) { let a = (seed * 0x9e3779b1) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** The changes of a seed, each -1..1 of its range; about two in five are left alone. */
 export function draw(seed) { const r = dice(seed + 1), v: Loose = {}; for (let i = 0; i < 5; i++) r(); for (const n of NAMES) { const on = r() < 0.6, x = r() * 2 - 1; if (on) v[n] = n === 'depth' ? -Math.abs(x) : n === 'notch' ? Math.round(x) : x; } return v; }
-const said = (v) => Object.entries(v).filter(([, x]) => x).map(([n, x]) => `${n} ${x > 0 ? '+' : ''}${(x * RANGES[n][0]).toFixed(RANGES[n][0] < 1 ? 3 : 1)}`).join(', ');
+const said = (v) => Object.entries<number>(v).filter(([, x]) => x).map(([n, x]) => `${n} ${x > 0 ? '+' : ''}${(x * RANGES[n][0]).toFixed(RANGES[n][0] < 1 ? 3 : 1)}`).join(', ');
 
 /** Him with longer or shorter arms and legs: every bone and point of skin moves out along its limb, hands and feet keep their size. */
 const people = new Map();
@@ -144,7 +144,7 @@ export function trouble(lift, v, base?) {
   const out = new Map(), hit = (kind, name, by, reads) => { if (!(out.get(name)?.by >= by)) out.set(name, { kind, by, reads }); };
   const { lift: now, body: one, deep } = varied(lift, v), show = perform(now, one), S = KS.map((k) => solid(show.by(k * deep, 0.5), now)), J = S.map((x) => x.s.joints);
   if (S.some((x) => x.s.bones.some((b) => !Number.isFinite(b.p[0] + b.q[0])))) { hit('path', 'the pose falls apart', 99, 'no number'); return { out }; }
-  const facts = { limbs: {}, back: 0, stepMost: 0, way: null, top: 0, path: 0 };
+  const facts: { limbs: Record<string, number>, back: number, stepMost: number, way: number[], top: number, path: number } = { limbs: {}, back: 0, stepMost: 0, way: null, top: 0, path: 0 };
   S.forEach((s, i) => {
     for (const o of overLimit(readJoints(one.rig, s.world))) hit('joint', `${o.joint} ${o.way}`, o.by / 10, `${o.reads.toFixed(1)} of ${o.most}`);
     for (const d of SIDES) {
@@ -179,9 +179,9 @@ export function trouble(lift, v, base?) {
 function shrink(lift, v, name, base) {
   const still = (x) => trouble(lift, x, base).out.has(name); let now = { ...v };
   for (const n of Object.keys(v)) { const { [n]: gone, ...less } = now; void gone; if (Object.keys(less).length && still(less)) now = less; }
-  let lo = 0, hi = 1; const at = (u) => Object.fromEntries(Object.entries(now).map(([n, x]) => [n, n === 'notch' ? x : x * u]));
+  let lo = 0, hi = 1; const at = (u) => Object.fromEntries(Object.entries<number>(now).map(([n, x]) => [n, n === 'notch' ? x : x * u]));
   for (let i = 0; i < 4; i++) { const u = (lo + hi) / 2; if (still(at(u))) hi = u; else lo = u; }
-  const least = at(hi); return { v: least, size: Math.hypot(...Object.values(least)) };
+  const least = at(hi); return { v: least, size: Math.hypot(...Object.values<number>(least)) };
 }
 /** One lift over all its seeds. */
 export function tryLift(id, seeds) {
@@ -215,7 +215,7 @@ if (!isMainThread && workerData?.chaos) {
       for (const r of done) {
         if (r.broke) { console.log(`${r.id}: stopped, ${r.broke}\n`); continue; }
         console.log(`${r.id}: ${r.failed} of ${r.seeds} seeds fail ${Object.entries(r.kinds).map(([k, n]) => `${k} ${n}`).join(', ')}${r.already.length ? `   (as written, not counted: ${r.already.join(', ')})` : ''}`);
-        for (const [n, x] of Object.entries(r.names).sort((a, b) => b[1].count - a[1].count).slice(0, 5)) console.log(`  ${String(x.count).padStart(4)}  ${x.kind}: ${n}, worst ${x.reads} (seed ${x.seed})`);
+        for (const [n, x] of Object.entries<{ kind: string, count: number, reads: string, seed: number }>(r.names).sort((a, b) => b[1].count - a[1].count).slice(0, 5)) console.log(`  ${String(x.count).padStart(4)}  ${x.kind}: ${n}, worst ${x.reads} (seed ${x.seed})`);
         if (r.least) console.log(`  least that breaks it: ${r.least.change} -> ${r.least.name}`);
         for (const s of r.strangest) console.log(`  strange: seed ${s.seed}, ${s.what.join('; ')}`);
       }

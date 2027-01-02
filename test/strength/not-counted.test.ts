@@ -15,9 +15,9 @@ import { START } from '../../tools/finish/pretend.mts';
 import { madeUp } from '../../tools/types/made-up.mts';
 
 const kept = new Map();
-const later = (result) => { const r = { result }; queueMicrotask(() => r.onsuccess?.()); return r; };
+const later = <T,>(result: T) => { const r: { result: T, onsuccess?: () => void } = { result }; queueMicrotask(() => r.onsuccess?.()); return r; };
 const shelf = { put: (v) => { kept.set(v.id, structuredClone(v)); return {}; }, get: (id) => ({ result: structuredClone(kept.get(id)) }), getAll: () => ({ result: [...kept.values()].map((v) => structuredClone(v)) }), getAllKeys: () => ({ result: [...kept.keys()] }), delete: (id) => { kept.delete(id); return {}; } };
-globalThis.indexedDB = madeUp({ open: () => later({ transaction: () => { const tx = { objectStore: () => shelf }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) });
+globalThis.indexedDB = madeUp({ open: () => later({ transaction: () => { const tx: { objectStore: () => typeof shelf, oncomplete?: () => void } = { objectStore: () => shelf }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) });
 globalThis.cancelAnimationFrame = () => {};
 globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: START - 3_600_000 });

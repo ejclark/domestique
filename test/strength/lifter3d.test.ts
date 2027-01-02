@@ -108,7 +108,7 @@ test('a closed hand goes round the handle, never through it', () => {
 
 test('the lessons stop on the mistake, end on right, and show red only on the mistake', () => {
   for (const [name, L] of Object.entries({ seat: lessons.seat, elbows: lessons.elbows })) {
-    const mid = (b) => L.at((b[0] + b[1]) / 2);
+    const mid = (b): { say: { ok: boolean, show: number }, sore?: { show: number } } => L.at((b[0] + b[1]) / 2);
     assert.equal(mid(L.beats.wrong).say.ok, false, name); assert.ok(mid(L.beats.wrong).say.show > 0.9);
     assert.equal(mid(L.beats.right).say.ok, true); assert.ok(L.beats.right[0] > L.beats.wrong[1]);
     assert.ok(!(mid(L.beats.right).sore?.show > 0), 'no red once it is right');
@@ -158,9 +158,11 @@ test('he is plain between the legs: the front of the shorts has no bump', () => 
   let was = front(root[1] + 0.06); for (let d = 0.04; d > -0.06; d -= 0.02) { const z = front(root[1] + d); assert.ok(z < was + 0.004, `stands out ${((z - was) * 1000).toFixed(1)} mm at ${d.toFixed(2)}`); was = z; }
 });
 
+/** One head of a muscle: its outline, and the point it pulls on or the line its fibres run along. */
+type Head = { edge: number[][], root?: number[], run?: number[][] };
 test('every muscle the app names can light up, each as whole heads on the left half of the body', () => {
   for (const name of Object.values(AREAS).flatMap((a) => a.muscles)) assert.ok(Object.keys(parts(name)).length, name);
-  for (const [name, p] of Object.entries(PARTS)) { const heads = [...(p.front ?? []), ...(p.back ?? [])]; assert.ok(heads.length, name); for (const h of heads) { assert.ok(h.root || h.run, name); for (const [x, y] of h.edge) assert.ok(x >= 0 && x < SHEET.wide && y > 0 && y < SHEET.high, `${name} ${x},${y}`); } }
+  for (const [name, p] of Object.entries<{ front?: Head[], back?: Head[] }>(PARTS)) { const heads = [...(p.front ?? []), ...(p.back ?? [])]; assert.ok(heads.length, name); for (const h of heads) { assert.ok(h.root || h.run, name); for (const [x, y] of h.edge) assert.ok(x >= 0 && x < SHEET.wide && y > 0 && y < SHEET.high, `${name} ${x},${y}`); } }
   for (const g of Object.values(GROUPS)) for (const p of Object.keys(g)) assert.ok(PARTS[p], p);
   assert.deepEqual(parts('quad-deep'), {}); assert.throws(() => parts('elbow')); assert.equal(HIDDEN.filter((h) => PARTS[h]).length, 0);
 });

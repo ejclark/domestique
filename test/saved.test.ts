@@ -87,9 +87,9 @@ test('phone and tab are the browser’s own storage, looked up when used, and qu
 test('a database is always opened at version 1, the one an older page asks for, and let go after each use', async () => {
   const asked = [];
   let closed = 0;
-  const tx = { objectStore: () => ({ getAll: () => ({ result: [{ id: 1 }] }) }) };
+  const tx: { objectStore: () => object, oncomplete?: () => void } = { objectStore: () => ({ getAll: () => ({ result: [{ id: 1 }] }) }) };
   const db = { transaction: () => { setTimeout(() => tx.oncomplete()); return tx; }, close: () => { closed += 1; } };
-  const idb = { open: (...a) => { asked.push(a); const req = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
+  const idb = { open: (...a) => { asked.push(a); const req: { result: typeof db, onsuccess?: () => void } = { result: db }; setTimeout(() => req.onsuccess()); return req; } };
   assert.deepEqual(await idbRows({ db: 'domestique-history', store: 'rides' }, madeUp(idb)).all(), [{ id: 1 }]);
   assert.deepEqual([asked, closed], [[['domestique-history', 1]], 1]);
 });
@@ -103,5 +103,5 @@ test('a row says when it last changed, always later than before; one from an old
   assert.equal((await lifts.get(1000)).changed, 5001);
   assert.deepEqual([changedAt({ id: 7 }), changedAt({ id: 7, discarded: 9 }), changedAt({ id: 7, changed: 8, discarded: 9 }), changedAt({ id: 'me', changed: 8 }), changedAt({ id: 'me' })], [7, 9, 9, 8, 0]);
   assert.equal(changeTime(20, 10), 21);
-  assert.throws(() => records('ridee'), /no such record/);
+  assert.throws(() => records('ridee' as 'ride'), /no such record/);
 });

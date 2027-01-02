@@ -1,7 +1,7 @@
 /** Just enough of a page for the kit's boxes: elements with attributes, children, and where each stands. */
 class Node {
   declare tag: any; declare ownerDocument: any; declare marks: any; declare kids: any; declare parent: any; declare value: any;
-  declare checked: any; declare selected: any;
+  declare checked: any; declare selected: any; declare validity?: { badInput: boolean };
   constructor(tag, doc) { Object.assign(this, { tag, ownerDocument: doc, marks: {}, kids: [], parent: null, value: '', checked: false, selected: false }); }
   get dataset() { const m = this.marks, at = (k) => `data-${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`; return new Proxy({}, { get: (_, k) => m[at(k)], set: (_, k, v) => { m[at(k)] = String(v); return true; } }); }
   get children() { return this.kids.filter((k) => k instanceof Node); }

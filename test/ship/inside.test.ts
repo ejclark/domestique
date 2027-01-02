@@ -76,7 +76,7 @@ test('from the pull request to the answer: it stops until each is spoken for, an
     writeFileSync(join(cwd, 'out'), '');
     const { GITHUB_ACTIONS, ...env } = process.env;
     const r = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/ci/inside.mts', import.meta.url)), ...(flags.includes('--none') ? [] : ['300']), ...flags], { cwd, encoding: 'utf8', env: { ...env, GITHUB_REPOSITORY: repo, GITHUB_OUTPUT: join(cwd, 'out'), PATH: `${cwd}${delimiter}${process.env.PATH}` } });
-    return [r.status, r.stdout, readFileSync(join(cwd, 'out'), 'utf8')];
+    return [r.status, r.stdout, readFileSync(join(cwd, 'out'), 'utf8')] as const;
   };
   const [stops, says] = run('Nothing about them.');
   assert.equal(stops, 1);

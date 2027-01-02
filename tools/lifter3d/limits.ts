@@ -69,13 +69,17 @@ function rolled(bone, fold, was, o) {
   const zero = square([0, 1, 2].map((i) => was[i] + cross(c, was)[i] + cross(c, cross(c, was))[i] / (1 + d)), bone);
   return -o * around(bone, unit(zero), unit(square(fold, bone)));
 }
+type Trunk = { ahead: number, side: number, turned: number };
+/** One side's arm and leg; null where a turn can't be told. */
+type Limbs = { shoulder: { up: number, back: number, across: number, turnedOut: number|null }, arm: { turnedOut: number|null }, elbow: { bend: number, aside: number }, forearm: { palmUp: number }, wrist: { back: number, thumb: number, bend: number },
+  hip: { fold: number, out: number, turnedOut: number|null }, knee: { bend: number, aside: number, toesOut: number|null }, ankle: { up: number, rollIn: number } };
 /**
  * The joint angles of a solved pose, degrees, each in the terms of the part it hangs on, so it does not matter which way he lies or faces.
  * null where a turn can't be told: an arm straight up has no front. A nearly straight limb is read off its bones' own hinge (solved.hinge), never skipped:
  * a thigh and shin that rolled in at the top of a leg extension passed for as long as straight limbs were left out.
  * */
-export function readJoints(rig, solved): { L: Loose, R: Loose, spine: Loose, neck: Loose } {
-  const Q = (n) => solved.bones[rig.at[n]].q, hips = Q('root'), chest = Q('spine01'), out = { spine: part(hips, chest), neck: part(chest, Q('head')) };
+export function readJoints(rig, solved): { L: Limbs, R: Limbs, spine: Trunk, neck: Trunk } {
+  const Q = (n) => solved.bones[rig.at[n]].q, hips = Q('root'), chest = Q('spine01'), out = { spine: part(hips, chest), neck: part(chest, Q('head')) } as ReturnType<typeof readJoints>; // both sides come just below
   for (const s of sides) {
     const o = signOf(s), j = solved.joints[s], arm = rig[s].hand, In = (q, v) => turn(qinv(q), v);
     const u = unit(In(chest, sub(j.elbow, j.shoulder))), f = unit(In(chest, sub(j.wrist, j.elbow))), bend = between(u, f), hinge = square(f, u);

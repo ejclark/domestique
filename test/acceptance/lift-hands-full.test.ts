@@ -11,7 +11,9 @@ import { handsFull, DOWN_SAY } from '../../src/strength/put-down.ts';
 const PRESS = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
 const CURL = { name: 'S', items: [{ ex: 'curl', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
 
-/** In a set, the count at 5 of 10, and they say done. */
+/** In a set, the count at 5 of 10, and they say done. @returns all that was said; quick: each line, and how long after */
+async function stopsAtFive(workout: typeof PRESS, o?: { full?: boolean; named?: boolean }): Promise<string>;
+async function stopsAtFive(workout: typeof PRESS, o: { full?: boolean; named?: boolean; quick: true }): Promise<{ after: number; text: string }[]>;
 async function stopsAtFive(workout, { full = true, named = true, quick = false }: { full?: boolean; named?: boolean; quick?: boolean } = {}) {
   const g = gym({ workout, named, key: null });
   Object.assign(g.b, { counting: () => !quick, handsUp: () => full });

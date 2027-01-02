@@ -7,6 +7,7 @@
  * drawn: a phone's own time to draw the first pictures comes on top.
  */
 import { createSecureServer } from 'node:http2';
+import type { AddressInfo } from 'node:net';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -51,8 +52,8 @@ export async function host(root = ROOT, line = null) {
     if (!ready.has(file)) ready.set(file, small ? gzipSync(telling(`${served(file)}`)) : readFileSync(file));
     res.writeHead(200, { 'content-type': TYPES[kind] ?? 'application/octet-stream', 'cache-control': 'max-age=600', ...(small && { 'content-encoding': 'gzip' }) }); send(res, ready.get(file)); sent.set(rel, ready.get(file).length);
   });
-  await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
-  return { url: `https://127.0.0.1:${server.address().port}/`, sent, close: () => server.close() };
+  await new Promise<void>((ok) => { server.listen(0, '127.0.0.1', ok); });
+  return { url: `https://127.0.0.1:${(server.address() as AddressInfo).port}/`, sent, close: () => server.close() };
 }
 /** Nothing is drawn, and the card says it is one: what is left is what the phone has to fetch and work out. */
 const CARD = `performance.setResourceTimingBufferSize(2000); window.stood = []; new PerformanceObserver((l) => stood.push(...l.getEntries().map((e) => [e.startTime, e.duration]))).observe({ type: 'longtask', buffered: true });

@@ -7,7 +7,7 @@ import { gym } from './buddy-gym.ts';
 
 const asker = new Asker(); await asker.prepare(Object.keys(SHEETS));
 /** What each question has to hear. His own three first. */
-const ASKED = {
+const ASKED: Record<string, [string, RegExp][]> = {
   row: [['should I be in a rowing motion or straight up and down', /shallow arc/], ['should the weight go in an arc or straight up', /shallow arc/], ['how high should my elbow go', /no higher than the back/], ['where should I feel this', /side of your back/], ['is it okay to swing a little', /stay strict here/], ['do I pull to my chest or my hip', /ribs or waist/], ['what if my elbow goes out wide', /back of your shoulder/]],
   'split-squat': [['how wide should my stance be', /as long as your leg.*hip width/], ['how far apart should my feet be', /as long as your leg/], ['does my back knee touch the ground', /knee just above the floor/], ['should the knee touch the floor or not', /knee just above the floor/], ['can my front knee go past my toes', /Fine for a healthy knee/], ['should I lean forward', /small lean is natural/]],
   'db-bench': [['how far out should my elbows be', /halfway/], ['how low should I go', /mid-chest/], ['do I lock out at the top', /soft bend/]], 'incline-press': [['what angle should the bench be', /30 degrees/], ['how far out do my elbows go', /halfway/]],

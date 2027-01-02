@@ -48,7 +48,7 @@ export const old = () => JSON.parse(readFileSync(OLD, 'utf8'));
 
 /** All of it in a source folder. */
 export async function find(root = ROOT) {
-  const made = mkdtempSync(join(tmpdir(), 'dead-')), script = (d) => readdirSync(join(root, d), { recursive: true }).filter((f) => f.endsWith('.ts') && !f.includes('vendor')).map((f) => `${d}/${f.replace(/ts$/, 'js')}`);
+  const made = mkdtempSync(join(tmpdir(), 'dead-')), script = (d) => (readdirSync(join(root, d), { recursive: true }) as string[]).filter((f) => f.endsWith('.ts') && !f.includes('vendor')).map((f) => `${d}/${f.replace(/ts$/, 'js')}`);
   try {
     for (const f of [...readdirSync(root).filter((x) => /\.(html|css)$|^pulse\.[jt]s$/.test(x)), 'src']) cpSync(join(root, f), join(made, f), { recursive: true, filter: (x) => !/\.(mp4|webp|jpg|bin)$/.test(x) });
     emit(made); return dead(await bundle(made, 'dead'), (f) => `${served(onDisk(join(root, f)))}`, script('src'));

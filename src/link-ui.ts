@@ -31,7 +31,7 @@ const NAME_KEY = K.riderName;
 const $ = (id) => globalThis.document?.getElementById(id);
 
 /** The name other riders see, as saved on this phone. */
-export function riderName(storage = phone) {
+export function riderName(storage: ReadsShelf = phone) {
   try {
     return (storage?.getItem(NAME_KEY) ?? '').trim() || 'Rider';
   } catch {

@@ -8,12 +8,12 @@ const dv = (bytes) => new DataView(new Uint8Array(bytes).buffer);
 /** A stand-in for the pedals' control point: answers each write with the bytes given. */
 function pedals(answer, { failWrite = false, legacy = false }: { failWrite?: boolean; legacy?: boolean } = {}) {
   const t = new EventTarget();
-  const cp = {
+  const cp: Parameters<typeof runZero>[0] & { written: number[][], indicating: boolean } = {
     written: [],
     indicating: false,
     startNotifications: async () => { cp.indicating = true; },
-    addEventListener: (...a) => t.addEventListener(...a),
-    removeEventListener: (...a) => t.removeEventListener(...a),
+    addEventListener: (...a: Parameters<EventTarget['addEventListener']>) => t.addEventListener(...a),
+    removeEventListener: (...a: Parameters<EventTarget['removeEventListener']>) => t.removeEventListener(...a),
   };
   const write = async (b) => {
     assert.equal(cp.indicating, true); // indications are on before the request goes out
@@ -68,7 +68,7 @@ test('zero: pedals that only take a plain write still work', async () => {
 
 test('zero: no answer is a timeout; a failed write is a failure, not a hang', async () => {
   assert.equal(await runZero(pedals([]), 30), 'timeout');
-  const r = await runZero(pedals([], { failWrite: true }), 1000);
+  const r = await runZero(pedals([], { failWrite: true }), 1000) as { result: string, error?: string };
   assert.equal(r.result, 'failed');
   assert.match(r.error, /GATT write failed/);
 });

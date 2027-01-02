@@ -80,7 +80,7 @@ export function branchProblem(branch) {
  * @returns
  *   conflicts: the files that clashed (the merge was aborted); empty when it failed another way
  */
-export function mergeMain(root): {ok: true} | {ok: false, conflicts: string[], error: string} {
+export function mergeMain(root): {ok: true, conflicts?: undefined, error?: undefined} | {ok: false, conflicts: string[], error: string} {
   try {
     sh('git fetch -q origin main', { cwd: root });
     sh('git merge -q --no-edit FETCH_HEAD', { cwd: root });

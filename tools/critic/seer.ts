@@ -85,7 +85,7 @@ export function seer() {
     const front = document.querySelector('[role="dialog"]:not([hidden])');
     const walker = document.createTreeWalker(front?.getClientRects().length ? front : document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange(), got = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (let n = walker.nextNode() as Text; n; n = walker.nextNode() as Text) {
       const t = n.data.replace(/\s+/g, ' ').trim(), e = n.parentElement;
       if (!t || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE|OPTION|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e) || /^Practice: nothing is saved/.test(t)) continue; // the walk's own note, not the page's
       range.selectNodeContents(n);

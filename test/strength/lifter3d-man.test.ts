@@ -37,7 +37,7 @@ const LIFTS = await loadLifts(['ohp', 'curl', 'row']), drawn = (man) => man.part
 
 const again = async (man) => { const { meta, bytes } = pack(man); return { meta, bytes, man: await unfold(JSON.parse(JSON.stringify(meta)), new Uint8Array(bytes)) }; };
 test('nothing is lost: his file made small gives every number back, and one that is off is named', async () => {
-  const man = pretend(), { bytes, man: back } = await again(man), raw = Object.values(man.parts).flatMap((p) => Object.values(p)).reduce((a, c) => a + (c.BYTES_PER_ELEMENT ? c.byteLength : 0), 0);
+  const man = pretend(), { bytes, man: back } = await again(man), raw = Object.values(man.parts).flatMap((p) => Object.values(p)).reduce<number>((a, c) => a + ((c as Uint8Array).BYTES_PER_ELEMENT ? (c as Uint8Array).byteLength : 0), 0);
   assert.deepEqual(same(man, back), []); assert.ok(gzipSync(bytes).length < raw / 3, 'and it is small');
   const p = points(back.parts.skin); assert.equal(p.length, many * 3); for (let i = 0; i < p.length; i += 97) assert.ok(Number.isFinite(p[i]));
   for (const [part, col, at] of [['skin', 'P', 5000], ['skin', 'W', 77], ['skin', 'U', 9], ['skin', 'A', 3], ['shorts', 'N', 2], ['hair', 'S', 11], ['hair', 'D', 1], ['hair', 'C', 20]]) { back.parts[part][col][at] ^= 1; assert.deepEqual(same(man, back), [part], `${part} ${col}`); back.parts[part][col][at] ^= 1; }

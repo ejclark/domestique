@@ -134,6 +134,10 @@ const ASK = { 'band-curl': bandCurlAsk, 'band-lateral-raise': bandLateralRaiseAs
 const askOf = (id) => ASK[id];
 /** A lift's answers with those of the lift it takes after (from). */
 const asked = (id) => { const a = askOf(id); return a.from ? [...asked(a.from), ...a.ask] : a.ask; };
+/** One check and one sheet, as much of them as our tools read; what each part means stands on top. */
+export type Check = { at: number | number[] | string, measure: string, min?: number, max?: number, aim?: number, side?: string, guards?: string, part?: string, fault: string, why?: string, backing: string, src: string[] };
+type View = { view: string, shows?: string, why?: string };
+export type Sheet = { checks: Check[], dont?: { measure: string, min?: number, max?: number, side?: string }, views?: { main: View, second?: View } };
 export const SHEETS = Object.fromEntries(LIST.map((s) => [s.id, { ...s, bench: BENCHES[s.id], map: askOf(s.id).map, own: askOf(s.id).ask, ask: asked(s.id) }]));
 /** Lifts still waiting for a sheet. Only ever shorter: a new lift comes with its sheet. */
 export const WAITING = [

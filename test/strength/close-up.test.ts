@@ -19,7 +19,7 @@ test('Q: what does a curl look like from close by? A small picture beside the li
   cards().all().find((e) => e.dataset.kind === 'close').click(); assert.deepEqual(loops().map((l) => l.attrs.view), ['close'], 'one thing moves at a time');
 });
 test('Q: whose work is in it? Said on the page, with the license and that it was changed', () => {
-  const said = cards().all().map((c) => c.innerHTML ?? '').join(' '); for (const c of CREDIT) for (const w of [c.from, c.by, c.license, c.url ?? c.at]) assert.ok(said.includes(w), w); assert.equal(said.match(/changed\./g).length, CREDIT.length);
+  const said = cards().all().map((c) => c.innerHTML ?? '').join(' '); for (const c of CREDIT as { from: string, by: string, license: string, at: string, url?: string }[]) for (const w of [c.from, c.by, c.license, c.url ?? c.at]) assert.ok(said.includes(w), w); assert.equal(said.match(/changed\./g).length, CREDIT.length);
 });
 test('no other lift has one, and it is only asked for on the how-to', async () => {
   await open(mock, '#how-ez-rdl'); assert.deepEqual(loops().map((l) => l.attrs.view), ['pair']); assert.ok(!cards().all().some((c) => c.className === 'st-show-credits')); assert.equal(hasLoop('ez-rdl', { view: 'close' }), false);

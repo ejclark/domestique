@@ -8,5 +8,5 @@ test('a switch works at once and says so, a tick is a plain one; both stand in t
   assert.equal(tick(['<b>Salt</b>'], { 'data-k': 'salt' }), '<label><b>Salt</b><input type="checkbox" data-k="salt" data-part="atom.tick"></label>');
 });
 test('a switch nobody can name, or that says another state beside its own, is refused', () => {
-  for (const [words, is] of [[[''], {}], [null, {}], [['Buzz'], { on: 'true' }], [['Buzz'], { on: undefined, checked: true }], [['Buzz'], { 'aria-checked': 'true' }], [['Buzz'], { role: 'button' }], [['Buzz'], { 'aria-pressed': 'true' }], [['Buzz'], { 'aria-label': 'Sound' }]]) assert.throws(() => onOff(words, is), /^Error: atom\.switch: /, JSON.stringify([words, is]));
+  for (const [words, is] of [[[''], {}], [null, {}], [['Buzz'], { on: 'true' }], [['Buzz'], { on: undefined, checked: true }], [['Buzz'], { 'aria-checked': 'true' }], [['Buzz'], { role: 'button' }], [['Buzz'], { 'aria-pressed': 'true' }], [['Buzz'], { 'aria-label': 'Sound' }]] as [string[]|null, Parameters<typeof onOff>[1]][]) assert.throws(() => onOff(words, is), /^Error: atom\.switch: /, JSON.stringify([words, is]));
 });

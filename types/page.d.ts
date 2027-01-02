@@ -25,11 +25,16 @@ interface Window { rehearsal?: Loose }
 interface Window {
   lifterSets?: number; seenRows?: object[]; steadyLate?: number; walkNow?: () => string; seer?: () => void; lookerByText?: boolean; stillOf?: (which: string) => object;
   picture?: (at: number) => unknown; shot?: (at: number) => unknown; total?: number; clock?: object; way?: object; ready?: boolean; roomNoise?: unknown[]; ownScripts?: string; riderAim?: number;
-  micLog?: object[]; micAdd?: (kind: string, more?: object) => unknown; micMark?: (kind: string) => unknown; micPlay?: () => void; micEngine?: unknown; micEars?: new () => object; micGaps?: number[];
+  micLog?: object[]; micAdd?: (kind: string, more?: object) => unknown; micMark?: (kind: string) => unknown; micPlay?: () => void; micEngine?: unknown; micEars?: new () => import('../tools/mic/run.mts').Worn; ears?: { start(): void; stop(): void }; micGaps?: number[];
+  gym?: import('../tools/rehearse/gym-lifters.ts').Gym; walking?: import('../tools/rehearse/hear.mts').Walking;
   gymPaint?: () => void; gymOffline?: boolean; gymPaused?: Set<string>; chaos?: Loose;
 }
+/** What the critics' walks leave on a page (tools/critic): what holds its styles to our clock, who reads it, and the made-up rider. */
+interface Window { steady?: { step(): Promise<void>; now(): void; rest(): void }; looker?: object; walkRider?: { aim: number|null; off: number; band: string; lost: Record<string, string> } }
 /** Node's own, in the tests: a line that doesn't keep them running. */
 interface BroadcastChannel { unref?(): void }
+/** The body map, as a page of tools/ asks for it: by its address on the site. */
+declare module '*/tools/lifter3d/body-map.js' { export const dayLevels: typeof import('../tools/lifter3d/body-map.ts').dayLevels, makeBodyMap: typeof import('../tools/lifter3d/body-map.ts').makeBodyMap, MAP: typeof import('../tools/lifter3d/body-map.ts').MAP; }
 /** Our own element that loops a lift, with the picture that stands there until it moves. */
 interface HTMLElementTagNameMap { 'lift-loop': HTMLElement & { still?: HTMLImageElement } }
 interface Navigator { userAgentData?: any; connection?: any; bluetooth?: any; standalone?: boolean }
@@ -45,7 +50,7 @@ type ListsShelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | '
 /** Asking a server, as much of its answer as we read: the browser's own `fetch` is one, and so is a made-up server in a test. */
 type Asks<Read extends keyof Response = 'ok' | 'status' | 'json'> = (url: string | URL | Request, how?: RequestInit) => Promise<Pick<Response, Read>>;
 /** A line to be spoken, as much of it as a made-up voice in a test keeps: what it says, and whom it tells when it starts and ends. */
-type Spoken = { text: string; onstart?: () => void; onend?: () => void; onerror?: (e?: object) => void; rate?: number; volume?: number; voice?: object; lang?: string };
+type Spoken = { text: string; onstart?: (e?: object) => void; onend?: (e?: object) => void; onerror?: (e?: object) => void; rate?: number; volume?: number; voice?: object; lang?: string };
 /** What a service worker is told: that it may take its time, and what a page asks for. The files that run as one read these off `self`. */
 type Lasts = Event & { waitUntil(done: Promise<unknown>): void };
 type Asked = Lasts & { request: Request; respondWith(answer: Response | Promise<Response>): void };

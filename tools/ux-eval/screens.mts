@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { installFakeDom, memoryStorage } from '../replay/fake-dom.mts';
 import { Rider } from '../replay/riders.mts';
 import { Coach, DEFAULT_BAND } from '../../src/coach.ts';
-import { Director } from '../../src/director.ts';
+import { Director, type Kind } from '../../src/director.ts';
 import { Workout } from '../../src/workout.ts';
 import { PLANS, planSec } from '../../src/plan.ts';
 import { closingLine } from '../../src/bookends.ts';
@@ -118,7 +118,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
     const heard = [];
     const rider = new Rider(persona, { seed, ftp: p.ftp, maxHr: p.maxHr, lthr: p.heartLthr, ...heart });
     const director = new Director({ speak() {}, chime() {}, now: () => vt });
-    const say = (text, kind = 'info') => {
+    const say = (text, kind: Kind = 'info') => {
       if (!text) return false;
       const spoken = director.say(text, kind);
       if (spoken) { heard.push({ t: vt, text }); rider.hear(text); }
@@ -127,7 +127,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
     const coach = new Coach({ mode });
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: p.maxHr, power: p.ftp, lthr: p.lthr };
-    const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
+    const workout = new Workout({ say: (t, k: Kind = 'step') => say(t, k), tone: () => {}, onBand() {}, storage: memoryStorage() });
     workout.strip = null; // a canvas: nothing a text prompt can show, and drawing it on the fake DOM is most of the run time
     if (!workout.start(coach, vt, false, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
     const stats = new RideStats();
@@ -197,7 +197,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
       trace.update({ live, coach, plan: workout.plan, now: vt, drift: stats.snapshot().driftPct, bars: view !== 'workout', lost, fallback });
     }
     const el = (id) => globalThis.document.getElementById(id);
-    el('plan').style = { setProperty() {} }; // the fake DOM's style is a plain object
+    (el('plan') as { style: Partial<CSSStyleDeclaration> }).style = { setProperty() {} }; // the fake DOM's style is a plain object
     renderInstructions(coach, workout.plan, fallback);
     workout.render(workout.plan?.current(), live);
     const v = mode === 'hr' ? live.hr : live.watts;
@@ -388,7 +388,7 @@ function summaryFor(ride, profile, opts: Loose = {}) {
 /**
  * The after-ride summary: what shows, then what is folded under its More.
  * */
-export function summaryScreen({ ride, profile = 'owner', ...opts }: {ride: keyof RIDES, profile?: string, fade?: number, reps?: number}) {
+export function summaryScreen({ ride, profile = 'owner', ...opts }: {ride: keyof typeof RIDES, profile?: string, fade?: number, reps?: number}) {
   const sum = summaryFor(ride, profile, opts);
   const { bottom, top, more } = summaryParts(sum);
   const { shown, folds } = splitFolds(bottom + top);

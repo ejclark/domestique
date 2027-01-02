@@ -175,8 +175,8 @@ export const needed = (sig: Loose, was: Loose, seen: boolean) => (sig.talk === u
  * ride called it gone, because it stood nowhere in what it read (Dec 25). A point whose reader isn't needed still stands, unread.
  * @param who the readers of this round
  */
-export const settles = (stops: Loose[], who: string[]) => {
-  const by = (s) => (s.by === 'talk' || /^TALK\b/.test(s.moment) ? 'talk' : 'recheck');
+export const settles = <S extends {by?: string, moment?: string}>(stops: S[], who: string[]) => {
+  const by = (s: S) => (s.by === 'talk' || /^TALK\b/.test(s.moment) ? 'talk' : 'recheck');
   return { recheck: stops.filter((s) => by(s) === 'recheck'), talk: stops.filter((s) => by(s) === 'talk'), stand: stops.filter((s) => !who.includes(by(s))) };
 };
 
@@ -294,7 +294,7 @@ export function takeWalk(from: string, dir: string, page: string, now: string) {
 /**
  * Walk the page (or take a walk made elsewhere) and hold it against every reading so far.
  * */
-export async function hold({ root, ledger, page, full = false, walked, dir = null }): Promise<{mode: {kind: string, of?: Loose}, seen: Loose[], sig: Loose, sections: string[], dir: string, now: string, spoken: string|null, kept: (id: string) => string|null, showed: Function, text: string}> {
+export async function hold({ root, ledger, page, full = false, walked, dir = null }: {root: string, ledger: string, page: string, full?: boolean, walked?: string, dir?: string|null}): Promise<{mode: {kind: string, of?: Loose}, seen: Loose[], sig: Loose, sections: string[], dir: string, now: string, spoken: string|null, kept: (id: string) => string|null, showed: Function, text: string}> {
   const s = load(ROOT).screens[page], { rows } = load(ledger);
   const now = fingerprint(root, page, s.also);
   dir ??= home(page, now);
@@ -349,7 +349,7 @@ async function run({ root, ledger, page, full, at, walked }) {
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
   if (mode.kind === 'recheck') Object.assign(mode, heldTo(mode.of, { kept, sig, text, heard, ride: spoken !== null, bySize: s.whole === 'by size' }));
-  const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
+  const job: Job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');
     writeFileSync(join(dir, `${name}.md`), prompt);
@@ -398,11 +398,15 @@ const newest = (root, page, id) => {
   writeFileSync(join(root, `metrics/critic/newest/${page.replace('.html', '')}.txt`), `${id}\n`);
 };
 
+/** What a reader was given: the codes in the pictures, the old points asked about, and for the glance each picture's own name. */
+type Asked = { codes: Record<string, string>, asked?: string[], names?: Record<string, string> };
+/** A reading under way, as job.json keeps it: of: the reading it is held against, stand: old points nobody reads this time. The walk's own hashes (signature) go along. */
+type Job = { page: string, at: string, kind: string, of?: string, fingerprint: string, shots: string[], sections: string[], readers: Record<string, Asked>, stand?: number[] };
 /** Check the answers, then write the receipt, everything found, and what has to be answered. */
 function record({ root, ledger, page, at }) {
   const dir = home(page, fingerprint(root, page, load(ROOT).screens[page].also));
   if (!existsSync(join(dir, 'job.json'))) throw new Error(`${page} as it stands was never walked, or changed since: start again without "record"`);
-  const job = JSON.parse(read(join(dir, 'job.json')));
+  const job: Job = JSON.parse(read(join(dir, 'job.json')));
   const found = [];
   const { rows } = load(ledger);
   const still = (name, n) => {

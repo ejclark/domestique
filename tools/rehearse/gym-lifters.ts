@@ -63,6 +63,15 @@ export function anyone(seed: number) {
   return { ...PLAIN, who: `anyone, seed ${seed}`, start: one([usual, 'not sure', 'bench thirty', 'rows twenty five and bench forty']), setUp: from(20, 110), handy: from(0, 30), getIn: from(5, 20), rep: rnd() < 0.55 ? 'count' : from(2, 5, 0.5), reps: (n, k) => Math.max(1, n + odd[k % 60]), tells: rnd() < 0.7, left, down: from(2, 10), think: from(1, 9, 0.5), over: rnd() < 0.3, says, breaks, away, ...(rnd() < 0.15 && { quit: from(4, 12) }) };
 }
 
+/** One set as the lifter did it. lb: what was in the hands; told, toldLeft: the coach has heard the number, and how many were left. */
+type Did = { k: number; lift: string; set: string; asked: number; sides: number; did: number; lb: number; left: number; told?: boolean; toldLeft?: boolean };
+/** How far the lifter is, kept on the page between two turns of its clock. did: when each thing was said or done in this stretch, and how often. */
+export type Gym = {
+  from: number; minute: number; since?: number; log: { s: number; who: string; what: string }[]; saysAt: number; line?: string; key: string; place?: string; look?: number; films?: string[]; did: Record<string, number>;
+  sets: Did[]; k: number; setName?: string; ready?: boolean; first?: number; pace?: number; doneAt?: number; secondSide?: boolean; toldLb?: number; want?: number; hands?: number; taps: number; notes: object[]; gap?: () => boolean;
+  back?: boolean; wasIn?: string; broke: Record<string, boolean>; offTill?: number; pauses: number; held?: { at: number; on: boolean; was: string; back?: number }; stood?: boolean; answered?: object; said?: { reply: string; at: number; n: number; on: boolean };
+};
+
 /** Runs in the page as text, so it imports nothing. Turns the clock until something wants the outside (a picture, a break) or it is over. */
 export async function live(o) {
   const r = window.rehearsal;
@@ -73,7 +82,7 @@ export async function live(o) {
   const p = o.lifter;
   const now = () => Math.round((r.now() - g.from) / 100) / 10;
   const note = (who, what, more?) => g.log.push({ s: now(), who, what, ...more });
-  const say = (words, { again = false }: { again?: boolean } = {}) => {
+  const say = (words, { again = false }: { again?: boolean|'gap' } = {}) => {
     const line = words.startsWith('!') ? words.slice(1) : words;
     note(words.startsWith('!') ? 'SAYS TO SOMEONE ELSE' : 'SAYS', line, again ? { again } : {});
     if (p.deaf) return;
@@ -85,7 +94,7 @@ export async function live(o) {
   const words = () => {
     const got = [];
     const part = ['summary', 'live', 'pick'].map($).find(shown);
-    const walk = (n) => { for (const c of n.children) { if (!(c instanceof HTMLElement) || !shown(c)) continue; if ([...c.childNodes].some((x) => x.nodeType === 3 && x.data.trim())) got.push(c.innerText.replace(/\s+/g, ' ').trim()); else walk(c); } };
+    const walk = (n) => { for (const c of n.children) { if (!(c instanceof HTMLElement) || !shown(c)) continue; if ([...c.childNodes].some((x) => x.nodeType === 3 && (x as Text).data.trim())) got.push(c.innerText.replace(/\s+/g, ' ').trim()); else walk(c); } };
     if (part) walk(part);
     return got;
   };

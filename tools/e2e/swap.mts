@@ -416,7 +416,7 @@ export const swapDemoScenario = (serve) => ({
     try {
       let sha = 'aaaaaaa';
       const done = [];
-      for (const [id, next, secs] of [['demo-workout', 'bbbbbbb', 70000], ['demo', 'ccccccc', 40000], ['show-ride', 'ddddddd', 70000]]) {
+      for (const [id, next, secs] of [['demo-workout', 'bbbbbbb', 70000], ['demo', 'ccccccc', 40000], ['show-ride', 'ddddddd', 70000]] as const) {
         await p.evaluate('window.started = false').catch(() => {});
         await p.go(`${s.url}ride.html?${id}`);
         await p.waitFor(`window.started`, 'the page');

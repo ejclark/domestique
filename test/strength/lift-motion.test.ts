@@ -6,7 +6,7 @@ import { jumps, slowing } from '../../tools/e2e/lift-motion.mts';
 import { madeUp } from '../../tools/types/made-up.mts';
 
 /** Pictures: each [ms waited, ms the figure moved on]. */
-const film = (...steps) => { let at = 0, t = 0; return [[0, 'row', 0], ...steps.map(([gap, by]) => [at += gap, 'row', (t += by) / 1000])]; };
+const film = (...steps: number[][]): [number, string, number][] => { let at = 0, t = 0; return [[0, 'row', 0], ...steps.map(([gap, by]): [number, string, number] => [at += gap, 'row', (t += by) / 1000])]; };
 const steady = Array.from({ length: 10 }, () => [40, 40]);
 const slow = Array.from({ length: 5 }, () => [240, 40]);
 

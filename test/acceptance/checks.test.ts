@@ -148,7 +148,7 @@ test('what the app sees by itself: how it was done, taken back at once, and time
   c.seen('hush', { act: 'hushed', by: 'voice' }, 1000); c.seen('hush', { act: 'back', by: 'tap' }, 5000); c.seen('hush', { act: 'hushed', by: 'tap' }, 60000); c.seen('hush', { act: 'back', by: 'tap' }, 90000);
   assert.match(c.report([]).join('\n'), /Hushing the coach \(used 2 times, 1 by tap, 1 by voice, 1 taken back at once\)/);
   c.on('dial'); c.on('dial'); c.on('overview'); c.stop(); assert.deepEqual(lines.at(-1), ['screens', { dial: 2, overview: 1 }]);
-  for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'marked a lap' }, 'laps'], ['talk-asked', { intent: 'hr' }, 'ask'], ['resume', {}, 'pause'], ['coach-cue', {}, 'cues'], ['talk:question', { by: 'tap' }, 'taps'], ['view', {}, 'views'], ['ride-on', {}, 'start']]) assert.ok(of(id).used(type, d), id);
+  for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'marked a lap' }, 'laps'], ['talk-asked', { intent: 'hr' }, 'ask'], ['resume', {}, 'pause'], ['coach-cue', {}, 'cues'], ['talk:question', { by: 'tap' }, 'taps'], ['view', {}, 'views'], ['ride-on', {}, 'start']] as const) assert.ok(of(id).used(type, d), id);
   for (const [type, d, id] of [['talk:heard', { act: 'setting', why: 'undone' }, 'laps'], ['talk-asked', { intent: 'setting' }, 'ask'], ['pause', {}, 'pause'], ['talk:question', { by: 'voice' }, 'taps']]) assert.ok(!of(id).used(type, d), `${id} ${type}`);
 });
 
