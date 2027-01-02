@@ -23,16 +23,17 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   mkdirSync(out, { recursive: true });
   const site = await serve(fileURLToPath(new URL('../../', import.meta.url))), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
   try {
-    for (const size of opt('--size', '412x785,laptop').split(',')) for (const day of ['u4a', 'u4b']) for (const [name, off] of Object.entries(VERSIONS)) {
+    for (const size of opt('--size', '412x785,360x740,laptop').split(',')) for (const day of ['u4a', 'u4b', 'l4a']) for (const [name, off] of Object.entries(VERSIONS)) {
       const p = await cdp.page(deviceOf(size));
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(MADE_UP(Date.now())))})` });
-      await p.go(`${site.url}strength.html?day=${day}`);
+      await p.go(`${site.url}strength.html?look=${day}`);
       await p.waitFor(READY, 'the lifting page');
       await new Promise((ok) => { setTimeout(ok, 1500); });
       if (off) await p.evaluate(`(() => { ${off} })()`);
       await new Promise((ok) => { setTimeout(ok, 200); });
       const words = await p.evaluate(WORDS), over = await p.evaluate('document.documentElement.scrollHeight - innerHeight');
-      console.log(JSON.stringify({ size, day, version: name, words: words.length, over, list: words.join(' ') }));
+      const cut = await p.evaluate(`[...document.querySelectorAll('.st-needs > li')].filter((n) => n.getBoundingClientRect().right > innerWidth - 8).length`);
+      console.log(JSON.stringify({ size, day, version: name, words: words.length, over, cut, list: words.join(' ') }));
       writeFileSync(join(out, `${day}-${name}.${size}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       if (p.errors.length) { process.exitCode = 1; console.log(p.errors); }
       await p.close();
