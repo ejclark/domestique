@@ -36,7 +36,7 @@ import { moveLine, moveNow, moveSays, movesOff, skipMove } from './between.ts';
 import * as W from './buddy-words.ts';
 import { LOCK_LINE, turned } from './words.ts';
 import { benchChange } from './bench-set.ts';
-import { finds, goesOn } from './next-load.ts';
+import { asksReps, finds, goesOn } from './next-load.ts';
 import { beats } from './last-time.ts';
 import { paceOf } from './count.ts';
 import { READY_SEC, setMs } from './session.ts';
@@ -469,7 +469,7 @@ export class Buddy {
       if (down) this.rest.up = t + DOWN_MS;
       this.saidDone = true;
       this.fewer = this.denied = this.inAll = false;
-      this.wantReps = Boolean(step.open || step.more); // the count of an open last set is the one thing asked for
+      this.wantReps = asksReps(step); // the count of an open last set is the one thing asked for
       const said = W.downLine(step, next, this.kit);
       const { rest } = this;
       this.cue(() => `${W.landLine({ sec, down, said })}`, { fresh: FRESH_MS }); // all they can use while they land (land.ts)
@@ -509,7 +509,7 @@ export class Buddy {
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.fewer = this.denied = this.inAll = false;
-      this.wantReps = Boolean(ev.step.open || ev.step.more);
+      this.wantReps = asksReps(ev.step);
       const down = this.handsUp(ev.step) ? `${DOWN_SAY} ` : '';
       if (down) this.rest.up = t + DOWN_MS;
       this.cue(() => `${down}${this.overLast(this.session.log.at(-1), ev.step) || W.LAST_LINE}`);
