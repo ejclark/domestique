@@ -10,6 +10,7 @@
  *   --part hour    a real ride of 65 minutes by a clock turned by hand: the work in a second, early and late
  *   --part talk    from the last word he says to the first sound of the answer, Claude and the phone's voice answering at once
  *   --profile      the page's own source in place of the release, and where its time goes, by function
+ *   --trace        the same seconds as Chrome's own kinds of work (drawing, pictures, styles), of the release
  *   --root <dir>   another checkout (ask.mts --camera gives it)
  *
  * The processor is slowed until it is as quick as a mid-range phone's, PHONE below: GitHub's machines differ by half, so one fixed brake would measure the machine. --cpu 4 holds it at four times.
@@ -213,7 +214,9 @@ const PARTS: Record<string, (k: Kit) => Promise<void>> = {
   async set(k) {
     const he = `document.querySelector('canvas.st-3d[data-over]')?.isConnected`;
     const p = await tab(k, [card(k.cpu), lifting({ buddy: false })]);
-    await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(READY, 'the lifting page', 90000); await pause(4000);
+    await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(READY, 'the lifting page', 90000); await k.profile(p, 'first-screen', () => pause(9000));
+    k.note('first screen, its first 9 seconds: longest standstill ms', Math.round(await p.evaluate('Math.max(0, ...feel.still.filter(([at]) => at > feel.ready).map(([, ms]) => ms))')));
+    for (const [at, ms] of await p.evaluate('feel.still.filter(([at, ms]) => at > feel.ready && ms > 150)') as [number, number][]) k.note('first screen, each standstill over 150 ms', Math.round(ms)), console.log(`stood still ${Math.round(ms)} ms, ${Math.round(at - await p.evaluate('feel.ready'))} ms after Start could be pressed`);
     for (const [what, v] of Object.entries(await working(p, 5))) k.note(`first screen, nobody touching it: ${what}`, v);
     await still(k, p, 'first screen');
     const began = await press(p, '#start'), since = async (is: string, what: string, from: number): Promise<void> => { const t = await p.evaluate(`feel.until(() => ${is})`); k.note(what, t < 0 ? -1 : Math.round(t - from)); };
@@ -310,8 +313,34 @@ export function summed({ nodes, samples, timeDeltas }: { nodes: { id: number, ch
   return { own: top(own, 40), whole: top(whole, 90) };
 }
 
+type Traced = { name: string, ph: string, pid: number, tid: number, ts: number, dur?: number, args?: { name?: string } };
+/** Chrome's own list of what its threads did while `during` ran: ms by kind of work, the busiest page's main thread, each kind without what went on inside it; and its longest pieces. */
+async function traced(cdp: Cdp, during: () => Promise<unknown>): Promise<{ kinds: [string, number][], longest: [string, number][] }> {
+  const got: Traced[] = [], hear = (m: { method?: string, params?: { value?: Traced[] } }): void => { if (m.method === 'Tracing.dataCollected') got.push(...(m.params?.value ?? [])); };
+  cdp.listeners.push(hear); await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'gpu', 'blink', 'v8'] } });
+  await during(); const over = new Promise<void>((ok) => { cdp.listeners.push((m: { method?: string }) => { if (m.method === 'Tracing.tracingComplete') ok(); }); }); await cdp.send('Tracing.end'); await over;
+  const main = new Set(got.filter((e) => e.name === 'thread_name' && e.args?.name === 'CrRendererMain').map((e) => `${e.pid} ${e.tid}`)), by = Map.groupBy(got.filter((e) => e.ph === 'X' && e.dur && main.has(`${e.pid} ${e.tid}`)), (e) => `${e.pid} ${e.tid}`);
+  const all = [...by.values()].map((es) => es.toSorted((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0))).toSorted((a, b) => b.reduce((n, e) => n + (e.dur ?? 0), 0) - a.reduce((n, e) => n + (e.dur ?? 0), 0))[0] ?? [];
+  const own = new Map<string, number>(), open: { end: number, name: string }[] = [];
+  for (const { name, ts, dur = 0 } of all) {
+    while (open.length && open[open.length - 1].end <= ts) open.pop();
+    const over = open[open.length - 1]; if (over) own.set(over.name, (own.get(over.name) ?? 0) - dur);
+    own.set(name, (own.get(name) ?? 0) + dur); open.push({ name, end: ts + dur });
+  }
+  const ms = (v: number): number => Math.round(v / 100) / 10;
+  return { kinds: [...own].toSorted((a, b) => b[1] - a[1]).slice(0, 30).map(([n, v]) => [n, ms(v)]), longest: all.filter((e) => (e.dur ?? 0) > 50000).toSorted((a, b) => (b.dur ?? 0) - (a.dur ?? 0)).slice(0, 40).map((e) => [`${e.name} at ${ms(e.ts - all[0].ts)}`, ms(e.dur ?? 0)]) };
+}
+
+/** The seconds of `during`, and where they went, written down: how 'profile', by function; 'trace', by Chrome's kinds of work; '', only the walk, where the walk needs them. */
+async function watched({ cdp, p, during, how, name, file }: { cdp: Cdp, p: Page, during: () => Promise<unknown>, how: string, name: string, file: string }): Promise<void> {
+  if (!how) { if (/^(hour|open|first)/.test(name)) await during(); return; }
+  if (how === 'trace') { writeFileSync(file, JSON.stringify(await traced(cdp, during), null, 1)); return; }
+  await p.send('Profiler.enable'); await p.send('Profiler.setSamplingInterval', { interval: 500 }); await p.send('Profiler.start'); await during();
+  const got = await p.send('Profiler.stop'); writeFileSync(file, JSON.stringify(summed(got.profile), null, 1));
+}
+
 /** @param sides folders to open, by name: '' for the only one */
-export async function feel({ part, out, sides, cpu: fixed = 0, runs = 3, page = 'strength.html', profile = false }: { part: string, out: string, sides: Record<string, string>, cpu?: number, runs?: number, page?: string, profile?: boolean }) {
+export async function feel({ part, out, sides, cpu: fixed = 0, runs = 3, page = 'strength.html', how = '' }: { part: string, out: string, sides: Record<string, string>, cpu?: number, runs?: number, page?: string, how?: string }) {
   const chrome = findChrome(), play = PARTS[part];
   if (!chrome) throw new Error('no Chrome found: this runs on GitHub (tools/look/ask.mts)');
   if (!play) throw new Error(`--part ${part}: one of ${Object.keys(PARTS).join(', ')}`);
@@ -322,10 +351,7 @@ export async function feel({ part, out, sides, cpu: fixed = 0, runs = 3, page = 
     const sum = await quickness(cdp), cpu = fixed || Math.round(Math.min(8, Math.max(1, sum / PHONE)) * 10) / 10; console.log(`this machine: ${sum} by Lighthouse's measure, slowed ${cpu} times`); all.push({ side: '', what: 'machine', v: sum });
     for (let i = 0; i < runs; i++) for (const [side, root] of i % 2 ? Object.entries(sides).reverse() : Object.entries(sides)) {
       const site = await host(root, { ...LINES.usual });
-      const k: Kit = { out, cdp, site, cpu, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: async (p, name, during) => {
-        if (!profile || i) { if (profile || /^(hour|open)/.test(name)) await during(); return; }
-        await p.send('Profiler.enable'); await p.send('Profiler.setSamplingInterval', { interval: 500 }); await p.send('Profiler.start'); await during(); const got = await p.send('Profiler.stop'); writeFileSync(join(out, `profile-${side || 'now'}-${name}.json`), JSON.stringify(summed(got.profile), null, 1));
-      } };
+      const k: Kit = { out, cdp, site, cpu, page, note: (what, v) => { all.push({ side: side && `${side} `, what, v }); }, profile: (p, name, during) => watched({ cdp, p, during, how: i ? '' : how, name, file: join(out, `${how}-${side || 'now'}-${name}.json`) }) };
       try { await Promise.race([play(k), pause(MOST_MS).then(() => { throw new Error(`no end after ${MOST_MS / 60000} minutes`); })]); } catch (e) { console.log(`${side} try ${i + 1} broke off after "${all.at(-1)?.what}": ${(e as Error).message}`); all.push({ side: side && `${side} `, what: 'broke off', v: 1 }); } finally { site.close(); }
       writeFileSync(join(out, 'feel.json'), JSON.stringify({ part, page, cpu, spread: spread(all), all }, null, 1));
     }
@@ -351,6 +377,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     sides.was = profile ? at : released(at);
   }
   sides[was ? 'now' : ''] = profile ? root : released(root);
-  feel({ part: opt('--part', 'open'), out: resolve(opt('--out', 'out')), sides, cpu: Number(opt('--cpu', '0')), runs: Number(opt('--runs', '3')), page: opt('--page', 'strength.html'), profile })
+  feel({ part: opt('--part', 'open'), out: resolve(opt('--out', 'out')), sides, cpu: Number(opt('--cpu', '0')), runs: Number(opt('--runs', '3')), page: opt('--page', 'strength.html'), how: profile ? 'profile' : a.includes('--trace') ? 'trace' : '' })
     .then((s) => { for (const [k, v] of Object.entries(s)) console.log(`${k}: ${v.mid} (${v.low} to ${v.high}, ${v.n})`); process.exit(0); }, (e) => { console.error(e); process.exit(1); });
 }
