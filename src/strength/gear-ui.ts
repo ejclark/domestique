@@ -10,6 +10,7 @@ import { gearIn } from './gear-words.ts';
 import { byReason, changesPlan, comesIn, effectOf, headline, leanWords, lines } from './gear-change.ts';
 import { actionNode } from '../kit/press/button.ts';
 import { tickNode } from '../kit/switch/switch.ts';
+import { hear, say } from '../kit/say/said.ts';
 import { numberNode } from '../kit/number/number.ts';
 import { optionNodes } from '../kit/pick/pick.ts';
 import { el, wireSheet } from './week-ui.ts';
@@ -120,6 +121,7 @@ class GearSheet {
     const ask = el('div', { className: 'st-seg' }, ...faces);
     ask.setAttribute('role', 'radiogroup');
     ask.setAttribute('aria-label', 'For how long');
+    hear(`${changeWords(from, next).join('. ')}. ${e ? headline(e) : 'For how long?'}`);
     return [el('p', { className: 'st-gear-diff', textContent: `${changeWords(from, next).join('. ')}.` }), ask,
       ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...smallPrint(e, from, next).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []),
       el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', 'discard', () => { this.drop(); this.draw(); }), button('st-primary', DO[when] ?? 'Pick one above', 'save', () => this.save(), { disabled: !when }))];
@@ -139,7 +141,8 @@ class GearSheet {
     const last = was && Date.now() - was.at < BACK_MS ? changeWords(was.kit, store.data.kit).join('. ') : '';
     const stands = store.away() ? `${justToday(store.data.kit, store.kit)}.${TOMORROW}` : last && `Last change: ${last[0].toLowerCase()}${last.slice(1)}.`;
     const back = was && !this.next && (note ? note.startsWith('Saved') : stands);
-    $('gear-now').replaceChildren(el('span', { textContent: note || stands || 'Your plan uses what is ticked.' }), ...(back ? [button('st-ghost', 'Undo', 'undo', () => this.undo())] : []));
+    say($('gear-stands'), note || stands || 'Your plan uses what is ticked.');
+    $('gear-undo').replaceChildren(...(back ? [button('st-ghost', 'Undo', 'undo', () => this.undo())] : []));
   }
   /** Drawn anew at each press; what was pressed keeps its place, for whoever goes by key (ADR 0139), and where it is gone, the line that says what stands now has it. */
   draw() {

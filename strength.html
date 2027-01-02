@@ -381,10 +381,10 @@
     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
       <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <p id="today-gear" class="st-get"></p>
-      <p id="gear-now" class="st-gear-now" role="status" tabindex="-1"></p>
+      <div id="gear-now" class="st-gear-now" tabindex="-1"><p id="gear-stands" data-said></p><div id="gear-undo"></div></div>
       <form id="gear-say" class="st-gear-say"><label>Tell me what changed <input id="gear-words" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" data-part="atom.field"></label><button class="st-ghost" data-part="atom.action" data-does="run">Go</button></form>
       <ul id="gear-list" class="st-gear-list"></ul>
-      <div id="gear-foot" class="st-gear-foot" role="region" aria-label="What this does to your lifts" aria-live="polite" hidden></div>
+      <div id="gear-foot" class="st-gear-foot" role="region" aria-label="What this does to your lifts" hidden></div>
       <div class="st-gear-parts">
         <h2 id="gear-meta"></h2>
         <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
