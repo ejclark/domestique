@@ -104,7 +104,7 @@ test('one run on main at a time, tests and all, so an older push whose tests ran
   assert.equal(of('pull_request', 'refs/pull/1/merge', 3), 3, 'pull requests wait for nobody');
 });
 
-const get = (url, path) => new Promise((resolve) => request(new URL(url), { path }, (res) => {
+const get = (url: string, path: string) => new Promise<{ status: number, type: string, body: string }>((resolve) => request(new URL(url), { path }, (res) => {
   let body = '';
   res.on('data', (d) => (body += d));
   res.on('end', () => resolve({ status: res.statusCode, type: res.headers['content-type'], body }));

@@ -199,7 +199,7 @@ test('the word it waits for is taken in half a second; a sentence gets its time'
   const { Listener } = await import('../../src/talk-listen.ts');
   const got = [];
   let t = 0, timers = [], rec;
-  class R { start() { rec = this; this.onstart?.(); } abort() {} }
+  class R { declare onstart?: () => void; start() { rec = this; this.onstart?.(); } abort() {} }
   const l = new Listener({ Recognition: R, onHeard: (x) => got.push([x, t]), onState() {}, brief: (x) => x === 'done', now: () => t, setTimer: (f, ms) => { const h = { f, at: t + ms }; timers.push(h); return h; }, clearTimer: (h) => { timers = timers.filter((x) => x !== h); } });
   const run = (to) => { for (;;) { const n = timers.filter((x) => x.at <= to).sort((a, b) => a.at - b.at)[0]; if (!n) break; timers = timers.filter((x) => x !== n); t = n.at; n.f(); } t = to; };
   const words = (text) => rec.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: 0 }], { isFinal: false })] });
@@ -249,7 +249,7 @@ test('before each lift that goes over them it says where "ready" is said from; a
 
 test('something hurts, or "hold on": nothing starts over it', async () => {
   const curl = { name: 'S', items: [{ ex: 'curl', sets: 3, low: 6, high: 10, reps: 6, weight: 10 }] };
-  for (const [line, sec] of [['ow my shoulder hurts', 90], ['hold on my phone is ringing', 20], ['just a sec', 20]]) {
+  for (const [line, sec] of [['ow my shoulder hurts', 90], ['hold on my phone is ringing', 20], ['just a sec', 20]] as const) {
     const g = countedGym({ key: null, workout: curl });
     await g.wait(20);
     await until(g, 'rest0');

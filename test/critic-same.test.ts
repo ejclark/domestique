@@ -123,6 +123,11 @@ test('a reading is named after what was read, so two branches never share a numb
   assert.equal(idFor([{ id: 'K-ab12cd34' }], 'ab12cd34ef567890'), 'K-ab12cd34-2');
   const got = together('{"id":"K-7","page":"p"}\n', ['{"id":"K-b","stop":1,"answer":"x","made":"2"}', '{"id":"K-b","page":"p","made":"3"}', '{"id":"K-a","page":"p","made":"4"}']).split('\n').map((l) => JSON.parse(l).id);
   assert.deepEqual(got, ['K-7', 'K-b', 'K-a', 'K-b'], 'oldest first, an answer after all it could answer');
+  // a page or none, in every pair: the order is what JavaScript made of `!a - !b` by itself
+  for (const a of ['p', '', undefined, null]) for (const b of ['p', '', undefined, null]) {
+    const order = together('', [{ id: 'K-1', page: a }, { id: 'K-2', page: b }].map((x) => JSON.stringify(x))).trim().split('\n').map((l) => JSON.parse(l).id).join();
+    assert.equal(order, !a && b ? 'K-2,K-1' : 'K-1,K-2', `${a} beside ${b}`);
+  }
 });
 
 test('a ready pull request takes main in with no reading only where main alone changed the page', () => {

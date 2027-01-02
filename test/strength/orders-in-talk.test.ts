@@ -65,7 +65,7 @@ test('Q: "When do your shoulders hurt?" I read out what the button says, without
 });
 
 test('Q: Somebody beside me says "it doesn\'t hurt" while it asks what hurts. Is that taken for my all clear? And does "nowhere else" end it?', async () => {
-  const open = () => { const hurt = new HurtAsk({ storage: memoryStorage(), workout: WORKOUT, kit: DEFAULT_KIT, onClose: () => {} }); return [hurt, gym({ workout: WORKOUT, named: true, room: true, hurt })]; };
+  const open = () => { const hurt = new HurtAsk({ storage: memoryStorage(), workout: WORKOUT, kit: DEFAULT_KIT, onClose: () => {} }); return [hurt, gym({ workout: WORKOUT, named: true, room: true, hurt })] as const; };
   const [hurt, g] = open();
   await g.wait(20);
   await g.say("it doesn't hurt");
@@ -113,7 +113,7 @@ async function unanswered() {
 test('Q: Nobody knows how many I did, and I tap how many I had left. Are ten called certain, and does the next weight go up on them?', async () => {
   const g = await unanswered();
   g.session.pending = 0;
-  g.session.rir(4, g.t);
+  g.session.rir(4, g.now());
   assert.deepEqual([g.session.log[0].rir, g.session.log[0].unsure], [4, true]);
 });
 
