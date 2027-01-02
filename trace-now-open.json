@@ -1,0 +1,250 @@
+{
+ "kinds": [
+  [
+   "v8.evaluateModule",
+   423.1
+  ],
+  [
+   "ResourceFetcher::requestResource",
+   201
+  ],
+  [
+   "ThreadControllerImpl::RunTask",
+   187.3
+  ],
+  [
+   "v8.callFunction",
+   109.9
+  ],
+  [
+   "Document::recalcStyle",
+   101.1
+  ],
+  [
+   "RunTask",
+   87.2
+  ],
+  [
+   "LocalFrameView::performLayout",
+   82.3
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint",
+   49.4
+  ],
+  [
+   "CommandBufferProxyImpl::Initialize",
+   48.1
+  ],
+  [
+   "HTMLDocumentParser::MaybeFetchQueuedPreloads",
+   30.3
+  ],
+  [
+   "Receive mojo message",
+   22.3
+  ],
+  [
+   "LocalWindowProxy::Initialize",
+   21.5
+  ],
+  [
+   "CSSParserImpl::parseStyleSheet.parse",
+   21.5
+  ],
+  [
+   "LocalFrameView::UpdateStyleAndLayout",
+   18
+  ],
+  [
+   "ParseHTML",
+   16.3
+  ],
+  [
+   "Paint",
+   14.2
+  ],
+  [
+   "AsyncTask Run",
+   13.9
+  ],
+  [
+   "InlineNode::ShapeTextIncludingFirstLine",
+   13.6
+  ],
+  [
+   "CommandBufferProxyImpl::WaitForGetOffset",
+   13.1
+  ],
+  [
+   "TimerBase::run",
+   13.1
+  ],
+  [
+   "Commit",
+   12.6
+  ],
+  [
+   "WebFrameWidgetImpl::UpdateLifecycle",
+   11.5
+  ],
+  [
+   "Blink.Paint.UpdateTime",
+   11
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+   9.8
+  ],
+  [
+   "Document::FinishedParsing",
+   8.5
+  ],
+  [
+   "FunctionCall",
+   7.8
+  ],
+  [
+   "LocalFrameView::RunPaintLifecyclePhase",
+   7.3
+  ],
+  [
+   "RuleSet::addRulesFromSheet",
+   6.4
+  ],
+  [
+   "ResponseBodyLoader::DidFinishLoadingBody",
+   4.6
+  ],
+  [
+   "v8.produceModuleCache",
+   4.5
+  ]
+ ],
+ "longest": [
+  [
+   "RunTask at 607.1",
+   481.4
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 607.1",
+   481.1
+  ],
+  [
+   "HTMLDocumentParser::NotifyScriptLoaded at 607.1",
+   481.1
+  ],
+  [
+   "HTMLParserScriptRunner::executeScriptsWaitingForParsing at 607.1",
+   481.1
+  ],
+  [
+   "HTMLParserScriptRunner ExecuteScript at 607.1",
+   481.1
+  ],
+  [
+   "PendingScript::ExecuteScriptBlock at 607.1",
+   481
+  ],
+  [
+   "AsyncTask Run at 607.1",
+   481
+  ],
+  [
+   "v8.evaluateModule at 607.1",
+   477.6
+  ],
+  [
+   "RunTask at 125.2",
+   242
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 125.2",
+   241.2
+  ],
+  [
+   "Receive mojo message at 125.4",
+   241
+  ],
+  [
+   "HTMLDocumentParser::appendBytes at 161.2",
+   204.1
+  ],
+  [
+   "HTMLDocumentParser::append at 161.3",
+   203.9
+  ],
+  [
+   "HTMLDocumentParser::ScanAndPreload at 161.4",
+   203.8
+  ],
+  [
+   "HTMLDocumentParser::MaybeFetchQueuedPreloads at 161.9",
+   203.3
+  ],
+  [
+   "RunTask at 1598.7",
+   100.1
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1598.7",
+   100
+  ],
+  [
+   "Receive mojo message at 1598.7",
+   100
+  ],
+  [
+   "RunTask at 1088.7",
+   98.9
+  ],
+  [
+   "v8.callFunction at 1598.7",
+   98.8
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1088.7",
+   98
+  ],
+  [
+   "WebFrameWidgetImpl::UpdateLifecycle at 1088.8",
+   97.5
+  ],
+  [
+   "LocalFrameView::RunStyleAndLayoutLifecyclePhases at 1091",
+   76.7
+  ],
+  [
+   "LocalFrameView::UpdateStyleAndLayout at 1091",
+   76.7
+  ],
+  [
+   "RunTask at 1316.2",
+   65.6
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1316.2",
+   65.6
+  ],
+  [
+   "RunTask at 1493.8",
+   54.9
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1493.8",
+   54.1
+  ],
+  [
+   "TimerBase::run at 1493.8",
+   54.1
+  ],
+  [
+   "RunTask at 546.7",
+   51.5
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 546.7",
+   51.4
+  ]
+ ]
+}
