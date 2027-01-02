@@ -1,5 +1,5 @@
 /**
- * From sound to a lifting order, on the device itself (explore, ADR 0119 and 0158). Nothing here touches a page or a microphone.
+ * From sound to a lifting order, on the device itself (explore, ADR 0119 and 0159). Nothing here touches a page or a microphone.
  * The reader is NVIDIA's Conformer-CTC Small: sound goes in, and for every 40 ms the chance of each of its 1,024 pieces of words comes out.
  * features() is that model's own way of listening (NeMo's log mel, 80 bands, each band evened out over the line), number for number.
  * What becomes of that is hear-worker.ts's.

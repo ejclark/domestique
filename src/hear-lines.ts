@@ -1,4 +1,4 @@
-/** What is said in the phone test (hear.html, ADR 0158); its walk (tools/hear/walk.mts) says the same. */
+/** What is said in the phone test (hear.html, ADR 0159); its walk (tools/hear/walk.mts) says the same. */
 /** The last four while the coach talks. */
 export const SAY = ['ten reps', 'done', 'ready', 'I got eight', 'skip this one', 'thirty pounds', 'pause', 'go', 'make it twenty five', 'yes', 'ready', 'I got twelve', 'stop', 'done'];
 export const OVER_COACH = 4;

@@ -1,5 +1,5 @@
 /**
- * The phone test (hear.html, ADR 0158), walked from Start to its verdict in a browser with a made-up microphone.
+ * The phone test (hear.html, ADR 0159), walked from Start to its verdict in a browser with a made-up microphone.
  * In the release check (tools/e2e/run.mts) the reader is made up too, and knows each line by its tone. With the real one, by hand: real.mts.
  */
 import { OVER_COACH, SAY, SENTENCE } from '../../src/hear-lines.ts';

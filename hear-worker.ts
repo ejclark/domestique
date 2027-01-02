@@ -1,5 +1,5 @@
 /**
- * The ear of hear.html (ADR 0158) in a worker, so that the lifter goes on moving while it works: NVIDIA's reader and Silero's finder of speech, on one thread, which every page may have.
+ * The ear of hear.html (ADR 0159) in a worker, so that the lifter goes on moving while it works: NVIDIA's reader and Silero's finder of speech, on one thread, which every page may have.
  * A short line is held against the orders a lifter gives; where none fits, and in every long one, what the reader wrote by itself stands.
  * It gets its files from the page, and the sound straight from the microphone's own thread. Beside sw.ts and not in the bundle, as two-mics-worker.ts is; build-site.sh puts src/hear.js beside it.
  */
@@ -44,7 +44,7 @@ const LOADS = ['five', 'eight', 'ten', 'twelve', 'fifteen', ...['twenty', 'thirt
 export const ORDERS: string[] = [...new Set([
   ...ONES.flatMap((n) => [n, `${n} reps`, `got ${n}`, `i got ${n}`, `i did ${n}`, `${n} left`]), ...LOADS.flatMap((n) => [n, `${n} pounds`, `make it ${n}`, `make it ${n} pounds`]),
   ...'go up five|go down five|five pounds lighter|five pounds heavier|done|i\'m done|that\'s it|ready|i\'m ready|go|let\'s go|start|next|skip|skip this|skip this one|skip this lift|skip rest|more rest|more time|another minute|wait|hold on|not yet|pause|stop|carry on|go back|undo|help|end workout|too heavy|too easy|heavier|lighter|how many|what\'s next|how much weight|say that again|yes|yeah|yep|no|nope|none|one short'.split('|')])];
-/** So much less likely than the reader's own writing, and a line still counts as the order; and a line longer than LONG_SEC is talk. Chosen on one made-up workout, held on two others (ADR 0158). */
+/** So much less likely than the reader's own writing, and a line still counts as the order; and a line longer than LONG_SEC is talk. Chosen on one made-up workout, held on two others (ADR 0159). */
 const SURE = -4;
 const LONG_SEC = 3.5;
 /** Two words or more on both sides: a noise is hardly ever that. */
