@@ -42,6 +42,31 @@ function wrongWith(seen: Word[], w: RegExp): string {
   return !s.lands || !s.in || s.tall < 44 || s.px < s.of * LEAST ? JSON.stringify(s) : '';
 }
 
+/** Page code: the workout as it is saved: each set with what hangs on its count, and every lift's next time. */
+const KEPT = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href), row = (await records('lift').all()).sort((a, b) => a.at - b.at).at(-1);
+  return { log: row.log.filter((r) => r.kind === 'work').map(({ ex, set, reps, unsure, toldReps, byCount }) => ({ ex, set, reps, unsure, toldReps, byCount })), next: JSON.parse(localStorage.getItem('domestique:strength:v2')).lifts }; })()`;
+/** The workout ends there, and a count is said, taken back, said again and pressed: what is saved follows each, and the last press stands. @returns what went wrong */
+async function correctedOn(p: Page, { say, run }: ReturnType<typeof gymOn>): Promise<string[]> {
+  const bad: string[] = [], kept = () => p.evaluate(KEPT), first = (k) => k.log[0].reps;
+  await say('done'); await run(4); await say('end the workout', 4); await say('yes', 8);
+  await p.waitFor(`!document.getElementById('summary').hidden`, 'the last page');
+  await run(25); await wait(800);
+  const was = await kept(), to = first(was) - 3, { ex } = was.log[0], tell = async (words: string) => { await say(words, 5); await wait(900); return kept(); };
+  const said = await tell(`the first set of bench press was ${to}`);
+  if (ex !== 'db-bench' || first(said) !== to) bad.push(`said ${to}: ${JSON.stringify([ex, first(was), first(said)])}`);
+  const back = await tell('go back');
+  if (JSON.stringify(back) !== JSON.stringify(was)) bad.push(`"go back": it was ${JSON.stringify(was)}, and is ${JSON.stringify(back)}`);
+  await tell(`the first set of bench press was ${to}`);
+  for (const words of [String(to), String(to - 1)]) {
+    await p.evaluate(`[...document.querySelectorAll('#sum-open .st-open-row button')].find((b) => b.textContent.trim() === '${words}')?.click()`);
+    await wait(900);
+  }
+  const late = await tell('go back');
+  if (first(late) !== to - 1) bad.push(`pressed ${to - 1}, then a late "go back": ${first(late)}`);
+  if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/ends-corrected.png`, Buffer.from((await p.shot({ format: 'png' }) as { data: string }).data, 'base64'));
+  return bad;
+}
+
 export const liftEndsScenario = {
   name: 'the reps are done: both ways out stand there, big, and “keep going” goes on', here: true,
   long: true,
@@ -86,6 +111,7 @@ export const liftEndsScenario = {
     await look('between two arms', [/^Keep going$/]);
     await say('keep going', 2);
     await look('two more on that arm', [/^Other side$/]);
+    if (isNew) bad.push(...await correctedOn(p, gymOn(p)));
     if (bad.length) throw new Error(bad.slice(0, 30).join('\n'));
     return sizes;
   },
