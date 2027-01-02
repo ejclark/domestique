@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6866873",
+    "at": "2027-01-02T03:41:42.323Z",
+    "run": "53243208477",
+    "note": "Show what a change of gear does to the lifts before it counts; Say each reason for a gear change once, and hear only gear as gear; Name the lifts short in what a change of gear does; +22 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d4669a0",
     "at": "2027-01-02T03:27:40.666Z",
     "run": "53241690342",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T09:32:59.864Z",
     "run": "53119592144",
     "note": "Let a lift that stands in for another keep its own weight; Open the same day again before asking what it kept. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "de5fa04",
-    "at": "2027-01-01T09:13:13.507Z",
-    "run": "53117664114",
-    "note": "Let the commit check speak up at a commit only. Nothing to rate: docs/test/tooling only."
   }
 ]
