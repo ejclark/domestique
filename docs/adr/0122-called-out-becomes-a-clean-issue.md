@@ -24,7 +24,7 @@ another word: an anonymous issue, tied by an ID to the words in the database, on
 - **Claude has the last look, in that chat, and no key for it is on the server** (added Jan 2, after the small reader failed its test alone). It reads the words behind the letters and
   files what is about the app. Songs, films and talk about other things end there. It picks from the same two lists, so the public issue still can't hold a word that was said.
 - **What can't be read is said out loud**: two failed tries make an issue "something was said that couldn't be sorted", once a day, and somebody reads the words.
-- **Off while `BELL` in `home/wrangler.toml` is empty**: remarks are then noted in the database and nothing is public.
+- **On since Jan 2, 2027** (issue 373 is the bell). **Off while `BELL` in `home/wrangler.toml` is empty**: remarks are then noted in the database and nothing is public.
 
 ## The last look
 For whoever is woken by "Called out just now" on the standing draft:
@@ -46,7 +46,7 @@ For whoever is woken by "Called out just now" on the standing draft:
 Our bar was 1 in 10 at most, so the small reader alone failed. What it took: a song, a film, a meeting, payroll software, a thermostat. Claude judged the 21 it picked in one go, twice, with the
 same answers; in the chat it gets one or a few at a time, with more talk around them. These 46 are used up: another test of the reader needs new ones.
 
-## To turn it on
+## To turn it on again
 1. An issue by the owner titled exactly "Bell, never close it: the app rings here". 2. Its number in `BELL`. 3. Release. Off again: empty it.
 
 ## Options weighed
