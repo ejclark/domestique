@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.ts';
 import { HOLD_SEC } from '../../src/strength/buddy.ts';
-import { clock } from '../../src/strength/words.ts';
+import { clock, NOTHING_COUNTED } from '../../src/strength/words.ts';
 import { CUT } from './words.mts';
 
 /** px: rounding in a zoomed page. */
@@ -207,5 +207,23 @@ export const liftStopScenario = {
       must(await p.evaluate(`/clock is too small/.test(window.copied ?? '')`), `${what}: what was said isn't in what was copied`);
     }
     return { ways: 4 };
+  },
+};
+
+/** A try-out on a phone, ended in its first set: the page says it counted for nothing, in the window, not only the coach. */
+export const liftNothingScenario = {
+  name: 'a try-out on a phone says that nothing counted',
+  async run(p, base) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height: 844, deviceScaleFactor: 1, mobile: true });
+    await fresh(p, base);
+    const tap = async (id, ms) => { await p.evaluate(`document.getElementById('${id}').click()`); await p.evaluate(`rehearsal.run(${ms})`); };
+    await tap('start', 12000);
+    await p.evaluate(`rehearsal.ear.say('no')`); await p.evaluate('rehearsal.run(6000)');
+    await p.evaluate(`rehearsal.ear.say('ready')`); await p.evaluate('rehearsal.run(6000)');
+    await tap('finish', 700); await tap('sure-go', 2500);
+    if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/nothing-counted.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
+    const line = await p.evaluate(`(() => { const e = document.getElementById('sum-line'), b = e.getBoundingClientRect(); return e.getClientRects().length && b.top >= 0 && b.bottom < innerHeight ? e.textContent : 'nothing in sight'; })()`);
+    if (line !== NOTHING_COUNTED) throw new Error(`it ends on: ${line}`);
   },
 };
