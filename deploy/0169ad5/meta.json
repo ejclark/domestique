@@ -1,0 +1,26 @@
+{
+  "before": "468a5e75118b966a3a601bb548a61df6381b9fa3",
+  "after": "0169ad57422fc1a821ce3e0ef87326c8f6a58d1b",
+  "paths": 6,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "test/lessons/a-day-of-its-own.ts",
+      "test/lessons/kit/press.ts",
+      "test/palette/icons.test.ts",
+      "tools/mutate/run.mts",
+      "tools/rollback/last-green.mts",
+      "tsconfig.strict.json"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 20
+  },
+  "skipped": [],
+  "kept": []
+}
