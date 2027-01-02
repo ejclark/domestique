@@ -1,0 +1,286 @@
+{
+ "kinds": [
+  [
+   "v8.callFunction",
+   4503.9
+  ],
+  [
+   "CommandBufferProxyImpl::WaitForGetOffset",
+   365
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint",
+   278.8
+  ],
+  [
+   "ThreadControllerImpl::RunTask",
+   205.2
+  ],
+  [
+   "CanvasRenderingContext2D::FinalizeFrame",
+   146.1
+  ],
+  [
+   "GetImageData",
+   129
+  ],
+  [
+   "RunTask",
+   82.4
+  ],
+  [
+   "Document::recalcStyle",
+   55.3
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+   55.2
+  ],
+  [
+   "DecompressionStream Inflate",
+   47.8
+  ],
+  [
+   "Commit",
+   39.3
+  ],
+  [
+   "FunctionCall",
+   36.1
+  ],
+  [
+   "CommandBufferProxyImpl::Flush",
+   34.7
+  ],
+  [
+   "Receive mojo message",
+   31.4
+  ],
+  [
+   "SimpleWatcher::OnHandleReady",
+   23.2
+  ],
+  [
+   "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+   22.2
+  ],
+  [
+   "PageAnimator::serviceScriptedAnimations",
+   21.3
+  ],
+  [
+   "LocalFrameView::performLayout",
+   21.1
+  ],
+  [
+   "VideoFrameCallbackRequesterImpl::OnRenderingSteps",
+   20.4
+  ],
+  [
+   "V8.DeoptimizeCode",
+   19.7
+  ],
+  [
+   "V8.GC_MC_INCREMENTAL",
+   17.5
+  ],
+  [
+   "RasterImplementation::RasterCHROMIUM",
+   16.7
+  ],
+  [
+   "V8.GC_HEAP_EMBEDDER_TRACING_EPILOGUE",
+   16.1
+  ],
+  [
+   "RasterImplementation::WritePixels",
+   15
+  ],
+  [
+   "MinorGC",
+   14.7
+  ],
+  [
+   "WebFrameWidgetImpl::UpdateLifecycle",
+   14.7
+  ],
+  [
+   "Blink.Paint.UpdateTime",
+   14.6
+  ],
+  [
+   "V8.GC_TIME_TO_SAFEPOINT",
+   14.4
+  ],
+  [
+   "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+   12.5
+  ],
+  [
+   "ParseHTML",
+   12
+  ]
+ ],
+ "longest": [
+  [
+   "RunTask at 4790.3",
+   2448.6
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 4790.3",
+   2390.7
+  ],
+  [
+   "TimerBase::run at 4790.3",
+   2390.7
+  ],
+  [
+   "TimerFire at 4790.3",
+   2390.7
+  ],
+  [
+   "AsyncTask Run at 4790.3",
+   2390.7
+  ],
+  [
+   "v8.callFunction at 4790.3",
+   2390.7
+  ],
+  [
+   "RunTask at 7547",
+   846.3
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 7547",
+   842
+  ],
+  [
+   "TimerBase::run at 7547",
+   842
+  ],
+  [
+   "TimerFire at 7547",
+   842
+  ],
+  [
+   "AsyncTask Run at 7547",
+   842
+  ],
+  [
+   "v8.callFunction at 7547",
+   842
+  ],
+  [
+   "RunTask at 7277",
+   257
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 7277",
+   256.2
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 7277",
+   256.2
+  ],
+  [
+   "MessagePort::Accept at 7277",
+   256.2
+  ],
+  [
+   "v8.callFunction at 7277.1",
+   256.2
+  ],
+  [
+   "RunTask at 337.2",
+   211.2
+  ],
+  [
+   "RunTask at 8737.3",
+   211
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 8737.3",
+   210.9
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 8737.3",
+   210.9
+  ],
+  [
+   "MessagePort::Accept at 8737.3",
+   210.9
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 337.2",
+   210.8
+  ],
+  [
+   "v8.callFunction at 8737.3",
+   210.8
+  ],
+  [
+   "Receive mojo message at 337.2",
+   210.8
+  ],
+  [
+   "v8.callFunction at 337.2",
+   199.7
+  ],
+  [
+   "RunTask at 1935.1",
+   177.9
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 1935.1",
+   177.1
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 1935.1",
+   177.1
+  ],
+  [
+   "MessagePort::Accept at 1935.1",
+   177.1
+  ],
+  [
+   "v8.callFunction at 1935.1",
+   177.1
+  ],
+  [
+   "RunTask at 8396.9",
+   140.3
+  ],
+  [
+   "ThreadControllerImpl::RunTask at 8396.9",
+   140.2
+  ],
+  [
+   "SimpleWatcher::OnHandleReady at 8396.9",
+   140.2
+  ],
+  [
+   "MessagePort::Accept at 8396.9",
+   140.2
+  ],
+  [
+   "v8.callFunction at 8398.2",
+   138.8
+  ],
+  [
+   "RunTask at 8618.5",
+   118.7
+  ],
+  [
+   "BlinkScheduler_PerformMicrotaskCheckpoint at 8619.3",
+   116.9
+  ],
+  [
+   "GLES2::GetGLError at 7550.7",
+   102.9
+  ],
+  [
+   "ImplementationBase::WaitForCmd at 7550.7",
+   102.9
+  ]
+ ]
+}
