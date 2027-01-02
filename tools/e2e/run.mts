@@ -176,7 +176,7 @@ export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url
     res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(served(disk));
   };
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
+  return new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
 }
 
 /** The checkout's short commit, for the local build stamp. */
