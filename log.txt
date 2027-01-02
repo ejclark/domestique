@@ -1,0 +1,71 @@
+this machine: 2943 by Lighthouse's measure, slowed 5.9 times
+stood still 287 ms, 698 ms after Start could be pressed
+stood still 189 ms, 2369 ms after Start could be pressed
+stood still 2322 ms, 6392 ms after Start could be pressed
+stood still 251 ms, 8860 ms after Start could be pressed
+stood still 922 ms, 9127 ms after Start could be pressed
+stood still 220 ms, 10056 ms after Start could be pressed
+first screen moves: nothing
+after-start: {"ways":"false","hands":"on","buttons":"true","parts":"false","options":"true","screen":"ready","felt":"false","lesson":"false","taken":""} canvases 2 Back End workout Anything hurting, not just tired? No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle
+first-set: {"ways":"false","hands":"on","buttons":"true","parts":"false","options":"false","screen":"set","felt":"false","lesson":"false","taken":"","count":"watch","tall":"false","same":"false","over":"false","walks":"false","beside":"false","idle":"false","wait":"false","held":"false","beat":"false","ends":"","cued":"false","busy":"false","wired":"false","side":"1","down":"false","move":"false","late":"false","soon":"false","long":"false","into":"false","fix":"false"} canvases 4 Back Done by 9:47 0 of 12 sets · 0:01 End workout Warm-up 1 of 2 · start in 15 Dumbbell bench press Side Front Closer 0 / 8 reps × 17.5 lb each hand Starts in 15 All 8, and they should feel easy Options Set done
+in a set moves: nothing
+a-set: {"ways":"false","hands":"on","buttons":"true","parts":"false","options":"false","screen":"set","felt":"false","lesson":"false","taken":"","count":"follow","tall":"false","same":"false","over":"false","walks":"false","beside":"false","idle":"false","wait":"false","held":"false","beat":"false","ends":"","cued":"false","busy":"false","wired":"false","side":"1","down":"false","move":"false","late":"false","soon":"false","long":"false","into":"false","fix":"false"} canvases 4 Back Done by 9:47 0 of 12 sets · 0:20 End workout Warm-up 1 of 2 · count with me Dumbbell bench press Side Front Closer 1 / 8 reps × 17.5 lb each hand All 8, and they should feel easy Options Set done
+in a rest moves: nothing
+machine: 2943 (2943 to 2943, 1)
+first screen, its first 9 seconds: longest standstill ms: 2322 (2322 to 2322, 1)
+first screen, each standstill over 150 ms: 251 (189 to 2322, 6)
+first screen, nobody touching it: work ms a second: 237 (237 to 237, 1)
+first screen, nobody touching it: of it script: 3 (3 to 3, 1)
+first screen, nobody touching it: of it styles: 0 (0 to 0, 1)
+first screen, nobody touching it: of it layout: 0 (0 to 0, 1)
+first screen, nobody touching it: styles worked out a second: 0 (0 to 0, 1)
+first screen, nobody touching it: pictures a second: 60 (60 to 60, 1)
+first screen, nobody touching it: worst gap in 20 ms: 18 (18 to 18, 1)
+first screen, nobody touching it: longest standstill ms: 228 (228 to 228, 1)
+first screen, held still: work ms a second: 25 (25 to 25, 1)
+first screen, held still: of it script: 2 (2 to 2, 1)
+first screen, held still: of it styles: 0 (0 to 0, 1)
+first screen, held still: of it layout: 0 (0 to 0, 1)
+first screen, held still: styles worked out a second: 0 (0 to 0, 1)
+first screen, held still: pictures a second: 60 (60 to 60, 1)
+first screen, held still: worst gap in 20 ms: 18 (18 to 18, 1)
+first screen, held still: longest standstill ms: 0 (0 to 0, 1)
+Start to the workout on screen: 471 (471 to 471, 1)
+Start to the 3D lifter, questions tapped away: 2104 (2104 to 2104, 1)
+Start to the first set, questions tapped away: 3477 (3477 to 3477, 1)
+in a set: work ms a second: 127 (107 to 798, 4)
+in a set: of it script: 41 (36 to 680, 4)
+in a set: of it styles: 34 (32 to 36, 4)
+in a set: of it layout: 10 (9 to 10, 4)
+in a set: styles worked out a second: 4 (4 to 4, 4)
+in a set: pictures a second: 60 (53 to 60, 4)
+in a set: worst gap in 20 ms: 18 (18 to 42, 4)
+in a set: longest standstill ms: 0 (0 to 0, 4)
+in a set, held still: work ms a second: 767 (767 to 767, 1)
+in a set, held still: of it script: 615 (615 to 615, 1)
+in a set, held still: of it styles: 58 (58 to 58, 1)
+in a set, held still: of it layout: 9 (9 to 9, 1)
+in a set, held still: styles worked out a second: 10 (10 to 10, 1)
+in a set, held still: pictures a second: 54 (54 to 54, 1)
+in a set, held still: worst gap in 20 ms: 38 (38 to 38, 1)
+in a set, held still: longest standstill ms: 0 (0 to 0, 1)
+Done to the rest: 106 (89 to 241, 4)
+in a rest: work ms a second: 141 (133 to 151, 4)
+in a rest: of it script: 47 (43 to 51, 4)
+in a rest: of it styles: 50 (47 to 55, 4)
+in a rest: of it layout: 9 (8 to 9, 4)
+in a rest: styles worked out a second: 4 (4 to 8, 4)
+in a rest: pictures a second: 60 (60 to 60, 4)
+in a rest: worst gap in 20 ms: 18 (18 to 21, 4)
+in a rest: longest standstill ms: 0 (0 to 0, 4)
+in a rest, held still: work ms a second: 124 (124 to 124, 1)
+in a rest, held still: of it script: 40 (40 to 40, 1)
+in a rest, held still: of it styles: 51 (51 to 51, 1)
+in a rest, held still: of it layout: 8 (8 to 8, 1)
+in a rest, held still: styles worked out a second: 5 (5 to 5, 1)
+in a rest, held still: pictures a second: 60 (60 to 60, 1)
+in a rest, held still: worst gap in 20 ms: 18 (18 to 18, 1)
+in a rest, held still: longest standstill ms: 0 (0 to 0, 1)
+Skip to the set: 106 (91 to 123, 4)
+a tap to the next picture (Chrome): 112 (72 to 376, 9)
+errors: 0 (0 to 0, 1)
