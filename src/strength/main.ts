@@ -792,7 +792,7 @@ function countDo(what, n = 0): boolean|string|Way[] {
 
 /** The ways out of the set that stand on the screen now (ends.ts). */
 function waysNow(now = Date.now()) {
-  if (!run || run.demo || run.look || run.session.phase !== 'set' || optionsAt !== null) return [];
+  if (!run || run.demo || run.look || run.session.phase !== 'set' || optionsAt !== null || run.limits?.open) return []; // a question has the same place, and goes first
   const { step } = run.session, { rep, getIn: first } = paceOf(step);
   return waysOut(run.count?.view(now) ?? null, step, now - (run.session.setAt ?? now) > (first + step.reps * (step.side ? 2 : 1) * rep) * 1000);
 }
@@ -801,8 +801,8 @@ function waysNow(now = Date.now()) {
 function drawWords(c, lifting: boolean, caption: string): Way[] {
   const ways = lifting ? waysNow() : [];
   drawEnds($('ends'), ways, Boolean(run.follows) || buddy.hears(), takeWay);
-  $('live').dataset.ends = ways.join(' '); // the button at the foot goes while it stands up here (lift-ends.css)
-  $('set-say').textContent = stripWord(c) && !ways.length ? '' : caption; // the seconds have that line, and what is said stands beside them
+  $('live').dataset.ends = ways.join(' '); // the button at the foot goes while it stands up here (strength-set.css)
+  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
   return ways;
 }
 

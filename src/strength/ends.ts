@@ -44,11 +44,12 @@ export function goWay(way: string, { count, session }: {count?: RepCount|null, s
   return true;
 }
 
-/** Both as buttons, in the place of the line of words. @param hears then each stands in quotes, as every word that can be said does */
+/** Both as buttons, in the place of the line of words. @param hears then each stands in quotes, as every word that can be said does; their room is there either way, so nothing moves with the microphone (strength-set.css) */
 export function drawEnds(host: HTMLElement, ways: Way[], hears: boolean, take: (way: Way) => void): void {
-  const key = `${ways}|${hears}`;
+  host.dataset.hears = String(hears);
+  const key = ways.join(' ');
   if (host.dataset.ways === key) return;
   host.dataset.ways = key;
   host.hidden = !ways.length;
-  host.replaceChildren(...ways.map((way) => actionNode(hears ? `“${WORDS[way]}”` : WORDS[way], { does: way === 'done' ? 'save' : 'run', class: `st-end st-end-${way}`, type: 'button' }, () => take(way))));
+  host.replaceChildren(...ways.map((way) => actionNode(WORDS[way], { does: way === 'done' ? 'save' : 'run', class: `st-end st-end-${way}`, type: 'button' }, () => take(way))));
 }

@@ -73,14 +73,19 @@ export const liftEndsScenario = {
     await go();
     while (await p.evaluate(`/Warm-up/.test(document.getElementById('label').textContent)`)) { await through(); await over(); await go(); }
     await through(); await run(1);
-    await look('just done', [/^“Done”$/, /^“Keep going”$/]);
+    await look('just done', [/^Done$/, /^Keep going$/]);
     await run(8);
-    await look('nine seconds on', [/^“Done”$/, /^“Keep going”$/]);
+    await look('nine seconds on', [/^Done$/, /^Keep going$/]);
     await say('keep going', 7);
-    await look('two more', [/^“Done”$/]);
+    await look('two more', [/^Done$/]);
     if (isNew && await counted() !== 'follow') bad.push(`"keep going", and the count is ${await counted()}`);
     await over();
     if (isNew && await is() !== 'rest') bad.push(`"done" after it, and it is ${await is()}`);
+    for (let k = 0; k < 6 && await counted() !== 'switch'; k += 1) { await go(); await through(); if (await counted() !== 'switch') await over(); }
+    await run(0.5);
+    await look('between two arms', [/^Keep going$/]);
+    await say('keep going', 2);
+    await look('two more on that arm', [/^Other side$/]);
     if (bad.length) throw new Error(bad.slice(0, 30).join('\n'));
     return sizes;
   },
