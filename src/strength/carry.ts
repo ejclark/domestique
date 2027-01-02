@@ -73,6 +73,6 @@ function traded(workout: Workout, missed: Item[], week: Saved[], plan: (id: stri
 /** The line on the first screen: what was done to the list, and what a press on it does. */
 function lineOf(kind: Carried['kind'], on: boolean, n: number, day: string): string {
   const lifts = `${n} lift${n === 1 ? '' : 's'} from ${day}`;
-  if (kind === 'rest') return on ? `Only what ${day} left. Do all of it?` : `Only do what ${day} left?`;
+  if (kind === 'rest') return on ? `Picks up where ${day} ended. Do it all?` : `Pick up where ${day} ended?`;
   return on ? `${lifts} came over. Undo?` : `Add ${lifts}?`;
 }

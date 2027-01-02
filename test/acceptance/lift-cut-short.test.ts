@@ -37,7 +37,7 @@ test('he squats and stops: the day comes back with only what he missed', () => {
   const v = view(phone([[0, 'bench'], [1, 'thighs', 1]]), at(2));
   assert.equal(v.today.id, 'l4a');
   assert.deepEqual(lifts(v), ['sl-rdl', 'rdl', 'leg-extension', 'calf-raise']);
-  assert.equal(line(v), 'Only what Tuesday left. Do all of it?');
+  assert.equal(line(v), 'Picks up where Tuesday ended. Do it all?');
   assert.ok(v.today.minutes < view(phone([[0, 'bench']]), at(1)).today.minutes, 'and it is shorter');
 });
 
@@ -46,7 +46,7 @@ test('one press and it is the whole workout again; one more and it is not', () =
   store.setPrefs({ asWritten: view(store, at(2)).carry.at });
   const all = view(store, at(2));
   assert.equal(lifts(all)[0], 'db-squat');
-  assert.equal(line(all), 'Only do what Tuesday left?');
+  assert.equal(line(all), 'Pick up where Tuesday ended?');
   store.setPrefs({ asWritten: null });
   assert.equal(lifts(view(store, at(2))).length, 4);
 });

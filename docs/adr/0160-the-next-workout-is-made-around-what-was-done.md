@@ -11,7 +11,8 @@ On the four-day week a workout stopped before half its sets came back whole, fin
 - **It comes back with only what was missed** (`carry.ts`). Lifts that were finished stay finished.
 - **If coming back would push another workout out of the week, it counts** (`withJoined`, `week-plan.ts`), and up to two missed lifts trade places with lifts of the next workout for the
   same half of the body: the trade that closes most of what the week still lacks by muscle, never longer than planned, the first lift always stays.
-- It is said on the first screen in one line, and one press turns it round ("Only what Friday left. Do all of it?", "2 lifts from Friday came over. Undo?"). No setting.
+- It is said on the first screen in one line, and one press turns it round ("Picks up where Friday ended. Do it all?", "2 lifts from Friday came over. Undo?"). No setting.
+  It never counts or names what wasn't done (0109): it says where the list comes from.
 - Something sore in that workout: nothing of it moves, and no `left` is written, so nothing says why. The day comes back whole, as before.
 - More than half done stays as it was: the day is done. The week starts over on Monday. Plans of two and three days stay as they were.
 
