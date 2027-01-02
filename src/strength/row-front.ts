@@ -43,7 +43,7 @@ export function rowFront(j, { twist = 0, line = 'cyan', lift = 14, more = null }
   const [A, B] = [cam.at(S(1)), cam.at(S(-1))];
   const [ux, uy] = [(B[0] - A[0]) / Math.hypot(B[0] - A[0], B[1] - A[1]), (B[1] - A[1]) / Math.hypot(B[0] - A[0], B[1] - A[1])];
   const over = Math.max(...slices[4].map((p) => (p[0] - A[0]) * uy - (p[1] - A[1]) * ux)) - 1; // just clear of the back
-  const edge = ([x, y], k) => [x + uy * over + ux * k, y - ux * over + uy * k];
+  const edge = ([x, y]: number[], k) => [x + uy * over + ux * k, y - ux * over + uy * k];
   return [
     ...solid(tube(cam, at([j.hip[0], j.hip[1]], 9), at(j.near.knee, 13), [[0, 8], [1, 5.6]]), 'far'),
     box(BENCH.x0, BENCH.x1 - 20, BENCH.mid - BENCH.half, BENCH.mid + BENCH.half, BENCH.top, BENCH.top + 8, 'kit', { stroke: 'bg', sw: 2, under: true }),

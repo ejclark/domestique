@@ -70,6 +70,9 @@ export const PUT_DOWN_SEC = 6;
 
 /** The time a set's reps need, both sides, at the pace the figure moves (card.ts). */
 /** How many it was is known: no question is left on the row. */
+/** What just happened in a workout, for whoever shows it or says it: its kind, the set it is about, and the numbers that go with it. */
+export type Moment = {type: string, step?: Loose, next?: Loose, from?: Loose, sec?: number, n?: number, ask?: boolean, move?: boolean, first?: boolean, asked?: boolean, ranOut?: boolean, inRest?: number};
+
 /** What the day had for a set, kept when its weight is changed: the way back to it, and the most a lift held for what hurts goes to. */
 const dayOf = (s) => s.day ?? { weight: s.weight, told: Boolean(s.told) };
 const told = (row, reps) => { Object.assign(row, { reps: Math.max(0, reps), toldReps: true }); delete row.unsure; };
@@ -83,7 +86,7 @@ export class Session {
   declare nextLead: any; declare leadIn: any; declare reached: any; declare got: number; declare sures: number;
   declare sureOn: any; declare calledBack: number; declare calledAt: number; declare dropped: any[]; declare chosen: any;
   declare sore: boolean; declare doubts: {unsureAt: number|null, lowered: Record<string, number>}; declare raised: Set<any>; declare limits: any[]; declare times: any; declare awayMs: number; declare aliveAt: number;
-  declare restAt: number; declare stillFrom: any; declare asked: boolean; declare moves: any[]; declare warmUp: any;
+  declare restAt: number; declare taught?: unknown; declare trying?: boolean; declare stillFrom: any; declare asked: boolean; declare moves: any[]; declare warmUp: any;
   declare trail: any[]; declare undone: any[]; declare page: any;
   /**
    * @param steps from planner.buildSteps
@@ -226,7 +229,7 @@ export class Session {
   by: 'count'|'own'|null = null;
 
   /** Start the first set. */
-  start(now) {
+  start(now): Moment[] {
     this.startedAt = now;
     this.phase = 'set';
     this.times.go = now;
@@ -274,7 +277,7 @@ export class Session {
   }
 
   /** "Pause": every clock stops where it is, until they carry on. */
-  pause(now): Loose[] {
+  pause(now): Moment[] {
     if (this.stillFrom != null || !['set', 'rest', 'checkin'].includes(this.phase)) return [];
     this.alive(now);
     this.stillFrom = now;
@@ -286,7 +289,7 @@ export class Session {
    * "Carry on": back where it was. After a pause they asked for, the rest has the time it had and the set goes on from its rep.
    * Otherwise a set starts its own time over, and a rest goes on waiting for them, with a moment to get back to it.
    */
-  carryOn(now) {
+  carryOn(now): Moment[] {
     const { asked } = this;
     if (!this.alive(now)) return [];
     if (asked) {
@@ -300,7 +303,7 @@ export class Session {
   }
 
   /** The set on screen has been open too long. */
-  callBack(now) {
+  callBack(now): Moment[] {
     this.setAt ??= now;
     const first = longSetSec(this.step);
     if (this.calledBack >= LONG_SET.times || now - this.setAt < (first + this.calledBack * LONG_SET.againSec) * 1000) return [];
@@ -343,7 +346,7 @@ export class Session {
    * `quick` stays true until they answer (fix, adjust, sure) or the next set begins.
    * @param o counted: they said how many with it
    */
-  done(now: number, { counted = false }: {counted?: boolean} = {}) {
+  done(now: number, { counted = false }: {counted?: boolean} = {}): Moment[] {
     if (this.phase !== 'set') return [];
     this.alive(now);
     const s = this.step;
@@ -370,7 +373,7 @@ export class Session {
    * Done by mistake: back to the set, as if it was never tapped. After a skipped lift, the lift comes back instead: one
    * dropped mid-set to that set, one dropped in a rest to the same rest.
    */
-  undo(now = Date.now()) {
+  undo(now = Date.now()): Moment[] {
     if (this.phase !== 'rest' && this.phase !== 'checkin') return [];
     this.alive(now);
     this.quick = false;
@@ -409,7 +412,7 @@ export class Session {
   }
 
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). How many it was is another question: a "10?" stays one (Dec 30). */
-  rir(n, now) {
+  rir(n, now): Moment[] {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
@@ -435,7 +438,7 @@ export class Session {
   }
 
   /** Move the clock on; fires rest calls and starts the next set at 0. */
-  tick(now) {
+  tick(now): Moment[] {
     if (this.stillFrom != null) return [];
     if (this.phase === 'set' || this.phase === 'rest') {
       this.stillFrom = this.overdue(now);
@@ -468,7 +471,7 @@ export class Session {
   }
 
   /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. inRest: that many seconds of the rest are still on the clock, and the count goes on from them. */
-  go(now = null, ranOut = false, inRest = 0) {
+  go(now = null, ranOut = false, inRest = 0): Moment[] {
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
@@ -478,7 +481,7 @@ export class Session {
   }
 
   /** Add time to the rest. */
-  addRest(sec, now) {
+  addRest(sec, now): Moment[] {
     if (this.phase !== 'rest') return [];
     this.alive(now);
     this.restEnd += sec * 1000;
@@ -649,7 +652,7 @@ export class Session {
   }
 
   /** Drop a lift's sets still to come. A superset partner left alone gets a whole rest instead of the short move. */
-  skipLift(ex, now) {
+  skipLift(ex, now): Moment[] {
     this.alive(now);
     const later = this.steps.slice(this.i + 1);
     const keep = later.filter((s) => s.ex !== ex);
@@ -682,7 +685,7 @@ export class Session {
    * The lift on screen, dropped by a tap: the one resting for, or the one under way, whose unfinished set isn't logged.
    * Undo brings one under way back.
    */
-  dropLift(now) {
+  dropLift(now): Moment[] {
     if (this.phase === 'rest' && this.next) return this.skipLift(this.next.ex, now);
     if (this.phase !== 'set' && this.phase !== 'ready') return [];
     const { ex } = this.step;
@@ -700,7 +703,7 @@ export class Session {
   }
 
   /** Cut the rest short. @param ready it was waiting for them to say so */
-  skipRest(now: number = null, ready: boolean = false) {
+  skipRest(now: number = null, ready: boolean = false): Moment[] {
     if (this.phase !== 'rest') return [];
     this.alive(now);
     if (ready && now) this.times.ready = now;
@@ -708,7 +711,7 @@ export class Session {
   }
 
   /** End the workout now (early or after the last check-in). */
-  finish(now) {
+  finish(now): Moment[] {
     if (this.phase === 'done') return [];
     this.alive(now);
     this.phase = 'done';

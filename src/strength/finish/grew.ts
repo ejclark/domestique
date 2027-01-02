@@ -14,7 +14,7 @@ const noWeight = (ex) => ex.load === 'body' || ex.load === 'band';
 
 /** @param rows oldest first @returns each lift's top set, every time out */
 function tops(rows: Loose[]): {ex: string, tries: {weight: number, reps: number}[]}[] {
-  const by = new Map();
+  const by = new Map<string, {ex: string, tries: {weight: number, reps: number}[]}>();
   for (const r of rows) for (const it of r.items) {
     if (it.light || !EXERCISES[it.ex]) continue;
     const sets = r.log.filter((l) => l.kind === 'work' && l.ex === it.ex && !l.unsure && l.reps >= (it.low ?? 1) && (noWeight(EXERCISES[it.ex]) || l.weight > 0));
@@ -30,7 +30,7 @@ function tops(rows: Loose[]): {ex: string, tries: {weight: number, reps: number}
  */
 export function grew(rows: Loose[]): {ex: string, unit: 'lb'|'reps', from: number, to: number}[] {
   const done = rows.filter((r) => !r.discarded && r.log?.length && r.items?.length).toSorted((a, b) => a.at - b.at);
-  return tops(done).flatMap(({ ex, tries }) => {
+  return tops(done).flatMap(({ ex, tries }): ReturnType<typeof grew> => {
     const [was] = tries, now = tries.slice(1).slice(-2).toSorted((a, b) => b.weight - a.weight || b.reps - a.reps)[0];
     if (!now) return [];
     const e = EXERCISES[ex];

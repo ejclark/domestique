@@ -19,7 +19,7 @@ export function movedTo({ search = '', hash = '' }: {search?: string, hash?: str
 }
 
 /** What was left open, and the way back to each. */
-export function leftOpen(storage: Storage): {label: string, href: string}[] {
+export function leftOpen(storage: KeepsShelf): {label: string, href: string}[] {
   const out = [];
   try {
     if (RideLog.waiting(storage)) out.push({ label: 'Back to your ride', href: 'ride.html' });

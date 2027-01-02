@@ -21,7 +21,7 @@ import { dbEnd, onLegs, HINGE_FEET, floorPick, phoneStand, planWords, PHONE_WORD
 import { tween } from '../tween.ts';
 
 const FEET = HINGE_FEET;
-const stand = (hip, lean, wrist?, more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the weights against the legs
+const stand = (hip, lean, wrist?, more: {head?: number, legs?: object} = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the weights against the legs
 
 /**
  * The two ends of every standing hinge, shared with ez-rdl.ts and sl-rdl.ts: tall, and hips back.

@@ -117,7 +117,7 @@ export function doneLine({ mode, checks, ridden = checks.length, reps, learned =
 }
 
 export class Workout {
-  declare lost: any; declare say: any; declare tone: any; declare onBand: any; declare storage: any; declare key: string;
+  declare lost: any; declare say: any; declare tone: any; declare onBand: any; declare storage: KeepsShelf; declare key: string;
   declare plan: any; declare strip: any; declare stopped: any; declare coach: any; declare demo: boolean;
   declare running: string; declare saved: any; declare trace: any[]; declare log: any; declare free: any;
   declare freeMs: number; declare lastAt: number; declare hotSince: any; declare lastHotCue: any; declare offered: Set<any>;
@@ -130,7 +130,7 @@ export class Workout {
   /**
    * @param hooks lost: what a step is ridden by while the coached sensor is gone, else null
    */
-  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }: {say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage,   lost?: (step: Loose) => ReturnType<typeof import('./spotlight.ts').fallbackTarget>|null}) {
+  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }: {say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: KeepsShelf,   lost?: (step: Loose) => ReturnType<typeof import('./spotlight.ts').fallbackTarget>|null}) {
     this.lost = lost;
     this.say = say;
     this.tone = tone;
@@ -156,7 +156,7 @@ export class Workout {
         if (this.coach) this.start(this.coach, Date.now(), this.demo);
       }),
     );
-    ['a', 'b'].forEach((k, i) => $(`pivot-${k}`)?.addEventListener('click', () => this.choose(i)));
+    ([['a', 0], ['b', 1]] as const).forEach(([k, i]) => $(`pivot-${k}`)?.addEventListener('click', () => this.choose(i)));
     $('plan-level')?.addEventListener('click', () => this.resetLevel());
   }
 

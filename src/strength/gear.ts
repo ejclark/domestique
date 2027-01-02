@@ -14,6 +14,7 @@
 import { PIC, FULL_H, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.ts';
 import { FLOOR } from './figure.ts';
 import { dumbbellCard, lightCard, benchCard, legCard, positionsCard, ezCard, bandsCard, DB, BENCH, LEGS, EZB, BAND } from './gear-draw.ts';
+import type { Mark } from './figure.ts';
 
 const LINE = 13;
 const CAP_SIZE = 11;
@@ -131,7 +132,7 @@ export function captionLines(g) {
 
 /** A gear card as primitives: frame, floor, picture, named parts, title bar, caption band. */
 export function gearScene(g) {
-  const P = [
+  const P: Mark[] = [
     { k: 'rect', x: 1.5, y: 1.5, w: PIC - 3, h: FULL_H - 3, rx: 10, c: 'bg', stroke: 'rule', sw: 1 },
     ...(!g.floor ? [] : [{ k: 'line', pts: [[6, FLOOR], [PIC - 6, FLOOR]], w: 1.5, c: 'rule' }]),
     ...g.draw(),

@@ -228,7 +228,7 @@ export const BLOCK_MS = 10 * 60 * 1000;
  * @param log blocks by index, points by ms into the block
  * @param elapsed ms ridden
  * */
-export function freeRows(log: StepLog, elapsed: number, live: Loose|null = null) {
+export function freeRows(log: StepLog, elapsed: number, live: Loose|null = null): Partial<ReturnType<typeof storyRows>[number]>[] {
   const n = Math.max(1, Math.ceil((elapsed + 1) / BLOCK_MS));
   return Array.from({ length: n }, (_, i) => {
     const state = i === n - 1 ? 'now' : 'done';

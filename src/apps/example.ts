@@ -27,7 +27,7 @@ export const exampleClock = (nowMs: number) => new Date(nowMs).setHours(17, 20, 
 /**
  * @param o stops: what the visitor has opened on this tour
  * */
-export function exampleDay({ nowMs, stops = [] }: {nowMs: number, stops?: string[]}): {storage: Storage, history: {list: () => Promise<Loose[]>}, clock: () => number} {
+export function exampleDay({ nowMs, stops = [] }: {nowMs: number, stops?: string[]}): {storage: KeepsShelf, history: {list: () => Promise<Loose[]>}, clock: () => number} {
   const now = exampleClock(nowMs);
   const dow = (new Date(now).getDay() + 6) % 7;
   const storage = memoryStorage();

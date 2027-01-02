@@ -162,7 +162,7 @@ export function findChrome(env: NodeJS.ProcessEnv = process.env): string|null {
  * page runs from source; version.json, which the build writes, is made up
  * from the checkout's commit). Refuses paths outside the root.
  * */
-export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url: string, close: () => void}> {
+export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url: string, close: () => void, down: (on: boolean) => void, slow: (ms: number) => void}> {
   let down = false; // no signal, for a test that wants none
   let slow = 0; // ms before each answer
   const server = createServer((req, res) => (down ? req.socket.destroy() : slow ? setTimeout(answer, slow, req, res) : answer(req, res)));
@@ -194,10 +194,12 @@ function localSha(root) {
  * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
  */
 /** solid: with 3D, drawn by the processor. */
-export const launch = (chrome, o?) => start(chrome, o).catch(() => start(chrome, o));
+/** A browser that runs: where it listens, and two ways to end it. */
+export type Browser = { ws: string, stop: () => Promise<void>, kill: () => Promise<unknown> };
+export const launch = (chrome: string, o?: Parameters<typeof start>[1]): Promise<Browser> => start(chrome, o).catch(() => start(chrome, o));
 
 /** profile: a folder of the caller's own, used again after the browser was killed and theirs to delete. */
-function start(chrome, { profile: own, solid = false }: { profile?: any; solid?: boolean } = {}) {
+function start(chrome: string, { profile: own, solid = false }: { profile?: any; solid?: boolean } = {}) {
   const profile = own ?? mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
   const proc = spawn(chrome, ['--headless=new', '--no-sandbox', ...(solid ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
   const exited = new Promise((r) => proc.once('exit', r));
@@ -211,7 +213,7 @@ function start(chrome, { profile: own, solid = false }: { profile?: any; solid?:
       /* a temp folder left behind is harmless */
     }
   };
-  return new Promise((resolve, reject) => {
+  return new Promise<Browser>((resolve, reject) => {
     let err = '';
     const t = setTimeout(() => stop().then(() => reject(new Error(`Chrome gave no DevTools address: ${err.slice(-300)}`))), 20000);
     proc.stderr.on('data', (d) => {
@@ -240,8 +242,11 @@ const ALL_LETTERS = `(async () => {
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
 /** The lifting page as a check opens it begins a workout without the two minutes before it, as somebody who switched them off has it: what it checks comes after them. `page(device, { warmUp: true })` has them. After any seed that clears the storage, before the page's own scripts. */
 export const NO_WARM_UP = `document.addEventListener('readystatechange', () => { try { if (document.readyState === 'interactive' && /\\/strength/.test(location.pathname) && !localStorage.getItem('domestique:strength:warm-up')) localStorage.setItem('domestique:strength:warm-up', 'off'); } catch { /* a page with no storage */ } });`;
+/** What the browser says on the line, answers and events alike. */
+type Said = { id?: number, method?: string, params?: Loose, result?: Loose, error?: { message: string }, sessionId?: string };
 export class Cdp {
-  static open(url) {
+  declare ws: WebSocket; declare next: number; declare longest: Map<string, { ms: number, asked: string }>; declare pending: Map<number, { resolve: (r: Loose) => void, reject: (e: Error) => void, sessionId?: string, asked: string }>; declare listeners: ((m: Said) => void)[];
+  static open(url: string): Promise<Cdp> {
     const c = new Cdp();
     c.ws = new WebSocket(url);
     c.next = 1;
@@ -262,11 +267,11 @@ export class Cdp {
     });
   }
 
-  send(method, params = {}, sessionId?) {
+  send(method: string, params: Loose = {}, sessionId?: string): Promise<Loose> {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
     const asked = `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}`, at = Date.now();
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
+    return new Promise<Loose>((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
       const ms = Date.now() - at;
       if (ms > (this.longest.get(sessionId)?.ms ?? 0)) this.longest.set(sessionId, { ms, asked });
     });
@@ -317,7 +322,7 @@ export class Cdp {
         await new Promise((r) => setTimeout(r, 200));
       }
     };
-    return {
+    const made = {
       context: browserContextId,
       errors,
       requests,
@@ -359,9 +364,10 @@ export class Cdp {
         return went ? undefined : this.send('Page.navigate', { url }, sessionId); // the very address it is on is no way anywhere by a link
       },
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
-      send: (method, params) => this.send(method, params, sessionId),
+      send: (method: string, params: Loose = {}) => this.send(method, params, sessionId),
       close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
     };
+    return made as typeof made & { doing?: string, meet?: Loose }; // what a walk is at, and whom it meets: the walk says it on the page itself
   }
 }
 

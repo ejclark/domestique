@@ -13,7 +13,7 @@ import { SUNK, HIGH, OVER, ankleAt, hipsAt, hangingArms } from './calf-raise-bw.
 
 const WALL = 156;
 /** On the near foot, the free one tucked behind its ankle; the far hand flat on the wall, sliding with the body. */
-const pose = (foot, x, more = {}) => {
+const pose = (foot, x, more: {hip?: number[], lean?: number} = {}) => {
   const hip = more.hip ?? hipsAt(foot, x);
   const p = { hip, lean: 2, head: 0, legs: { near: leg(ankleAt(foot), foot, -1), far: leg(add(hip, [-18, 52.8]), 70, -1) }, ...more };
   return { ...p, arms: { near: hangingArms(p).near, far: arm([WALL - 5, joints({ ...p, arms: hangingArms(p) }).shoulder[1] + 24], -1) } };

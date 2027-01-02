@@ -8,6 +8,7 @@ import { actionNode } from './kit/press/button.ts';
 import { copyBoxNode } from './kit/type/field.ts';
 import { saidNode, say } from './kit/say/said.ts';
 import { reportText, tally } from './talk-log.ts';
+import type { TalkPart } from './talk-log.ts';
 
 /** What the report holds, said before the buttons. */
 export const HOLDS = "It holds your words as the phone heard them, other people's if the microphone caught them, the coach's replies and your ride numbers. The report stays on this phone and leaves only when you tap; what you say on a ride goes to your private account too, if you're signed in. A saved ride keeps its part until you discard the ride. Your key is never in it.";
@@ -26,7 +27,7 @@ const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
  * @param o sent: what went to their account by itself (words-out.ts); wipes: offer to delete the report; log.past: it is one past ride's own
  * @returns redraw after the log changes; copy: what the Copy button does (the finish screen's too)
  */
-export function mountReport(host: HTMLElement|null, { log, env, sent = () => '', onChange = () => {}, wipes = true }: {log: import('./talk-log.ts').TalkLog|{sessions: Loose[], past?: boolean}, env: () => Loose, sent?: () => string, onChange?: () => void, wipes?: boolean}): (() => void) & {copy?: () => Promise<boolean>} {
+export function mountReport(host: HTMLElement|null, { log, env, sent = () => '', onChange = () => {}, wipes = true }: {log: import('./talk-log.ts').TalkLog|{sessions: Partial<TalkPart>[], past?: boolean, clear?: () => void}, env: () => Omit<Parameters<typeof reportText>[1], 'now'>, sent?: () => string, onChange?: () => void, wipes?: boolean}): (() => void) & {copy?: () => Promise<boolean>} {
   if (!host) return () => {};
   const text = () => reportText(log.sessions, { ...env(), now: Date.now() });
   const about = make('p', { className: 'hint' });
@@ -77,7 +78,7 @@ export function mountReport(host: HTMLElement|null, { log, env, sent = () => '',
     say(said, '');
     wipe.textContent = WIPE;
     read.open = false;
-    const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);
-    about.textContent = `${count(heard, 'line')} heard ${log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
+    const heard = (log.sessions as Partial<TalkPart>[]).reduce((n, s) => n + tally(s).heard, 0);
+    about.textContent = `${count(heard, 'line')} heard ${'past' in log && log.past ? 'on this ride' : `in your last ${log.sessions.length === 1 ? 'check or ride' : `${log.sessions.length} checks and rides`}`}.`;
   }, { copy: copyIt });
 }

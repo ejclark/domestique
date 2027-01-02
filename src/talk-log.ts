@@ -27,9 +27,9 @@ const keepers = (all: Loose[]) => all.filter((s, i) => i >= all.length - KEEP_SE
 export type TalkPart = {lines: [number, string, Loose][], kind?: string, at?: number, goes?: boolean, thrown?: boolean, dropped?: number, [more: string]: unknown};
 
 export class TalkLog {
-  declare storage: any; declare now: any; declare next: any; declare open: any; declare holds: any; declare wrote: any;
+  declare storage: Shelf; declare now: any; declare next: any; declare open: any; declare holds: any; declare wrote: any;
   declare wiped: any; declare begun: Set<any>; declare sessions: any[]; declare raw: any;
-  constructor({ storage, now = () => Date.now() }: {storage: ReadsShelf, now?: () => number}) {
+  constructor({ storage, now = () => Date.now() }: {storage: Shelf, now?: () => number}) {
     Object.assign(this, { storage, now });
     this.next = null; // a session starts with its first line, so rides with no talk leave nothing
     this.open = null;

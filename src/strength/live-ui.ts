@@ -110,7 +110,7 @@ function targetKids(step, count = null, { kit, aim = null }: { kit?: any; aim?: 
 /**
  * What the reps cell shows for a count's view: the reps done, from 0, and nothing else ever. dim: none is done yet.
  * */
-export function countCell(v: ReturnType<import('./count.ts').RepCount['view']>|null, step) {
+export function countCell(v: Partial<ReturnType<import('./count.ts').RepCount['view']>>|null, step) {
   if (!v || ['off', 'own'].includes(v.state)) return null;
   const n = v.state === 'switch' ? 0 : v.n;
   return { n, dim: !n || isWaiting(v), of: goesOn(step) ? `${v.of}+` : v.of, sub: v.sides > 1 && v.state !== 'switch' ? ` ${sideName(step, v.side)}` : '' };
@@ -156,7 +156,7 @@ const THATS_IT_SEC = 5;
  *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep;
  *   asked: what the coach has just asked about it out loud, the same words
  */
-export function captionFor(v: ReturnType<import('./count.ts').RepCount['view']>|null, step: Loose, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0, asked = '' }: {done?: string, setsDone?: number, plannedSec?: number, overSec?: number; asked?: string } = {}) {
+export function captionFor(v: Partial<ReturnType<import('./count.ts').RepCount['view']>>|null, step: Loose, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0, asked = '' }: {done?: string, setsDone?: number, plannedSec?: number, overSec?: number; asked?: string } = {}) {
   if (v?.state === 'switch' || (isWaiting(v) && v.side > 1)) return `Now the ${sideName(step, v.side)}`;
   if (isWaiting(v)) return v.sides > 1 ? `${upper(sideName(step, 1))} first` : '';
   if (asked) return done ? `${asked} ${asked.startsWith('Still') ? 'Or say' : 'Say'} “${done}”` : asked;
@@ -178,7 +178,7 @@ export const lineShare = (v) => (!v || ['off', 'own'].includes(v.state) ? null :
  * before they do. @param toGo seconds to the first rep, not rounded
  * @returns t: seconds, up to 0, so its time never runs back
  */
-export function gettingIn(film: Loose|null, v: ReturnType<import('./count.ts').RepCount['view']>, toGo: number): {at: number, ring?: string[], t: number} {
+export function gettingIn(film: Loose|null, v: Partial<ReturnType<import('./count.ts').RepCount['view']>>, toGo: number): {at: number, ring?: string[], t: number} {
   const left = v.state === 'watch' && film ? Math.min(film.sec, toGo - LEAD - 1) : 0; // still a second early: the count may wait for the coach's last words
   return { at: 0, ring: [], t: left > 0 ? -left : 0 };
 }
@@ -195,7 +195,7 @@ export function countInWords(v, say = '') {
 }
 
 /** The same count, still to begin, for the last seconds of a rest that run on into it: 0 of its reps, and the seconds the rest has left. */
-export const aboutToCount = (step, left) => ({ state: 'lead', n: 0, of: step.reps, left, side: 1, sides: step.side ? 2 : 1 });
+export const aboutToCount = (step, left): Partial<ReturnType<import('./count.ts').RepCount['view']>> => ({ state: 'lead', n: 0, of: step.reps, left, side: 1, sides: step.side ? 2 : 1 });
 
 /** Past last time's reps: how many more, where the mark's own words stood. '' until then. */
 export const moreThanLast = (v, beat) => (beat && v.n > beat.reps ? `${v.n - beat.reps} more than last time` : '');
@@ -205,7 +205,7 @@ export const moreThanLast = (v, beat) => (beat && v.n > beat.reps ? `${v.n - bea
  * @param on the buttons
  * @param o beat: last time's reps (last-time.ts); say: the words that share the line with the seconds; showing: they asked to see the lift
  */
-export function drawCount(v: ReturnType<import('./count.ts').RepCount['view']>|null, on: boolean, { beat = null, say = '', showing = false }: {beat?: {reps: number}|null, say?: string; showing?: boolean } = {}) {
+export function drawCount(v: Partial<ReturnType<import('./count.ts').RepCount['view']>>|null, on: boolean, { beat = null, say = '', showing = false }: {beat?: {reps: number}|null, say?: string; showing?: boolean } = {}) {
   const big = document.getElementById('count-in');
   if (!big) return;
   const word = showing ? '' : stripWord(v); // they asked to see the lift: the count waits, and no number stands by what they asked for
@@ -252,7 +252,7 @@ export function drawOffer(host, offer, onPick) {
 }
 
 /** How to hold it, in words (the move file's grip): the drawing is too small to show a palm. @param say the lift's guidelines for now (teach.ts), in place of its cues */
-export function drawGrip(host: HTMLElement|null, step: {ex: string}|null, say: string[]|null = null) {
+export function drawGrip(host: HTMLElement|null, step: {ex: string; set?: number}|null, say: string[]|null = null) {
   if (!host) return;
   const m = step ? moveFor(step.ex) : null;
   // the first set of a lift: how they get into it; after that, what to think of

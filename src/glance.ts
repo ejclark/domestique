@@ -108,7 +108,7 @@ export const GLANCE_DRAW = { lap: loopSvg };
 export const WORDS_KEY = K.glanceWords;
 
 /** Whether the instruction shows as words on the glance views (default off). */
-export function wordsOn(storage: ReadsShelf = phone) {
+export function wordsOn(storage: KeepsShelf = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 

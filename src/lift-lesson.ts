@@ -47,14 +47,14 @@ export const hasLesson = (lift) => hasLoop(lift, { view: 'pair' });
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const el = (tag, className) => Object.assign(document.createElement(tag), { className });
 
-class LiftLesson extends (globalThis.HTMLElement ?? Object) {
+class LiftLesson extends ((globalThis.HTMLElement ?? Object) as typeof HTMLElement) {
   declare lift: any; declare round: any; declare was: number; declare left: number; declare clean: boolean; declare much: number;
   declare turn: any; declare inAt: number; declare skip: boolean; declare held: any; declare ticks: boolean;
   declare shown: any; declare pic: any; declare canvas: any; declare line: any; declare still: any; declare way: any;
   declare red: string; declare fits: any; declare down: any; declare up: any; declare host: any; declare eye: any;
   declare seen: boolean; declare film: any; declare coming: any; declare blob: string; declare lines: any;
   declare alike: number; declare asked: boolean; declare heldAt: number;
-  words = {}; ways = [];
+  words: {right?: string, wrong?: string, cue?: string, way?: string} = {}; ways = [];
   connectedCallback() {
     this.lift = this.getAttribute('lift'); if (!hasLesson(this.lift) || this.pic) return;
     Object.assign(this, { round: 0, was: 0, left: TIMES, clean: true, much: 0, turn: 0, inAt: 0, skip: false, held: false, ticks: false, shown: '' });
@@ -76,7 +76,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   load() {
     const get = (end, as) => fetch(file(`${this.lift}-pair`, end)).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r[as](); });
     const place = this.pic, off = () => this.pic !== place; // taken off the page, or put back anew, while it came
-    return (this.coming ??= Promise.all([get('mp4', 'blob'), get('json', 'json')]).then(([b, lines]) => new Promise((ok, no) => {
+    return (this.coming ??= Promise.all([get('mp4', 'blob'), get('json', 'json')]).then(([b, lines]) => new Promise<void>((ok, no) => {
       if (off()) return no(new Error('gone')); this.lines = lines; this.alike = alikeAt(lines.fold, lines.sec); this.blob = URL.createObjectURL(b);
       const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop: true, src: this.blob, disablePictureInPicture: true }); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
       v.addEventListener('error', no, { once: true }); v.addEventListener('loadeddata', () => { if (off()) return no(new Error('gone')); this.film = v; this.pic.prepend(v); this.wind(0, EARLY); ok(); }, { once: true });

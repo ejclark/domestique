@@ -24,7 +24,7 @@ const wav = (name, peak) => {
 let ok = true;
 for (const [name, peak, wanted] of [['muted', 0, 'dead'], ['still-room', 6, 'alive'], ['room', 60, 'alive'], ['voice', 9000, 'alive']]) {
   const site = await serve(), proc = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--no-first-run', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wav(`${name}.wav`, peak)}`, '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'level-c-'))}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const ws = await new Promise((yes) => { let err = ''; proc.stderr.on('data', (d) => { err += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) yes(m[1]); }); });
+  const ws = await new Promise<string>((yes) => { let err = ''; proc.stderr.on('data', (d) => { err += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) yes(m[1]); }); });
   const cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   try {
     await cdp.send('Browser.grantPermissions', { origin: new URL(site.url).origin, permissions: ['audioCapture'] });

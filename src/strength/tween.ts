@@ -56,7 +56,7 @@ const short = (d) => ((((d % 360) + 540) % 360) - 180);
 const smooth = (x) => x * x * (3 - 2 * x);
 
 /** A hanging hand kept against the legs when it is there at both ends (gaps): the long arm turns back until it is. */
-function alongLegs(w, j, gaps, u) {
+function alongLegs(w, j, gaps: [number, number], u) {
   if (Math.min(...gaps) < 0 || Math.max(...gaps) > REST) return w;
   const [d, r, want] = [sub(w, j.shoulder), len(sub(w, j.shoulder)), lerp(...gaps, u)];
   const at = (deg) => { const t = degOf(d) + deg * j.face; return add(j.shoulder, [Math.cos(rad(t)) * r, Math.sin(rad(t)) * r]); };
@@ -175,7 +175,7 @@ export function tween(a, b, u) {
   }
   const together = (q) => len(sub(q.near.wrist, q.far.wrist)) < 12;
   if (a.round && b.round && together(ja) && together(jb)) {
-    const gaps = [legGap(ja, ja.near.wrist), legGap(jb, jb.near.wrist)];
+    const gaps: [number, number] = [legGap(ja, ja.near.wrist), legGap(jb, jb.near.wrist)];
     if (Math.min(...gaps) >= 0) { // both hands are on the one bar: the far one goes along
       const w = roundLegs(p.arms.near.wrist, joints(p), Math.min(1, lerp(...gaps, u)));
       p.arms.far.wrist = add(p.arms.far.wrist, sub(w, p.arms.near.wrist));

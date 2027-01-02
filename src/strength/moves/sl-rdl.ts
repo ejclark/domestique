@@ -27,7 +27,7 @@ const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 // the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
 // so it can't look like it holds something
-const pose = (hip, lean, wrist?, more = {}) => { const j = joints({ hip, lean, legs: legs(), arms: { near: arm(hip, 1), far: arm(hip, 1) } });
+const pose = (hip, lean, wrist?, more: {head?: number, upper?: number} = {}) => { const j = joints({ hip, lean, legs: legs(), arms: { near: arm(hip, 1), far: arm(hip, 1) } });
   return { hip, lean, head: more.head ?? 0, ...more, legs: legs(), arms: { near: arm(lerp2(hip, j.near.knee, 0.14 + 0.3 * (lean / 72)), 1), far: arm(wrist ?? onLegs({ hip, lean, legs: legs() }), 1) } }; };
 
 const start = pose(HINGE.tall.hip, HINGE.tall.lean);

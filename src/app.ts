@@ -156,7 +156,7 @@ const speedFactor = () =>
   calibrateSpeedFactor(Number($('cal-mph').value), Number($('cal-watts').value)) ?? DEFAULT_SPEED_FACTOR;
 
 /** Add a line to the on-screen event list and the ride log. */
-function note(type, detail = {}) {
+function note(type: string, detail: {text?: string, name?: string, [more: string]: unknown} = {}) {
   log.event(Date.now(), type, detail);
   talk?.seen?.(type, detail);
   const li = document.createElement('li');
@@ -205,7 +205,7 @@ const inBandPct = () =>
 const LAB_IDS = ['drift', 'ghost', 'lanes'];
 
 /** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param s the ride state */
-const shown = (s: Loose) => {
+const shown = (s: Loose): Loose => {
   const easing = coach.hot?.kind === 'ease';
   return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost, fallback: lostFallback };
 };
@@ -217,7 +217,7 @@ const shown = (s: Loose) => {
 const surfaces = new Surfaces()
   .add('step card', (s) => renderInstructions(coach, s.plan, lostFallback))
   // the glance view (Loop): the number against its band, time left, what's next
-  .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s), asked: shown(s).band, strips: stripsNow(shown(s)) })))
+  .add('glance views', (s) => renderGlance(glanceModel({ ...shown(s) as Parameters<typeof glanceModel>[0], asked: shown(s).band, strips: stripsNow(shown(s)) })))
   .add('lab target', (s) => renderDialTarget(coach, s.plan, s.live))
   // Focus is the compact view (zone bars); Workout leads with the 90-second lanes (Eric, Dec 19)
   .add('trace', (s) => trace.update({ live: s.live, coach, plan: s.plan, now: s.now, drift: s.drift, ghost: s.ghost, bars: document.body.dataset.view !== 'all' && !s.lab.lanes, lost: s.lost, fallback: lostFallback }))
@@ -259,7 +259,7 @@ function tick() {
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.ts fallbackTarget)
   const fallbackOf = (kind) => rideBy(kind, planned ? workout.plan.current() : null, now);
   for (const { kind, change } of sensors.watch.check(now)) {
-    if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
+    if (kind === coach.mode && change === 'lost') [lostW, lostHr] = (['watts', 'hr'] as const).map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
     const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null, target: coach.hot ? '' : workout.target() }); // near max, no word of building
     note(`${kind}-signal-${change}`, kind === 'hr' && strap.doubted ? { reads: strap.reads } : {});
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
@@ -299,7 +299,7 @@ function tick() {
 }
 
 /** One sourced zone fact on an easy stretch (facts.ts). It reads only the ride state. */
-const facts = { said: new Set(), zone: null, since: 0 };
+const facts = { said: new Set<number>(), zone: null, since: 0 };
 function factsEngine(s) {
   if (!says('facts')) return;
   const ftp = coach.anchors.power;
@@ -618,7 +618,7 @@ function awaitSensors(kinds) {
 
 /** The sensors this ride has had: a view none of them can fill stays out of the swipe line (views.ts). */
 const sensed = new Sensed();
-const connected = () => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
+const connected = (): ('hr'|'power')[] => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
 function showSensed() {
   if (sensed.kinds) document.body.dataset.sensed = sensed.kinds.join(' ');
   else delete document.body.dataset.sensed;
@@ -629,7 +629,7 @@ function rideOn(demo) {
   riding = true;
   document.body.dataset.riding = 'true';
   showStop(demo);
-  $('start').dataset.riding = true;
+  $('start').dataset.riding = 'true';
   $('summary').hidden = true;
   finish.close();
   $('demo').disabled = true;
@@ -898,7 +898,7 @@ function stopRide() {
   document.body.dataset.riding = 'false';
   ending.hush();
   $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
-  $('start').dataset.riding = false;
+  $('start').dataset.riding = 'false';
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
   talk?.stop();
@@ -957,16 +957,18 @@ function feedDemo() {
   if (p.hr) breath.push(demoRr(p.hr, 16 + (p.watts ?? 0) * 0.09, Math.floor(now / 1000)), now);
 }
 
+/** Where made-up readings come from. played: a show that stops early says how many steps it plays; anchor: one that rides on this rider's own numbers. */
+type Demo = (DemoRide|LogReplay) & {played?: number, anchor?: (anchors: typeof coach.anchors) => void};
 /**
  * Start simulated sensors and a demo ride.
  * @param plan workout to demo (the quick demo button runs VO2)
  */
-function startDemo(source: DemoRide|LogReplay, plan?: string) {
+function startDemo(source: Demo, plan?: string) {
   runDemo(source);
   startRide(null, { demo: true, plan, played: source.played }); // the show stops early: its opening line says how many it plays (P-236)
 }
 /** The simulated readings, once a second. */
-function runDemo(source: DemoRide|LogReplay) {
+function runDemo(source: Demo) {
   demoLast = null;
   demoSource = source;
   source.anchor?.(coach.anchors); // the simulated heart rides on this rider's FTP, threshold and max (P-193)

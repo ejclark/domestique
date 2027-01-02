@@ -173,7 +173,7 @@ const normals = (faces) => {
 // ---- the parts ----------------------------------------------------------------------------------------------------
 const J = (b) => bones[at[b]].head;
 const body = groups.body;
-const bodyIds = [...new Set(body.flat())];
+const bodyIds = [...new Set<string>(body.flat())];
 // only what is joined to the outside skin: the mesh also carries the inside of the mouth, dropped with the face
 const face = (i) => { const [x, y, z] = V[i], h = J('head'); return step(h[2] + 0.015, h[2] + 0.055, z) * step(h[1] - 0.055, h[1] - 0.02, y) * (1 - step(0.075, 0.1, Math.abs(x))); };
 const keepFace = new Map(bodyIds.map((i) => [i, face(i)]));
@@ -290,7 +290,7 @@ const skin = body.filter((f) => !f.every(hidden) && !f.every((i) => buried.has(i
   /** How far forward this mesh reaches at x, y. */
   const reach = (list, x, y) => { let far = -1; for (const [i, j, k] of list) { const a = V[i], b = V[j], c = V[k], d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-14) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue; far = Math.max(far, u * a[2] + v * b[2] + (1 - u - v) * c[2]); } return far; };
   const at3 = (x, y) => [x, y, reach(front, x, y)].map((v) => +v.toFixed(4)), pts = (ids) => ids.map((i) => V[i].map((v) => +Math.max(v, 0).toFixed(4)));
-  const E = [0, 1, 2].map((a) => { const b = [...new Set(groups['helper-l-eye'].flat())]; return b.reduce((t, i) => t + V[i][a], 0) / b.length; }), up = [], low = [];
+  const E = [0, 1, 2].map((a) => { const b = [...new Set<string>(groups['helper-l-eye'].flat())]; return b.reduce<number>((t, i) => t + V[i][a], 0) / b.length; }), up = [], low = [];
   for (let x = E[0] - 0.02; x < E[0] + 0.022; x += 0.0012) { const seen = []; for (let y = E[1] - 0.012; y < E[1] + 0.013; y += 0.0002) if (reach(balls, x, y) > reach(front, x, y)) seen.push(y); if (seen.length > 2) { up.push(at3(x, Math.max(...seen) + 0.0003)); low.push(at3(x, Math.min(...seen) - 0.0003)); } }
   const LIPS = { top: [455, 7214, 7219, 7215, 7169, 11956, 7170, 7171, 7172, 7187], low: [492, 7241, 7235, 7166, 7200, 7201, 7202, 10373] }, corner = V[7187], part = []; // the pack's own edge of the lips
   for (let x = 0; x < corner[0] - 0.001; x += 0.002) { let best = [9, 0]; const mid = V[537][1] + (corner[1] - V[537][1]) * (x / corner[0]) ** 2; for (let y = mid - 0.005; y < mid + 0.005; y += 0.0002) { const z = reach(front, x, y); if (z < best[0]) best = [z, y]; } part.push([x, best[1], best[0] > 0 ? best[0] : reach(front, x, best[1] - 0.003)].map((v) => +v.toFixed(4))); } part.push(pts([7187])[0]);
@@ -327,7 +327,7 @@ const band = shell(bandAt, (a) => bandAt(a) + 15, 6, flat);
 // eyes: plain balls under the lids, so nothing is hollow
 const eyes = [...groups['helper-l-eye'], ...groups['helper-r-eye']];
 // a plain face still has eyes that look and brows: lifter.ts colors them from where the eyeball is
-const ball = [...new Set(groups['helper-l-eye'].flat())].map((i) => V[i]), look = [0, 1, 2].map((a) => ball.reduce((t, p) => t + p[a], 0) / ball.length); for (const i of new Set([...groups['helper-l-eye'], ...groups['helper-r-eye']].flat())) ink.set(i, 0);
+const ball = [...new Set<string>(groups['helper-l-eye'].flat())].map((i) => V[i]), look = [0, 1, 2].map((a) => ball.reduce((t, p) => t + p[a], 0) / ball.length); for (const i of new Set([...groups['helper-l-eye'], ...groups['helper-r-eye']].flat())) ink.set(i, 0);
 wear.eye = { at: look.map((v) => +v.toFixed(5)), r: +Math.max(...ball.map((p) => Math.hypot(...less(p, look)))).toFixed(5) }; if (process.env.GIRTHS) console.error('eye', JSON.stringify(wear.eye), Math.min(...ball.map((p) => Math.hypot(...less(p, look)))));
 // a small dark curtain just behind the lips: they don't quite touch, and the inside of the mouth is not sent
 const curtain = (() => { const n = 7, row = (up) => Array.from({ length: n }, (_, k) => { const x = -0.021 + (0.042 * k) / (n - 1), [, y, z] = V[537], c = V[7187]; V.push([x, y + (c[1] - y) * (x / c[0]) ** 2 + up, z + (c[2] - z) * (x / c[0]) ** 2 - 0.004]); W.push({ [head]: 1 }); ink.set(V.length - 1, -9); return V.length - 1; }), a = row(-0.005), b = row(0.005); return a.slice(1).map((v, k) => [a[k], v, b[k + 1], b[k]]); })();

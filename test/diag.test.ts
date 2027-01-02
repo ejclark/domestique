@@ -7,7 +7,7 @@ import { diagnostics, observeFetch, scrubPath } from '../src/diag.ts';
 import { findSecrets } from '../src/shape.ts';
 
 const KEY = '3f9a8b7c6d5e4f3a2b1c0d9e8';
-const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null) });
+const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem() {} });
 const storage = store({
   'ride-coach:coach': JSON.stringify({ mode: 'power', anchors: { power: 231, hr: 188, lthr: 168 }, anchorsAt: { power: 1 } }),
   'ride-coach:icu': JSON.stringify({ athlete: 'i987654', key: KEY }),

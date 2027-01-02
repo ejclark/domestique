@@ -10,7 +10,7 @@
  * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
  * coaching cues, not trial results (no source in sources.ts covers form).
  */
-import { add, arrow, leg, arm } from '../figure.ts';
+import { add, arrow, leg, arm, type Mark } from '../figure.ts';
 import { biceps, standSide, curlHand, ezLight, ezGripPanel } from '../figure-arms.ts';
 
 const bottom = standSide([113.6, 103], { farOff: [-2, 0] }); // the bar rests on the front of the thighs, not in them
@@ -35,7 +35,7 @@ function floorBar(cx = 78, cy = 168, h = 56) {
   const z = 8;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
     [cx + h * 0.06, cy], [cx + h * 0.18, cy + z], [cx + h * 0.3, cy - z], [cx + h * 0.42, cy], [cx + h, cy]];
-  const P = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
+  const P: Mark[] = [{ k: 'line', pts: bar, w: 3, c: 'kit' }];
   const word = (at, s) => ({ k: 'text', at, s, size: 11, c: 'cyan', anchor: 'middle', weight: 800 });
   for (const sd of [-1, 1]) {
     const px = cx + sd * h * 0.72;
