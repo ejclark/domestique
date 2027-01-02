@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a304d9c",
+    "at": "2027-01-02T02:16:25.930Z",
+    "run": "53234279363",
+    "note": "Try mise: one command from a clean clone to the app; Point the trial at Chrome where a Mac keeps it; Let the trial answer the question before the first set; +8 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "f15fc8b",
     "at": "2027-01-02T02:09:16.726Z",
     "run": "53233602574",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T07:25:57.784Z",
     "run": "53106163758",
     "note": "Move every script to TypeScript, and hold types to a ratchet; Give the browser run a fifth machine, and share it out by that night's times. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "67e72a4",
-    "at": "2027-01-01T05:59:24.070Z",
-    "run": "53097510593",
-    "note": "Force the two walks that went red by chance; Ask again when nobody heard it, and hold the clock while looking; Say what was heard and said when what to avoid doesn't come; +1 more. Nothing to rate: docs/test/tooling only."
   }
 ]
