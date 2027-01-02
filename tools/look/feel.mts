@@ -128,19 +128,19 @@ async function counted(p: Page): Promise<Record<string, number>> {
   const { metrics } = await p.send('Performance.getMetrics');
   return Object.fromEntries(metrics.map((m: { name: string, value: number }) => [m.name, m.value]));
 }
-/** Work of the page's own thread in so many seconds of looking at it. @returns ms of work a second by kind, the frames, and its longest standstill */
+/** Work of the page's own thread in so many seconds: first with nobody looking, since asking for every picture makes some, then how steadily the pictures come. */
 async function working(p: Page, sec: number): Promise<Record<string, number>> {
-  const was = await counted(p), from = await p.evaluate('feel.now()'), gaps: number[] = (await p.evaluate(`feel.frames(${sec * 1000})`)).toSorted((a: number, b: number) => a - b), is = await counted(p);
-  const each = (k: string): number => Math.round(((is[k] - was[k]) * 1000) / sec), share = (q: number): number => Math.round(gaps[Math.floor((gaps.length - 1) * q)]);
-  const still: number[] = await p.evaluate(`feel.still.filter(([at]) => at > ${from}).map(([, ms]) => ms)`);
-  return { 'work ms a second': each('TaskDuration'), 'of it script': each('ScriptDuration'), 'of it styles': each('RecalcStyleDuration'), 'of it layout': each('LayoutDuration'), 'times laid out a second': Math.round((is.LayoutCount - was.LayoutCount) / sec), 'pictures a second': Math.round(gaps.length / sec), 'usual gap ms': share(0.5), 'worst gap in 20 ms': share(0.95), 'longest standstill ms': Math.round(Math.max(0, ...still)) };
+  const was = await counted(p), from = Date.now(); await pause(sec * 1000); const is = await counted(p), s = (Date.now() - from) / 1000;
+  const each = (k: string): number => Math.round(((is[k] - was[k]) * 1000) / s), at = await p.evaluate('feel.now()'), gaps: number[] = (await p.evaluate(`feel.frames(${sec * 500})`)).toSorted((a: number, b: number) => a - b);
+  const share = (q: number): number => Math.round(gaps[Math.floor((gaps.length - 1) * q)]), stood: number[] = await p.evaluate(`feel.still.filter(([t]) => t > ${at} - ${sec * 1000}).map(([, ms]) => ms)`);
+  return { 'work ms a second': each('TaskDuration'), 'of it script': each('ScriptDuration'), 'of it styles': each('RecalcStyleDuration'), 'of it layout': each('LayoutDuration'), 'styles worked out a second': Math.round((is.RecalcStyleCount - was.RecalcStyleCount) / s), 'pictures a second': Math.round(gaps.length / (sec / 2)), 'worst gap in 20 ms': share(0.95), 'longest standstill ms': Math.round(Math.max(0, ...stood)) };
 }
 /** What moves by itself on the page right now: what, and which of its looks. */
 const MOVING = `[...new Set(document.getAnimations().filter((a) => a.playState === 'running').map((a) => { const e = a.effect, t = e.target; return (t.id ? '#' + t.id : t.tagName.toLowerCase() + '.' + (t.className.baseVal ?? t.className)) + (e.pseudoElement ?? '') + ' ' + (a.animationName ?? a.transitionProperty) + ' [' + [...new Set(e.getKeyframes().flatMap((k) => Object.keys(k)))].filter((k) => !/^(offset|computedOffset|easing|composite)$/.test(k)) + ']'; }))]`;
 /** The same seconds with everything that moves by itself held still: what the moving costs. */
 async function still(k: Kit, p: Page, where: string): Promise<void> {
   console.log(`${where} moves: ${(await p.evaluate(MOVING)).join('; ') || 'nothing'}`);
-  await p.evaluate(`document.head.insertAdjacentHTML('beforeend', '<style id="feel-still">*, *::before, *::after { animation: none !important; }</style>')`); await pause(700);
+  await p.evaluate(`document.head.insertAdjacentHTML('beforeend', '<style id="feel-still">*, *::before, *::after { animation: none !important; transition: none !important; }</style>')`); await pause(700);
   for (const [what, v] of Object.entries(await working(p, 5))) k.note(`${where}, held still: ${what}`, v);
   await p.evaluate(`document.getElementById('feel-still').remove()`);
 }
