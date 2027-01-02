@@ -13,7 +13,7 @@ import type { Step } from './plan.ts';
  * The workout's place, small enough to save every few seconds.
  * @returns null on a free ride
  */
-export function placeOf(w: import('./workout.ts').Workout): {plan: string, quick?: boolean, band?: [number, number], own?: [number, number]|null, idx: number, inStep: number, ms: number[], lift: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null {
+export function placeOf(w: import('./workout.ts').Workout): {plan: string, quick?: boolean, band?: [number, number], own?: [number, number]|null, idx: number, inStep: number, ms: number[], lift?: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null {
   if (!w.plan || !w.coach) return null;
   const { idx, inStep, steps, done } = w.plan;
   const { level, start, strong } = w.level;

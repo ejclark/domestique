@@ -96,6 +96,14 @@ async function tab(cdp: Cdp, ctx: string, ride, now?) {
   };
 }
 
+type Tally = Record<string, number>;
+/** What is really so in the ride, whatever the page shows, carried over a closed page (drive.ts). The last two rows are there once it happened. */
+type Truth = {
+  sec: number, away: number, held: number, plan: string, idx: number, into: number, done: boolean, stepAt: number, slack: number, stepSlack: number, paused: boolean, legs: boolean, still: number, watts: number, hr: number,
+  had: { hr: boolean, power: boolean }, near: Tally, started: number[], on: (ReturnType<typeof rideOf>['trouble'][number] & { until: number, ended: boolean })[], failed: Tally, gap: number,
+  loads?: number, lost?: number, aimAt?: number, unsaved?: number, wrong?: Tally, wasFull?: boolean, follow?: boolean,
+  reps?: Record<string, { w: number, n: number }>,
+};
 const call = (fn, o) => `(${fn.toString()})(${JSON.stringify(o)})`;
 const ROWS = `new Promise((ok) => { const q = indexedDB.open('domestique-history', 1); q.onupgradeneeded = () => q.result.createObjectStore('rides', { keyPath: 'id' }); q.onerror = () => ok([]); q.onsuccess = () => { const db = q.result; const all = db.transaction('rides').objectStore('rides').getAll(); all.onsuccess = () => { db.close(); ok(all.result.map((r) => ({ id: r.id, n: r.samples.length, gone: Boolean(r.discarded), plan: r.sum?.plan ?? null, intervals: r.sum?.intervals ?? [], movingMs: r.snap?.movingMs ?? null, laps: r.sum?.laps?.length ?? 0, onTarget: r.inBand ?? null }))); }; }; })`;
 const LOG = `(() => { try { const d = JSON.parse(localStorage.getItem('ride-coach:current-log')); return d && { n: d.samples.length, open: d.open, dropped: d.dropped, filed: d.filed }; } catch (e) { return { broken: String(e) }; } })()`;
@@ -110,7 +118,7 @@ export async function rideOne(cdp: Cdp, base: string, ride: Loose, { keep = fals
   const found = [];
   const log = [];
   const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
-  const T = { sec: 0, away: 0, held: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
+  const T: Truth = { sec: 0, away: 0, held: 0, plan: ride.plan, idx: 0, into: 0, done: ride.plan === 'steady', stepAt: 0, slack: 4, stepSlack: 6, paused: false, legs: true, still: 0, watts: 60, hr: 92, had: { hr: false, power: false }, near: {}, started: [], on: [], failed: {}, gap: 0 };
   let truth = T;
   const fail = (rule, why) => { if (!truth.failed[rule]) { truth.failed[rule] = truth.sec; found.push({ rule, sec: truth.sec, why, amid: truth.on.filter((t) => truth.sec < t.until + 20).map((t) => t.kind) }); } };
   try {
@@ -227,7 +235,7 @@ export async function rideOne(cdp: Cdp, base: string, ride: Loose, { keep = fals
     if (Math.abs(row.movingMs / 1000 - rode) > Math.min(truth.slack, 40) + 6) return fail('wrong-record', `${rode} s were ridden and ${Math.round(row.movingMs / 1000)} s are saved`);
     if (!name) return;
     const near = (i) => truth.into < 12 && i === truth.idx - 1; // ended as he did: either count is right
-    const reps = Object.entries(truth.reps ?? {}).filter(([i]) => truth.done || Number(i) < truth.idx).map(([i, s]) => ({ i: Number(i), watts: Math.round(s.w / s.n), give: 10 + (3 * s.w) / s.n / s.n })); // the app's power is a 3 s average: on 30 s from a standstill that is a tenth
+    const reps = Object.entries<Truth['reps'][string]>(truth.reps ?? {}).filter(([i]) => truth.done || Number(i) < truth.idx).map(([i, s]) => ({ i: Number(i), watts: Math.round(s.w / s.n), give: 10 + (3 * s.w) / s.n / s.n })); // the app's power is a 3 s average: on 30 s from a standstill that is a tenth
     const least = reps.filter((r) => !near(r.i)).length;
     if (row.intervals.length < least || row.intervals.length > reps.length + 1) return fail('wrong-record', `${reps.length} intervals were finished and ${row.intervals.length} are saved`);
     const off = reps.find((r, n) => n < row.intervals.length && Math.abs(row.intervals[n] - r.watts) > r.give);

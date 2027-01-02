@@ -21,7 +21,7 @@ const url = () => new URL(steps[at].url);
 const fire = (type) => { for (const fn of listeners[type] ?? []) fn({ type }); };
 const enter = (to, state) => { steps = [...steps.slice(0, at + 1), { url: String(new URL(to, steps[at].url)), state: structuredClone(state) }]; at += 1; };
 
-export const everySeen = new Set(); // every address there was
+export const everySeen = new Set<string>(); // every address there was
 const note = () => everySeen.add(steps[at].url);
 
 globalThis.location = madeUp({
@@ -47,7 +47,7 @@ globalThis.sessionStorage = madeUp({ getItem: (k) => tabs.get(k) ?? null, setIte
 Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); // Node 24 has them, one for all pages of this process: a refreshed page would find itself still open
 
 /** The other tabs' line (one-tab.ts), and what this page said on it. */
-export const line = { said: [], hear: null };
+export const line: { said: string[], hear: null, page?: { hear(data: string): void } } = { said: [], hear: null };
 globalThis.BroadcastChannel = madeUp(class { declare onmessage: (e: { data: unknown }) => void; constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } });
 
 let loads = 0;

@@ -161,9 +161,6 @@ export class Tab { declare setLabel: string; declare search: string; declare ope
     this.loads = 0;
   }
 
-  /** Draw what waits for the next frame, the moving figure too: only before a picture, since no rule looks at it. */
-  paint() { for (const fn of this.frames.splice(0)) fn(1e9); }
-
   /** (Re)load the page: every timer, line and microphone of the old one is gone. */
   async load() {
     const { world } = this;
@@ -243,7 +240,7 @@ export class Tab { declare setLabel: string; declare search: string; declare ope
     const { world } = this;
     const fetch = (url, init) => world_fetch(world, tab, String(url), init, alive);
     class PageDate extends Date {
-      constructor(...a) { a.length ? super(...a) : super(world.now()); }
+      constructor(...a: ConstructorParameters<typeof Date>) { a.length ? super(...a) : super(world.now()); }
       static now() { return world.now(); }
     }
     class Utterance {
@@ -300,7 +297,7 @@ export class Tab { declare setLabel: string; declare search: string; declare ope
       key: (i) => [...map.keys()][i] ?? null,
       get length() { return map.size; },
     });
-    const win = {
+    const win: Record<string, unknown> = {
       document: tab.document, console: { log() {}, warn() {}, error() {}, info() {} },
       Date: PageDate, performance: { now: () => world.t - tab.loadedAt },
       setTimeout: (fn, ms, ...a) => tab.add(() => fn(...a), ms, 0), setInterval: (fn, ms, ...a) => tab.add(() => fn(...a), ms, 1),
@@ -331,7 +328,7 @@ function world_fetch(world, tab, url, init, alive) {
   const settle = (ms, fn) => new Promise((ok, fail) => { tab.later(() => { if (alive()) fn(ok, fail); }, ms); });
   if (!url.endsWith('/local/coach')) return settle(20, (ok) => ok({ ok: false, status: 404, json: async () => null, text: async () => '' }));
   const turn = JSON.parse(init.body);
-  const ask = { at: world.t, said: turn.said, back: null };
+  const ask: { at: number, said: string, back: number | null, failed?: boolean } = { at: world.t, said: turn.said, back: null };
   world.asks.push(ask);
   ask.failed = Boolean(!world.on.coach || world.coachSays);
   if (!world.on.coach) return settle(30, (_, fail) => fail(new TypeError('Failed to fetch')));

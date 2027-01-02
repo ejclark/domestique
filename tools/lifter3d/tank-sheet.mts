@@ -20,5 +20,5 @@ try {
     try { ((rate[quality] ??= {})[wear] ??= []).push(await tab.run('rate(24)')); } finally { await tab.close(); }
   }
   writeFileSync(join(out, 'rate.json'), JSON.stringify(rate, null, 1)); console.log(JSON.stringify(rate));
-} finally { site.close?.(); site.stop?.(); }
+} finally { site.close(); }
 process.exit(0);

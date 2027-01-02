@@ -33,7 +33,7 @@ export const PLANTS = [
 ] as const;
 
 /** Four things that make the ride page worse: two in words, two in no word at all. [what, file, old text or null, new text] */
-export const RIDE_PLANTS = [
+export const RIDE_PLANTS: [what: string, file: string, from: string|null, to: string][] = [
   ['Discard looks like the one to press', 'finish.css', null, '\n.fin-main { background: var(--panel); color: var(--text); }\n.fin-more .fin-act:nth-child(2) { background: var(--go); color: var(--on-go); }\n'],
   ['the big number of the Dial nearly gone', 'finish.css', null, '\n.dl-big { opacity: 0.22; }\n'],
   ['how long to hold to finish left out', 'src/kit/hold/end.ts', '`Hold ${holdWords} to ${word}`', '`Hold to ${word}`'],
@@ -67,7 +67,7 @@ async function main(a) {
     return { text, looks: signature(rows, text).looks, unseen: unseen(root, filesOf(root, PAGE, also)) };
   };
   const now = await see(ROOT, 'as-it-is');
-  const one = async ([what, change, [file, from, to]], i) => {
+  const one = async ([what, change, [file, from, to]]: (typeof PLANTS)[number], i: number) => {
     const root = copyOf();
     put(root, what, file, from, to);
     const then = await see(root, `plant-${i}`).catch(() => see(root, `plant-${i}`)); // a walk loses its way now and then

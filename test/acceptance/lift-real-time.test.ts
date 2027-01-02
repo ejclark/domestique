@@ -20,7 +20,7 @@ const items = [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20
 const steps = (its = items) => buildSteps({ items: its }, { kit });
 
 /** A whole workout: each set and each rest this much longer than planned, and one stop. */
-function lift({ slow = 0, late = 0, stop = 0, own = null, its = items }: { slow?: number; late?: number; stop?: number; own?: any; its?: any } = {}): {minutes: number, spent: Loose, told: number} {
+function lift({ slow = 0, late = 0, stop = 0, own = null, its = items }: { slow?: number; late?: number; stop?: number; own?: any; its?: any } = {}): {minutes: number, spent: ReturnType<Pace['spent']>, told: number} {
   const s = new Session(steps(its));
   s.getIn = (step) => getInSec(step.ex);
   let t = T0;

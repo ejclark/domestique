@@ -30,7 +30,7 @@ async function room(state = {}) {
   }) });
   Object.assign(g, { seen, state: s });
   await g.wait(14);
-  return g;
+  return g as typeof g & { seen: typeof seen; state: typeof s };
 }
 const bench = (g) => g.session.steps.filter((x) => x.ex === 'db-bench').map((x) => x.weight);
 

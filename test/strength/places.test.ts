@@ -20,7 +20,7 @@ const phone = () => { storage.clear(); storage.set(KEY, JSON.stringify({ startAt
 const oneSet = () => { startWell(mock); pass(5); $('done').click(); pass(3); };
 /** Two to warm up and one that counts. */
 const threeSets = () => { oneSet(); for (let i = 0; i < 2; i += 1) { $('skip').click(); pass(60); $('done').click(); pass(3); } };
-const clock = () => { const [m, s] = /(\d+):(\d\d)/.exec($('clock').textContent).slice(1); return m * 60 + Number(s); };
+const clock = () => { const [m, s] = /(\d+):(\d\d)/.exec($('clock').textContent).slice(1); return +m * 60 + Number(s); };
 
 test('what an address names: each screen, a lift, and the first screen for anything else', () => {
   for (const p of PLACES) assert.deepEqual(placeOf(`#${p}`), { name: p, lift: null });

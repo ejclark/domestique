@@ -10,7 +10,7 @@ import { serve } from '../e2e/run.mts';
 import { open } from './film.mts';
 
 /** The moments asked for: a list, or every frame up to `total`. */
-export const moments = ({ at, fps = 30, total }): number[] => (at ? at.split(',').map(Number) : Array.from({ length: Math.floor(total * fps) }, (_, i) => +(i / fps).toFixed(4)));
+export const moments = ({ at, fps = 30, total }: { at?: string, fps?: number, total: number }): number[] => (at ? at.split(',').map(Number) : Array.from({ length: Math.floor(total * fps) }, (_, i) => +(i / fps).toFixed(4)));
 
 async function main(argv) {
   const opt = (f, or?) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), out = opt('--out'), [w, h] = opt('--size', '1280x720').split('x').map(Number), site = await serve(); mkdirSync(out, { recursive: true });

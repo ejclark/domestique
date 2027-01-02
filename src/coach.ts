@@ -54,7 +54,7 @@ export const STEP = { hr: 5, power: 10 };
 // logged threshold-zone time on an as-long-as-you-like ride (F-24). Power: the same zone, Coggan's level 3 (Tempo,
 // 76 to 90% of FTP) at the starting FTP guess (200), rounded inside it (155-180): the old 140-170 crossed the
 // zone 2/3 edge (152), so one band showed two zones and a rider on both sensors read different zones (P-349).
-export const DEFAULT_BAND = { hr: [133, 151], power: [155, 180] };
+export const DEFAULT_BAND: Record<'hr'|'power', [number, number]> = { hr: [133, 151], power: [155, 180] };
 
 /** Watts from here up after a stop are pedaling again. */
 export const ROLL_WATTS = 40;

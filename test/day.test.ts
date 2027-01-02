@@ -25,7 +25,7 @@ test('days are counted on by the calendar, over a clock change and a year too', 
 });
 
 /** Every script of the app. */
-const app = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.ts') && !f.startsWith('vendor')).map((f) => [f.replaceAll('\\', '/'), readFileSync(`src/${f}`, 'utf8')]);
+const app = (readdirSync('src', { recursive: true }) as string[]).filter((f) => f.endsWith('.ts') && !f.startsWith('vendor')).map((f) => [f.replaceAll('\\', '/'), readFileSync(`src/${f}`, 'utf8')]);
 
 test('one file works it out, and the day in Greenwich has three who may ask for it', () => {
   assert.deepEqual(app.filter(([, c]) => HOME.test(c)).map(([f]) => f), ['day.ts']);

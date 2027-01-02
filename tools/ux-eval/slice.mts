@@ -25,7 +25,7 @@ export const areaOf = (t) => t.area || (String(t.id).match(/^[a-z]+\d*-([a-z]+)-
  * each. Slices then take every `of`-th task from this list (systematic
  * sampling), so each slice draws from every area in proportion to its size.
  * */
-export function rotation(tasks: Loose[]) {
+export function rotation<T extends Loose>(tasks: T[]): T[] {
   const key = (t) => `${areaOf(t)}\u0000${t.id}`;
   return [...tasks].sort((a, b) => key(a).localeCompare(key(b)));
 }
@@ -38,7 +38,7 @@ export function rotation(tasks: Loose[]) {
  * @returns index: which slice (0-based) of `of`;
  *   full: this round should also run the whole set (every FULL_EVERY rounds)
  */
-export function sliceFor(tasks: Loose[], { size = SLICE_SIZE, round }: {size?: number, round: number}): {tasks: Loose[], index: number, of: number, full: boolean} {
+export function sliceFor<T extends Loose>(tasks: T[], { size = SLICE_SIZE, round }: {size?: number, round: number}): {tasks: T[], index: number, of: number, full: boolean} {
   if (!Number.isInteger(round)) throw new Error('--slice needs --round <integer>: the round number');
   if (!(size > 0)) throw new Error('--slice needs a size above 0');
   const order = rotation(tasks);

@@ -13,8 +13,9 @@ const whole = async (file, text) => {
   await rename(`${file}.part`, file); // whole or not at all
 };
 
-export function createKeeper(dir: string): {save: (o: {lifts?: Loose[], open?: Loose|null}) => Promise<{kept: number[], open: boolean}>} {
-  let line = Promise.resolve();
+type Kept = { kept: number[]; open: boolean };
+export function createKeeper(dir: string): {save: (o: {lifts?: Loose[], open?: Loose|null}) => Promise<Kept>} {
+  let line: Promise<unknown> = Promise.resolve();
   const save = async ({ lifts = [], open = null }: { lifts?: any; open?: any } = {}) => {
     await mkdir(dir, { recursive: true });
     const there = await readdir(dir);
@@ -34,5 +35,5 @@ export function createKeeper(dir: string): {save: (o: {lifts?: Loose[], open?: L
     if (open && typeof open === 'object') await whole(join(dir, 'under way.json'), `${JSON.stringify(open)}\n`);
     return { kept, open: Boolean(open) };
   };
-  return { save: (o) => (line = line.catch(() => {}).then(() => save(o))) };
+  return { save: (o) => (line = line.catch(() => {}).then<Kept>(() => save(o))) };
 }

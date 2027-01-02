@@ -139,7 +139,7 @@ export const homeScenario = {
 
       // what was said on a ride goes to the account by itself, with nothing to tap (ADR 0120): here one whose page closed before it could
       await p.evaluate(`localStorage.setItem('ride-coach:talk-log', JSON.stringify([{ kind: 'ride', at: ${id + 8000}, goes: true, dropped: 0, lines: [[60000, 'heard', { text: 'Pretend: the numbers could be bigger', act: 'ignore' }], [64000, 'heard', { text: 'my knee hurts', act: 'ignore' }]] }]))`);
-      const notes = () => h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body));
+      const notes = () => h.db.prepare('SELECT body FROM notes').all().map((r) => JSON.parse(r.body as string));
       await p.go(`${base}ride.html?said`);
       for (let i = 0; i < 75 && !notes().length; i++) await sleep(200);
       check(notes().length === 1 && /the numbers could be bigger/.test(notes()[0].text) && !/knee/.test(notes()[0].text), `the account has ${JSON.stringify(notes())}`);

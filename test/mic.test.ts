@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fared, fitness, lines, sum, written } from '../tools/mic/talk.mts';
+import { fared, fitness, lines, sum, written, type Wrote } from '../tools/mic/talk.mts';
 import { mostMs } from '../tools/look/run.mts';
 import { madeUp } from '../tools/types/made-up.mts';
 
 const said = [{ text: 'the blue towel is wet', from: 1, to: 3 }, { text: 'hello can you hear me', from: 5, to: 6 }];
-const grows = (id, t, text, i = 0) => ({ k: 'result', id, t, i, got: [[0, 0.9, text]] });
+const grows = (id, t, text, i = 0): Wrote => ({ k: 'result', id, t, i, got: [[0, 0.9, text]] });
 
 test('the same seed says the same made-up things, and a ramble lasts about as long as it was asked to', () => {
   const plan = [['ramble', 60, 0.6], ['quiet', 5], ['test', 3, 4]], a = lines(madeUp(plan), 3);

@@ -80,7 +80,7 @@ box = (max(0, int(W * 0.27)), y + int(h * 0.1), int(W * 0.78), y + int(h * 0.9))
 d = ImageChops.difference(a.crop(box), place.crop(box)); g = d.convert('L'); hist = g.histogram(); n_ = sum(hist)
 both = Image.new('RGB', (W * 2 + 20, H), 'white'); both.paste(a, (0, 0)); both.paste(place, (W + 20, 0)); both.save(n + '-both.png')
 print(json.dumps({'mean': round(sum(ImageStat.Stat(d).mean) / 3, 2), 'off': round(100 * sum(hist[25:]) / n_, 2)}))`, name, ...g.box.map(String), String(g.side)], { encoding: 'utf8' }));
-  const ok = r.mean <= SAME.mean && r.off <= SAME.off; bad += !ok; lines.push({ lift: ex, moment: m, second: +g.sec.toFixed(2), lb: g.lb, ...r, ok });
+  const ok = r.mean <= SAME.mean && r.off <= SAME.off; bad += Number(!ok); lines.push({ lift: ex, moment: m, second: +g.sec.toFixed(2), lb: g.lb, ...r, ok });
   if (!process.argv.includes('--json')) console.log(`${ok ? 'same ' : 'OTHER'} ${key}, second ${g.sec.toFixed(2)}: ${r.mean} of 255 apart on average, ${r.off}% of dots clearly different`);
 }
 if (process.argv.includes('--json')) console.log(JSON.stringify(lines));

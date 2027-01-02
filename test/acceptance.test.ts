@@ -440,7 +440,7 @@ test('Q: If I open the app while a new version is still publishing and a file fa
       addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
       location: { reload: () => { env.reloads += 1; } },
     };
-    env.window = env;
+    (env as typeof env & { window: typeof env }).window = env;
     vm.runInNewContext(guard[1], env);
     if (scriptError) for (const fn of listeners.error ?? []) fn({ target: { tagName: 'SCRIPT' } });
     if (boot) for (const fn of listeners['domestique:booted'] ?? []) fn();

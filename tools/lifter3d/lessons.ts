@@ -10,6 +10,8 @@ const span = (s, a, b) => smooth(a, b, s);
 /** Up over `edge` seconds after a, down again before b. */
 const hump = (s, a, b, edge = 0.25) => span(s, a, a + edge) * (1 - span(s, b - edge, b));
 
+/** When each part of a lesson begins and ends, seconds. */
+type Beats<Part extends string> = Record<Part, [from: number, to: number]>;
 /** The press: elbows straight out (a T), stopped with the front of the shoulder glowing, then turned in place to right, then a rep. */
 export const elbows = {
   length: 11.4,
@@ -17,7 +19,7 @@ export const elbows = {
   /** The mistake, in the press's own numbers. */
   mistake: { open: 86, dip: 4 },
   at(sec) {
-    const s = clamp(sec, 0, this.length), b = this.beats, bad = 1 - span(s, ...b.fix), how = { ...PRESS, open: mix(PRESS.open, this.mistake.open, bad), dip: mix(PRESS.dip, this.mistake.dip, bad) };
+    const s = clamp(sec, 0, this.length), b: Beats<'down' | 'wrong' | 'fix' | 'right' | 'up'> = this.beats, bad = 1 - span(s, ...b.fix), how = { ...PRESS, open: mix(PRESS.open, this.mistake.open, bad), dip: mix(PRESS.dip, this.mistake.dip, bad) };
     const k = span(s, ...b.down) * (1 - span(s, ...b.up)), wrong = hump(s, ...b.wrong), right = hump(s, ...b.right);
     return {
       pose: lying(k, how), k, held: true, how,
@@ -38,7 +40,7 @@ export const seat = {
   /** Beats, seconds: lies back, stops on the mistake, sits up, scoots, lies back, stops on right, sits up again. */
   beats: { back: [0.7, 2.6], wrong: [2.5, 4.9], up: [4.9, 6.4], scoot: [6.5, 8.5], again: [8.8, 10.7], right: [10.6, 13.6], end: [13.7, 15.2] },
   at(sec) {
-    const s = clamp(sec, 0, this.length), b = this.beats;
+    const s = clamp(sec, 0, this.length), b: Beats<'back' | 'wrong' | 'up' | 'scoot' | 'again' | 'right' | 'end'> = this.beats;
     const near = span(s, ...b.scoot), x = SEAT.x + SEAT.tooFar * (1 - near);
     const u = s < b.up[0] ? span(s, ...b.back) : s < b.again[0] ? 1 - span(s, ...b.up) : span(s, ...b.again);
     // scooting: one foot steps, then the other, and the hips slide between

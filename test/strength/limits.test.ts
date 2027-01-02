@@ -87,7 +87,7 @@ test('the two easy sets: the one done least this week, never part of today, neve
 });
 
 test('typed before Start: a step past the best is kept, two are asked about, and lifts with no weight never are', () => {
-  const typed = (lb, was = { weight: 20 }, best = {}) => typedLimit('row', lb, { was, history: { ...NO_HISTORY, best }, kit });
+  const typed = (lb, was: { weight: number, guess?: boolean } = { weight: 20 }, best = {}) => typedLimit('row', lb, { was, history: { ...NO_HISTORY, best }, kit });
   assert.equal(typed(22.5), null);
   assert.deepEqual([typed(25).from, typed(25).safe, typed(25).line], [20, 22.5, '25 is a big jump from 20.']);
   assert.equal(typed(25, undefined, { row: 22.5 }), null);

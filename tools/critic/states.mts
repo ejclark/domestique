@@ -707,7 +707,7 @@ export async function states({ root = ROOT, out, sizes = ['laptop', 'phone', 'si
   for (const s of sizes) mkdirSync(join(out, s), { recursive: true });
   const site = await serve(root);
   const lap = await laptop(root, { practice: false }); // a real workout: nothing on it says "nothing is saved"
-  const queue = sizes.flatMap((s) => walks.map((w) => [w, s])).sort((a, b) => (b[0].name === 'finish') - (a[0].name === 'finish'));
+  const queue = sizes.flatMap((s) => walks.map((w) => [w, s])).sort((a, b) => Number(b[0].name === 'finish') - Number(a[0].name === 'finish'));
   const got = [];
   const worker = async () => { // a Chrome each: one renders for one walk at a time
     const browser = await launch(chrome);

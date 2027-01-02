@@ -22,7 +22,7 @@ import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.ts';
 
 const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = fileURLToPath(new URL('way-in-stills.ts', import.meta.url)), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
 /** Every picture there has to be: { file: { lift, part, bells } }. */
-const ALL = Object.fromEntries(Object.entries(LESSONS).flatMap(([lift, l]) => l.rounds.flatMap((r, round) => l.steps(r).map(({ part }, step) => [stepFile({ lift, round, step }), { lift, part, bells: r.bells }]))));
+const ALL: Record<string, { lift: string, part: string, bells: boolean }> = Object.fromEntries(Object.entries(LESSONS).flatMap(([lift, l]) => l.rounds.flatMap((r, round) => l.steps(r).map(({ part }, step) => [stepFile({ lift, round, step }), { lift, part, bells: r.bells }]))));
 
 /** What each one shows, as a short name: another name, another picture. To the half centimeter. */
 async function shows() {

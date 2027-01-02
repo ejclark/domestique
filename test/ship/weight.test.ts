@@ -27,7 +27,7 @@ test('what a release sends can not be packed better, and no size limit was raise
 
 /** The film man as he went out on Dec 29: every column whole, triangles and points in any order. */
 async function asHeWas() {
-  const dir = 'src/lifter3d/man/phone/', { head, parts } = await unfold(JSON.parse(file(`${dir}shape.json`)), new Uint8Array(gunzipSync(file(`${dir}shape.bin`))));
+  const dir = 'src/lifter3d/man/phone/', { head, parts } = await unfold(JSON.parse(String(file(`${dir}shape.json`))), new Uint8Array(gunzipSync(file(`${dir}shape.bin`))));
   const meta = { head, parts: {} }, out = []; let long = 0, dice = 7; const roll = (n) => (dice = (dice * 48271) % 2147483647) % n, mix = (n) => { const l = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i; i--) { const k = roll(i + 1); [l[i], l[k]] = [l[k], l[i]]; } return l; };
   const add = (list, wide) => { const n = list.length / wide, two = list.BYTES_PER_ELEMENT > 1, lo = Buffer.alloc(list.length), hi = Buffer.alloc(two ? list.length : 0); let k = 0;
     for (let c = 0; c < wide; c++) for (let i = 0, was = 0; i < n; i++, k++) { const v = list[i * wide + c]; let d = v - was; was = v; if (two) { d = (d << 16) >> 16; d = (d << 1) ^ (d >> 31); hi[k] = d >> 8; } lo[k] = d; }

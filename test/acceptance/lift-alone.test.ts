@@ -29,7 +29,7 @@ test('Q: I outgrew this lift. Does the next one stay safe with nobody here? Ever
 
 test('Q: could a swap or the five-week change bring one of those in? No', () => {
   for (const ex of Object.values(E)) if (!RISKY.includes(ex.id)) assert.ok(!RISKY.includes(ex.alt), `${ex.id} swaps to ${ex.alt}`);
-  for (const [to] of Object.values(ROTATION)) assert.ok(!RISKY.includes(to), to);
+  for (const [to] of Object.values(ROTATION) as [string, number][]) assert.ok(!RISKY.includes(to), to);
   for (const { days } of Object.values(SPLITS)) for (const d of days) for (const block of [1, 2]) for (const it of resolveDay(d, { kit: { ...DEFAULT_KIT, preacher: true }, block }).items) assert.ok(!RISKY.includes(it.ex), `${d}: ${it.ex}`);
 });
 

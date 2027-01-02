@@ -82,7 +82,7 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
 export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears = fetch, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }: {root?: string, port?: number, ask: ((turn: Loose) => Promise<Loose>)|null, keeper: {save: (o: Loose) => Promise<Loose>}, mark?: string, practice?: boolean, home?: {url: string, door: string, get?: typeof fetch}|null, say?: (s: string) => void; talk?: any; ears?: any; behind?: (...a: any[]) => any }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
-  const waiting = new Set();
+  const waiting = new Set<() => void>();
   const loaded = new Set(['strength.html']);
 
   const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };

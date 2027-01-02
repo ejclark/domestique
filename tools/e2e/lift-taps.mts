@@ -11,7 +11,7 @@ import { MISSED } from './taps.mts';
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** His Pixel as the app stands on it, 1080 by 2400 less the two bars; and his laptop's window. */
-const SIZES = [['phone', 412, 866, true], ['laptop', 1512, 860, false]];
+const SIZES: [name: string, width: number, height: number, mobile: boolean][] = [['phone', 412, 866, true], ['laptop', 1512, 860, false]];
 
 export const liftTapsScenario = {
   name: 'a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop',

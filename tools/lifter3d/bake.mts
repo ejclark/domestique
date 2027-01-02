@@ -19,7 +19,7 @@ const read = (f) => readFileSync(join(SRC, f), 'utf8');
 /** The build: [shape file, how much]. Race and look are an even mix; full muscle, on the lean side: how big he is comes from WANT below. */
 const MUSCLE = Number(process.env.MUSCLE ?? 1), LEAN = Number(process.env.LEAN ?? 0.6), IDEAL = Number(process.env.IDEAL ?? 0.8), SOFT = Number(process.env.SOFT ?? 0);
 const third = ['african', 'asian', 'caucasian'].map((r) => [`macrodetails/${r}-male-young`, 1 / 3]);
-const mixOf = (dir, tail = '') => ([['average', 1 - MUSCLE], ['max', MUSCLE]] as const).flatMap(([m, k]) => ([['average', 1 - LEAN], ['min', LEAN]] as const).map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q]));
+const mixOf = (dir, tail = '') => ([['average', 1 - MUSCLE], ['max', MUSCLE]] as const).flatMap(([m, k]) => ([['average', 1 - LEAN], ['min', LEAN]] as const).map(([w, q]) => [`macrodetails/${dir}male-young-${m}muscle-${w}weight${tail}`, k * q] as const));
 const both = (f, k) => ['l', 'r'].map((s) => [f.replace('*', s), k]);
 const EYES = Number(process.env.EYES ?? -0.05);
 const EXTRA = [...both('arms/*-upperarm-muscle-incr', 0.5), ...both('arms/*-upperarm-shoulder-muscle-incr', 0.3), ...both('arms/*-lowerarm-muscle-incr', 0.8), ['torso/torso-muscle-dorsi-incr', 0.55], ['torso/torso-vshape-incr', 0.35], ['breast/breast-volume-vert-down', 0], ...both('hands/*-hand-scale-incr', 0.35), ...both('eyes/*-eye-height1-incr', EYES), ...both('eyes/*-eye-height2-incr', EYES), ...both('eyes/*-eye-height3-incr', EYES)];
@@ -148,7 +148,7 @@ for (const s of ['L', 'R']) gather(s);
 /** Behind the hip: where the change from pelvis to thigh sits and half its length, metres from the joint; and where the low belly's own bone lets go. */
 const BACK = JSON.parse(process.env.BACK ?? '[-0.03,0.1]'), BELLY = JSON.parse(process.env.BELLY ?? '[0.02,0.21]');
 const FRONT = JSON.parse(process.env.FRONT ?? '[-0.045,0.13]'), KNEE = JSON.parse(process.env.KNEE ?? '[0.05,0.085,0]'), SIDE = JSON.parse(process.env.SIDE ?? '[1,0.05,0.11,-0.03,0.16]'), MID = JSON.parse(process.env.MID ?? '[-0.065,0.085,0.005,0.085]');
-const bones = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
+const bones: { name: string, parent: string|null, head: number[], tail: number[], flesh?: number[] }[] = kept.map((b) => ({ name: b, parent: rig[b].parent ? home(rig[b].parent) : null, head: spot(rig[b].head).map((v) => +v.toFixed(5)), tail: spot(rig[b].tail).map((v) => +v.toFixed(5)) }));
 const at = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const boneOf = Object.keys(rig).map((b) => at[home(b)]);
 for (let i = 0; i < W.length; i++) { const w: Loose = {}; for (const [b, k] of Object.entries(W[i])) w[boneOf[b]] = (w[boneOf[b]] ?? 0) + k; W[i] = w; }
@@ -196,7 +196,7 @@ const shade = new Map();
 // ---- what he wears: compression shorts and socks are a color on his own skin (stage.ts), so they bend as he does ------
 const waist = J('spine05')[1] + 0.1, ankle = J('foot.L')[1] + 0.012; // the shoe covers everything below the ankle
 const legCut = (() => { const h = J('upperleg01.L'), k = J('lowerleg01.L'), d = less(h, k), l = Math.hypot(...d); return { at: along(h, k, 0.6), up: d.map((v) => v / l) }; })(), hem = legCut.at[1];
-const wear = { waist, slope: 0.12, hem: { at: legCut.at.map((v) => +v.toFixed(4)), up: legCut.up.map((v) => +v.toFixed(4)) }, sock: +(ankle + 0.05).toFixed(4) };
+const wear: { waist: number, slope: number, hem: { at: number[], up: number[] }, sock: number, face?: Record<string, number[] | number[][] | Record<string, number[][]>>, eye?: { at: number[], r: number } } = { waist, slope: 0.12, hem: { at: legCut.at.map((v) => +v.toFixed(4)), up: legCut.up.map((v) => +v.toFixed(4)) }, sock: +(ankle + 0.05).toFixed(4) };
 // under the shorts he is smooth and plain: one even surface from the belly down between the legs, and across behind
 const root = J('root'), plain = (i) => { const [x, y, z] = V[i], up = y - root[1], f = (1 - step(0.055, 0.1, Math.abs(x))) * step(-0.16, -0.12, up) * (1 - step(0.0, 0.06, up)), b = (1 - step(0.045, 0.08, Math.abs(x))) * step(-0.14, -0.1, up) * (1 - step(0.04, 0.09, up)); return z > root[2] - 0.01 ? f : b * 0.8; };
 { const back = bodyIds.filter((i) => V[i][2] < root[2] && Math.abs(V[i][0]) < 0.09 && Math.abs(V[i][1] - root[1]) < 0.16), was = new Map(back.map((i) => [i, V[i]]));

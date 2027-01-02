@@ -104,7 +104,7 @@ export function lastInk({ width, height, data }) {
 }
 
 /** The top rows of a picture. */
-export const topOf = ({ width, data }: number, rows: number) => ({ width, height: rows, data: data.subarray(0, rows * width * 4) });
+export const topOf = ({ width, data }: { width: number, data: Uint8Array }, rows: number) => ({ width, height: rows, data: data.subarray(0, rows * width * 4) });
 
 /**
  * The sketch's band of the real phone screen against the sketch's: the app mid-ride on a Pixel 6 in the

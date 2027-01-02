@@ -12,7 +12,7 @@ import { watchItems, spotlightSpeech, speechMemory } from '../../src/spotlight.t
 const anchors = { hr: 185, power: 200 }; // no threshold heart rate on this phone
 
 /** Seconds at which the ease-off line is spoken over a ride held at one heart rate. */
-function spoken({ hr, minutes, low, high, mode = 'hr', limits = anchors }) {
+function spoken({ hr, minutes, low, high, mode = 'hr', limits = anchors }: { hr: number; minutes: number; low: number; high: number; mode?: 'hr' | 'power'; limits?: typeof anchors & { lthr?: number } }) {
   const coach = new Coach({ mode, low, high });
   coach.anchors = limits;
   coach.reset();

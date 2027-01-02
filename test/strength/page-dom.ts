@@ -42,7 +42,7 @@ export class El { declare disabled: boolean;
 }
 
 export const byId: Loose = {};
-export const extra = [];
+export const extra: El[] = [];
 for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
   if (!attrs.id && !attrs['data-kit'] && !attrs['data-adj']) continue;

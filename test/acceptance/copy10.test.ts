@@ -22,7 +22,7 @@ test('F-63 "Is Set up my bike a practice ride too?" No: the line under the two a
 
 test('F-64 "Is my heart rate up or my power down?" One drift, said one way on every screen, with the drink advice', () => {
   const live = { hr: 150, watts: 180, rpm: 88, leftPct: null };
-  for (const mode of ['hr', 'power']) {
+  for (const mode of ['hr', 'power'] as const) {
     const item = watchItems({ live, snap: { driftPct: 6.6 }, mode, zone: 'in', phase: 'riding' }).find((i) => i.key === 'drift');
     assert.equal(item.text, driftLine(6.6), `${mode}: the Check line is Focus's drift line word for word`);
     assert.equal(item.text, 'Drink: heart rate +7% at the same power');

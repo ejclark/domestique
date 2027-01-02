@@ -66,7 +66,7 @@ export function drift(live: Map<string, Set<string>>, fields: {path: string, typ
  * The fields worth checking against a live answer: a list item's fields are
  * skipped when that list came back empty (no rides or no curve isn't drift).
  * */
-export const applicable = (fields: {path: string}[], live: Map<string, Set<string>>) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
+export const applicable = <F extends {path: string}>(fields: F[], live: Map<string, Set<string>>) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
 
 /**
  * Patterns that must never leave the phone or land in the repo: API keys

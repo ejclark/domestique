@@ -164,8 +164,9 @@ export function judgeNear(s, limit = LIMITS.apart) {
   return out;
 }
 
+type Box = { uid: number, t: number, l: number };
 /** Pair the same part before and after: the same element, else the nearest with the same words. */
-function pairs(before, after, key) {
+function pairs(before: Box[], after: Box[], key) {
   const by = new Map(after.map((x) => [x.uid, x])); const left = new Set(after); const out = []; const rest = [];
   for (const x of before) { const y = by.get(x.uid); if (y) { out.push([x, y]); left.delete(y); } else rest.push(x); }
   for (const x of rest) {
@@ -410,7 +411,7 @@ async function walk(cdp, base, w, stills, shots, pieces): Promise<Array<{id: str
 }
 
 /** Every walk, three at a time. */
-export async function screens({ chrome = findChrome(), walks = WALKS, base, shots }: { chrome?: any; walks?: any; base?: any; shots?: any } = {}): Promise<{pass: boolean, seconds: number, results: Array<{id: string, findings: Loose[]}>, pieces: Loose} | {skipped: string}> {
+export async function screens({ chrome = findChrome(), walks = WALKS, base, shots }: { chrome?: any; walks?: any; base?: any; shots?: any } = {}): Promise<{pass: boolean, seconds: number, results: Array<{id: string, findings: Loose[]}>, pieces: ReturnType<typeof notebook>, skipped?: undefined} | {skipped: string, pass?: undefined, seconds?: undefined, results?: undefined, pieces?: undefined}> {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now(); const local = base ? null : await serve(); const browser = await launch(chrome); const cdp = await Cdp.open(browser.ws);
   const stills = new Map(); const done = []; const pieces = notebook();

@@ -12,13 +12,15 @@ import { hashOf } from './list.mts';
 import { filesIn } from './slim.mts';
 
 const DAYS = 3, MOST = 40e6, NAME = 'kept.json';
+/** One file kept for a while. from: what the live site calls it; gone: when a release first went without it. */
+type Kept = { from: string; hash: string|null; gone: number };
 /** @param get a file of the live site, or null @param names scripts to look for by name, should the live site be from before there were lists @returns what was kept */
 export async function keep(site: string, get: (path: string) => Promise<Buffer|null>, names: string[] = [], now: number = Date.now()): Promise<string[]> {
-  const json = async (f) => { try { return JSON.parse((await get(f)) ?? 'null'); } catch { return null; } }, was = (await json(NAME)) ?? {}, live = (await json('files.json')) ?? { files: Object.fromEntries(names.map((f) => [f, null])) };
-  const mine = existsSync(join(site, 'files.json')) ? JSON.parse(readFileSync(join(site, 'files.json'), 'utf8')).files : Object.fromEntries(Object.keys(live.files).filter((f) => existsSync(join(site, f))).map((f) => [f, hashOf(readFileSync(join(site, f)))])), have = new Set(Object.values(mine)), want: Loose = {};
+  const json = async (f) => { try { return JSON.parse(String((await get(f)) ?? 'null')); } catch { return null; } }, was: Record<string, Kept> = (await json(NAME)) ?? {}, live: { files: Record<string, string|null> } = (await json('files.json')) ?? { files: Object.fromEntries(names.map((f) => [f, null])) };
+  const mine = existsSync(join(site, 'files.json')) ? JSON.parse(readFileSync(join(site, 'files.json'), 'utf8')).files : Object.fromEntries(Object.keys(live.files).filter((f) => existsSync(join(site, f))).map((f) => [f, hashOf(readFileSync(join(site, f)))])), have = new Set(Object.values(mine)), want: Record<string, Kept> = {};
   for (const [f, is] of Object.entries(was)) if (now - is.gone < DAYS * 86400000) want[f] = is;
   for (const [f, hash] of Object.entries(live.files)) if (mine[f] !== hash) { if (f.startsWith('b/') || !hash) want[f] = { from: f, hash, gone: now }; else if (f.endsWith('.bin')) want[`b/is/${hash}.bin`] = { from: f, hash, gone: now }; }
-  const all = Object.entries(want).filter(([f]) => /^(b\/(is\/)?[\w-]+\.([jt]s|css|bin)|src\/([\w-]+\/)*[\w-]+\.[jt]s)$/.test(f) && !have.has(want[f].hash) && !existsSync(join(site, f))).sort((a, b) => b[1].gone - a[1].gone), got: Loose = {}; let room = MOST;
+  const all = Object.entries(want).filter(([f]) => /^(b\/(is\/)?[\w-]+\.([jt]s|css|bin)|src\/([\w-]+\/)*[\w-]+\.[jt]s)$/.test(f) && !have.has(want[f].hash) && !existsSync(join(site, f))).sort((a, b) => b[1].gone - a[1].gone), got: Record<string, Kept> = {}; let room = MOST;
   await Promise.all(Array.from({ length: 16 }, async () => { while (all.length && room > 0) {
     const [f, is] = all.shift(), bytes = (await get(is.from).catch(() => null)) ?? null; if (!bytes || (is.hash && hashOf(bytes) !== is.hash)) continue; // half a file, or another one, helps nobody
     room -= bytes.length; mkdirSync(dirname(join(site, f)), { recursive: true }); writeFileSync(join(site, f), bytes); got[f] = { from: f, hash: hashOf(bytes), gone: is.gone };

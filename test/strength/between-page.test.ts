@@ -32,6 +32,7 @@ globalThis.fetch = madeUp(async (url, o: { body: string, headers: Record<string,
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
 storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, superset: true })); // asked before: they didn't know
 globalThis.location = madeUp({ pathname: '/strength.html', search: '?look=u4a', hash: '', href: 'http://localhost/strength.html?look=u4a' });
+declare const setTimeout: Window['setTimeout']; // the page's own answers a number
 globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 250); // he moves, as on a phone: a page that stands still counts no reps in a rest
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.ts');

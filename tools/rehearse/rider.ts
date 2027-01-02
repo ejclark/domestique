@@ -1,3 +1,6 @@
+/** One thing that happens at a second of the ride: see script below. */
+export type Deed = { at: number, say?: string, tap?: string, over?: boolean, open?: boolean, aim?: number, run?: string };
+
 /**
  * A rider who does what the coach says: rides the watts last asked for, by voice, with a heart that follows
  * (src/heart-model.ts). In the page, handed over as text. It taps nothing by itself; `script` says when it talks or taps.
@@ -7,7 +10,7 @@
  *   for a check of what comes after a word: Chrome closes it after 8 quiet seconds and a word said in the 0.25 s until it is back is lost (ear.lost); answers: to a line of the
  *   coach's, by a piece of it: what the rider says once it has been said, or which of the strip's answers they tap (-1: the last), or something done on the page (run, as text); aim: from here on they ride these watts
  */
-export async function rider({ min, script = [], ftp = 200, answers = [] }: {min: number, script?: {at: number, say?: string, tap?: string, over?: boolean, open?: boolean, aim?: number, run?: string}[], ftp?: number, answers?: [string, string|{tap: number}|{run: string}][]}) {
+export async function rider({ min, script = [], ftp = 200, answers = [] }: {min: number, script?: Deed[], ftp?: number, answers?: [string, string|{tap?: number, run?: string}][]}) {
   const r = window.rehearsal;
   const { bodyOf, heartStep } = await import(new URL(`${window.ownScripts ?? 'src'}/heart-model.js`, location.href).href);
   const body = bodyOf({ hr: 190, power: ftp, lthr: 173 });
@@ -16,7 +19,7 @@ export async function rider({ min, script = [], ftp = 200, answers = [] }: {min:
   let saysAt = r.says.length;
   let aim = window.riderAim ?? 120;
   let hr = r.ble.hr ?? 95;
-  let left = script.map((s) => ({ ...s }));
+  let left: (Deed & { answer?: number })[] = script.map((s) => ({ ...s }));
   let shown = '';
   while (r.now() - from < min * 60000) {
     await r.run(1000);

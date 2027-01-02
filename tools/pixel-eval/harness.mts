@@ -316,7 +316,7 @@ export function install(win: any, opts: {epoch: number, storage?: Record<string,
       let frac = 0;
       let lastRev = now;
       const emit = () => {
-        let target = free;
+        let target: typeof free & { rep?: number, reps?: number, left?: number } = free;
         const s = pl && !pl.done ? pl.current() : null;
         if (s) {
           const b = P.bandOf(s, 'power', ftp);

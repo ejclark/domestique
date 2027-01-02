@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TraceView } from '../src/trace.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 /** The panel as a browser would keep it: one drawing, and a fold that is a new one each time the whole is written. */
 function panel() {
@@ -11,7 +12,7 @@ function panel() {
   return el;
 }
 test('the fold stays the same one while its words do, and stands as it was left when the line comes and goes', () => {
-  const el = panel(), v = new TraceView(el), put = (n, why) => v.put({ svg: `<svg>${n}</svg>`, html: `<svg>${n}</svg>${why ? `<details>${why}</details>` : ''}` });
+  const el = panel(), v = new TraceView(madeUp(el)), put = (n, why) => v.put({ svg: `<svg>${n}</svg>`, html: `<svg>${n}</svg>${why ? `<details>${why}</details>` : ''}` });
   put(1, 'heat'); assert.equal(el.fold.open, false);
   const fold = el.fold; fold.open = true;
   put(2, 'heat'); assert.deepEqual([el.fold === fold, el.whole, el.drawing], [true, 1, '<svg>2</svg>']);

@@ -28,7 +28,7 @@ async function pair(h, { phoneOff = 0, roads = 40 }: { phoneOff?: number; roads?
   const sign = async (email = 'rider@example.com') => { const s = memoryStorage(); await takeCard(h.card(email), { home: HOME, storage: s, get: h.fetch }); return JSON.parse(s.getItem(K.homeSignIn)).token; };
   const road = { on: true, asked: 0 };
   const get = async (...a) => { road.asked += 1; if (!road.on) throw new TypeError('Failed to fetch'); await new Promise((r) => setTimeout(r, roads)); return h.fetch(...a); };
-  const seen = { snap: null, n: 0 };
+  const seen: { snap: Loose | null, n: number, partner?: Loose | null } = { snap: null, n: 0 };
   const clock = () => Date.now();
   const other = await sign('partner@example.com');
   return {

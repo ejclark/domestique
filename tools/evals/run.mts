@@ -69,7 +69,7 @@ async function main(argv) {
       console.log(`${flag} ${r.id.padEnd(4)} ${r.area.padEnd(10)} ${pct(r.rate)} [${pct(r.ci?.[0] ?? null)}-${pct(r.ci?.[1] ?? null)}] n=${String(r.n).padStart(4)}  ${r.then.join('; ')}`);
       for (const f of r.kind === 'regression' && !r.ok ? r.failures : r.failures.slice(0, 2)) console.log(`       ${f}`);
     }
-    console.log(`\nregression cases at 100%: ${pct(sum.regression)} · coach capability: ${pct(sum.coach)} · agent capability: ${pct(sum.agents)}`);
+    console.log(`\nregression cases at 100%: ${pct(sum.regression)} · coach capability: ${pct(sum.coach)}`);
   }
   if (results.some((r) => r.kind === 'regression' && !r.ok)) process.exitCode = 1;
 }

@@ -5,17 +5,20 @@ import { saidLine, saidNode, say, drawn, hear, GONE_MS, MEETS_MS } from '../../s
 import { notes, first, fits, ORDER, READ_MS, SLIP_MS } from '../../src/kit/say/notes.ts';
 import { madeUp } from '../../tools/types/made-up.mts';
 
+/** An element of that page: what was written on it, what listens to it, what it stands in, and how often its words were written. */
+interface El extends HTMLElement { children: HTMLCollection & El[]; tag: string; attrs: Record<string, string>; on: { click?: ((e?: object) => void)[] }; up: El | null; textOwn: string; writes?: number; querySelectorAll(ask?: string): NodeListOf<Found> }
+type Doc = { dialogs: El[], querySelectorAll: () => El[], createElement?: (tag: string) => El, body?: El };
 /** Enough of a page to hear with: elements with children, attributes and a place in the tree. */
 function page() {
-  const doc = { dialogs: [], querySelectorAll: () => doc.dialogs };
-  const el = (tag) => {
-    const e = { tag, children: [], attrs: {} as Record<string, string>, dataset: {}, hidden: false, on: {} as { click?: number }, up: null, textOwn: '', ownerDocument: doc,
-      get textContent() { return e.textOwn + e.children.map((c) => c.textContent).join(''); }, set textContent(v) { e.textOwn = String(v); e.children = []; e.writes = (e.writes ?? 0) + 1; },
+  const doc: Doc = { dialogs: [], querySelectorAll: () => doc.dialogs };
+  const el = (tag: string): El => {
+    const e: El = madeUp({ tag, children: [], attrs: {}, dataset: {}, hidden: false, on: {}, up: null, textOwn: '', ownerDocument: doc,
+      get textContent() { return e.textOwn + e.children.map((c) => c.textContent).join(''); }, set textContent(v) { e.textOwn = String(v); e.children = madeUp([]); e.writes = (e.writes ?? 0) + 1; },
       get id() { return e.attrs.id ?? ''; }, get className() { return e.attrs.class ?? ''; }, get ariaLive() { return e.attrs['aria-live']; },
       setAttribute: (k, v) => { e.attrs[k] = v; if (k.startsWith('data-')) e.dataset[k.slice(5)] = v; },
-      append: (...c) => { for (const x of c) { x.up = e; e.children.push(x); } }, remove: () => { e.up.children = e.up.children.filter((c) => c !== e); },
+      append: (...c: El[]) => { for (const x of c) { x.up = e; e.children.push(x); } }, remove: () => { e.up.children = madeUp(e.up.children.filter((c) => c !== e)); },
       contains: (x) => x === e || e.children.some((c) => c.contains(x)), checkVisibility: () => !e.hidden && (e.up ? e.up.checkVisibility() : true),
-      addEventListener: (k, f) => (e.on[k] ??= []).push(f), querySelectorAll: () => e.children.flatMap((c) => [...(c.dataset.said !== undefined ? [c] : []), ...c.querySelectorAll()]) };
+      addEventListener: (k, f) => (e.on[k] ??= []).push(f), querySelectorAll: () => e.children.flatMap((c) => [...(c.dataset.said !== undefined ? [c] : []), ...c.querySelectorAll()]) });
     return e;
   };
   doc.createElement = el; doc.body = el('body');
@@ -30,8 +33,8 @@ const withTimers = (p, f) => { const real = globalThis.setTimeout; globalThis.se
 test('a line says which part it is, and what follows from it can\'t be written by hand', () => {
   assert.equal(saidLine('Copied.', { id: 'x', class: 'hint' }), '<p id="x" class="hint" data-said>Copied.</p>');
   assert.equal(saidLine('', { tag: 'span', class: 'a"b' }), '<span class="a&quot;b" data-said></span>');
-  for (const is of [{ role: 'status' }, { 'aria-live': 'polite' }, { hidden: true }, { 'data-said': 'x' }, { tag: 'section' }, { 'a b': 1 }]) assert.throws(() => saidLine('x', is), /^Error: atom\.said: /, JSON.stringify(is));
-  const { doc } = page(), n = saidNode('<b>', { class: 'hint' }, doc);
+  for (const is of [{ role: 'status' }, { 'aria-live': 'polite' }, { hidden: true }, { 'data-said': 'x' }, { tag: 'section' }, { 'a b': 1 }]) assert.throws(() => saidLine('x', is as Parameters<typeof saidLine>[1]), /^Error: atom\.said: /, JSON.stringify(is));
+  const { doc } = page(), n = saidNode('<b>', { class: 'hint' }, madeUp(doc)) as El;
   assert.deepEqual([n.tag, n.textContent, n.attrs], ['p', '<b>', { class: 'hint', 'data-said': '' }]);
 });
 
@@ -58,7 +61,7 @@ test('there is one unseen line a page for each urgency, and one of its own in a 
 
 test('a screen drawn anew hands over what is new on it, once', () => {
   const p = page(), root = p.el('main'); p.doc.body.append(root);
-  const draw = (words, more = {}) => { root.children = []; const n = saidNode(words, { id: 'x', ...more }, p.doc); root.append(n); withTimers(p, () => drawn(root)); p.run(200); return p.heard(); };
+  const draw = (words, more = {}) => { root.children = madeUp([]); const n = saidNode(words, { id: 'x', ...more }, madeUp(p.doc)) as El; root.append(n); withTimers(p, () => drawn(root)); p.run(200); return p.heard(); };
   assert.deepEqual(draw(''), []); assert.deepEqual(draw('Signing in…'), ['Signing in…']); assert.deepEqual(draw('Signing in…'), ['Signing in…']);
   assert.deepEqual(draw('Done.'), ['Signing in…', 'Done.']); draw(''); assert.deepEqual(draw('Done.'), ['Signing in…', 'Done.', 'Done.'], 'gone and back is new');
   draw('No room.', { 'data-urgent': 'true' }); assert.deepEqual(p.lines().map((l) => l.attrs['aria-live']), ['polite', 'assertive']);
@@ -122,6 +125,6 @@ test('the button says how many wait, in one word more for two; and news behind t
 });
 
 test('a note without a place in the order is refused, and every place says why it is there', () => {
-  assert.throws(() => lane().n.set('sale', {}), /sale has no place in ORDER/);
+  assert.throws(() => lane().n.set('sale' as keyof typeof ORDER, madeUp({})), /sale has no place in ORDER/);
   for (const [k, o] of Object.entries(ORDER)) assert.ok(o.why.split(' ').length > 4, k);
 });

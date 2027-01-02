@@ -22,7 +22,7 @@ import { sizeChecks, layoutChecks, zoneContrast, zoneTokens, instructionChecks }
 import { targetChecks } from './targets.mts';
 
 const css = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const coach = (over = {}) => ({ mode: 'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
+const coach = (over = {}) => ({ mode: 'power' as 'hr'|'power', low: 212, high: 240, anchors: { power: 200, hr: 190 }, ...over });
 const now = 1e6;
 const hist = (w, h, r) => Array.from({ length: 91 }, (_, k) => ({ t: now - (90 - k) * 1000, watts: w + 12 * Math.sin(k / 4), hr: h - (90 - k) / 9, rpm: r }));
 const planAt = (key, ms) => { const p = new Plan(PLANS[key].steps); p.tick(ms, true); return p; };

@@ -84,6 +84,8 @@ function room({ you = 208, alex = 299, now = 1000, alexAt = 1000 }: { you?: numb
   return rows(r, now);
 }
 
+type Row = ReturnType<typeof room>[number];
+
 test('Q: Who is working harder, Alex or me, and are we riding together?', () => {
   const list = room();
   const svg = ridersSvg(list, { h: 340 });
@@ -95,7 +97,7 @@ test('Q: Who is working harder, Alex or me, and are we riding together?', () => 
   assert.equal(marks.length, 2);
   assert.ok(marks[1] > marks[0], marks.join());
   assert.equal(apart(list[1], list[0]), '1 zone harder');
-  assert.equal(apart(...room({ alex: 270 }).reverse()), 'with you');
+  assert.equal(apart(...room({ alex: 270 }).reverse() as [Row, Row]), 'with you');
 });
 
 test('Q: Alex\'s signal dropped. Do I stop? No: your ride carries on (ho-05)', () => {

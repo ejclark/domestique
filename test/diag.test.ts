@@ -27,7 +27,7 @@ test('intervals.icu paths hide the athlete and the dates', () => {
 
 test('the call observer notes status and field shapes, never values, and returns the same answer', async () => {
   const log = [];
-  const w = { fetch: async () => new Response(JSON.stringify({ sportSettings: [{ ftp: 231, types: ['Ride'] }], name: 'Real Name', email: 'rider@example.com' }), { status: 200 }) };
+  const w = { fetch: (async () => new Response(JSON.stringify({ sportSettings: [{ ftp: 231, types: ['Ride'] }], name: 'Real Name', email: 'rider@example.com' }), { status: 200 })) as typeof fetch };
   observeFetch(w, log, () => 0);
   const res = await w.fetch('https://intervals.icu/api/v1/athlete/i987654', { headers: { Authorization: `Basic ${btoa(`API_KEY:${KEY}`)}` } });
   assert.equal((await res.json()).sportSettings[0].ftp, 231); // the app still gets its answer

@@ -25,12 +25,12 @@ function lift(steps, { moves = true, dice = () => 0.5, wild = false }: { moves?:
       s.done(now);
       const row = s.log.at(-1);
       if (wild && row.kind === 'work' && dice() < 0.15) s.adjust({ reps: row.reps - 2 });
-      if (s.phase === 'checkin') { s.rir(2, now); break; }
+      if ((s.phase as string) === 'checkin') { s.rir(2, now); break; }
       const act = wild ? dice() : 0.5, when = now + Math.round(dice() * 60) * 1000;
       out.rests += 1;
       let did = false;
       const busyTill = now + (wild && dice() < 0.1 ? 60_000 : 0);
-      while (s.phase === 'rest') {
+      while ((s.phase as string) === 'rest') {
         now += 500;
         if (!did && now >= when) {
           did = true;

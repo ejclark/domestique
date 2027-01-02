@@ -82,7 +82,10 @@ function wrongFilm(ex) {
   return { sec, asks: 'mistake', at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), card: (t) => (t < until ? 'mistake' : null), solid: (t) => (t >= sec ? { sec: t - sec } : { k: 0, back: false }) };
 }
 
-export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }: { now?: any; t?: number; room?: any; ask?: any } = {}) {
+/** A film of one part: his slow rounds (rounds: true), or one of the others. card and asks: where a picture of the mistake stands in his place, and which. */
+interface PartFilm extends Partial<Omit<ReturnType<typeof jumped>, 'without' | 'solid'>> { without: (t: number) => object; solid?: (t: number) => { k?: number; back?: boolean; sec?: number; round?: object; look?: { drift?: number } }; card?: (t: number) => string|null; asks?: string }
+
+export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }: { now?: any; t?: number; room?: any; ask?: any } = {}): PartFilm {
   const { rounds = roundsNow, lesson = lessonOf } = ask;
   const r = filmRounds(ex, {}, rounds);
   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });

@@ -48,7 +48,7 @@ export function close(f: Record<string, string|boolean>, now = new Date()) {
   const askedIn = String(f.done ?? ASKED);
   const work = ON && canLog(askedIn) ? pushed(sha, base) : null;
   const asked = work ? readLedger(askedIn) : [];
-  const again = `node tools/kit/close.mts ${Object.entries({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
+  const again = `node tools/kit/close.mts ${Object.entries<string|boolean>({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
   const stop = work && hold({ sha, lines: work.lines, rows: asked, again });
   if (stop && !f.dry) {
     keep(askedIn, asked, sha, 'held', latest(asked, sha)?.why ?? `${work.lines} lines he loads, nobody asked`, now);

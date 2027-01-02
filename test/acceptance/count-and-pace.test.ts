@@ -139,7 +139,7 @@ const DAY = { items: [['db-bench', 3], ['row', 3], ['incline-press', 2], ['curl'
 const steps = () => buildSteps(DAY, { kit: DEFAULT_KIT, warmup: false });
 
 /** A made-up lifter walks a whole day. slow: seconds added to each set; at: something odd at a set, by number. @returns every finish time shown, and each offer */
-function walk({ slow = 0, rest = 0, odd = {}, answer = null, paused = false }: { slow?: number; rest?: number; odd?: any; answer?: any; paused?: boolean } = {}) {
+function walk({ slow = 0, rest = 0, odd = {}, answer = null }: { slow?: number; rest?: number; odd?: any; answer?: any } = {}) {
   const s = new Session(steps());
   let t = T0;
   const pace = new Pace(s.steps, t);
@@ -150,7 +150,7 @@ function walk({ slow = 0, rest = 0, odd = {}, answer = null, paused = false }: {
     pace.tick(s, t);
     const v = pace.view(s, t);
     if (seen.at(-1)?.doneAt !== v.doneAt) seen.push({ t, doneAt: v.doneAt, behindMin: v.behindMin });
-    const o = pace.offer(s, t, { paused });
+    const o = pace.offer(s, t);
     if (o && offers.at(-1)?.id !== o.id) {
       offers.push(o);
       if (answer) pace.choose(s, answer, t);

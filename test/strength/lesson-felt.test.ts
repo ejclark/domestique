@@ -15,7 +15,7 @@ import { Session } from '../../src/strength/session.ts';
 import { memoryStorage } from '../../src/strength/store.ts';
 
 const AT = 1_000_000;
-function ask(ex, o = {}) {
+function ask(ex, o: Partial<ConstructorParameters<typeof FeltAsk>[0]> = {}) {
   const storage = o.storage ?? memoryStorage();
   const g = { t: AT + 600000, said: [], changed: null, storage };
   const q = new FeltAsk({ ex, storage, at: AT, kit, now: () => g.t, say: (l) => g.said.push(l), onPain: (c) => { g.changed = c; }, left: () => [{ ex: 'sl-rdl', weight: 15 }, { ex: 'reverse-crunch', weight: 0 }], ...o });
@@ -195,7 +195,7 @@ test('the question about the set just done has the screen first, for a few secon
   let up = true;
   const g = friday(undefined, () => up);
   g.done();
-  const rf = { t: 0, film: g.l.film({ ex: 'calf-raise', before: true, room: 18 }) };
+  const rf: Parameters<typeof g.l.move>[0] = { t: 0, film: g.l.film({ ex: 'calf-raise', before: true, room: 18 }) };
   const first = rf.film.says[0].t;
   const go = () => { for (let k = 0; k < 300; k++) rf.t = g.l.move(rf, 0.1); };
   go();

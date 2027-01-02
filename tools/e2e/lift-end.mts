@@ -60,7 +60,7 @@ export const liftEndScenario = {
       if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/end-${what.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       for (const b of await p.evaluate(CUT(q))) bad.push(`${what}: ${b}`);
     };
-    for (const [size, day] of [['mac', 0], ['phone', 0], ['side', 0], ['mac', 24], ['tv', 24], ['phone', 24], ['side', 24], ['mac', 60], ['phone', 60], ['side', 60]]) {
+    for (const [size, day] of [['mac', 0], ['phone', 0], ['side', 0], ['mac', 24], ['tv', 24], ['phone', 24], ['side', 24], ['mac', 60], ['phone', 60], ['side', 60]] as const) {
       const what = `${size}, day ${day}`, seed = seedOf({ days: day });
       await finishOn(p, base, seed, { size });
       await look(what);

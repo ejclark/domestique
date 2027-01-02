@@ -151,7 +151,7 @@ test('Q: Another program takes the microphone for a moment, and the browser call
 function byHand() {
   const recs = [], heard = [], timers = []; let t = 0;
   class R {
-  declare stopped: boolean; declare cut: boolean; constructor() { recs.push(this); } start() { this.onstart?.(); } stop() { this.stopped = true; } abort() { this.cut = true; } }
+  declare onstart: () => void; declare stopped: boolean; declare cut: boolean; constructor() { recs.push(this); } start() { this.onstart?.(); } stop() { this.stopped = true; } abort() { this.cut = true; } }
   const l = new Listener({ Recognition: R, tends: true, onHeard: (text, _c, _o, when) => heard.push([text, Boolean(when.late)]), onState: () => {}, now: () => t, setTimer: (f, ms) => { const x = { at: t + ms, f }; timers.push(x); return x; }, clearTimer: (x) => { if (x) x.f = null; } });
   const wait = (ms) => { for (const end = t + ms; ;) { const x = timers.filter((o) => o.f && o.at <= end).sort((a, b) => a.at - b.at)[0]; if (!x) { t = end; return; } t = Math.max(t, x.at); const { f } = x; x.f = null; f(); } };
   const says = (rec, text, isFinal = false) => rec.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });

@@ -172,7 +172,7 @@ test('Q: "Last week I did this lift in two halves. What do I have to beat?" Ever
 
 test('A device with an older version drops whose go it is: the list gets it from the row, and the row keeps it when a copy comes without', async () => {
   const a = go(at, 'u4a', two), b = go(at + 4 * H, 'u4a', { 'close-press': 4 }, { partOf: at });
-  const listed = ({ items, log, id, end, ...s }) => s, without = ({ partOf, ...s }) => s;
+  const listed = ({ items, log, id, end, ...s }) => s, without = ({ partOf, ...s }: { partOf?: number; [k: string]: unknown }) => s;
   const storage = memoryStorage(), rows = records('lift', { rows: memoryRows() }), store = new StrengthStore(storage, MON);
   for (const g of [a, b]) await rows.put(g, { changed: g.at });
   store.edit((d) => { d.sessions = [b, a].map((g) => without(listed(g))); });

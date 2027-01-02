@@ -21,7 +21,7 @@ export const MOST = { legStep: 1.5, armStep: 4, kneeAside: 3, elbowAside: 12, to
 /** One rep as solved poses, evenly spaced, the lift as it is shown (the leg lifts on their attachment). off: 1 its mistake. */
 export const repOf = (lift, body, off = 0) => { const show = perform(onLegPiece(lift), body); return Array.from({ length: STEPS + 1 }, (_, i) => show.by(i / STEPS, 0, 1, null, 0, off)); };
 /** The same rep with nothing steadied: each hinge read off the plane of its three joints alone, as it was until Dec 30. change(pose, solved): a fault to put in. */
-export function looseRep(lift, body, change = (p) => p) {
+export function looseRep(lift, body, change: (pose: Parameters<typeof solve>[1], solved?: ReturnType<typeof solve>) => Parameters<typeof solve>[1] = (p) => p) {
   const own = onLegPiece(lift); return Array.from({ length: STEPS + 1 }, (_, i) => { const p = own.pose(i / STEPS, { push: 0, breath: 1, body, wrong: 0 }); return solve(body.rig, change(p, solve(body.rig, p))); });
 }
 /** What a rep's limbs do: [{ side, what, reads, at, most }], one row a limb and reading, the furthest it goes. */

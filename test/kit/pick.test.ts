@@ -27,7 +27,7 @@ test('a lie, or a group nobody can name, is refused', () => {
     'picked by hand': () => options({ name: 'n' }, [{ value: 1, words: 'One', checked: true }]), 'pressed beside it': () => options({ name: 'n' }, [{ value: 1, words: 'One', 'aria-pressed': 'true' }]), 'no words': () => options({ name: 'n' }, [{ value: 1, words: '<svg></svg>' }]), 'nothing asked': () => group({}) })) assert.throws(go, /^Error: atom\.pick: /, what);
 });
 test('Enter picks, once a press; on anything else it does what it did', () => {
-  let go, did = 0; enterPicks({ addEventListener: (_, f) => { go = f; } });
+  let go, did = 0; enterPicks(madeUp({ addEventListener: (_, f) => { go = f; } }));
   const at = (ours) => ({ matches: () => ours, click: () => { did += 1; } }), key = (o) => { let kept = true; go({ key: 'Enter', preventDefault: () => { kept = false; }, ...o }); return kept; };
   assert.deepEqual([key({ target: at(true) }), key({ target: at(true), repeat: true }), key({ target: at(false) }), key({ key: 'a', target: at(true) }), did], [false, false, true, true, 1]);
 });

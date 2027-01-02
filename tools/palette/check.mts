@@ -10,7 +10,7 @@ import { CVD, contrast, deltaE, lab, simulate } from '../audit/vision.mts';
 
 const { base, looks: own } = JSON.parse(readFileSync(new URL('./looks.json', import.meta.url), 'utf8'));
 /** Every look, whole: what they share, and its own paint. */
-export const LOOKS = Object.fromEntries(Object.entries(own).map(([k, l]) => [k, { ...base, ...l }]));
+export const LOOKS = Object.fromEntries(Object.entries<Record<string, string>>(own).map(([k, l]) => [k, { ...base, ...l }]));
 /** The ride's colors at night (theme.css). */
 const RIDE = { z1: '#acbfdf', z2: '#7598ec', z3: '#b2bdf5', z4: '#908de0', z5: '#c5bbf4', z6: '#a486d7', z7: '#d6baf0', power: '#eedbbd', 'heart rate': '#e185d5' };
 const EYES = { ordinary: (c) => c, ...Object.fromEntries(Object.keys(CVD).map((k) => [k, (c) => simulate(c, k)])) };

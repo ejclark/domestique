@@ -36,7 +36,7 @@ test('no check without both loads, or under 20 minutes', () => {
 
 test('each kind has its own sentence and the heart-rate number', () => {
   assert.equal(loadCheckText(null), '');
-  const texts = ['agree', 'lags', 'hr-low', 'hr-high'].map((kind) => loadCheckText({ hr: 42, kind }));
+  const texts = (['agree', 'lags', 'hr-low', 'hr-high'] as const).map((kind) => loadCheckText({ hr: 42, kind }));
   assert.equal(new Set(texts).size, 4);
   for (const t of texts) assert.match(t, /42/);
   assert.match(texts[2], /lower than power/);
