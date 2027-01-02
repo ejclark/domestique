@@ -1,0 +1,1406 @@
+{
+ "part": "long",
+ "page": "strength.html",
+ "cpu": 2.7,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1372,
+   "mid": 1372,
+   "high": 1372
+  },
+  "set 01: work ms a second": {
+   "n": 3,
+   "low": 71.8,
+   "mid": 74.3,
+   "high": 88.2
+  },
+  "set 01: memory MB": {
+   "n": 3,
+   "low": 15.4,
+   "mid": 15.4,
+   "high": 15.4
+  },
+  "set 01: nodes": {
+   "n": 3,
+   "low": 3153,
+   "mid": 3153,
+   "high": 3153
+  },
+  "set 01: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 01: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 02: work ms a second": {
+   "n": 3,
+   "low": 58.8,
+   "mid": 62,
+   "high": 67
+  },
+  "set 02: memory MB": {
+   "n": 3,
+   "low": 15.7,
+   "mid": 15.8,
+   "high": 15.8
+  },
+  "set 02: nodes": {
+   "n": 3,
+   "low": 3154,
+   "mid": 3154,
+   "high": 3154
+  },
+  "set 02: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 02: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 03: work ms a second": {
+   "n": 3,
+   "low": 59,
+   "mid": 60.9,
+   "high": 65.5
+  },
+  "set 03: memory MB": {
+   "n": 3,
+   "low": 15.9,
+   "mid": 15.9,
+   "high": 16
+  },
+  "set 03: nodes": {
+   "n": 3,
+   "low": 3163,
+   "mid": 3163,
+   "high": 3163
+  },
+  "set 03: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 03: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 04: work ms a second": {
+   "n": 3,
+   "low": 57.2,
+   "mid": 57.5,
+   "high": 61.9
+  },
+  "set 04: memory MB": {
+   "n": 3,
+   "low": 16.1,
+   "mid": 16.1,
+   "high": 16.2
+  },
+  "set 04: nodes": {
+   "n": 3,
+   "low": 3152,
+   "mid": 3152,
+   "high": 3152
+  },
+  "set 04: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 04: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 05: work ms a second": {
+   "n": 3,
+   "low": 60.1,
+   "mid": 62.1,
+   "high": 67.9
+  },
+  "set 05: memory MB": {
+   "n": 3,
+   "low": 16.2,
+   "mid": 16.2,
+   "high": 16.2
+  },
+  "set 05: nodes": {
+   "n": 3,
+   "low": 3163,
+   "mid": 3163,
+   "high": 3163
+  },
+  "set 05: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 05: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 06: work ms a second": {
+   "n": 3,
+   "low": 57.9,
+   "mid": 61.6,
+   "high": 62.7
+  },
+  "set 06: memory MB": {
+   "n": 3,
+   "low": 16.2,
+   "mid": 16.2,
+   "high": 16.2
+  },
+  "set 06: nodes": {
+   "n": 3,
+   "low": 3152,
+   "mid": 3152,
+   "high": 3152
+  },
+  "set 06: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 06: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 07: work ms a second": {
+   "n": 3,
+   "low": 57.9,
+   "mid": 61.7,
+   "high": 63
+  },
+  "set 07: memory MB": {
+   "n": 3,
+   "low": 16.4,
+   "mid": 16.4,
+   "high": 16.4
+  },
+  "set 07: nodes": {
+   "n": 3,
+   "low": 3165,
+   "mid": 3165,
+   "high": 3165
+  },
+  "set 07: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 07: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 08: work ms a second": {
+   "n": 3,
+   "low": 55.3,
+   "mid": 57.3,
+   "high": 59.7
+  },
+  "set 08: memory MB": {
+   "n": 3,
+   "low": 16.5,
+   "mid": 16.5,
+   "high": 16.6
+  },
+  "set 08: nodes": {
+   "n": 3,
+   "low": 3164,
+   "mid": 3164,
+   "high": 3164
+  },
+  "set 08: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 08: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 09: work ms a second": {
+   "n": 3,
+   "low": 55.6,
+   "mid": 60.6,
+   "high": 61
+  },
+  "set 09: memory MB": {
+   "n": 3,
+   "low": 16.6,
+   "mid": 16.6,
+   "high": 16.6
+  },
+  "set 09: nodes": {
+   "n": 3,
+   "low": 3163,
+   "mid": 3163,
+   "high": 3163
+  },
+  "set 09: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 09: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 10: work ms a second": {
+   "n": 3,
+   "low": 53.8,
+   "mid": 58.4,
+   "high": 59.3
+  },
+  "set 10: memory MB": {
+   "n": 3,
+   "low": 16.7,
+   "mid": 16.7,
+   "high": 16.7
+  },
+  "set 10: nodes": {
+   "n": 3,
+   "low": 3162,
+   "mid": 3162,
+   "high": 3162
+  },
+  "set 10: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 10: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 11: work ms a second": {
+   "n": 3,
+   "low": 57.4,
+   "mid": 60.2,
+   "high": 60.6
+  },
+  "set 11: memory MB": {
+   "n": 3,
+   "low": 16.8,
+   "mid": 16.8,
+   "high": 16.8
+  },
+  "set 11: nodes": {
+   "n": 3,
+   "low": 3165,
+   "mid": 3165,
+   "high": 3165
+  },
+  "set 11: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 11: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 12: work ms a second": {
+   "n": 3,
+   "low": 56.4,
+   "mid": 57.6,
+   "high": 61.3
+  },
+  "set 12: memory MB": {
+   "n": 3,
+   "low": 16.8,
+   "mid": 16.8,
+   "high": 16.8
+  },
+  "set 12: nodes": {
+   "n": 3,
+   "low": 3158,
+   "mid": 3158,
+   "high": 3158
+  },
+  "set 12: listeners": {
+   "n": 3,
+   "low": 243,
+   "mid": 243,
+   "high": 243
+  },
+  "set 12: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "set 13: work ms a second": {
+   "n": 3,
+   "low": 71,
+   "mid": 72.2,
+   "high": 74.4
+  },
+  "set 13: memory MB": {
+   "n": 3,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "set 13: nodes": {
+   "n": 3,
+   "low": 3935,
+   "mid": 3947,
+   "high": 3947
+  },
+  "set 13: listeners": {
+   "n": 3,
+   "low": 272,
+   "mid": 272,
+   "high": 272
+  },
+  "set 13: the 3D lifter there": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "errors": {
+   "n": 3,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1372
+  },
+  {
+   "side": "",
+   "what": "set 01: work ms a second",
+   "v": 88.2
+  },
+  {
+   "side": "",
+   "what": "set 01: memory MB",
+   "v": 15.4
+  },
+  {
+   "side": "",
+   "what": "set 01: nodes",
+   "v": 3153
+  },
+  {
+   "side": "",
+   "what": "set 01: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 01: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 02: work ms a second",
+   "v": 67
+  },
+  {
+   "side": "",
+   "what": "set 02: memory MB",
+   "v": 15.8
+  },
+  {
+   "side": "",
+   "what": "set 02: nodes",
+   "v": 3154
+  },
+  {
+   "side": "",
+   "what": "set 02: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 02: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 03: work ms a second",
+   "v": 65.5
+  },
+  {
+   "side": "",
+   "what": "set 03: memory MB",
+   "v": 15.9
+  },
+  {
+   "side": "",
+   "what": "set 03: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 03: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 03: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 04: work ms a second",
+   "v": 61.9
+  },
+  {
+   "side": "",
+   "what": "set 04: memory MB",
+   "v": 16.1
+  },
+  {
+   "side": "",
+   "what": "set 04: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 04: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 04: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 05: work ms a second",
+   "v": 67.9
+  },
+  {
+   "side": "",
+   "what": "set 05: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 05: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 05: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 05: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 06: work ms a second",
+   "v": 62.7
+  },
+  {
+   "side": "",
+   "what": "set 06: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 06: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 06: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 06: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 07: work ms a second",
+   "v": 63
+  },
+  {
+   "side": "",
+   "what": "set 07: memory MB",
+   "v": 16.4
+  },
+  {
+   "side": "",
+   "what": "set 07: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 07: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 07: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 08: work ms a second",
+   "v": 59.7
+  },
+  {
+   "side": "",
+   "what": "set 08: memory MB",
+   "v": 16.5
+  },
+  {
+   "side": "",
+   "what": "set 08: nodes",
+   "v": 3164
+  },
+  {
+   "side": "",
+   "what": "set 08: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 08: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 09: work ms a second",
+   "v": 60.6
+  },
+  {
+   "side": "",
+   "what": "set 09: memory MB",
+   "v": 16.6
+  },
+  {
+   "side": "",
+   "what": "set 09: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 09: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 09: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 10: work ms a second",
+   "v": 59.3
+  },
+  {
+   "side": "",
+   "what": "set 10: memory MB",
+   "v": 16.7
+  },
+  {
+   "side": "",
+   "what": "set 10: nodes",
+   "v": 3162
+  },
+  {
+   "side": "",
+   "what": "set 10: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 10: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 11: work ms a second",
+   "v": 60.6
+  },
+  {
+   "side": "",
+   "what": "set 11: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 11: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 11: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 11: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 12: work ms a second",
+   "v": 61.3
+  },
+  {
+   "side": "",
+   "what": "set 12: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 12: nodes",
+   "v": 3158
+  },
+  {
+   "side": "",
+   "what": "set 12: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 12: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 13: work ms a second",
+   "v": 74.4
+  },
+  {
+   "side": "",
+   "what": "set 13: memory MB",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "set 13: nodes",
+   "v": 3947
+  },
+  {
+   "side": "",
+   "what": "set 13: listeners",
+   "v": 272
+  },
+  {
+   "side": "",
+   "what": "set 13: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 01: work ms a second",
+   "v": 71.8
+  },
+  {
+   "side": "",
+   "what": "set 01: memory MB",
+   "v": 15.4
+  },
+  {
+   "side": "",
+   "what": "set 01: nodes",
+   "v": 3153
+  },
+  {
+   "side": "",
+   "what": "set 01: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 01: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 02: work ms a second",
+   "v": 62
+  },
+  {
+   "side": "",
+   "what": "set 02: memory MB",
+   "v": 15.8
+  },
+  {
+   "side": "",
+   "what": "set 02: nodes",
+   "v": 3154
+  },
+  {
+   "side": "",
+   "what": "set 02: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 02: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 03: work ms a second",
+   "v": 60.9
+  },
+  {
+   "side": "",
+   "what": "set 03: memory MB",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "set 03: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 03: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 03: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 04: work ms a second",
+   "v": 57.2
+  },
+  {
+   "side": "",
+   "what": "set 04: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 04: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 04: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 04: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 05: work ms a second",
+   "v": 62.1
+  },
+  {
+   "side": "",
+   "what": "set 05: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 05: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 05: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 05: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 06: work ms a second",
+   "v": 57.9
+  },
+  {
+   "side": "",
+   "what": "set 06: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 06: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 06: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 06: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 07: work ms a second",
+   "v": 61.7
+  },
+  {
+   "side": "",
+   "what": "set 07: memory MB",
+   "v": 16.4
+  },
+  {
+   "side": "",
+   "what": "set 07: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 07: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 07: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 08: work ms a second",
+   "v": 57.3
+  },
+  {
+   "side": "",
+   "what": "set 08: memory MB",
+   "v": 16.6
+  },
+  {
+   "side": "",
+   "what": "set 08: nodes",
+   "v": 3164
+  },
+  {
+   "side": "",
+   "what": "set 08: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 08: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 09: work ms a second",
+   "v": 61
+  },
+  {
+   "side": "",
+   "what": "set 09: memory MB",
+   "v": 16.6
+  },
+  {
+   "side": "",
+   "what": "set 09: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 09: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 09: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 10: work ms a second",
+   "v": 58.4
+  },
+  {
+   "side": "",
+   "what": "set 10: memory MB",
+   "v": 16.7
+  },
+  {
+   "side": "",
+   "what": "set 10: nodes",
+   "v": 3162
+  },
+  {
+   "side": "",
+   "what": "set 10: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 10: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 11: work ms a second",
+   "v": 60.2
+  },
+  {
+   "side": "",
+   "what": "set 11: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 11: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 11: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 11: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 12: work ms a second",
+   "v": 56.4
+  },
+  {
+   "side": "",
+   "what": "set 12: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 12: nodes",
+   "v": 3158
+  },
+  {
+   "side": "",
+   "what": "set 12: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 12: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 13: work ms a second",
+   "v": 72.2
+  },
+  {
+   "side": "",
+   "what": "set 13: memory MB",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "set 13: nodes",
+   "v": 3935
+  },
+  {
+   "side": "",
+   "what": "set 13: listeners",
+   "v": 272
+  },
+  {
+   "side": "",
+   "what": "set 13: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 01: work ms a second",
+   "v": 74.3
+  },
+  {
+   "side": "",
+   "what": "set 01: memory MB",
+   "v": 15.4
+  },
+  {
+   "side": "",
+   "what": "set 01: nodes",
+   "v": 3153
+  },
+  {
+   "side": "",
+   "what": "set 01: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 01: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 02: work ms a second",
+   "v": 58.8
+  },
+  {
+   "side": "",
+   "what": "set 02: memory MB",
+   "v": 15.7
+  },
+  {
+   "side": "",
+   "what": "set 02: nodes",
+   "v": 3154
+  },
+  {
+   "side": "",
+   "what": "set 02: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 02: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 03: work ms a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "set 03: memory MB",
+   "v": 15.9
+  },
+  {
+   "side": "",
+   "what": "set 03: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 03: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 03: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 04: work ms a second",
+   "v": 57.5
+  },
+  {
+   "side": "",
+   "what": "set 04: memory MB",
+   "v": 16.1
+  },
+  {
+   "side": "",
+   "what": "set 04: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 04: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 04: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 05: work ms a second",
+   "v": 60.1
+  },
+  {
+   "side": "",
+   "what": "set 05: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 05: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 05: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 05: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 06: work ms a second",
+   "v": 61.6
+  },
+  {
+   "side": "",
+   "what": "set 06: memory MB",
+   "v": 16.2
+  },
+  {
+   "side": "",
+   "what": "set 06: nodes",
+   "v": 3152
+  },
+  {
+   "side": "",
+   "what": "set 06: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 06: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 07: work ms a second",
+   "v": 57.9
+  },
+  {
+   "side": "",
+   "what": "set 07: memory MB",
+   "v": 16.4
+  },
+  {
+   "side": "",
+   "what": "set 07: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 07: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 07: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 08: work ms a second",
+   "v": 55.3
+  },
+  {
+   "side": "",
+   "what": "set 08: memory MB",
+   "v": 16.5
+  },
+  {
+   "side": "",
+   "what": "set 08: nodes",
+   "v": 3164
+  },
+  {
+   "side": "",
+   "what": "set 08: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 08: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 09: work ms a second",
+   "v": 55.6
+  },
+  {
+   "side": "",
+   "what": "set 09: memory MB",
+   "v": 16.6
+  },
+  {
+   "side": "",
+   "what": "set 09: nodes",
+   "v": 3163
+  },
+  {
+   "side": "",
+   "what": "set 09: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 09: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 10: work ms a second",
+   "v": 53.8
+  },
+  {
+   "side": "",
+   "what": "set 10: memory MB",
+   "v": 16.7
+  },
+  {
+   "side": "",
+   "what": "set 10: nodes",
+   "v": 3162
+  },
+  {
+   "side": "",
+   "what": "set 10: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 10: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 11: work ms a second",
+   "v": 57.4
+  },
+  {
+   "side": "",
+   "what": "set 11: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 11: nodes",
+   "v": 3165
+  },
+  {
+   "side": "",
+   "what": "set 11: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 11: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 12: work ms a second",
+   "v": 57.6
+  },
+  {
+   "side": "",
+   "what": "set 12: memory MB",
+   "v": 16.8
+  },
+  {
+   "side": "",
+   "what": "set 12: nodes",
+   "v": 3158
+  },
+  {
+   "side": "",
+   "what": "set 12: listeners",
+   "v": 243
+  },
+  {
+   "side": "",
+   "what": "set 12: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "set 13: work ms a second",
+   "v": 71
+  },
+  {
+   "side": "",
+   "what": "set 13: memory MB",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "set 13: nodes",
+   "v": 3947
+  },
+  {
+   "side": "",
+   "what": "set 13: listeners",
+   "v": 272
+  },
+  {
+   "side": "",
+   "what": "set 13: the 3D lifter there",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  }
+ ]
+}
