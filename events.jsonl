@@ -1,0 +1,684 @@
+{"t":-2.204,"k":"start","id":1}
+{"t":-2.203,"k":"state","state":"listening"}
+{"t":-0.155,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":0.347,"k":"soundstart","id":1}
+{"t":0.347,"k":"speechstart","id":1}
+{"t":3.958,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"awesome"]]}
+{"t":3.958,"k":"words","text":"awesome"}
+{"t":4.257,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"awesome music"]]}
+{"t":4.257,"k":"words","text":"awesome music"}
+{"t":4.538,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"awesome music for"]]}
+{"t":4.538,"k":"words","text":"awesome music for"}
+{"t":4.644,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome"],[0,0.01," music for"]]}
+{"t":4.644,"k":"words","text":"awesome music for"}
+{"t":4.68,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome"],[0,0.01," music for a"]]}
+{"t":4.68,"k":"words","text":"awesome music for a"}
+{"t":4.718,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome"],[0,0.01," music for a minute"]]}
+{"t":4.718,"k":"words","text":"awesome music for a minute"}
+{"t":4.747,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome music"],[0,0.01," for a minute"]]}
+{"t":4.747,"k":"words","text":"awesome music for a minute"}
+{"t":4.962,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome music for"],[0,0.01," a minute"]]}
+{"t":4.963,"k":"words","text":"awesome music for a minute"}
+{"t":5.172,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"awesome music for a"],[0,0.01," minute"]]}
+{"t":5.172,"k":"words","text":"awesome music for a minute"}
+{"t":5.381,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"awesome music for a minute"]]}
+{"t":5.381,"k":"words","text":"awesome music for a minute"}
+{"t":5.388,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.91,"awesome music for a minute"]]}
+{"t":5.388,"k":"words","text":"awesome music for a minute"}
+{"t":5.589,"k":"heard","text":"awesome music for a minute","conf":0.9086058735847473,"open":1.631,"early":false}
+{"t":7.972,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.01," call"]]}
+{"t":7.973,"k":"words","text":"call"}
+{"t":8.215,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.01," pause"]]}
+{"t":8.215,"k":"words","text":"pause"}
+{"t":8.302,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.01," pause the"]]}
+{"t":8.303,"k":"words","text":"pause the"}
+{"t":8.574,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.01," pause the workout"]]}
+{"t":8.574,"k":"words","text":"pause the workout"}
+{"t":8.73,"k":"result","id":1,"i":1,"n":3,"got":[[0,0.9," pause"],[0,0.01," the workout"]]}
+{"t":8.73,"k":"words","text":"pause the workout"}
+{"t":8.738,"k":"result","id":1,"i":1,"n":3,"got":[[0,0.9," pause the"],[0,0.01," workout"]]}
+{"t":8.738,"k":"words","text":"pause the workout"}
+{"t":8.783,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9," pause the workout"]]}
+{"t":8.783,"k":"words","text":"pause the workout"}
+{"t":8.969,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.87," pause the workout"]]}
+{"t":8.969,"k":"words","text":"pause the workout"}
+{"t":9.169,"k":"heard","text":"pause the workout","conf":0.8715328574180603,"open":1.196,"early":false}
+{"t":11.332,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.01," car"]]}
+{"t":11.332,"k":"words","text":"car"}
+{"t":11.524,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.01," carry"]]}
+{"t":11.524,"k":"words","text":"carry"}
+{"t":11.829,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.01," carry on"]]}
+{"t":11.829,"k":"words","text":"carry on"}
+{"t":11.969,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.01," carry on my"]]}
+{"t":11.969,"k":"words","text":"carry on my"}
+{"t":12.184,"k":"result","id":1,"i":2,"n":4,"got":[[0,0.9," carry"],[0,0.01," on my"]]}
+{"t":12.184,"k":"words","text":"carry on my"}
+{"t":12.241,"k":"result","id":1,"i":2,"n":4,"got":[[0,0.9," carry"],[0,0.01," on my friend"]]}
+{"t":12.241,"k":"words","text":"carry on my friend"}
+{"t":12.247,"k":"result","id":1,"i":2,"n":4,"got":[[0,0.9," carry on"],[0,0.01," my friend"]]}
+{"t":12.247,"k":"words","text":"carry on my friend"}
+{"t":12.274,"k":"result","id":1,"i":2,"n":4,"got":[[0,0.9," carry on my"],[0,0.01," friend"]]}
+{"t":12.274,"k":"words","text":"carry on my friend"}
+{"t":12.666,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.97," carry on my friend"]]}
+{"t":12.666,"k":"words","text":"carry on my friend"}
+{"t":12.866,"k":"heard","text":"carry on my friend","conf":0.9695138931274414,"open":1.535,"early":false}
+{"t":15.309,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.01," keep"]]}
+{"t":15.309,"k":"words","text":"keep"}
+{"t":15.578,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.01," keep going"]]}
+{"t":15.578,"k":"words","text":"keep going"}
+{"t":16.007,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.01," keep going until"]]}
+{"t":16.007,"k":"words","text":"keep going until"}
+{"t":16.124,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep"],[0,0.01," going until"]]}
+{"t":16.124,"k":"words","text":"keep going until"}
+{"t":16.683,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep"],[0,0.01," going until it"]]}
+{"t":16.683,"k":"words","text":"keep going until it"}
+{"t":16.917,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep going"],[0,0.01," until it"]]}
+{"t":16.917,"k":"words","text":"keep going until it"}
+{"t":17.178,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep going"],[0,0.01," until it burn"]]}
+{"t":17.178,"k":"words","text":"keep going until it burn"}
+{"t":17.422,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep going"],[0,0.01," until it burns"]]}
+{"t":17.422,"k":"words","text":"keep going until it burns"}
+{"t":17.44,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep going until"],[0,0.01," it burns"]]}
+{"t":17.44,"k":"words","text":"keep going until it burns"}
+{"t":17.518,"k":"result","id":1,"i":3,"n":5,"got":[[0,0.9," keep going until it"],[0,0.01," burns"]]}
+{"t":17.518,"k":"words","text":"keep going until it burns"}
+{"t":17.532,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.97," keep going until it burns"]]}
+{"t":17.532,"k":"words","text":"keep going until it burns"}
+{"t":17.733,"k":"heard","text":"keep going until it burns","conf":0.9678924679756165,"open":2.424,"early":false}
+{"t":19.171,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," continue"]]}
+{"t":19.172,"k":"words","text":"continue"}
+{"t":19.867,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," continue with"]]}
+{"t":19.868,"k":"words","text":"continue with"}
+{"t":19.945,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," continue with the"]]}
+{"t":19.945,"k":"words","text":"continue with the"}
+{"t":19.999,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.01," continue with the next"]]}
+{"t":19.999,"k":"words","text":"continue with the next"}
+{"t":20.016,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue"],[0,0.01," with the next"]]}
+{"t":20.017,"k":"words","text":"continue with the next"}
+{"t":20.138,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with"],[0,0.01," the next"]]}
+{"t":20.139,"k":"words","text":"continue with the next"}
+{"t":20.217,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with the"],[0,0.01," next"]]}
+{"t":20.217,"k":"words","text":"continue with the next"}
+{"t":20.278,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with the"],[0,0.01," next chapter"]]}
+{"t":20.278,"k":"words","text":"continue with the next chapter"}
+{"t":20.288,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with the next"],[0,0.01," chapter"]]}
+{"t":20.288,"k":"words","text":"continue with the next chapter"}
+{"t":20.716,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with the next"],[0,0.01," chapter tomorrow"]]}
+{"t":20.716,"k":"words","text":"continue with the next chapter tomorrow"}
+{"t":20.787,"k":"result","id":1,"i":4,"n":6,"got":[[0,0.9," continue with the next chapter"],[0,0.01," tomorrow"]]}
+{"t":20.787,"k":"words","text":"continue with the next chapter tomorrow"}
+{"t":21.172,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9," continue with the next chapter tomorrow"]]}
+{"t":21.172,"k":"words","text":"continue with the next chapter tomorrow"}
+{"t":21.561,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.97," continue with the next chapter tomorrow"]]}
+{"t":21.561,"k":"words","text":"continue with the next chapter tomorrow"}
+{"t":21.761,"k":"heard","text":"continue with the next chapter tomorrow","conf":0.9721954464912415,"open":2.589,"early":false}
+{"t":24.402,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," un"]]}
+{"t":24.402,"k":"words","text":"un"}
+{"t":25.176,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," under"]]}
+{"t":25.176,"k":"words","text":"under"}
+{"t":25.776,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," under the"]]}
+{"t":25.776,"k":"words","text":"under the"}
+{"t":26.406,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," under the top"]]}
+{"t":26.406,"k":"words","text":"under the top"}
+{"t":26.958,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," under the top but"]]}
+{"t":26.958,"k":"words","text":"under the top but"}
+{"t":27.018,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," under"],[0,0.01," the top button"]]}
+{"t":27.019,"k":"words","text":"under the top button"}
+{"t":27.058,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," under the"],[0,0.01," top button"]]}
+{"t":27.058,"k":"words","text":"under the top button"}
+{"t":27.087,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," under the top"],[0,0.01," button"]]}
+{"t":27.087,"k":"words","text":"under the top button"}
+{"t":27.726,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," un"]]}
+{"t":27.726,"k":"words","text":"un"}
+{"t":28.074,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," undo"]]}
+{"t":28.074,"k":"words","text":"undo"}
+{"t":28.391,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," undo my"]]}
+{"t":28.391,"k":"words","text":"undo my"}
+{"t":28.784,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.01," undo my shoes"]]}
+{"t":28.784,"k":"words","text":"undo my shoes"}
+{"t":28.991,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," undo"],[0,0.01," my shoes first"]]}
+{"t":28.991,"k":"words","text":"undo my shoes first"}
+{"t":29.016,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," undo my"],[0,0.01," shoes first"]]}
+{"t":29.016,"k":"words","text":"undo my shoes first"}
+{"t":29.033,"k":"result","id":1,"i":5,"n":7,"got":[[0,0.9," undo my shoes"],[0,0.01," first"]]}
+{"t":29.033,"k":"words","text":"undo my shoes first"}
+{"t":29.061,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9," undo my shoes first"]]}
+{"t":29.061,"k":"words","text":"undo my shoes first"}
+{"t":29.089,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.96," undo my shoes first"]]}
+{"t":29.089,"k":"words","text":"undo my shoes first"}
+{"t":29.289,"k":"heard","text":"undo my shoes first","conf":0.9610207676887512,"open":4.886,"early":false}
+{"t":31.6,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," what"]]}
+{"t":31.6,"k":"words","text":"what"}
+{"t":32.014,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," what is"]]}
+{"t":32.015,"k":"words","text":"what is"}
+{"t":32.36,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.01," what is next"]]}
+{"t":32.361,"k":"words","text":"what is next"}
+{"t":32.63,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what"],[0,0.01," is next"]]}
+{"t":32.63,"k":"words","text":"what is next"}
+{"t":32.896,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what"],[0,0.01," is next for"]]}
+{"t":32.896,"k":"words","text":"what is next for"}
+{"t":33.012,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what is"],[0,0.01," next for"]]}
+{"t":33.012,"k":"words","text":"what is next for"}
+{"t":33.329,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what is next"],[0,0.01," for dinner"]]}
+{"t":33.329,"k":"words","text":"what is next for dinner"}
+{"t":33.657,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what is next"],[0,0.01," for dinner tonight"]]}
+{"t":33.658,"k":"words","text":"what is next for dinner tonight"}
+{"t":33.691,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what is next for"],[0,0.01," dinner tonight"]]}
+{"t":33.691,"k":"words","text":"what is next for dinner tonight"}
+{"t":33.706,"k":"result","id":1,"i":6,"n":8,"got":[[0,0.9," what is next for dinner"],[0,0.01," tonight"]]}
+{"t":33.706,"k":"words","text":"what is next for dinner tonight"}
+{"t":33.722,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9," what is next for dinner tonight"]]}
+{"t":33.722,"k":"words","text":"what is next for dinner tonight"}
+{"t":33.738,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.96," what is next for dinner tonight"]]}
+{"t":33.738,"k":"words","text":"what is next for dinner tonight"}
+{"t":33.938,"k":"heard","text":"what is next for dinner tonight","conf":0.9609752297401428,"open":2.338,"early":false}
+{"t":36.114,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.01," what's"]]}
+{"t":36.114,"k":"words","text":"what's"}
+{"t":37.184,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.01," what's next"]]}
+{"t":37.185,"k":"words","text":"what's next"}
+{"t":37.818,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.01," what's next in"]]}
+{"t":37.818,"k":"words","text":"what's next in"}
+{"t":37.876,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.01," what's next in the"]]}
+{"t":37.876,"k":"words","text":"what's next in the"}
+{"t":37.897,"k":"result","id":1,"i":7,"n":9,"got":[[0,0.9," what's"],[0,0.01," next in the kitchen"]]}
+{"t":37.897,"k":"words","text":"what's next in the kitchen"}
+{"t":37.941,"k":"result","id":1,"i":7,"n":9,"got":[[0,0.9," what's next"],[0,0.01," in the kitchen"]]}
+{"t":37.941,"k":"words","text":"what's next in the kitchen"}
+{"t":37.969,"k":"result","id":1,"i":7,"n":9,"got":[[0,0.9," what's next in"],[0,0.01," the kitchen"]]}
+{"t":37.97,"k":"words","text":"what's next in the kitchen"}
+{"t":37.976,"k":"result","id":1,"i":7,"n":9,"got":[[0,0.9," what's next in the"],[0,0.01," kitchen"]]}
+{"t":37.976,"k":"words","text":"what's next in the kitchen"}
+{"t":37.981,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9," what's next in the kitchen"]]}
+{"t":37.981,"k":"words","text":"what's next in the kitchen"}
+{"t":37.998,"k":"result","id":1,"i":7,"n":8,"got":[[1,0.73," what's next in the kitchen"]]}
+{"t":37.998,"k":"words","text":"what's next in the kitchen"}
+{"t":38.198,"k":"heard","text":"what's next in the kitchen","conf":0.7341883182525635,"open":2.084,"early":false}
+{"t":42.947,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," and"]]}
+{"t":42.947,"k":"words","text":"and"}
+{"t":43.382,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," and I"]]}
+{"t":43.382,"k":"words","text":"and I"}
+{"t":43.424,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," and I will"]]}
+{"t":43.424,"k":"words","text":"and I will"}
+{"t":44.496,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," and"],[0,0.01," I will scream"]]}
+{"t":44.496,"k":"words","text":"and I will scream"}
+{"t":44.702,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," and I"],[0,0.01," will scream"]]}
+{"t":44.702,"k":"words","text":"and I will scream"}
+{"t":44.81,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," and I will"],[0,0.01," scream"]]}
+{"t":44.81,"k":"words","text":"and I will scream"}
+{"t":44.856,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.9," and I will scream"]]}
+{"t":44.856,"k":"words","text":"and I will scream"}
+{"t":45.061,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," skip"]]}
+{"t":45.061,"k":"words","text":"skip"}
+{"t":45.246,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," skip this"]]}
+{"t":45.246,"k":"words","text":"skip this"}
+{"t":45.675,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," skip this list"]]}
+{"t":45.675,"k":"words","text":"skip this list"}
+{"t":46.29,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.01," skip this list because"]]}
+{"t":46.29,"k":"words","text":"skip this list because"}
+{"t":46.306,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip"],[0,0.01," this list because"]]}
+{"t":46.306,"k":"words","text":"skip this list because"}
+{"t":46.319,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this"],[0,0.01," list because"]]}
+{"t":46.319,"k":"words","text":"skip this list because"}
+{"t":46.629,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list"],[0,0.01," because my"]]}
+{"t":46.63,"k":"words","text":"skip this list because my"}
+{"t":47.221,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list because"],[0,0.01," my"]]}
+{"t":47.221,"k":"words","text":"skip this list because my"}
+{"t":47.25,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list because"],[0,0.01," my knee"]]}
+{"t":47.25,"k":"words","text":"skip this list because my knee"}
+{"t":47.76,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list because"],[0,0.01," my knee hurt"]]}
+{"t":47.76,"k":"words","text":"skip this list because my knee hurt"}
+{"t":47.967,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list because"],[0,0.01," my knee hurts"]]}
+{"t":47.967,"k":"words","text":"skip this list because my knee hurts"}
+{"t":47.992,"k":"result","id":1,"i":8,"n":10,"got":[[0,0.9," skip this list because my"],[0,0.01," knee hurts"]]}
+{"t":47.992,"k":"words","text":"skip this list because my knee hurts"}
+{"t":48.019,"k":"result","id":1,"i":8,"n":9,"got":[[1,0.92," skip this list because my knee hurts"]]}
+{"t":48.019,"k":"words","text":"skip this list because my knee hurts"}
+{"t":48.219,"k":"heard","text":"skip this list because my knee hurts","conf":0.9180890917778015,"open":5.272,"early":false}
+{"t":48.826,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.01," drop"]]}
+{"t":48.826,"k":"words","text":"drop"}
+{"t":49.331,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.01," drop that"]]}
+{"t":49.331,"k":"words","text":"drop that"}
+{"t":50.183,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.01," drop that Li"]]}
+{"t":50.183,"k":"words","text":"drop that Li"}
+{"t":50.312,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.01," drop that lift"]]}
+{"t":50.313,"k":"words","text":"drop that lift"}
+{"t":50.37,"k":"result","id":1,"i":9,"n":11,"got":[[0,0.9," drop"],[0,0.01," that lift"]]}
+{"t":50.37,"k":"words","text":"drop that lift"}
+{"t":50.388,"k":"result","id":1,"i":9,"n":11,"got":[[0,0.9," drop"],[0,0.01," that lift over"]]}
+{"t":50.388,"k":"words","text":"drop that lift over"}
+{"t":50.557,"k":"result","id":1,"i":9,"n":11,"got":[[0,0.9," drop that"],[0,0.01," lift over there"]]}
+{"t":50.557,"k":"words","text":"drop that lift over there"}
+{"t":50.598,"k":"result","id":1,"i":9,"n":11,"got":[[0,0.9," drop that lift"],[0,0.01," over there"]]}
+{"t":50.598,"k":"words","text":"drop that lift over there"}
+{"t":50.607,"k":"result","id":1,"i":9,"n":11,"got":[[0,0.9," drop that lift over"],[0,0.01," there"]]}
+{"t":50.607,"k":"words","text":"drop that lift over there"}
+{"t":50.627,"k":"result","id":1,"i":9,"n":10,"got":[[1,0.92," drop that lift over there"]]}
+{"t":50.628,"k":"words","text":"drop that lift over there"}
+{"t":50.828,"k":"heard","text":"drop that lift over there","conf":0.9210792779922485,"open":2.001,"early":false}
+{"t":53.007,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.01," too"]]}
+{"t":53.007,"k":"words","text":"too"}
+{"t":53.378,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.01," too easy"]]}
+{"t":53.378,"k":"words","text":"too easy"}
+{"t":53.79,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.01," too easy to"]]}
+{"t":53.79,"k":"words","text":"too easy to"}
+{"t":54.282,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.01," too easy to forget"]]}
+{"t":54.282,"k":"words","text":"too easy to forget"}
+{"t":54.299,"k":"result","id":1,"i":10,"n":12,"got":[[0,0.9," too"],[0,0.01," easy to forget"]]}
+{"t":54.299,"k":"words","text":"too easy to forget"}
+{"t":54.304,"k":"result","id":1,"i":10,"n":12,"got":[[0,0.9," too easy"],[0,0.01," to forget"]]}
+{"t":54.304,"k":"words","text":"too easy to forget"}
+{"t":54.313,"k":"result","id":1,"i":10,"n":12,"got":[[0,0.9," too easy to"],[0,0.01," forget"]]}
+{"t":54.313,"k":"words","text":"too easy to forget"}
+{"t":54.337,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.9," too easy to forget"]]}
+{"t":54.337,"k":"words","text":"too easy to forget"}
+{"t":54.345,"k":"result","id":1,"i":10,"n":11,"got":[[1,0.97," too easy to forget"]]}
+{"t":54.345,"k":"words","text":"too easy to forget"}
+{"t":54.545,"k":"heard","text":"too easy to forget","conf":0.9713752865791321,"open":1.538,"early":false}
+{"t":56.875,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," to"]]}
+{"t":56.875,"k":"words","text":"to"}
+{"t":57.584,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," too heav"]]}
+{"t":57.585,"k":"words","text":"too heav"}
+{"t":58.199,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," too heavy"]]}
+{"t":58.199,"k":"words","text":"too heavy"}
+{"t":58.57,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," too heavy on"]]}
+{"t":58.57,"k":"words","text":"too heavy on"}
+{"t":58.925,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," too heavy on the"]]}
+{"t":58.925,"k":"words","text":"too heavy on the"}
+{"t":59.147,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.01," too heavy on the left"]]}
+{"t":59.147,"k":"words","text":"too heavy on the left"}
+{"t":59.345,"k":"result","id":1,"i":11,"n":13,"got":[[0,0.9," too"],[0,0.01," heavy on the left"]]}
+{"t":59.345,"k":"words","text":"too heavy on the left"}
+{"t":59.359,"k":"result","id":1,"i":11,"n":13,"got":[[0,0.9," too heavy"],[0,0.01," on the left"]]}
+{"t":59.359,"k":"words","text":"too heavy on the left"}
+{"t":59.509,"k":"result","id":1,"i":11,"n":13,"got":[[0,0.9," too heavy on"],[0,0.01," the left side"]]}
+{"t":59.509,"k":"words","text":"too heavy on the left side"}
+{"t":59.524,"k":"result","id":1,"i":11,"n":13,"got":[[0,0.9," too heavy on the"],[0,0.01," left side"]]}
+{"t":59.524,"k":"words","text":"too heavy on the left side"}
+{"t":59.53,"k":"result","id":1,"i":11,"n":13,"got":[[0,0.9," too heavy on the left"],[0,0.01," side"]]}
+{"t":59.53,"k":"words","text":"too heavy on the left side"}
+{"t":59.634,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.9," too heavy on the left side"]]}
+{"t":59.634,"k":"words","text":"too heavy on the left side"}
+{"t":59.641,"k":"result","id":1,"i":11,"n":12,"got":[[1,0.92," too heavy on the left side"]]}
+{"t":59.641,"k":"words","text":"too heavy on the left side"}
+{"t":59.841,"k":"heard","text":"too heavy on the left side","conf":0.9158675670623779,"open":2.965,"early":false}
+{"t":61.155,"k":"result","id":1,"i":12,"n":13,"got":[[0,0.01," that"]]}
+{"t":61.155,"k":"words","text":"that"}
+{"t":62.206,"k":"result","id":1,"i":12,"n":13,"got":[[0,0.01," that was"]]}
+{"t":62.207,"k":"words","text":"that was"}
+{"t":63.407,"k":"heard","text":"that was","conf":0,"open":2.251,"early":true}
+{"t":65.408,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that"],[0,0.01," was too"]]}
+{"t":65.409,"k":"words","text":"too"}
+{"t":66.411,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that"],[0,0.01," was too easy"]]}
+{"t":66.411,"k":"words","text":"too easy"}
+{"t":66.894,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that was"],[0,0.01," too easy"]]}
+{"t":66.894,"k":"words","text":"too easy"}
+{"t":67.611,"k":"heard","text":"too easy","conf":0,"open":2.202,"early":true}
+{"t":67.81,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that was"],[0,0.01," too easy for"]]}
+{"t":67.81,"k":"words","text":"for"}
+{"t":68.375,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that was too"],[0,0.01," easy for her"]]}
+{"t":68.375,"k":"words","text":"for her"}
+{"t":68.4,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that was too easy"],[0,0.01," for her"]]}
+{"t":68.4,"k":"words","text":"for her"}
+{"t":68.428,"k":"result","id":1,"i":12,"n":14,"got":[[0,0.9," that was too easy for"],[0,0.01," her"]]}
+{"t":68.428,"k":"words","text":"for her"}
+{"t":68.446,"k":"result","id":1,"i":12,"n":13,"got":[[1,0.97," that was too easy for her"]]}
+{"t":68.446,"k":"words","text":"for her"}
+{"t":68.646,"k":"heard","text":"for her","conf":0.9721954464912415,"open":0.836,"early":false}
+{"t":69.011,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.01," this"]]}
+{"t":69.012,"k":"words","text":"this"}
+{"t":69.072,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.01," this is"]]}
+{"t":69.072,"k":"words","text":"this is"}
+{"t":69.925,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.01," this is way"]]}
+{"t":69.925,"k":"words","text":"this is way"}
+{"t":69.936,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this"],[0,0.01," is way"]]}
+{"t":69.936,"k":"words","text":"this is way"}
+{"t":70.509,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is"],[0,0.01," way too"]]}
+{"t":70.509,"k":"words","text":"this is way too"}
+{"t":71.709,"k":"heard","text":"this is way too","conf":0,"open":2.697,"early":true}
+{"t":72.111,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is"],[0,0.01," way too light"]]}
+{"t":72.111,"k":"words","text":"light"}
+{"t":72.665,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is way"],[0,0.01," too light"]]}
+{"t":72.665,"k":"words","text":"light"}
+{"t":73.311,"k":"heard","text":"light","conf":0,"open":1.2,"early":true}
+{"t":74.507,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is way"],[0,0.01," too light in"]]}
+{"t":74.507,"k":"words","text":"in"}
+{"t":75.359,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is way too"],[0,0.01," light in here"]]}
+{"t":75.359,"k":"words","text":"in here"}
+{"t":75.409,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is way too light"],[0,0.01," in here"]]}
+{"t":75.409,"k":"words","text":"in here"}
+{"t":75.434,"k":"result","id":1,"i":13,"n":15,"got":[[0,0.9," this is way too light in"],[0,0.01," here"]]}
+{"t":75.434,"k":"words","text":"in here"}
+{"t":75.449,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.9," this is way too light in here"]]}
+{"t":75.449,"k":"words","text":"in here"}
+{"t":75.453,"k":"result","id":1,"i":13,"n":14,"got":[[1,0.92," this is way too light in here"]]}
+{"t":75.453,"k":"words","text":"in here"}
+{"t":75.653,"k":"heard","text":"in here","conf":0.9229426980018616,"open":1.147,"early":false}
+{"t":76.267,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.01," it"]]}
+{"t":76.267,"k":"words","text":"it"}
+{"t":76.593,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.01," it is"]]}
+{"t":76.593,"k":"words","text":"it is"}
+{"t":77.57,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.01," it is too"]]}
+{"t":77.57,"k":"words","text":"it is too"}
+{"t":78.092,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it"],[0,0.01," is too"]]}
+{"t":78.092,"k":"words","text":"it is too"}
+{"t":78.499,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is"],[0,0.01," too heavy"]]}
+{"t":78.499,"k":"words","text":"it is too heavy"}
+{"t":78.968,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is"],[0,0.01," too heavy for"]]}
+{"t":78.968,"k":"words","text":"it is too heavy for"}
+{"t":79.784,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too"],[0,0.01," heavy for a"]]}
+{"t":79.784,"k":"words","text":"it is too heavy for a"}
+{"t":79.837,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too"],[0,0.01," heavy for a small"]]}
+{"t":79.837,"k":"words","text":"it is too heavy for a small"}
+{"t":80.101,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too heavy"],[0,0.01," for a small"]]}
+{"t":80.101,"k":"words","text":"it is too heavy for a small"}
+{"t":80.573,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too heavy for"],[0,0.01," a small"]]}
+{"t":80.573,"k":"words","text":"it is too heavy for a small"}
+{"t":80.59,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too heavy for"],[0,0.01," a small table"]]}
+{"t":80.59,"k":"words","text":"it is too heavy for a small table"}
+{"t":80.631,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too heavy for a"],[0,0.01," small table"]]}
+{"t":80.631,"k":"words","text":"it is too heavy for a small table"}
+{"t":80.636,"k":"result","id":1,"i":14,"n":16,"got":[[0,0.9," it is too heavy for a small"],[0,0.01," table"]]}
+{"t":80.636,"k":"words","text":"it is too heavy for a small table"}
+{"t":80.655,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.9," it is too heavy for a small table"]]}
+{"t":80.655,"k":"words","text":"it is too heavy for a small table"}
+{"t":80.668,"k":"result","id":1,"i":14,"n":15,"got":[[1,0.97," it is too heavy for a small table"]]}
+{"t":80.668,"k":"words","text":"it is too heavy for a small table"}
+{"t":80.868,"k":"heard","text":"it is too heavy for a small table","conf":0.9695830345153809,"open":4.602,"early":false}
+{"t":83.395,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.01," and"]]}
+{"t":83.395,"k":"words","text":"and"}
+{"t":84.596,"k":"heard","text":"and","conf":0,"open":1.201,"early":true}
+{"t":85.174,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.01," and the"]]}
+{"t":85.174,"k":"words","text":"the"}
+{"t":86.375,"k":"heard","text":"the","conf":0,"open":1.201,"early":true}
+{"t":86.376,"k":"speechend","id":1}
+{"t":86.376,"k":"soundend","id":1}
+{"t":86.376,"k":"audioend","id":1}
+{"t":86.378,"k":"start","id":2}
+{"t":86.378,"k":"state","state":"listening"}
+{"t":86.516,"k":"audiostart","id":2}
+{"t":86.645,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.01," and the workout"]]}
+{"t":87.294,"k":"soundstart","id":2}
+{"t":87.294,"k":"speechstart","id":2}
+{"t":87.295,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"only"]]}
+{"t":87.295,"k":"words","text":"only"}
+{"t":87.459,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"only for"]]}
+{"t":87.459,"k":"words","text":"only for"}
+{"t":87.655,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"only for a"]]}
+{"t":87.655,"k":"words","text":"only for a"}
+{"t":87.703,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"only for a minute"]]}
+{"t":87.703,"k":"words","text":"only for a minute"}
+{"t":87.797,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"only"],[0,0.01," for a minute"]]}
+{"t":87.797,"k":"words","text":"only for a minute"}
+{"t":87.925,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"only for"],[0,0.01," a minute"]]}
+{"t":87.925,"k":"words","text":"only for a minute"}
+{"t":88.039,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.7,"only for a minute"]]}
+{"t":88.039,"k":"words","text":"only for a minute"}
+{"t":88.239,"k":"heard","text":"only for a minute","conf":0.7019188404083252,"open":0.944,"early":false}
+{"t":89.882,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and"],[0,0.01," the workout"]]}
+{"t":90.16,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and"],[0,0.01," the workout with"]]}
+{"t":90.456,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the"],[0,0.01," workout with"]]}
+{"t":90.579,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.01," no"]]}
+{"t":90.579,"k":"words","text":"no"}
+{"t":90.967,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.01," no we"]]}
+{"t":90.967,"k":"words","text":"no we"}
+{"t":91.162,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.01," no we have"]]}
+{"t":91.162,"k":"words","text":"no we have"}
+{"t":91.164,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout"],[0,0.01," with"]]}
+{"t":91.208,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout"],[0,0.01," with a"]]}
+{"t":91.352,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout"],[0,0.01," with a long"]]}
+{"t":91.502,"k":"result","id":2,"i":1,"n":3,"got":[[0,0.9," no"],[0,0.01," we have that"]]}
+{"t":91.502,"k":"words","text":"no we have that"}
+{"t":91.808,"k":"result","id":2,"i":1,"n":3,"got":[[0,0.9," no"],[0,0.01," we have that already"]]}
+{"t":91.809,"k":"words","text":"no we have that already"}
+{"t":91.825,"k":"result","id":2,"i":1,"n":3,"got":[[0,0.9," no we"],[0,0.01," have that already"]]}
+{"t":91.825,"k":"words","text":"no we have that already"}
+{"t":91.878,"k":"result","id":2,"i":1,"n":3,"got":[[0,0.9," no we have"],[0,0.01," that already"]]}
+{"t":91.878,"k":"words","text":"no we have that already"}
+{"t":91.899,"k":"result","id":2,"i":1,"n":3,"got":[[0,0.9," no we have that"],[0,0.01," already"]]}
+{"t":91.899,"k":"words","text":"no we have that already"}
+{"t":91.957,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with"],[0,0.01," a long"]]}
+{"t":92.136,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.9," no we have that already"]]}
+{"t":92.136,"k":"words","text":"no we have that already"}
+{"t":92.142,"k":"result","id":2,"i":1,"n":2,"got":[[1,0.95," no we have that already"]]}
+{"t":92.142,"k":"words","text":"no we have that already"}
+{"t":92.299,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with"],[0,0.01," a long stre"]]}
+{"t":92.327,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with"],[0,0.01," a long stret"]]}
+{"t":92.342,"k":"heard","text":"no we have that already","conf":0.9461076855659485,"open":1.763,"early":false}
+{"t":92.499,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with"],[0,0.01," a long stretch"]]}
+{"t":92.539,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a"],[0,0.01," long stretch"]]}
+{"t":92.544,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long"],[0,0.01," stretch"]]}
+{"t":92.59,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9," and the workout with a long stretch"]]}
+{"t":93.747,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch"],[0,0.01," finish"]]}
+{"t":94.586,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," yet"]]}
+{"t":94.586,"k":"words","text":"yet"}
+{"t":94.779,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," yet he"]]}
+{"t":94.779,"k":"words","text":"yet he"}
+{"t":94.986,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," yet he told"]]}
+{"t":94.986,"k":"words","text":"yet he told"}
+{"t":95.008,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch"],[0,0.01," finish the"]]}
+{"t":95.093,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.01," yet he told me"]]}
+{"t":95.093,"k":"words","text":"yet he told me"}
+{"t":95.299,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet"],[0,0.01," he told me"]]}
+{"t":95.299,"k":"words","text":"yet he told me"}
+{"t":95.315,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet"],[0,0.01," he told me about"]]}
+{"t":95.315,"k":"words","text":"yet he told me about"}
+{"t":95.33,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet he"],[0,0.01," told me about"]]}
+{"t":95.33,"k":"words","text":"yet he told me about"}
+{"t":95.481,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet he told"],[0,0.01," me about"]]}
+{"t":95.481,"k":"words","text":"yet he told me about"}
+{"t":95.508,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet he told me"],[0,0.01," about"]]}
+{"t":95.508,"k":"words","text":"yet he told me about"}
+{"t":95.74,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet he told me"],[0,0.01," about it"]]}
+{"t":95.74,"k":"words","text":"yet he told me about it"}
+{"t":95.782,"k":"result","id":2,"i":2,"n":4,"got":[[0,0.9," yet he told me about"],[0,0.01," it"]]}
+{"t":95.782,"k":"words","text":"yet he told me about it"}
+{"t":95.902,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch"],[0,0.01," finish the workout"]]}
+{"t":96.23,"k":"result","id":2,"i":2,"n":3,"got":[[1,0.94," yet he told me about it"]]}
+{"t":96.23,"k":"words","text":"yet he told me about it"}
+{"t":96.43,"k":"heard","text":"yet he told me about it","conf":0.9352186322212219,"open":1.845,"early":false}
+{"t":96.793,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish"],[0,0.01," the workout"]]}
+{"t":97.605,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish"],[0,0.01," the workout and"]]}
+{"t":98.097,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the"],[0,0.01," workout and"]]}
+{"t":98.555,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.01," no"]]}
+{"t":98.555,"k":"words","text":"no"}
+{"t":99.397,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the"],[0,0.01," workout and then"]]}
+{"t":99.428,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout"],[0,0.01," and then"]]}
+{"t":99.469,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.01," no make"]]}
+{"t":99.469,"k":"words","text":"no make"}
+{"t":99.816,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.01," no make it"]]}
+{"t":99.816,"k":"words","text":"no make it"}
+{"t":100.077,"k":"result","id":2,"i":3,"n":5,"got":[[0,0.9," no"],[0,0.01," make it 30"]]}
+{"t":100.077,"k":"words","text":"no make it 30"}
+{"t":100.244,"k":"result","id":2,"i":3,"n":5,"got":[[0,0.9," no make"],[0,0.01," it 30"]]}
+{"t":100.244,"k":"words","text":"no make it 30"}
+{"t":100.255,"k":"result","id":2,"i":3,"n":5,"got":[[0,0.9," no make it"],[0,0.01," 30"]]}
+{"t":100.255,"k":"words","text":"no make it 30"}
+{"t":100.283,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.9," no make it 30"]]}
+{"t":100.283,"k":"words","text":"no make it 30"}
+{"t":100.827,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout"],[0,0.01," and then we"]]}
+{"t":101.277,"k":"heard","text":"no make it 30","conf":0,"open":2.722,"early":true}
+{"t":101.64,"k":"result","id":2,"i":3,"n":4,"got":[[1,0.95," no make it 30"]]}
+{"t":101.64,"k":"same"}
+{"t":101.831,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout and"],[0,0.01," then we"]]}
+{"t":102.269,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout and"],[0,0.01," then we eat"]]}
+{"t":102.495,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout and then"],[0,0.01," we eat"]]}
+{"t":102.531,"k":"result","id":1,"i":15,"n":17,"got":[[0,0.9," and the workout with a long stretch finish the workout and then we"],[0,0.01," eat"]]}
+{"t":102.542,"k":"result","id":1,"i":15,"n":16,"got":[[1,0.95," and the workout with a long stretch finish the workout"]]}
+{"t":102.542,"k":"heard","text":"and the workout with a long stretch finish the workout","conf":0.9515989422798157,"open":0,"early":false,"late":true}
+{"t":102.542,"k":"end","id":1}
+{"t":102.585,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," keep"]]}
+{"t":102.585,"k":"words","text":"keep"}
+{"t":103.248,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," keep going"]]}
+{"t":103.248,"k":"words","text":"keep going"}
+{"t":104.108,"k":"result","id":2,"i":4,"n":5,"got":[[0,0.01," keep going until"]]}
+{"t":104.108,"k":"words","text":"keep going until"}
+{"t":104.387,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep"],[0,0.01," going until"]]}
+{"t":104.387,"k":"words","text":"keep going until"}
+{"t":104.837,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep"],[0,0.01," going until you"]]}
+{"t":104.837,"k":"words","text":"keep going until you"}
+{"t":105.225,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going"],[0,0.01," until you"]]}
+{"t":105.226,"k":"words","text":"keep going until you"}
+{"t":105.26,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going"],[0,0.01," until you reach"]]}
+{"t":105.26,"k":"words","text":"keep going until you reach"}
+{"t":105.531,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going until"],[0,0.01," you reach the"]]}
+{"t":105.531,"k":"words","text":"keep going until you reach the"}
+{"t":106.448,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going until you"],[0,0.01," reach the shop"]]}
+{"t":106.448,"k":"words","text":"keep going until you reach the shop"}
+{"t":106.484,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going until you reach"],[0,0.01," the shop"]]}
+{"t":106.484,"k":"words","text":"keep going until you reach the shop"}
+{"t":106.503,"k":"result","id":2,"i":4,"n":6,"got":[[0,0.9," keep going until you reach the"],[0,0.01," shop"]]}
+{"t":106.503,"k":"words","text":"keep going until you reach the shop"}
+{"t":106.528,"k":"result","id":2,"i":4,"n":5,"got":[[1,0.95," keep going until you reach the shop"]]}
+{"t":106.528,"k":"words","text":"keep going until you reach the shop"}
+{"t":106.729,"k":"heard","text":"keep going until you reach the shop","conf":0.9461900591850281,"open":4.144,"early":false}
+{"t":107.175,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," to"]]}
+{"t":107.175,"k":"words","text":"to"}
+{"t":107.514,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," two"]]}
+{"t":107.514,"k":"words","text":"two"}
+{"t":107.815,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," to like"]]}
+{"t":107.815,"k":"words","text":"to like"}
+{"t":108.072,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," to like to"]]}
+{"t":108.072,"k":"words","text":"to like to"}
+{"t":108.343,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," two light to"]]}
+{"t":108.343,"k":"words","text":"two light to"}
+{"t":108.553,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," to like to see"]]}
+{"t":108.553,"k":"words","text":"to like to see"}
+{"t":109.182,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," two light to see"]]}
+{"t":109.182,"k":"words","text":"two light to see"}
+{"t":109.554,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.01," two light to see anything"]]}
+{"t":109.555,"k":"words","text":"two light to see anything"}
+{"t":109.598,"k":"result","id":2,"i":5,"n":7,"got":[[0,0.9," two light to see"],[0,0.01," anything"]]}
+{"t":109.598,"k":"words","text":"two light to see anything"}
+{"t":109.618,"k":"result","id":2,"i":5,"n":6,"got":[[0,0.9," two light to see anything"]]}
+{"t":109.618,"k":"words","text":"two light to see anything"}
+{"t":109.633,"k":"result","id":2,"i":5,"n":6,"got":[[1,0.76," too late to see anything"]]}
+{"t":109.633,"k":"words","text":"too late to see anything"}
+{"t":109.833,"k":"heard","text":"too late to see anything","conf":0.7644363045692444,"open":2.657,"early":false}
+{"t":110.929,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.01," un"]]}
+{"t":110.929,"k":"words","text":"un"}
+{"t":111.792,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.01," undo"]]}
+{"t":111.792,"k":"words","text":"undo"}
+{"t":112.269,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.01," undo that"]]}
+{"t":112.269,"k":"words","text":"undo that"}
+{"t":113.469,"k":"heard","text":"undo that","conf":0,"open":2.54,"early":true}
+{"t":114.296,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.01," undo that and"]]}
+{"t":114.296,"k":"words","text":"and"}
+{"t":115.308,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo"],[0,0.01," that and"]]}
+{"t":115.308,"k":"words","text":"and"}
+{"t":115.496,"k":"heard","text":"and","conf":0,"open":1.2,"early":true}
+{"t":115.497,"k":"speechend","id":2}
+{"t":115.497,"k":"soundend","id":2}
+{"t":115.497,"k":"audioend","id":2}
+{"t":115.498,"k":"start","id":3}
+{"t":115.498,"k":"state","state":"listening"}
+{"t":115.63,"k":"audiostart","id":3}
+{"t":115.717,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that"],[0,0.01," and try"]]}
+{"t":116.756,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that"],[0,0.01," and try the"]]}
+{"t":117.308,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that"],[0,0.01," and try the other"]]}
+{"t":117.58,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that and"],[0,0.01," try the other"]]}
+{"t":117.915,"k":"soundstart","id":3}
+{"t":117.915,"k":"speechstart","id":3}
+{"t":118.54,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that and try"],[0,0.01," the other"]]}
+{"t":118.557,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that and try"],[0,0.01," the other one"]]}
+{"t":118.573,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that and try the"],[0,0.01," other one"]]}
+{"t":118.583,"k":"result","id":2,"i":6,"n":8,"got":[[0,0.9," undo that and try the other"],[0,0.01," one"]]}
+{"t":118.615,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.9," undo that and try the other one"]]}
+{"t":118.628,"k":"result","id":2,"i":6,"n":7,"got":[[1,0.92," undo that and try the other one"]]}
+{"t":118.628,"k":"heard","text":"undo that and try the other one","conf":0.917877733707428,"open":0,"early":false,"late":true}
+{"t":118.628,"k":"end","id":2}
+{"t":118.943,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"too"]]}
+{"t":118.943,"k":"words","text":"too"}
+{"t":119.144,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"too heav"]]}
+{"t":119.144,"k":"words","text":"too heav"}
+{"t":119.234,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"too heavy"]]}
+{"t":119.234,"k":"words","text":"too heavy"}
+{"t":119.305,"k":"result","id":3,"i":0,"n":1,"got":[[1,0.87,"too heavy"]]}
+{"t":119.305,"k":"words","text":"too heavy"}
+{"t":119.505,"k":"heard","text":"too heavy","conf":0.8650686740875244,"open":0.562,"early":false}
+{"t":121.885,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," pause"]]}
+{"t":121.885,"k":"words","text":"pause"}
+{"t":122.16,"k":"result","id":3,"i":1,"n":2,"got":[[1,0.69," pause"]]}
+{"t":122.16,"k":"words","text":"pause"}
+{"t":122.361,"k":"heard","text":"pause","conf":0.6859309673309326,"open":0.476,"early":false}
+{"t":124.852,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," car"]]}
+{"t":124.853,"k":"words","text":"car"}
+{"t":124.981,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," carry"]]}
+{"t":124.981,"k":"words","text":"carry"}
+{"t":125.153,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," carry on"]]}
+{"t":125.153,"k":"words","text":"carry on"}
+{"t":125.462,"k":"result","id":3,"i":2,"n":3,"got":[[1,0.95," carry on"]]}
+{"t":125.462,"k":"words","text":"carry on"}
+{"t":125.662,"k":"heard","text":"carry on","conf":0.9501253366470337,"open":0.809,"early":false}
+{"t":128.05,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," un"]]}
+{"t":128.05,"k":"words","text":"un"}
+{"t":128.503,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," UND"]]}
+{"t":128.503,"k":"words","text":"UND"}
+{"t":128.617,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," undo"]]}
+{"t":128.617,"k":"words","text":"undo"}
+{"t":128.751,"k":"result","id":3,"i":3,"n":4,"got":[[1,0.78," undo"]]}
+{"t":128.751,"k":"words","text":"undo"}
+{"t":128.951,"k":"heard","text":"undo","conf":0.7811145782470703,"open":0.901,"early":false}
+{"t":131.381,"k":"result","id":3,"i":4,"n":5,"got":[[0,0.01," what"]]}
+{"t":131.381,"k":"words","text":"what"}
+{"t":131.762,"k":"result","id":3,"i":4,"n":5,"got":[[0,0.01," what is"]]}
+{"t":131.762,"k":"words","text":"what is"}
+{"t":132.113,"k":"result","id":3,"i":4,"n":5,"got":[[0,0.01," what is next"]]}
+{"t":132.113,"k":"words","text":"what is next"}
+{"t":132.158,"k":"result","id":3,"i":4,"n":6,"got":[[0,0.9," what"],[0,0.01," is next"]]}
+{"t":132.158,"k":"words","text":"what is next"}
+{"t":132.166,"k":"result","id":3,"i":4,"n":6,"got":[[0,0.9," what is"],[0,0.01," next"]]}
+{"t":132.166,"k":"words","text":"what is next"}
+{"t":132.182,"k":"result","id":3,"i":4,"n":5,"got":[[0,0.9," what is next"]]}
+{"t":132.182,"k":"words","text":"what is next"}
+{"t":132.192,"k":"result","id":3,"i":4,"n":5,"got":[[1,0.97," what is next"]]}
+{"t":132.192,"k":"words","text":"what is next"}
+{"t":132.392,"k":"heard","text":"what is next","conf":0.9702062010765076,"open":1.011,"early":false}
+{"t":134.907,"k":"result","id":3,"i":5,"n":6,"got":[[0,0.01," skip"]]}
+{"t":134.907,"k":"words","text":"skip"}
+{"t":135.48,"k":"result","id":3,"i":5,"n":6,"got":[[0,0.01," skip this"]]}
+{"t":135.48,"k":"words","text":"skip this"}
+{"t":136.047,"k":"result","id":3,"i":5,"n":6,"got":[[0,0.01," skip this Li"]]}
+{"t":136.047,"k":"words","text":"skip this Li"}
+{"t":136.476,"k":"result","id":3,"i":5,"n":6,"got":[[0,0.01," skip this lift"]]}
+{"t":136.476,"k":"words","text":"skip this lift"}
+{"t":136.579,"k":"result","id":3,"i":5,"n":7,"got":[[0,0.9," skip"],[0,0.01," this lift"]]}
+{"t":136.579,"k":"words","text":"skip this lift"}
+{"t":136.604,"k":"result","id":3,"i":5,"n":7,"got":[[0,0.9," skip this"],[0,0.01," lift"]]}
+{"t":136.604,"k":"words","text":"skip this lift"}
+{"t":136.608,"k":"result","id":3,"i":5,"n":6,"got":[[1,0.83," skip this lift"]]}
+{"t":136.608,"k":"words","text":"skip this lift"}
+{"t":136.808,"k":"heard","text":"skip this lift","conf":0.8313543796539307,"open":1.9,"early":false}
+{"t":138.376,"k":"result","id":3,"i":6,"n":7,"got":[[0,0.01," that's"]]}
+{"t":138.376,"k":"words","text":"that's"}
+{"t":138.912,"k":"result","id":3,"i":6,"n":7,"got":[[0,0.01," that's too"]]}
+{"t":138.912,"k":"words","text":"that's too"}
+{"t":139.254,"k":"result","id":3,"i":6,"n":7,"got":[[0,0.01," that's too heav"]]}
+{"t":139.254,"k":"words","text":"that's too heav"}
+{"t":139.408,"k":"result","id":3,"i":6,"n":7,"got":[[0,0.01," that's too heavy"]]}
+{"t":139.408,"k":"words","text":"that's too heavy"}
+{"t":139.414,"k":"result","id":3,"i":6,"n":8,"got":[[0,0.9," that's"],[0,0.01," too heavy"]]}
+{"t":139.414,"k":"words","text":"that's too heavy"}
+{"t":139.442,"k":"result","id":3,"i":6,"n":8,"got":[[0,0.9," that's too"],[0,0.01," heavy"]]}
+{"t":139.443,"k":"words","text":"that's too heavy"}
+{"t":139.45,"k":"result","id":3,"i":6,"n":7,"got":[[1,0.96," that's too heavy"]]}
+{"t":139.45,"k":"words","text":"that's too heavy"}
+{"t":139.65,"k":"heard","text":"that's too heavy","conf":0.9641157984733582,"open":1.274,"early":false}
+{"t":141.713,"k":"result","id":3,"i":7,"n":8,"got":[[0,0.01," too"]]}
+{"t":141.714,"k":"words","text":"too"}
+{"t":142.164,"k":"result","id":3,"i":7,"n":8,"got":[[0,0.01," too easy"]]}
+{"t":142.164,"k":"words","text":"too easy"}
+{"t":142.367,"k":"result","id":3,"i":7,"n":9,"got":[[0,0.9," too"],[0,0.01," easy"]]}
+{"t":142.368,"k":"words","text":"too easy"}
+{"t":142.376,"k":"result","id":3,"i":7,"n":8,"got":[[0,0.9," too easy"]]}
+{"t":142.376,"k":"words","text":"too easy"}
+{"t":142.646,"k":"result","id":3,"i":7,"n":8,"got":[[1,0.97," too easy"]]}
+{"t":142.646,"k":"words","text":"too easy"}
+{"t":142.846,"k":"heard","text":"too easy","conf":0.9660205245018005,"open":1.132,"early":false}
+{"t":150.647,"k":"speechend","id":3}
+{"t":150.647,"k":"soundend","id":3}
+{"t":150.647,"k":"audioend","id":3}
+{"t":150.648,"k":"start","id":4}
+{"t":150.648,"k":"state","state":"listening"}
+{"t":150.683,"k":"end","id":3}
+{"t":150.79,"k":"audiostart","id":4}
