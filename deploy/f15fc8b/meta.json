@@ -1,54 +1,23 @@
 {
-  "before": "5d9ccfc58160dc315bfe08cc37a66da4dae71c5e",
-  "after": "332c3f49465e579a164261ba406d8bb3dd619b2d",
-  "paths": 52,
+  "before": "0fef901e4a7d710135fc22bf39951cfdcd95c090",
+  "after": "f15fc8b393cb1a9a369cf825face55fde3a7a59e",
+  "paths": 5,
   "kinds": {
     "visual": true,
-    "voice": true,
+    "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0150-one-answer-to-one-question.md",
-      "docs/strength.md",
-      "test/acceptance/body-map.test.js",
-      "test/acceptance/four-days.test.js",
-      "test/acceptance/lift-clock.test.js",
-      "test/acceptance/lift-pull-ups.test.js",
-      "test/acceptance/lift-swap.test.js",
-      "test/acceptance/live9.test.js",
-      "test/acceptance/one-ftp.test.js",
-      "test/acceptance/one-how-long.test.js",
-      "test/acceptance/ride-pick.test.js",
-      "test/acceptance/today.test.js",
-      "test/lessons/ftp-is-worked-out-once.js",
-      "test/lessons/how-long-is-added-up-once.js",
-      "test/lessons/the-picked-ride-is-asked-once.js",
-      "test/lessons/this-week-is-not-seven-days.js",
-      "test/readiness.test.js",
-      "test/ship/e2e.test.js",
-      "test/strength/body-page.test.js",
-      "test/strength/planner.test.js",
-      "test/strength/program.test.js",
-      "tools/e2e/easier-day.mjs",
-      "tools/e2e/run.mjs"
+      "tools/e2e/lift-pair.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 981,
-    "screens": 98771,
-    "total": 100932
+    "screens": 90324,
+    "total": 92604
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
@@ -251,16 +220,11 @@
     {
       "screen": "lift-body",
       "theme": "day",
-      "kept": true,
-      "changed": 2261,
-      "strong": 998,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 158,
-        "y0": 1968,
-        "x1": 410,
-        "y1": 2002
-      }
+      "box": null
     },
     {
       "screen": "lift-ready",
@@ -347,29 +311,19 @@
       "screen": "lift-taps",
       "theme": "day",
       "kept": false,
-      "changed": 1367,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 44,
-        "y0": 75,
-        "x1": 991,
-        "y1": 2037
-      }
+      "box": null
     },
     {
       "screen": "lift-taps-rest",
       "theme": "day",
       "kept": false,
-      "changed": 2596,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 61,
-        "y0": 69,
-        "x1": 1037,
-        "y1": 2037
-      }
+      "box": null
     },
     {
       "screen": "apps",
@@ -417,7 +371,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "lift-body-day:changed"
-  ]
+  "kept": []
 }
