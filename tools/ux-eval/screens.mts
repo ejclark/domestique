@@ -176,7 +176,7 @@ export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: str
       const fallbackOf = (kind) => fallbackTarget({ mode, kind, step: stepNow(), ftp: p.ftp, powerOk: !lost.includes('power') && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !lost.includes('hr') && live.hr > 0, recentHr: lostHr });
       for (const kind of ['hr', 'power']) {
         if (sec !== lostAt(kind)) continue;
-        if (kind === mode) [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(samples, START + (drop[kind] - 1) * 1000, 60000, f));
+        if (kind === mode) [lostW, lostHr] = (['watts', 'hr'] as const).map((f) => recentAvg(samples, START + (drop[kind] - 1) * 1000, 60000, f));
         const l = lossLine(kind, 'lost', { mode, planned: Boolean(stepNow()), fallback: fallbackOf(kind) });
         say(l.say, l.kind);
       }

@@ -13,7 +13,7 @@ const later = (result) => { const r = { result }; queueMicrotask(() => r.onsucce
 const shelf = { put: (v) => { kept.set(v.id, structuredClone(v)); return {}; }, get: (id) => ({ result: structuredClone(kept.get(id)) }), getAll: () => ({ result: [...kept.values()].map((v) => structuredClone(v)) }), getAllKeys: () => ({ result: [...kept.keys()] }), delete: (id) => { kept.delete(id); return {}; } };
 globalThis.indexedDB = madeUp({ open: () => later({ transaction: () => { const tx = { objectStore: () => shelf }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) });
 globalThis.cancelAnimationFrame = () => {};
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 const H = 3600000, NOW = new Date(2027, 0, 11, 19, 30).getTime(), root = NOW - 12 * H, began = NOW - 20 * 60000;
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: NOW });
 const day = resolveDay('u4a', { kit: DEFAULT_KIT }), done = ['db-bench', 'row'];

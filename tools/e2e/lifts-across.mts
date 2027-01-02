@@ -39,7 +39,7 @@ async function publicSite(base) {
     res.writeHead(r.status, { 'content-type': type });
     res.end(type.startsWith('text/html') ? body.toString('utf8').replace('<head>', () => `<head><script>${site.script}</script>`) : body);
   });
-  await new Promise((ok) => { s.listen(0, '127.0.0.1', ok); });
+  await new Promise<void>((ok) => { s.listen(0, '127.0.0.1', ok); });
   return Object.assign(site, { base: `http://127.0.0.1:${s.address().port}/`, close: () => { s.closeAllConnections(); s.close(); } });
 }
 

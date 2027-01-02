@@ -7,8 +7,9 @@ import { readBody } from '../../../src/strength/body-log.ts';
 import { K } from '../../../src/saved-keys.ts';
 import { seedOf } from '../../../tools/finish/seed.mts';
 import { START } from '../../../tools/finish/pretend.mts';
+import { madeUp } from '../../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: START - 3_600_000 });
 storage.set(KEY, JSON.stringify({ days: 4, startAt: 1, planAt: START - 11 * 3_600_000, ease: false, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
 storage.set(K.liftBody, JSON.stringify({ energy: [{ at: 5, n: 4 }], tape: [] }));

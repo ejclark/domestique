@@ -47,7 +47,7 @@ export function countSay(v: ReturnType<import('./count.ts').RepCount['view']>, w
  * What the coach says when a side or a set is counted through, after the last number and never lost under it (buddy.ts after):
  * how the weights come down, a line a step, or which arm is next. [] for nothing.
  * @param was the view before it */
-export function sayAfter(v: {state: string}, was: {state: string; n?: number}|null, { ex }: {ex: string}): string[] {
+export function sayAfter(v: {state: string; n?: number}, was: {state: string; n?: number}|null, { ex }: {ex: string}): string[] {
   if (!was || v.state === was.state) return [];
   if (v.state === 'finished' && putsDown(ex)) return DOWN_STEPS.map((x) => `${x}.`);
   if (v.state !== 'switch') return []; // said for every lift with two sides: with five seconds to change, nobody should have to look for it

@@ -23,13 +23,13 @@ export async function open({ voice, sessions = [], more = {} }: {voice: boolean,
   globalThis.cancelAnimationFrame = (h) => clearTimeout(h);
   globalThis.speechSynthesis = madeUp({
     speaking: false, pending: false, getVoices: () => [], resume() {},
-    speak(u) { said.push({ at: at(), text: u.text }); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+    speak(u: Spoken) { said.push({ at: at(), text: u.text }); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
     cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
   });
   globalThis.SpeechSynthesisUtterance = madeUp(class {
   declare text: any; constructor(t) { this.text = t; } });
-  globalThis.fetch = async () => ({ ok: false });
-  if (voice) globalThis.SpeechRecognition = class extends EventTarget {
+  globalThis.fetch = madeUp(async () => ({ ok: false }));
+  if (voice) globalThis.SpeechRecognition = class extends EventTarget { declare onend: () => void; declare onstart: () => void;
     constructor() { super(); heard.recs.push(this); }
     start() { this.onstart?.(); }
     abort() { this.onend?.(); }

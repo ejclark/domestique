@@ -5,6 +5,7 @@ import { byId, storage } from './page-dom.ts';
 import { DEFAULT_KIT } from '../../src/strength/library.ts';
 import { programView } from '../../src/strength/render.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const at = (day, h = 7) => new Date(2027, 1, day, h).getTime(); // February 1 is a Monday
 const did = (dayId, day, more = {}) => ({ dayId, name: dayId, at: at(day), setsDone: 18, setsPlanned: 18, minutes: 36, lifts: [], ...more });
@@ -34,7 +35,7 @@ test('every workout of the split is there to pick, whatever the week was: two in
 });
 
 test('Q: "Can I look at 3 days without losing my week?" Back to 4 on the same screen, and the week goes on where it was', async () => {
-  globalThis.fetch = async () => ({ ok: false });
+  globalThis.fetch = madeUp(async () => ({ ok: false }));
   storage.set(KEY, JSON.stringify({ days: 4, startAt: at(1), planAt: at(1), buddy: false, gearSeen: true, usual: { at: 1, weights: {} }, sessions: [did('l4a', 2), did('u4a', 1)] }));
   mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: at(4) });
   await import('../../src/strength/main.ts');

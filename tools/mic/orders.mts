@@ -15,7 +15,7 @@ const ALONE = 60;
 export function orders(seed: number, rooms: string[] = ROOMS): {text: string, gap: number, kind: string, room: string, human?: boolean, pitch?: number}[] {
   const rnd = dice(seed);
   return rooms.flatMap((room) => {
-    const all = [...SPOKEN.map((text) => ({ text, pitch: [0.88, 1, 1.1][Math.floor(rnd() * 3)] })), ...PEOPLE.map((text) => ({ text, human: true }))].map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]);
+    const all = [...SPOKEN.map((text) => ({ text, pitch: [0.88, 1, 1.1][Math.floor(rnd() * 3)] })), ...PEOPLE.map((text) => ({ text, human: true }))].map((x) => [rnd(), x] as const).sort((a, b) => a[0] - b[0]);
     return [{ text: '', gap: 3, kind: 'quiet', room }, ...all.map(([, x]) => ({ ...x, kind: 'order', room, gap: 3 + rnd() * 2 })), { text: '', gap: ALONE, kind: 'quiet', room }];
   });
 }

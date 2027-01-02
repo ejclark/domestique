@@ -54,7 +54,7 @@ test('a made-up lifter does the reps the set asks for, not the count it shows: "
     const read = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /target'\)/.test(l) && /reps = Number|asked = Number/.test(l));
     assert.equal(read.length, 1, f);
     const pattern = new RegExp(/Number\(\/(.+?)\/\.exec/.exec(read[0])[1]);
-    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10], ['0 / 10+ reps × 25 lb', 10]]) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
+    for (const [shown, want] of [['0 / 13 reps', 13], ['7 / 10 reps', 10], ['12 reps × 20 lb each hand', 12], ['0 / 10 reps right arm × 30 lb', 10], ['0 / 10+ reps × 25 lb', 10]] as const) assert.equal(Number(pattern.exec(shown)?.[1]), want, `${f} on “${shown}”`);
   }
 });
 
@@ -63,7 +63,7 @@ test('a set that shows one arm at a time is done with both', () => {
     const lines = readFileSync(new URL(`../../tools/rehearse/${f}`, import.meta.url), 'utf8').split('\n').filter((l) => /each side.*\? 2 : 1/.test(l));
     assert.equal(lines.length, 1, f);
     const both = new RegExp(/(each side.+?)\/i\.test/.exec(lines[0])[1], 'i');
-    for (const [shown, want] of [['0 / 10 reps right arm × 30 lb', true], ['10 reps each side × 30 lb', true], ['0 / 10 reps × 25 lb each hand', false]]) assert.equal(both.test(shown), want, `${f} on “${shown}”`);
+    for (const [shown, want] of [['0 / 10 reps right arm × 30 lb', true], ['10 reps each side × 30 lb', true], ['0 / 10 reps × 25 lb each hand', false]] as const) assert.equal(both.test(shown), want, `${f} on “${shown}”`);
   }
 });
 

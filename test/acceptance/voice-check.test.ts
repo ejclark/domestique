@@ -74,7 +74,7 @@ test('a microphone that stops for a moment is fine; one that never answers, or k
   m.state('offline', 20000); m.state('listening', 21000); assert.equal(m.deaf(26000), null);
   const none = new MicWatch({ deafMs: 6000 }); none.start(0); assert.equal(none.deaf(5999), null); assert.equal(none.deaf(6000), DEAF_SAID['no-mic']);
   let t = 0; const q = []; const states = []; let rec;
-  const l = new Listener({ Recognition: class { start() { rec = this; this.onstart(); } abort() {} }, onHeard() {}, onState: (s) => states.push(s), now: () => t, setTimer: (f, ms) => { q.push(f); return ms; }, clearTimer() {} });
+  const l = new Listener({ Recognition: class { declare onstart: () => void; start() { rec = this; this.onstart(); } abort() {} }, onHeard() {}, onState: (s) => states.push(s), now: () => t, setTimer: (f, ms) => { q.push(f); return ms; }, clearTimer() {} });
   l.start(); for (let i = 0; i < 4; i++) { t += 60; rec.onerror({ error: 'aborted' }); rec.onend(); q.pop()(); }
   assert.ok(states.includes('no-mic'));
   states.length = 0; t += 9000; rec.onerror({ error: 'no-speech' }); rec.onend(); q.pop()(); assert.deepEqual(states, ['listening'], 'a silence is no trouble');

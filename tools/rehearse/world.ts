@@ -130,7 +130,7 @@ export function world(opts: Record<string, string> = {}) {
   /* ---------- the microphone ---------- */
   let rec = null; // the open session
   const lost = []; // said while the microphone was between sessions
-  class Recognition {
+  class Recognition { declare onaudioend: () => void; declare onstart: () => void; declare onend: () => void; declare onerror: (e?: object) => void;
     declare quiet: number;
     start() {
       if (opts.mic === 'blocked') return void window.setTimeout(() => { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); }, 50);

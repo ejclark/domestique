@@ -13,7 +13,7 @@ const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** [what it is, width, height, does a finger point] */
 const SIZES = [['a small laptop', 1270, 730, false], ['his laptop', 1512, 860, false], ['a TV', 1920, 1080, false], ['half a window', 756, 860, false], ['a phone on its side', 866, 360, true]];
 /** Five lifts and eight at every size; the other days, for their names, on his laptop. */
-const DAYS = [[4, 'u4a', SIZES], [3, 'f3a', SIZES], [4, 'l4a', [SIZES[1]]], [4, 'l4b', [SIZES[1]]]];
+const DAYS = [[4, 'u4a', SIZES], [3, 'f3a', SIZES], [4, 'l4a', [SIZES[1]]], [4, 'l4b', [SIZES[1]]]] as const;
 const LESSON = `document.querySelector('#plan [data-on="true"] lift-lesson')`;
 /** Page code: is he large, is everything beside him, and does nothing lie over anything? hand: a finger points */
 const FAULTS = (hand) => `(() => {

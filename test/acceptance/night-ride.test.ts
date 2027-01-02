@@ -27,7 +27,7 @@ test('is it slow? No: the still comes last and is light, and the film waits for 
   assert.match(scene, /fetchpriority="low"/);
   assert.doesNotMatch(html, /preload[^>]*night-ride|<video[^>]*night-ride/);
   assert.match(read('src/night-ride.ts'), /addEventListener\('load', go/);
-  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['wide.mp4', 450_000]]) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
+  for (const [f, most] of [['phone.webp', 75_000], ['wide.webp', 130_000], ['wide.mp4', 450_000]] as const) assert.ok(statSync(at(`icons/night-ride/${f}`)).size < most, f);
 });
 
 test('is anything behind my numbers on a ride, a demo, after a ride or in the menu? No, and by day there is no scene', () => {

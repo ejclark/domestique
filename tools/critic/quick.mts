@@ -44,7 +44,7 @@ export const readQuick = (a, list) => ({ worst: (a.worst ?? []).slice(0, 3), fai
 function unpack(file, dir) {
   if (!file.endsWith('.tv.json')) return [file];
   mkdirSync(dir, { recursive: true });
-  return Object.entries(JSON.parse(readFileSync(file, 'utf8')).files).map(([name, data]) => { const out = join(dir, `${basename(file, '.tv.json')}-${name}`); writeFileSync(out, Buffer.from(data, 'base64')); return out; });
+  return Object.entries<string>(JSON.parse(readFileSync(file, 'utf8')).files).map(([name, data]) => { const out = join(dir, `${basename(file, '.tv.json')}-${name}`); writeFileSync(out, Buffer.from(data, 'base64')); return out; });
 }
 
 async function main(argv) {

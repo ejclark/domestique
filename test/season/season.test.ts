@@ -26,7 +26,7 @@ test('someone who makes every rep asked and says two left climbs a rep a week an
 
 test('someone who never gets stronger ends near the weight that leaves them a few reps, not above what they can lift', async () => {
   const s = await season(R, draw('flat', { ...STEADY, gain: 0, spare: -2 }), {});
-  assert.ok(Object.values(s.truth.at(-1).strength).every((v, k) => Math.abs(v - Object.values(s.truth[0].strength)[k]) < 1e-9), 'no gain means none');
+  assert.ok(Object.values<number>(s.truth.at(-1).strength).every((v, k) => Math.abs(v - Object.values<number>(s.truth[0].strength)[k]) < 1e-9), 'no gain means none');
   const bench = s.workouts.filter((w) => w.week >= 6).flatMap((w) => w.sets.filter((x) => x.ex === 'db-bench'));
   assert.ok(bench.every((x) => x.weight < 20), 'under the 20 lb that was too heavy');
 });
@@ -45,7 +45,7 @@ test('the same seed is the same season, and another seed is another', async () =
 });
 
 test('three sets to failure lose reps as in Senna et al. 2009 (bench 10, 9.0, 7.1 after 2 minutes, 10, 9.7, 9.1 after 5), within one rep', () => {
-  for (const [rest, want] of [[120, [10, 9, 7.1]], [300, [10, 9.7, 9.1]]]) {
+  for (const [rest, want] of [[120, [10, 9, 7.1]], [300, [10, 9.7, 9.1]]] as const) {
     const body = new Body(draw('senna', { ...STEADY, spare: 0 }), R);
     body.wake(0);
     body.ten['db-bench'] = 24; // ten reps at 20 with the arms counted in

@@ -90,7 +90,7 @@ test('Q: "Until when is it open?" Until the day is over, at 3 at night; begun in
   for (const [from, until, why] of [
     [on(11, 7), on(12, 3), '7 AM: today'], [on(11, 17, 59), on(12, 3), '5:59 PM: today'], [on(11, 18), on(13, 3), '6 PM: through tomorrow'],
     [on(11, 23, 20), on(13, 3), '11:20 PM: through tomorrow'], [on(12, 1), on(13, 3), '1 AM counts as the evening before'], [on(12, 3), on(13, 3), '3 AM: a new day'],
-  ]) assert.equal(closesAt(from), until, why);
+  ] as const) assert.equal(closesAt(from), until, why);
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(11, 23, 50)), 'through tomorrow');
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 0, 30)), 'through tomorrow', 'half past midnight is the same evening');
   assert.equal(openWord(closesAt(on(11, 23, 20)), on(12, 10)), 'today');

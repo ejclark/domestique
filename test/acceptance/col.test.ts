@@ -71,7 +71,7 @@ test('Q3 "Which zone is lit next to mine?" Neighbouring zones stay apart for eve
 test('Q4 "Why did day mode leave that colour bright?" No literal colour outside theme.css in the live-screen sheets and SVG builders', () => {
   const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/i;
   for (const f of ['styles.css', 'trace.css', 'views.css', 'story.css', 'output.css', 'flair.css']) {
-    const bad = read(f).split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => literal.test(l.replace(/\/\*.*?\*\//g, '')));
+    const bad = read(f).split('\n').map((l, i) => [i + 1, l] as const).filter(([, l]) => literal.test(l.replace(/\/\*.*?\*\//g, '')));
     assert.deepEqual(bad.map(([n, l]) => `${f}:${n} ${l.trim().slice(0, 80)}`), [], `${f} has literal colours`);
   }
   for (const f of ['src/zone-bars.ts', 'src/trace.ts', 'src/zone-style.ts']) assert.doesNotMatch(read(f), /['"`]#[0-9a-f]{6}['"`]/i, `${f} hard-codes a colour`);

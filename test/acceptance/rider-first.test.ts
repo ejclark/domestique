@@ -38,7 +38,7 @@ test("the coach's own voice in the microphone, garbled too, neither stops it nor
 });
 
 test("a word stops it only when it's a word for stopping", async () => {
-  for (const [word, cut] of [['wait', true], ['hold on', true], ['yeah', false]]) {
+  for (const [word, cut] of [['wait', true], ['hold on', true], ['yeah', false]] as const) {
     const r = wired(); r.director.answer(LONG); await r.wait(1000); await r.talks(word); assert.equal(Boolean(r.spoken[0].cut), cut, word);
   }
 });

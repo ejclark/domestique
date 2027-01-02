@@ -6,8 +6,9 @@ import { back, depth, everySeen, forward, later, line, open, refresh, seen, type
 import { PLACES, placeFor, placeOf } from '../../src/strength/places.ts';
 import { KEY } from '../../src/strength/store.ts';
 import { K } from '../../src/saved-keys.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const $ = (id) => byId[id];
 const saved = () => JSON.parse(storage.get(KEY)).sessions;

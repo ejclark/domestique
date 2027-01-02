@@ -22,7 +22,7 @@ export function dice(seed: number) {
  *   ["test", 3, 4]        three short lines to see whether anybody hears, each followed by so much quiet
  * @returns gap: quiet after it, s
  */
-export function lines(plan: [string, number|string, number?][], seed: number = 1): {text: string, gap: number, kind: string, human?: boolean, pitch?: number}[] {
+export function lines(plan: [string, number|string, number?][], seed: number = 1): {text: string, gap: number, kind: string, human?: boolean, pitch?: number, room?: string}[] {
   const rnd = dice(seed), pick = (a) => a[Math.floor(rnd() * a.length)], out = [];
   for (const [what, much, breath = 0.6] of plan) {
     if (what === 'quiet') out.push({ text: '', gap: Number(much), kind: what });

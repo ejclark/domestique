@@ -40,7 +40,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000 }: { reply?: (...a: any
     ask: (k, r) => new Promise((done) => { asked.push(r); const text = s.reply(r); setTimer(() => done({ text, usage: s.usage ?? {} }), ms); }),
   });
   director.yielding = () => talk.riderTalking();
-  class R { constructor() { rec = this; } start() { this.onstart?.(); } abort() { this.onend?.(); } }
+  class R { declare onend: () => void; declare onstart: () => void; constructor() { rec = this; } start() { this.onstart?.(); } abort() { this.onend?.(); } }
   const mic = new Listener({ Recognition: R, now, setTimer, clearTimer, coachTalking: coachVoice({ director, speaking, now }), onWords: (w) => talk.words(w), onSame: () => talk.same(), urgent: (x) => understand(x) === 'unwell', soon: (x) => talk.soon(x), onHeard: (...a) => talk.heard(...a), onState: () => {} });
   const signs = []; // what his icon shows, each change of it
   const flush = () => new Promise((r) => setImmediate(r));
