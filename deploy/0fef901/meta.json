@@ -1,47 +1,36 @@
 {
-  "before": "f55d5238712ce45c71fc32f2666f925dee30165b",
-  "after": "6ad03cf76af16f4222df17773a3f3bdaf13d76d6",
-  "paths": 65,
+  "before": "c62d0f7be7daea4324074e4f39b2cf0f827b65cf",
+  "after": "0fef901e4a7d710135fc22bf39951cfdcd95c090",
+  "paths": 37,
   "kinds": {
     "visual": true,
-    "voice": true,
-    "numbers": true,
+    "voice": false,
+    "numbers": false,
     "other": [
-      "docs/adr/0148-one-reading-one-clock.md",
-      "docs/lessons/two-rules-agreed-at-every-round-number.md",
-      "test/acceptance/r2-1a.test.js",
-      "test/director.test.js",
-      "test/instructions.test.js",
-      "test/kit/moments.test.js",
-      "test/kit/read.test.js",
-      "test/kit/time.test.js",
-      "test/metrics.test.js",
-      "test/ship/e2e.test.js",
-      "test/zones.test.js",
-      "tools/e2e/readings-plants.mjs",
-      "tools/e2e/readings.mjs",
-      "tools/e2e/run.mjs",
-      "tools/proto/clusters.html",
-      "tools/ux-eval/screens.mjs"
+      "docs/adr/0157-a-light-day-is-that-days-only.md",
+      "docs/adr/README.md",
+      "docs/lessons/a-hurt-told-in-the-same-breath.md",
+      "docs/strength.md",
+      "test/acceptance/lift-every-weight.test.ts",
+      "test/acceptance/lift-light-day.test.ts",
+      "test/acceptance/lift-light-doubt.test.ts",
+      "test/acceptance/lift-light-lines.test.ts",
+      "test/fixtures/hurt-lines.json",
+      "test/strength/light-day-page.test.ts",
+      "test/strength/light-day-visits.test.ts",
+      "test/strength/light-day-voice.test.ts",
+      "tools/season/tries.ts",
+      "tools/strength/light-days.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 1213,
-    "screens": 84644,
-    "total": 87818
+    "screens": 135371,
+    "total": 137583
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
@@ -353,15 +342,10 @@
       "screen": "apps",
       "theme": "day",
       "kept": false,
-      "changed": 2993,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 54,
-        "y0": 69,
-        "x1": 998,
-        "y1": 2388
-      }
+      "box": null
     },
     {
       "screen": "dinner-start",
