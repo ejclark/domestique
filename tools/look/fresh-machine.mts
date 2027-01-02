@@ -44,6 +44,9 @@ const browser = await launch(process.platform === 'darwin' ? MAC : findChrome())
 const cdp = await Cdp.open(browser.ws) as Cdp;
 type Page = Awaited<ReturnType<Cdp['page']>>;
 let bad = !up;
+// with a workout under way Chrome asks "Leave site?" before a refresh, and answers nothing else until somebody says yes
+cdp.listeners.push((m: { method: string, sessionId: string }) => { if (m.method === 'Page.javascriptDialogOpening') cdp.send('Page.handleJavaScriptDialog', { accept: true }, m.sessionId).catch(() => {}); });
+setTimeout(() => { console.log('FAIL: no end after 4 minutes'); process.exit(1); }, 240_000).unref();
 /** One walk on a page of its own; what it shows is kept in words and in pictures. */
 async function walk(name: string, go: (p: Page, look: (at: string) => Promise<void>) => Promise<string>) {
   const p = await cdp.page(deviceOf('laptop'), { warmUp: true });
