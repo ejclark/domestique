@@ -24,6 +24,8 @@ import { Session } from './session.ts';
 import { speechFor, finishLine, targetParts, fixedLine, clockAt, paceWord, offerSay, turned, LOCK_LINE } from './words.ts';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC, repSec } from './count.ts';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.ts';
+import { waysOut, drawEnds, goWay, WAYS } from './ends.ts';
+import type { Way } from './ends.ts';
 import { putDown, putsDown, handsFull, downMs, downSolid, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.ts';
 import { Pace, ownPace, planSec } from './pace.ts';
 import { benchChange } from './bench-set.ts';
@@ -773,7 +775,7 @@ function countTick(now) {
 }
 
 /** Start the count (over), turn it off, move it, slow it: by tap or by voice. */
-function countDo(what, n = 0): boolean|string {
+function countDo(what, n = 0): boolean|string|Way[] {
   if (!run || run.demo || run.session.phase !== 'set') return false;
   const now = Date.now();
   if (what === 'off') {
@@ -786,6 +788,8 @@ function countDo(what, n = 0): boolean|string {
     const { ex } = run.session.step; // they want this lift counted: the rest of its sets too
     run.session.steps = run.session.steps.map((s) => (s.ex === ex && s.own ? { ...s, own: false } : s));
   } else if (!run.count) return false;
+  else if (what === 'ways') return waysNow(now);
+  else if (WAYS.includes(what) && !goWay(what, run, buddy, now)) return false;
   else if (what === 'go') { if (!run.count.go(now)) return true; }
   else if (['wait', 'more'].includes(what)) { // more time where there is some to give, else slower reps
     const { state, side } = run.count.view(now);
@@ -804,6 +808,29 @@ function countDo(what, n = 0): boolean|string {
   setBy();
   draw();
   return true;
+}
+
+/** The ways out of the set that stand on the screen now (ends.ts). */
+function waysNow(now = Date.now()) {
+  if (!run || run.demo || run.look || run.session.phase !== 'set' || optionsAt !== null) return [];
+  const { step } = run.session, { rep, getIn: first } = paceOf(step);
+  return waysOut(run.count?.view(now) ?? null, step, now - (run.session.setAt ?? now) > (first + step.reps * (step.side ? 2 : 1) * rep) * 1000);
+}
+
+/** The one line of words in a set: the ways out of it once its reps are done, and what goes with them. @returns those ways */
+function drawWords(c, lifting: boolean, caption: string): Way[] {
+  const ways = lifting ? waysNow() : [];
+  drawEnds($('ends'), ways, Boolean(run.follows) || buddy.hears(), takeWay);
+  $('live').dataset.ends = ways.join(' '); // the button at the foot goes while it stands up here (lift-ends.css)
+  $('set-say').textContent = stripWord(c) && !ways.length ? '' : caption; // the seconds have that line, and what is said stands beside them
+  return ways;
+}
+
+/** One of them, by tap. "Done" is the button at the foot, in the place where it is read. */
+function takeWay(way: Way) {
+  if (!run || run.demo || run.follows || !settled()) return;
+  if (way === 'done') $('done').click();
+  else countDo(way);
 }
 
 /** "Wait" by tap: the same as said (buddy.ts stand). With no coach it stands paused, and "Carry on" goes on. */
@@ -1470,8 +1497,8 @@ function setCaption(c, step, now) {
   const whose = buddy.view()?.whose;
   if (whose) return whose;
   return captionFor(c ?? { state: 'off', at: (now - (run.session.setAt ?? now)) / 1000 }, step, {
-    done: buddy.hears() ? 'done' : '', setsDone: run.session.log.length, plannedSec: first + step.reps * (step.side ? 2 : 1) * rep,
-    overSec: run.counted?.v.state === 'finished' ? (now - run.countedAt) / 1000 : 0, asked: run.buddy && framed() ? buddy.view()?.setAsk ?? '' : '',
+    done: buddy.hears() ? 'done' : '', setsDone: run.session.log.filter((r) => r.kind === 'work').length, plannedSec: first + step.reps * (step.side ? 2 : 1) * rep,
+    overSec: run.counted?.v.state === 'finished' ? (now - run.countedAt) / 1000 : 0, asked: run.buddy && (framed() || waysNow(now).length) ? buddy.view()?.setAsk ?? '' : '',
   });
 }
 
@@ -1565,14 +1592,14 @@ function draw() {
   $('live').dataset.beat = String(Boolean(moreThanLast(c, beat)));
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
-  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
+  const ways = drawWords(c, lifting, caption);
   const own = lifting && stepsNow(v.step.ex, teach(v.step.ex)).length && shownOn3d(v.step.ex) ? setCueOf(v.step) : null; // a cue of its own for each set, lit at its moment (drawCueNow)
   if (own) cueLevel = teach(v.step.ex).level;
   $('live').dataset.cued = String(Boolean(own) && framed());
   if (!own) cueLight?.clear();
   drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, own ? own.say : lifting ? stepsNow(v.step.ex, teach(v.step.ex)).at(-1) : '', toGo(c), v.phase === 'set' ? nextLb : null); // the last thing the rest showed
   const setAsk = lifting && run.buddy ? buddy.view()?.setAsk ?? '' : '';
-  const asksHere = Boolean(setAsk) && !framed(); // on a laptop and a TV the question stands with the words, and the button is only the answer
+  const asksHere = Boolean(setAsk) && !framed() && !ways.length; // on a laptop and a TV the question stands with the words, and the button is only the answer
   $('done').dataset.asks = String(asksHere); // two lines on it
   $('done').textContent = v.phase === 'ready' ? "I'm ready" : asksHere ? `${setAsk}\nSet done` : 'Set done'; // asked out loud, and answered here
   const c3 = run.count && !run.count.isOff && !run.count.own ? run.count.view(Date.now()) : null, draws = !run.demo && drawsNow({ phase: v.phase, reps: c3 && c3.state !== 'finished' ? c3.reps ?? 0 : null, turnedAt, now: Date.now() });
@@ -1845,7 +1872,7 @@ for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventL
 function drawHands(v, question) {
   const now = Date.now();
   fixOver(v, now);
-  const { free, buttons } = handsFree({ phase: v.phase, hears: Boolean(run.follows) || (!run.demo && buddy.hears()), touchedAt: run.follows ? null : touchedAt, now, open: optionsAt !== null || run.open === run.session.i, asks: Boolean(run.buddy && (buddy.view()?.setAsk || buddy.view()?.readyAsk)) });
+  const { free, buttons } = handsFree({ phase: v.phase, hears: Boolean(run.follows) || (!run.demo && buddy.hears()), touchedAt: run.follows ? null : touchedAt, now, open: optionsAt !== null || run.open === run.session.i, asks: Boolean(run.buddy && ((buddy.view()?.setAsk && !waysNow(now).length) || buddy.view()?.readyAsk)) });
   run.free = free;
   $('live').dataset.hands = free ? 'free' : 'on';
   $('live').dataset.buttons = String(buttons);

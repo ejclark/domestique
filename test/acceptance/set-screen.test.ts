@@ -3,6 +3,7 @@
  * and the words that end a set were nowhere. Then the seconds stood where the reps are counted, and "3" was read as three reps. Now
  * that place holds reps and nothing else, the bar under it says the same, and the seconds, like any words, are under the floor.
  */
+import { waysOut } from '../../src/strength/ends.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../strength/page-dom.ts';
@@ -64,11 +65,10 @@ test('Q: "How do I end it?" The words come near the target, not before, and not 
   assert.equal(say({ ...STEP, open: true }, IN + 8 * REP, { setsDone: 0 }), '', 'as many as they can: no number to stop at');
   assert.equal(say(STEP, IN + 8 * REP), '', 'the third set knows');
   assert.equal(say(STEP, IN + 10 * REP), 'Weights to your chest', 'a press ends with how to put the weights down');
-  assert.equal(say({ ...STEP, ex: 'curl' }, getInSec('curl') + 10 * repSec('curl')), 'That’s it');
-  assert.equal(say(STEP, IN + 10 * REP, { overSec: 6 }), 'Say “coach, done”', 'still there: how to go on');
-  assert.equal(say({ ...STEP, open: true }, IN + 10 * REP + 1), 'More if you can, then say “coach, done”');
+  assert.equal(say({ ...STEP, ex: 'curl' }, getInSec('curl') + 10 * repSec('curl')), '', 'the two ways out stand there themselves (lift-ends.test.ts)');
+  assert.equal(say(STEP, IN + 10 * REP, { overSec: 6 }), '', 'the weights are down by then');
+  assert.equal(say({ ...STEP, open: true }, IN + 10 * REP + 1), 'More if you can', 'beside “Done”');
   assert.equal(say(STEP, IN + 8 * REP, { done: '', setsDone: 0 }), '', 'nobody hears it: the button is there');
-  assert.equal(say({ ...STEP, ex: 'curl' }, getInSec('curl') + 10 * repSec('curl'), { done: '', overSec: 60 }), 'That’s it');
 });
 
 test('Q: "Which set, and is this the light one?" Quietly over the number: "Warm-up", or which set of how many', () => {
@@ -86,11 +86,12 @@ test('Q: "Which arm?" Named before each side, and nothing while they lift', () =
   assert.equal(say(ROW, g + 11 * r + 21), '');
 });
 
-test('Q: "Nothing counts me on this one, how do I end it?" The same words, once its reps have had their time', () => {
+test('Q: "Nothing counts me on this one, how do I end it?" “Done” stands there, once its reps have had their time', () => {
   const own = (sec) => captionFor({ state: 'own', at: sec }, STEP, { done: 'done', setsDone: 5, plannedSec: 40 });
-  assert.deepEqual([own(5), own(41)], ['', 'At 10, say “done”']);
+  assert.deepEqual([own(5), own(41)], ['', ''], 'the button is the word');
+  assert.deepEqual([waysOut(null, STEP), waysOut(null, STEP, true)], [[], ['done']]);
   const more = (o) => captionFor({ state: 'own', at: 41 }, { ...STEP, ...o }, { done: 'done', plannedSec: 40 });
-  assert.deepEqual([more({ side: true }), more({ open: true })], ['At 10 each side, say “done”', 'More if you can, then say “done”']);
+  assert.deepEqual([more({ side: true }), more({ open: true })], ['', 'More if you can']);
 });
 
 test('Q: "Is that 5 my rep?" The seconds before a set always stand with "Starts in"; "Go" stands alone', () => {

@@ -316,7 +316,12 @@ export class Session {
   /** An open set's reps when no number came with it: the count on the screen, if it went past the plan's; short of it, silence means what it always does. */
   counted(step, said) {
     const n = said ? null : this.countOf(step);
-    return { open: true, ...(n > step.reps && { reps: n, byCount: true }) };
+    return { ...(step.open && { open: true }), ...(n > step.reps && { reps: n, byCount: true }) };
+  }
+
+  /** They go on past this set's number: what it was is counted, and asked, as for an open one. */
+  keepOn() {
+    this.steps = this.steps.map((s, k) => (k === this.i ? { ...s, more: true } : s));
   }
 
   /** The set stood still for this long: they were reading how it is done. */
@@ -354,7 +359,7 @@ export class Session {
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.picked(s.ex) && this.chosen[s.ex] !== this.i) this.choose(s.ex, null); // what was picked during this set is for the next one
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...((s.open || s.more) && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;

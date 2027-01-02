@@ -25,6 +25,7 @@ import { readBuddy, situation } from './buddy-claude.ts';
 import { weightLine } from './buddy-plan.ts';
 import { commands } from './buddy-commands.ts';
 import { REST_NOW, asks } from './buddy-asks.ts';
+import { wayIn } from './ends.ts';
 import { why } from './why.ts';
 import { tried } from './step-back.ts';
 import { aboutHealth, aboutThem } from '../stays.ts';
@@ -153,7 +154,7 @@ export class Buddy {
   declare saidWhole: boolean; declare toldAt: number; declare pairAskedAt: number; declare countFor: any;
   declare cantAt: number; declare wantUnit: any; declare mode: string; declare asked: number; declare last: any;
   declare answer: any; declare spend: any; declare cutShort: boolean; declare doubt: any; declare doubtAt: number;
-  declare through: any; declare backIn: any; declare beaten: Set<any>; declare told: Set<any>; declare toldKey: boolean;
+  declare toldWays: boolean; declare through: any; declare backIn: any; declare beaten: Set<any>; declare told: Set<any>; declare toldKey: boolean;
   declare toldLock: any; declare nudged: boolean; declare saidDone: boolean; declare saidMove: boolean;
   declare saidOpen: boolean; declare onLine: any; declare saidFollow: boolean; declare saidStop: boolean;
   declare askedAll: boolean; declare quickBy: any; declare talkFrom: any; declare lineSeen: any; declare soundAt: any;
@@ -446,8 +447,8 @@ export class Buddy {
       const follow = this.follows(step) + out;
       const from = () => (r ? Math.min(r.at + r.land, t + Math.max(0, (this.session.getIn?.(step) ?? 0) * 1000 - SET_LINE_MS)) : 0); // said while the figure gets in, before it moves
       if (now && step.set > 1 && !step.open && this.session.leadIn == null && this.counting()) this.cue(() => `${now} ${step.reps} rep${step.reps === 1 ? '' : 's'}${step.side ? ' each side' : ''}. ${GET_DOWN[step.ex] ?? ''}`); // the count is on already: no more than there is room for before it
-      else if (this.session.leadIn != null && this.counting()) this.cue(() => `${now} ${told ? '' : `${step.reps} reps${step.side ? ' each side' : ''}. ${this.stops(step)}`} ${this.saidDone ? '' : this.sayDone()} ${brief}${out}`, { short: `${step.reps} reps.${this.saidDone ? '' : ` ${this.sayDone()}`}` }); // they are in place: only what they don't know yet, and the count
-      else if (ev.type === 'set-start') this.cue(() => `${now} ${W.setLine(step, cue)} ${this.stops(step)}${this.saidDone ? '' : ` ${this.sayDone()}`}${follow}`, { from });
+      else if (this.session.leadIn != null && this.counting()) this.cue(() => `${now} ${told ? '' : `${step.reps} reps${step.side ? ' each side' : ''}. ${this.stops(step)}`} ${this.endings(step)} ${brief}${out}`, { short: `${step.reps} reps.${this.saidDone ? '' : ` ${this.sayDone()}`}` }); // they are in place: only what they don't know yet, and the count
+      else if (ev.type === 'set-start') this.cue(() => `${now} ${W.setLine(step, cue)} ${this.stops(step)}${((e) => e && ` ${e}`)(this.endings(step))}${follow}`, { from });
       else this.cue(() => `${told ? W.goLine(step, go, cue) : `${go} ${now} ${W.setLine(step, cue)} ${this.stops(step)}`}${follow}`, { from });
       this.queue.at(-1).fresh = FRESH_MS; // never into the fifth rep
     } else if (ev.type === 'rest-start') {
@@ -460,13 +461,13 @@ export class Buddy {
       const changed = this.loads[next.ex] !== next.weight;
       this.loads[next.ex] = next.weight;
       this.rest = { at: t, sec, gate, why: first ? 'new lift' : dial ? 'weight' : '', stood: gate, plan: step.restSec, dial, ex: next.ex, told: '', headed: null, due: true, changed: gear || changed, move: next.ex !== step.ex, land: landMs(step), held: 0, heldAt: t, work: step.kind === 'work', long: sec >= LONG_REST, askAt: step.kind === 'work' && !step.quiet && sec >= LONG_REST / 2 ? t + Math.max(BREATH_MS, landMs(step)) : null }; // silence means it went to plan (ADR 0077)
-      if (this.rest.askAt !== null && !finds(step) && !step.open) this.tank = { at: t, rows: this.tankRows(), quiet: true, shown: true }; // on the screen from the first second: 20 seconds later it read as slow (Dec 30); out loud once they have their breath
+      if (this.rest.askAt !== null && !goesOn(step)) this.tank = { at: t, rows: this.tankRows(), quiet: true, shown: true }; // on the screen from the first second: 20 seconds later it read as slow (Dec 30); out loud once they have their breath
       this.queue = [];
       const down = this.handsUp(step) ? DOWN_SAY : '';
       if (down) this.rest.up = t + DOWN_MS;
       this.saidDone = true;
       this.fewer = this.denied = this.inAll = false;
-      this.wantReps = Boolean(step.open); // the count of an open last set is the one thing asked for
+      this.wantReps = Boolean(step.open || step.more); // the count of an open last set is the one thing asked for
       const said = W.downLine(step, next, this.kit);
       const { rest } = this;
       this.cue(() => `${W.landLine({ sec, down, said })}`, { fresh: FRESH_MS }); // all they can use while they land (land.ts)
@@ -506,7 +507,7 @@ export class Buddy {
       this.rest = { at: t, sec: 0, gate: false, held: 0, heldAt: t, work: true, long: true, last: true, askAt: t + LAST_BREATH_MS };
       this.queue = [];
       this.fewer = this.denied = this.inAll = false;
-      this.wantReps = Boolean(ev.step.open);
+      this.wantReps = Boolean(ev.step.open || ev.step.more);
       const down = this.handsUp(ev.step) ? `${DOWN_SAY} ` : '';
       if (down) this.rest.up = t + DOWN_MS;
       this.cue(() => `${down}${this.overLast(this.session.log.at(-1), ev.step) || W.LAST_LINE}`);
@@ -898,6 +899,7 @@ export class Buddy {
     let hint = null; // what the line says, where the room had to be weighed
     let unsure = false; // only taken for talk: what its answer would change waits for a yes
     let named = !this.room && afterName(mine) !== null; // "coach" right before it: then even a number goes (private.ts)
+    if (this.takesWay(mine, over)) return keep('way');
     if (this.room) {
       const said = this.forCoach(mine, t);
       if (!said) {
@@ -1041,7 +1043,7 @@ export class Buddy {
   /** Has the count gone through every rep of the set on screen? */
   setIsThrough() {
     const { step } = this.session;
-    if (step.open || goesOn(step)) return false; // it counts on past the number: only they know
+    if (goesOn(step)) return false; // it counts on past the number: only they know
     return this.counting() && (this.session.reached?.(0) ?? 0) >= step.reps * (step.side ? 2 : 1);
   }
 
@@ -1336,6 +1338,31 @@ export class Buddy {
     for (const text of lines) this.queue.push({ kind: 'reply', passing: true, line: () => text, ok: () => this.session.phase === 'set' && this.session.i === i });
   }
 
+  /**
+   * How a set ends, said before it and only while it is news: "say done" in the first of all, and both ways out in the first that counts. Not as it ends: what they
+   * say right over our own "keep going" would pass for the echo. */
+  endings(step): string {
+    if (step.kind !== 'work' || this.toldWays || this.byTap || !this.counting() || goesOn(step)) return this.saidDone ? '' : this.sayDone();
+    this.toldWays = true;
+    return `At ${step.reps} say done, or keep going.`;
+  }
+
+  /** "Keep going" at the end of a set, "other side" after one that went on (ends.ts). @param over it was speaking @returns taken */
+  takesWay(text: string, over = false): boolean {
+    if (this.session.phase !== 'set' || this.session.stillFrom !== null || this.limits.open || this.ending) return false;
+    const ways = this.count('ways'), way = Array.isArray(ways) ? wayIn(text, ways, this.nudged) : null;
+    if (way === null || !this.count(way)) return false;
+    this.wordsAt = -Infinity; // handled: no pause to wait out
+    if (over) this.cutOff();
+    return true;
+  }
+
+  /** They go on past the number, by word or by tap: nobody asks whether the set is over, and "done" is never too soon. */
+  wentOn() {
+    Object.assign(this, { nudged: false, through: this.session.i });
+    this.queue = this.queue.filter((q) => !q.passing);
+  }
+
   /** The count is through and nobody has said done. */
   countedOut() {
     if (this.nudged || this.session.stillFrom !== null || this.now() - this.wordsAt < 5000) return;
@@ -1378,7 +1405,7 @@ export class Buddy {
       const tank = this.leftRows(), two = tank.length > 1;
       if (this.session.pending === null && !two) return void (tank.length && (this.tank = { at: t, rows: tank, quiet: true, pair: true })); // already told us; the other of a pair is asked on the screen
       const { step } = this.session;
-      if (finds(step) || step.open) { // the count is what settles a guessed weight today, and an open set's next weight
+      if (goesOn(step)) { // the count is what settles a guessed weight today, and an open set's next weight
         const row = this.session.log.at(-1);
         if (row?.toldReps) return; // the count on the screen stands only if this goes unanswered: it can't see when they stopped
         this.wantReps = true;
