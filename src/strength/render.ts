@@ -11,6 +11,7 @@
  * adjusting after set 1 (no source in sources.ts covers in-session
  * adjustment, so it is labelled as ours).
  */
+import { ladder, needs } from './need.ts';
 import { EXERCISES, isFixed, platesText, hornText } from './library.ts';
 import { moveFor } from './technique.ts';
 import { ownPace, planMin, supersetSaves } from './pace.ts';
@@ -129,7 +130,7 @@ export function dayList(workout, { kit, superset, steps = [] }) {
   const markGuess = weighted.some(isGuess) && !weighted.every(isGuess);
   return groups(workout.items, superset).map((g) => {
     n += 1;
-    const lifts = g.map((it, k) => ({ tag: g.length === 2 ? `${n}${'AB'[k]}` : `${n}`, ...liftLine(it, kit, { markGuess }) }));
+    const lifts = g.map((it, k) => ({ tag: g.length === 2 ? `${n}${'AB'[k]}` : `${n}`, ...liftLine(it, kit, { markGuess }), steps: ladder(steps, it.ex) }));
     return { label: g.length === 2 ? `${n}. Superset (alternate ${n}A and ${n}B)` : `Lift ${n}`, rest: restOf(g) ? `rest ${restOf(g)} s between sets` : restText(g, superset, kit, workout), lifts };
   });
 }
@@ -341,6 +342,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
       header: `${look ? whose : early && planned && !taken ? `Next: ${longDay(planned.at)}` : todayWord(s.now)} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${workSets(steps)} sets`,
       gear: gearOut(w, s.kit),
+      needs: needs(steps as Parameters<typeof needs>[0], s.kit),
       how: `${early && !picked && !taken ? 'Next time: ' : ''}${howLine(all, steps)}`,
       hint: guessHint(seen),
       groups: all,
