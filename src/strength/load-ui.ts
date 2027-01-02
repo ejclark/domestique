@@ -64,7 +64,7 @@ const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 :
  */
 function bandWords(which?: number): string {
   const name = BANDS[which ?? 0] ?? 'band';
-  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(name.length * 17.5)} 52" aria-hidden="true" focusable="false">${word(0, 36, 26, name, INK, 'start')}</svg>`;
+  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(name.length * 19.5)} 52" aria-hidden="true" focusable="false">${word(0, 37, 29, name, INK, 'start')}</svg>`;
 }
 
 /**

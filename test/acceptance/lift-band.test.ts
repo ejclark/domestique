@@ -14,7 +14,8 @@ for (const [weight, name] of [[1, 'medium band'], [2, 'heavy band'], [3, 'both b
     const svg = loadSvg({ load: 'band', weight });
     assert.equal(svg.replace(/<[^>]*>/g, ''), name);
     assert.doesNotMatch(svg, /<(rect|path|circle|g)\b/, 'no shape to guess at');
-    assert.deepEqual([shortLoad({ load: 'band', weight }), weightText({ load: 'band', weight })], [name, name]);
+    assert.equal(weightText({ load: 'band', weight }), name);
+    assert.equal(shortLoad({ load: 'band', weight }), name.split(' ')[0], 'under the small picture of it, where six lifts share a phone: the same name, short');
   });
 }
 

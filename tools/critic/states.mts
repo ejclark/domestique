@@ -57,6 +57,7 @@ export function weekendSaved(monday: number, finished: boolean) {
 /** A day with only the band left to do: the set before it just in. */
 function bandLeft(now: number) {
   const saved = lastSetIn(now, { 'split-squat': [10, 10, 10], row: [10, 10, 10], 'db-bench': [10, 10, 10], rdl: [10, 10, 10], 'leg-extension': [12, 12, 12], 'ez-curl': [10, 10, 10], 'lateral-raise': [12, 12], 'band-pull-apart': [15, 15] }), session = saved[K.liftOpen].session;
+  for (const s of session?.steps ?? []) Object.assign(s, { rir: [2, 3] });
   if (session) Object.assign(session, { phase: 'rest', restSec: 30, i: session.steps.length - 3, log: session.log.filter((l) => l.ex !== 'band-pull-apart') });
   return saved;
 }
