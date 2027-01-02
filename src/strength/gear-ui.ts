@@ -73,7 +73,7 @@ const TOMORROW = ' Tomorrow your plan is as it was.';
 /** Why words of theirs change nothing. */
 const noChange = (g) => (!g ? NOT_A_CHANGE : g.unknown ? `No lift here uses a ${g.unknown} yet, so your plan stays as it is.` : g.changes.length ? '' : 'You have that already.');
 
-type Wires = {store: import('./store.ts').StrengthStore, plan: () => {s: Loose, today: string}, onChange: () => void};
+type Wires = {store: import('./store.ts').StrengthStore, plan: () => {s: Parameters<typeof effectOf>[0], today: string}, onChange: () => void};
 /** The sheet while it is open: the gear as they are making it, until it is saved. */
 class GearSheet {
   store: Wires['store'];

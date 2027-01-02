@@ -83,7 +83,7 @@ export const goEasy = (workout) => ({ ...workout, easy: true, items: workout.ite
 const opens = (it, s) => it.sets > 1 && !it.light && !it.guess && Boolean(s.lifts[it.ex]) && EXERCISES[it.ex].load !== 'body' && !longAway(s.sessions, s.now);
 
 /** A day as it is to be done now. */
-export function dayPlan(id: string, s: {days: number, kit: Loose, lifts: Loose, sessions: Loose[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null; planAt?: number}) {
+export function dayPlan(id: string, s: {days: number, kit: Loose, lifts: Loose, sessions: Loose[], startAt: number, now: number, ease?: boolean|null, usual?: {at: number, weights: Record<string, number>}|null; planAt?: number, away?: boolean}) {
   const day = resolveDay(id, { kit: s.kit, block: weekInfo(blockStart(s), s.now).block, ...numbersOf(s) });
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it

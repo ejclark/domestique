@@ -162,7 +162,7 @@ function setupFeedback() {
   dialog.querySelector('.fb-copy').addEventListener('click', async (e) => {
     try {
       await navigator.clipboard.writeText(json.value);
-      e.target.textContent = 'Copied';
+      (e.target as HTMLElement).textContent = 'Copied';
     } catch {
       json.select(); // no clipboard access: selected, ready for the phone's own Copy
     }

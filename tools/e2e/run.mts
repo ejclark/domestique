@@ -65,6 +65,7 @@
  */
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
@@ -180,7 +181,7 @@ export function serve(root: string = ROOT, headers = {}, port = 0): Promise<{url
     res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(served(disk));
   };
-  return new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
+  return new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
 }
 
 /** The checkout's short commit, for the local build stamp. */
@@ -547,8 +548,10 @@ const stripScenario = (plan, group) => ({
   },
 });
 
+/** One walk. long: its seconds stand in times.json; alone: nothing beside it; apart: never on one machine with another that says the same (parts.mts). */
+type Scenario = { name: string, run(p: Awaited<ReturnType<Cdp['page']>>, base: string, device?: (typeof import('./devices.mts').DEVICES)[number]): Promise<unknown>, long?: boolean, alone?: boolean, apart?: string };
 /** The scenarios: name and steps, given a page and the site's base URL. */
-export const SCENARIOS = [
+export const SCENARIOS: Scenario[] = [
   {
     name: 'first run',
     async run(p, base, device) {
