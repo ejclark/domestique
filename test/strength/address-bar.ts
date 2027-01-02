@@ -2,15 +2,23 @@
  * An address bar with a history for the stand-in page (page-dom.ts), and what a person does with it: Back, Forward, a refresh, a typed or a
  * shared address, another tab. A page that loads again is the page script read afresh over the same saved values; its clocks and listeners are gone.
  */
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
+import { plain } from '../../tools/ts/js.mts';
 import { byId, html, El } from './page-dom.ts';
 import { madeUp } from '../../tools/types/made-up.mts';
 
+/** Each script without its types, by the text it was made from: the page loads many times in a test, and Node took the types out of every script again each time. Only for this run. */
+const stripped = new Map<string, string>();
 /** A page loaded again starts every one of its modules again, not only the first. */
 registerHooks({ resolve(spec, ctx, next) {
   const r = next(spec, ctx);
   const load = /\?load=\d+/.exec(ctx.parentURL ?? '')?.[0];
   return load && r.url.includes('/src/') && !r.url.includes('?') ? { ...r, url: r.url + load } : r;
+}, load(url, ctx, next) {
+  if (!/\/src\/.*\.ts\?load=/.test(url)) return next(url, ctx);
+  const text = readFileSync(new URL(url), 'utf8'); if (!stripped.has(text)) stripped.set(text, plain(text));
+  return { format: 'module', source: stripped.get(text), shortCircuit: true };
 } });
 
 const tabs = new Map();

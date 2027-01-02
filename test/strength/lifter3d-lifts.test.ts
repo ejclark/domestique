@@ -86,10 +86,10 @@ test('in every lift the light follows how hard the muscle works, and is there fr
 });
 
 test('a lifter who lies down is never shown upside down: from every camera his head stands no lower than his hips', () => {
-  const bad = []; for (const id of ids) for (const wrong of [false, true]) for (const [name, way] of Object.entries(waysOf(LIFTS[id], { wrong }))) for (const k of [0, 1]) {
-    const show = perform(LIFTS[id], body, { wrong }), s = show.by(k), lies = turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6 && s.joints.head[1] > s.joints.hips[1] - 0.05; // face up, and his hips not lifted over his head by the lift itself
+  const bad = []; for (const id of ids) for (const wrong of [false, true]) { const show = perform(LIFTS[id], body, { wrong }), ends = [0, 1].map((k) => show.by(k)); for (const [name, way] of Object.entries(waysOf(LIFTS[id], { wrong }))) for (const s of ends) { // he is put in place once and looked at by every camera
+    const lies = turn(s.bones[body.rig.at.spine01].q, [0, 0, 1])[1] > 0.6 && s.joints.head[1] > s.joints.hips[1] - 0.05; // face up, and his hips not lifted over his head by the lift itself
     if (lies && !(headUp(way, s) > -0.12)) bad.push(`${id} from ${name}${wrong ? ', the mistake' : ''}: ${headUp(way, s).toFixed(2)}`);
-  }
+  } }
   assert.deepEqual([...new Set(bad)], []); assert.ok(headUp([0.5, 0.866, 0.0001], perform(LIFTS['db-bench'], body).by(0)) < -0.5, 'from behind his head he is upside down');
 });
 

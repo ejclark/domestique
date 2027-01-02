@@ -375,7 +375,8 @@ test('Q: The update that comes in as I start it is an update of this very progra
   const [one, two, origin] = ['one', 'two', 'origin.git'].map((d) => join(at, d));
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(one);
-  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(repo, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
+  // the code alone: with the films it was 170 MB to copy, pack and hand round, and no server reads one
+  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(repo, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)|\.(mp4|webm|webp|jpg|png)$/.test(f) });
   git(one, 'init', '-q', '-b', 'gym');
   git(one, 'add', '-A');
   git(one, 'commit', '-qm', 'the old one');
