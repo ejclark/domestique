@@ -105,12 +105,13 @@ export const GROUPS: Record<string, Loose> = {
   today: {
     app: 'lift',
     read: (s) => { const v = read(s, K.strength); const missed = [...new Set((v?.misses ?? []).map((m) => m.day))].sort().slice(-60); return v && FITS.today({ ...v, ...(missed.length ? { missed } : { missed: null }) }); },
-    guess: (v) => !v.letGo && !v.top && !v.missed,
+    guess: (v) => !v.letGo && !v.top && !v.away && !v.missed,
     same: () => true, // nothing to ask anybody: the later workout ended for good counts
     write: (s, { missed = [], ...v }) => editLifting(s, (d) => {
       const answered = new Set((d.misses ?? []).map((m) => m.day));
       if (d.letGo > (v.letGo ?? 0)) v.letGo = d.letGo;
-      Object.assign(d, { letGo: null, top: null }, v, { misses: [...missed.filter((day) => !answered.has(day)).map((day) => ({ day, why: 'skip', at: 0 })), ...(d.misses ?? [])] }); // answered elsewhere: not asked again, and why isn't known here
+      if (d.away?.at > (v.away?.at ?? 0)) v.away = d.away;
+      Object.assign(d, { letGo: null, top: null, away: null }, v, { misses: [...missed.filter((day) => !answered.has(day)).map((day) => ({ day, why: 'skip', at: 0 })), ...(d.misses ?? [])] }); // answered elsewhere: not asked again, and why isn't known here
     }),
   },
 };

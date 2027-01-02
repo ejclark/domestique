@@ -296,12 +296,6 @@
         <div id="top" class="st-seg" role="radiogroup" aria-labelledby="top-title"></div>
         <p id="top-credit" class="st-credit"></p>
       </div>
-      <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
-        <p class="st-sub">Untick what you don't have. Its lifts swap to ones you can do.</p>
-        <div id="kit-boxes" class="st-kit"></div>
-        <label class="st-kit-bar">EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" max="60" step="0.5" required data-part="atom.number"> lb</label>
-        <p class="st-sub">An estimate: EZ bars run from 16 to 35 lb. Weigh yours on a bathroom scale.</p>
-      </details>
       <!-- Read once, or once in a while -->
       <div class="st-below">
         <p id="dropped" class="st-sub"></p>
@@ -390,10 +384,20 @@
     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
       <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <p id="today-gear" class="st-get"></p>
-      <p id="gear-meta" class="st-sub"></p>
-      <button id="gear-kit" class="st-ghost" type="button" data-part="atom.action" data-does="open">Change what you have</button>
-      <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
-      <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
+      <div id="gear-now" class="st-gear-now" tabindex="-1"><p id="gear-stands" data-said></p><div id="gear-undo"></div></div>
+      <form id="gear-say" class="st-gear-say"><label>Tell me what changed <input id="gear-words" type="text" autocomplete="off" enterkeyhint="go" maxlength="120" data-part="atom.field"></label><button class="st-ghost" data-part="atom.action" data-does="run">Go</button></form>
+      <ul id="gear-list" class="st-gear-list"></ul>
+      <div id="gear-foot" class="st-gear-foot" role="region" aria-label="What this does to your lifts" hidden>
+        <p id="gear-diff" class="st-gear-diff"></p>
+        <div id="gear-when" class="st-seg" role="radiogroup" aria-label="For how long"></div>
+        <div id="gear-effect" class="st-gear-effect"></div>
+        <div id="gear-do" class="st-gear-do"></div>
+      </div>
+      <div class="st-gear-parts">
+        <h2 id="gear-meta"></h2>
+        <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
+        <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
+      </div>
       <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button" data-part="atom.action" data-does="open">Back to the program</button></div>
     </section>
 

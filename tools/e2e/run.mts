@@ -44,6 +44,7 @@
  *   the mic, behind   a slow connection: every lifting screen on a laptop and a TV says it is catching up, and nothing moves for it (lift-behind.mts)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mts)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mts)
+ *   changes their gear   a piece out for today and for good, a new pair in their own words, what it does to the lifts, and the way back (lift-gear.mts)
  *   by key        every button of seven screens, in two walks, pressed by key: the place stays on it; Tab goes round a stopped workout; a box over the page takes it, holds it and gives it back (by-keys.mts)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mts)
  *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mts)
@@ -111,6 +112,7 @@ import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './
 import { liftTopScenario } from './lift-top.mts';
 import { liftFrontScenario } from './lift-front.mts';
 import { liftBackScenario } from './lift-back.mts';
+import { liftGearScenario } from './lift-gear.mts';
 import { byKeysLiftScenario, byKeysScenario } from './by-keys.mts';
 import { liftWideScenario } from './lift-wide.mts';
 import { liftDayScenario } from './lift-day.mts';
@@ -1053,6 +1055,7 @@ export const SCENARIOS = [
   liftPhoneRestScenario,
   liftFrontScenario,
   liftBackScenario,
+  liftGearScenario,
   byKeysLiftScenario,
   byKeysScenario,
   liftWideScenario,

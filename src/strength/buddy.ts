@@ -43,6 +43,7 @@ import { READY_SEC, setMs } from './session.ts';
 import { landMs } from './land.ts';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.ts';
 import { Deaf } from './deaf.ts';
+import { gearCommands } from './buddy-gear.ts';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.ts';
 import { dueWord, holdsOn, once } from './due-word.ts';
 import { requests, wantsIn } from './wants.ts';
@@ -52,7 +53,7 @@ import { WORDS, notCountedIn } from './not-counted.ts';
 /** A talk line has already settled for 0.6 s in talk-listen.ts; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
 /** Said with the coach's name on top of a thought, these are done at once: Claude's answer has no field for them, so there they were lost. */
-const ORDERS = ['pause', 'back', 'undo', 'finish', 'repsby', 'poundsby', 'weight', 'used', 'more', 'skiplift', 'swap', 'lowers', 'bar', 'quiet'];
+const ORDERS = ['pause', 'back', 'undo', 'finish', 'repsby', 'poundsby', 'weight', 'used', 'more', 'skiplift', 'swap', 'lowers', 'gear', 'quiet'];
 /** Words that never became a finished line are taken as they stand after this: Android can end a session mid-sentence. */
 export const PARTIAL_MS = 3000;
 /** An answer to what should change, or to what went wrong, gets longer pauses: people stop to think. */
@@ -133,6 +134,7 @@ const NO_EARS = { sounds: () => 0, tryAgain: async () => 'unknown' };
 type Put = typeof commands & typeof asks & typeof why & typeof room & typeof doubt;
 export interface Buddy extends Put {}
 export class Buddy {
+  declare parsed: (mine: string) => ReturnType<typeof parseHeard>; // buddy-gear.ts
   declare afterGear: any; declare screen: any; declare session: any; declare name: any; declare kit: any; declare voice: any;
   declare echo: any; declare log: any; declare getKey: any; declare ask: any; declare play: any; declare onStart: any;
   declare onStop: any; declare preflight: any; declare room: any; declare now: any; declare count: any;
@@ -173,7 +175,7 @@ export class Buddy {
    *   ears: { sounds, tryAgain }: the sounds the microphone has heard so far, and its level, 'dead', 'alive' or 'unknown'; it listens anew where that is dead, or lost already
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.ts)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, ears = NO_EARS, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = () => false, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }: {session: import('./session.ts').Session, name: string, kit: Loose,   voice: {say: (t: string, urgent?: boolean) => void, cut: () => void, active: () => boolean},   echo: import('./buddy-echo.ts').Echo, log: import('./buddy-log.ts').BuddyLog,   getKey: () => string|null, ask: (key: string, turn: import('./mind.ts').Turn) => Promise<import('./mind.ts').Answer>,   play: (events: Loose[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, room?: boolean, now?: () => number; limits?: any; hurt?: any; ears?: any; count?: (...a: any[]) => any; pace?: (...a: any[]) => any; teach?: (...a: any[]) => any; swap?: (...a: any[]) => any; gear?: (...a: any[]) => any; leave?: (...a: any[]) => any; counting?: (...a: any[]) => any; guide?: (...a: any[]) => any; fresh?: (...a: any[]) => any; lastTime?: (...a: any[]) => any; handsUp?: (...a: any[]) => any; technique?: any; turned?: (...a: any[]) => any; check?: any; screen?: (...a: any[]) => any; afterGear?: any }) {
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, ears = NO_EARS, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = null, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }: {session: import('./session.ts').Session, name: string, kit: Loose,   voice: {say: (t: string, urgent?: boolean) => void, cut: () => void, active: () => boolean},   echo: import('./buddy-echo.ts').Echo, log: import('./buddy-log.ts').BuddyLog,   getKey: () => string|null, ask: (key: string, turn: import('./mind.ts').Turn) => Promise<import('./mind.ts').Answer>,   play: (events: Loose[]) => void, onStart: () => void, onStop?: () => void, preflight?: string, room?: boolean, now?: () => number; limits?: any; hurt?: any; ears?: any; count?: (...a: any[]) => any; pace?: (...a: any[]) => any; teach?: (...a: any[]) => any; swap?: (...a: any[]) => any; gear?: any; leave?: (...a: any[]) => any; counting?: (...a: any[]) => any; guide?: (...a: any[]) => any; fresh?: (...a: any[]) => any; lastTime?: (...a: any[]) => any; handsUp?: (...a: any[]) => any; technique?: any; turned?: (...a: any[]) => any; check?: any; screen?: (...a: any[]) => any; afterGear?: any }) {
     Object.assign(this, { afterGear, screen, session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, gear, leave, counting, guide, fresh, lastTime, handsUp, technique, turned, check });
     this.session.waitsFor = () => Boolean(this.rest?.gate);
     this.checking = false; // the one question before a first workout is up
@@ -976,7 +978,7 @@ export class Buddy {
       return keep('left');
     }
     if (phase === 'ready' && this.checked(mine)) return keep('check');
-    let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
+    let cmd = hint ?? (this.room ? null : this.parsed(mine) ?? wholeLine(mine, at));
     if (!this.room && cmd && !parseHeard(mine) && this.tooSoon(cmd, mine, t)) cmd = null;
     this.beganAgain(cmd, mine);
     const itself = cmd;
@@ -1655,4 +1657,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, asks, why, room, doubt, fixTalk);
+Object.assign(Buddy.prototype, commands, gearCommands, asks, why, room, doubt, fixTalk);

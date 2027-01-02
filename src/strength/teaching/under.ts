@@ -56,5 +56,10 @@ export const UNDER = {
   'split-squat': ['Front foot a long step ahead', 'Back heel up all the time', 'Falling? Back knee down, and stop', 'Hips straight down, or 2.5 lb lighter'],
   triceps: ['Use a fixed one: its ends can\'t slide', 'Behind your head, clear of your neck', 'Down in front of you, to your chest', 'Shoulder width. Too heavy? Do the kickback'],
 };
-/** @param n which line: 0..2 a step, 3 the mistake */
-export const underOf = (ex: string, n: number) => UNDER[ex]?.[n] ?? '';
+/** @param {string} ex @param {number} n which line: 0..2 a step, 3 the mistake */
+/** Lifts that need no bench, though their picture leans on one: what holds you up without it. short: in a list of changes. */
+export const NO_BENCH = {
+  row: { under: 'No bench: left hand on a chair', short: 'lean a hand on a chair' },
+  kickback: { under: 'No bench: left hand on your thigh', short: 'put a hand on your thigh' },
+};
+export const underOf = (ex: string, n: number, kit: {bench?: boolean} = { bench: true }) => (n === 0 && !kit.bench && NO_BENCH[ex]?.under) || (UNDER[ex]?.[n] ?? '');
