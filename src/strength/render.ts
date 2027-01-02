@@ -521,7 +521,6 @@ export function toText(vm, { open = [] }: { open?: any } = {}) {
       if (vm.ease !== null) sw(vm.ease, 'Lighter start', o.ease);
       for (const [name, line] of Object.values(SWITCHES)) push(`  [Switch] ${name}: ${line}`);
       push(`  [What you usually lift ›] ${o.usual}`);
-      push(`  [Your gear] ${o.kit}`);
     }
     push(vm.guess);
     push(vm.effort);

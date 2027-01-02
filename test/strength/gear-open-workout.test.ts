@@ -31,7 +31,7 @@ test('Q: I stopped after five sets and sold the bench over breakfast. Is my work
   $('gear-row').click();
   const bench = $('gear-list').children.find((li) => li.dataset.piece === 'bench').children[0].control;
   bench.checked = false; bench.change();
-  const press = (words: string) => { const b = $('gear-foot').all().find((e) => ['BUTTON', 'LABEL'].includes(e.tagName) && e.textContent.includes(words)); (b.control ?? b).click(); };
+  const press = (words: string) => { const b = ['gear-when', 'gear-do'].flatMap((id) => $(id).all()).find((e) => ['BUTTON', 'LABEL'].includes(e.tagName) && e.textContent.includes(words)); (b.control ?? b).click(); };
   press('Until I change it'); press('Do it');
   $('gear-close').click(); await later(mock);
   assert.equal(JSON.parse(storage.get(KEY)).kit.bench, false);

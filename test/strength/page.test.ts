@@ -288,11 +288,11 @@ test('Your gear: unticked, a piece moves nothing until they say for how long; th
   const box = piece('bench').children[0].control;
   box.checked = false;
   box.change();
-  assert.match(text('gear-foot'), /No bench/);
+  assert.match(text('gear-diff'), /No bench/);
   assert.match(text('plan'), /2A Dumbbell bench press/, 'nothing has changed yet');
-  press($('gear-foot'), 'Until I change it');
-  assert.match(text('gear-foot'), /Needs the bench.*Bench press.*Floor press/s);
-  press($('gear-foot'), 'Do it, until I change it');
+  press($('gear-when'), 'Until I change it');
+  assert.match(text('gear-effect'), /Needs the bench.*Bench press.*Floor press/s);
+  press($('gear-do'), 'Do it, until I change it');
   assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your gear\)/);
   assert.match(text('gear-stands'), /Saved: No bench/);
   $('gear-close').click();

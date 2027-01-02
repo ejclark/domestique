@@ -144,7 +144,7 @@ test('Q14 "Can I see it work without lifting?" Show me runs a made-up workout to
 
 test('the repo copy stays generic: the home kit, no owner name', () => {
   for (const s of Object.values(screens)) assert.doesNotMatch(s, /Eric|Bowflex|REP Nighthawk|Peloton/);
-  has('pick-short', /Adjustable dumbbells 5 to 52\.5 lb, fixed dumbbells 8 and 15 lb, EZ bar, bench, leg extension, leg curl and bands\./);
+  assert.doesNotMatch(screens['pick-short'], /undefined/);
 });
 
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {

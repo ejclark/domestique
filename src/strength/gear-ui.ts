@@ -114,17 +114,15 @@ class GearSheet {
 
   /** What it would do, and the press that does it. */
   foot() {
-    const { s, today } = this.plan(), from = this.store.kit, { next, when } = this;
+    const { s, today } = this.plan(), from = this.store.kit, { next, when } = this, diff = `${changeWords(from, next).join('. ')}.`;
     const both = { today: effectOf(s, from, next, { day: today }), always: effectOf(s, this.store.data.kit, next) }, e = when && both[when];
     const faces = optionNodes({ name: 'gear-when', now: when }, [['today', 'Just today'], ['always', 'Until I change it']].map(([value, name]) => ({ value, 'data-key': value, words: [el('b', { textContent: name }), el('span', { textContent: counted(both[value]) })] })));
     faces.forEach((f, k) => f.control.addEventListener('click', () => { this.when = ['today', 'always'][k]; this.draw(); }));
-    const ask = el('div', { className: 'st-seg' }, ...faces);
-    ask.setAttribute('role', 'radiogroup');
-    ask.setAttribute('aria-label', 'For how long');
-    hear(`${changeWords(from, next).join('. ')}. ${e ? headline(e) : 'For how long?'}`);
-    return [el('p', { className: 'st-gear-diff', textContent: `${changeWords(from, next).join('. ')}.` }), ask,
-      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...smallPrint(e, from, next).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []),
-      el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', 'discard', () => { this.drop(); this.draw(); }), button('st-primary', DO[when] ?? 'Pick one above', 'save', () => this.save(), { disabled: !when }))];
+    $('gear-diff').textContent = diff;
+    $('gear-when').replaceChildren(...faces);
+    $('gear-effect').replaceChildren(...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...smallPrint(e, from, next).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []));
+    $('gear-do').replaceChildren(button('st-ghost', 'Never mind', 'discard', () => { this.drop(); this.draw(); }), button('st-primary', DO[when] ?? 'Pick one above', 'save', () => this.save(), { disabled: !when }));
+    hear(`${diff} ${e ? headline(e) : 'For how long?'}`);
   }
   save() {
     const today = this.when === 'today';
@@ -150,8 +148,8 @@ class GearSheet {
     this.line();
     const rows: Piece[] = PIECES.flatMap((p) => (p.id === 'legcurl' && usesPlates(this.now()) ? [p, { id: 'plates', name: 'Plates', field: 'plates' }] : [p]));
     $('gear-list').replaceChildren(...rows.map((p) => this.piece(p)));
-    $('gear-foot').replaceChildren(...(this.next ? this.foot() : []));
     $('gear-foot').hidden = !this.next;
+    if (this.next) this.foot();
     drawCards(this.store.kit);
     if (key) ([...document.querySelectorAll('#gear [data-key]')].find((n: any) => n.dataset.key === key && !n.disabled) as HTMLElement ?? $('gear-now')).focus({ preventScroll: true });
   }
