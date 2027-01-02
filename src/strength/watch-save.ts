@@ -52,7 +52,7 @@ const afterOf = (d, p, done) => Object.fromEntries(Object.keys(p.after).map((ex)
  * The reps of one set, said or tapped on the finish page. p is brought up to date, so the next set starts from this one; what waits for the watch too.
  * @param i its place in the log @returns null: it couldn't be saved
  */
-export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number): (Pick<ReturnType<typeof redo>, 'sum'|'lift'|'log'>)|null {
+export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number): {sum: Loose, lift: Loose|null, log: Loose[]}|null {
   let done = null;
   const ok = store.edit((d) => {
     done = redo(d, p, [{ i, reps, told: true }]);
