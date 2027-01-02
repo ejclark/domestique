@@ -127,7 +127,9 @@ export function filled(dir: string): string {
   return dir;
 }
 /** The commit this work started from. Main's own progress since then is no doing of this change. */
-function startedFrom(base: string): string { try { return git('merge-base', 'HEAD', base); } catch { return base; } }
+function startedFrom(base: string): string { try { return git('merge-base', comingIn(), base); } catch { return base; } }
+/** What the change stands on: HEAD, or while a merge with clashes waits to be committed, what is merged in. Compared with the old start, all that main did meanwhile counted as this change's (Jan 1). */
+export function comingIn(): string { try { return git('rev-parse', '-q', '--verify', 'MERGE_HEAD'); } catch { return 'HEAD'; } }
 
 const LAYERS = 'tools/coach/layers.json';
 /** All that Coach finds in one version. With its layers it takes 15 s, without them 1. */

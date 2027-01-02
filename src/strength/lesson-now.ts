@@ -7,7 +7,6 @@
  */
 import { AVOID_AT } from './part-film.ts';
 import { farStep, stepLit, stepsNow, stepsOf } from './teach.ts';
-import { underOf } from './teaching/under.ts';
 
 /** Where the slow rounds are (../lifter3d/rounds.ts). to: the line the camera is on its way to. done: how much of the line has been shown. */
 export type Spot = { step: number, to?: number, done?: number };
@@ -45,6 +44,8 @@ export type LessonMoment = {
   has: boolean, line: () => Line|null,
   /** The three to read, and what to avoid. */
   lines: () => { steps: string[], avoid: string },
+  /** A little more about a line of it, by its place. */
+  under: (n: number) => string,
   teach: () => { level: 1|2|3, hidden: boolean },
   /** The line that was lit last in this film. */
   held: number,
@@ -108,7 +109,7 @@ export function lessonNow(m: LessonMoment) {
     /** The line to keep lit till the next one is there; null: nothing to keep. */
     keeps: patient && on ? lit : null,
     /** The walk they asked for says a little more under the line that is on. */
-    under: film?.parts && list.length && up >= 0 ? underOf(ex!, up) : '',
+    under: film?.parts && list.length && up >= 0 ? m.under(up) : '',
     wrong: on && list.length > 0 && up === AVOID_AT && wrongHere(m),
     /** The slow rounds have not begun: he does the lift meanwhile. */
     idle: Boolean(slow && m.phase === 'rest' && t < 0 && !film!.own),

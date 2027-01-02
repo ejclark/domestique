@@ -11,6 +11,7 @@ interface Doubts {
   session: Session; now: () => number; mode: string; how: {hurt?: () => void}|null;
   /** What the line being answered asks for is an order and nothing more. */
   plain: boolean;
+  onlyCount(text: string): boolean;
   weighed: {steps: Session['steps'], at: Map<string, number>}|null;
 }
 /** Each lift's weight, as its last set has it. */
@@ -22,7 +23,7 @@ export const doubt = {
     const t = this.now(), half = confidence > 0 && confidence < HALF_HEARD, { doubts } = this.session;
     this.wentLighter();
     if (maybeHurt(text)) this.hurts();
-    if (half || !saysNothing(text)) {
+    if (half || !(saysNothing(text) || this.onlyCount(text))) {
       doubts.unsureAt = t;
       if (this.mode === 'wrap') this.hurts(); // there it is about the whole of it
       for (const [ex, at] of Object.entries(doubts.lowered as Record<string, number>)) if (t - at < NEAR_MS) this.session.doubt(ex);

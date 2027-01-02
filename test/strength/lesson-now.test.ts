@@ -9,7 +9,7 @@ const EX = 'goblet-squat', THREE = ['Sit between the heels', 'Chest up', 'Push t
 /** A rest before a lift they are still learning, its film at its first line. */
 const moment = (o: Partial<LessonMoment> = {}): LessonMoment => ({
   phase: 'rest', step: { ex: 'curl', reps: 10 }, ex: EX, film: flat(), t: 1, look: false, setUp: false, before: true, single: false, has: false,
-  line: () => null, lines: () => ({ steps: THREE, avoid: 'Knees falling in' }), teach: () => ({ level: 1, hidden: false }), held: -1, lastReps: Infinity, ...o,
+  line: () => null, lines: () => ({ steps: THREE, avoid: 'Knees falling in' }), under: (n) => `more about ${n}`, teach: () => ({ level: 1, hidden: false }), held: -1, lastReps: Infinity, ...o,
 });
 const flat = (o: Partial<Film> = {}): Film => ({ sec: 8, step: () => 0, ...o });
 const rounds = (o: Partial<Film> = {}): Film => ({ sec: 20, steps: THREE, rounds: true, step: () => 1, moment: () => ({ step: 1, done: 0.4 }), part: 16, ...o });
@@ -26,6 +26,12 @@ test('between two sets of a lift they know nothing is said of it', () => {
 test('the slow rounds light the line that the camera is at, or is on its way to once they asked for it', () => {
   assert.equal(lessonNow(moment({ film: rounds() })).up, 1);
   assert.equal(lessonNow(moment({ film: rounds({ parts: true, own: true, moment: () => ({ step: 1, to: 2 }) }) })).up, 2);
+});
+test('a little more stands under the line that is on, only in the walk they asked for', () => {
+  const walk = { parts: true, own: true };
+  assert.equal(lessonNow(moment({ film: rounds(walk) })).under, 'more about 1');
+  assert.equal(lessonNow(moment({ film: rounds() })).under, '');
+  assert.equal(lessonNow(moment({ film: rounds({ ...walk, moment: () => ({ step: -1 }) }) })).under, '', 'no line is on');
 });
 test('a rest about one line shows that one alone, and no list of what to avoid beside it', () => {
   const l = lessonNow(moment({ before: false, film: rounds({ one: 2 }) }));

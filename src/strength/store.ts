@@ -11,6 +11,7 @@
 import { DEFAULT_KIT } from './library.ts';
 import { DEFAULT_DAYS, SPLITS } from './program.ts';
 import { liftDay } from '../day.ts';
+import { partOf } from './kit.ts';
 import { whole } from './visits.ts';
 import { K } from '../saved-keys.ts';
 
@@ -23,11 +24,16 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
+/** So long the last change of gear can be taken back. */
+const BACK_MS = 14 * 864e5;
+
 const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], buddy: true, gearSeen: false, watch: null, watched: null,
   count: true, known: {}, // the figure counts along (count.ts); when a lift's teaching was last sent away, for that day only (teach.ts)
   // the four-day week (week-plan.ts): the day it was picked, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
   top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.ts)
+  away: null, // { at, kit }: what is different about the gear on that one day (kit.ts partOf)
+  gearWas: null, // { at, kit, away }: what the last change of gear moved, as it was before, for the way back
   letGo: null, // the workout they ended for good with lifts left (visits.ts)
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
@@ -100,12 +106,54 @@ export class StrengthStore {
     }
   }
 
+  /** The gear there is now: theirs, and what is different just today. */
   get kit() {
-    return this.data.kit;
+    return this.kitAt(Date.now());
+  }
+
+  kitAt(now) {
+    return { ...this.data.kit, ...this.away(now)?.kit };
+  }
+
+  /** What is different just today (kit.ts partOf), or null. Yesterday's is over by itself. */
+  away(now: number = Date.now()) {
+    const { away } = this.data;
+    return away && Object.keys(away.kit).length && liftDay(away.at) === liftDay(now) ? away : null;
   }
 
   setKit(kit) {
     this.edit((d) => { d.kit = { ...d.kit, ...kit }; });
+  }
+
+  /** The gear to keep when `kit`, made from today's, is for good: what is only missing today isn't gone with it. */
+  lasting(kit: Loose, now = Date.now()) {
+    return { ...this.data.kit, ...partOf(this.kitAt(now), kit) };
+  }
+
+  /**
+   * Another set of gear, from now on or just today; what it was is kept beside it, so one tap puts it back. No weight of a lift is touched.
+   * @param kit the whole of it, as it is to be today
+   */
+  setGear(kit: Loose, { today = false, now = Date.now() }: {today?: boolean, now?: number} = {}) {
+    const away = this.away(now), had = this.data.kit, lasting = today ? had : this.lasting(kit, now);
+    this.edit((d) => {
+      d.gearWas = { at: now, kit: partOf(lasting, { ...DEFAULT_KIT, ...had }), away: away?.kit ?? {} };
+      Object.assign(d, { kit: lasting, away: today || away ? { at: now, kit: partOf(lasting, kit) } : d.away ?? null });
+    });
+  }
+
+  /** The last change of gear, while there is a way back from it: two weeks, and one for a day alone no longer than that day. */
+  gearBack(now = Date.now()): {at: number, kit: Loose, away: Loose}|null {
+    const was = this.data.gearWas;
+    return was && now - was.at < BACK_MS && (Object.keys(was.kit).length || liftDay(was.at) === liftDay(now)) ? was : null;
+  }
+
+  /** What the last change of gear moved, as it was before; what has changed since, here or on another device, stays. @returns was there one */
+  undoGear(now = Date.now()): boolean {
+    const was = this.gearBack(now);
+    if (!was) return false;
+    this.edit((d) => { Object.assign(d, { kit: { ...d.kit, ...was.kit }, away: { at: now, kit: liftDay(was.at) === liftDay(now) ? was.away : this.away(now)?.kit ?? {} }, gearWas: null }); });
+    return true;
   }
 
   get lifts() {
