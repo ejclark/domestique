@@ -72,7 +72,7 @@ export const EXERCISES: Record<string, Exercise> = Object.fromEntries([
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('pull-up', 'Pull-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
   X('chin-up', 'Chin-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
-  X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly', easy: { name: 'Band pull-aparts', line: 'Light band. Pull it apart, arms straight.', uses: ['shoulders', 'arms', 'back'], tempo: { down: 1.5, up: 1.5, hold: 0.5 }, lb: 1 } }),
+  X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly', easy: { name: 'Band pull-aparts', line: 'Medium band. Pull it apart, arms straight.', uses: ['shoulders', 'arms', 'back'], tempo: { down: 1.5, up: 1.5, hold: 0.5 }, lb: 1 } }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['dumbbells'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 5 }),
   X('ez-curl', 'EZ-bar curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'curl' }),

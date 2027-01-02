@@ -10,7 +10,7 @@
  *   PUT    /row/set/kit?was=9 numbers and lifting setup: kept only if version 9 is still the one here (0: none is)
  *   PUT    /live/<begun>      the workout open on the phone, for a second screen; no body: still there. DELETE when it is over
  *   GET    /live/<seen>       that workout, its body only where it is newer than version <seen>
- *   POST   /note              what is said on a ride or in a workout, and the report of a whole workout once it is over, kept here (notes.ts)
+ *   POST   /note              what is said on a ride or in a workout, and the report of a whole workout once it is over, kept here (notes.ts); then, is something said about the app? (remarks.ts)
  *   DELETE /me                everything of this person's, now
  */
 import { NOTE_MAX, POST_MAX, takeNote } from './notes.ts';
@@ -143,7 +143,7 @@ async function live(req, env, me, at, now) {
   return say({ kept: meta.changes > 0 });
 }
 
-async function answer(req, env, now) {
+async function answer(req, env, now: number, after: (work: Promise<unknown>) => void) {
   const [, what, kind, id, ...rest] = new URL(req.url).pathname.split('/');
   if (!what && req.method === 'GET') return say({ home: 'domestique' });
   if (what === 'signin' && req.method === 'POST') return signIn(req, env, now);
@@ -160,7 +160,7 @@ async function answer(req, env, now) {
     return say({ out: true });
   }
   if (what === 'me' && req.method === 'DELETE') {
-    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM live WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
+    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM live WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM remarks WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
     return say({ gone: true });
   }
   if (what === 'live' && !id) return live(req, env, me, kind, now);
@@ -169,7 +169,7 @@ async function answer(req, env, now) {
     const said = await req.text();
     if (said.length > POST_MAX) return say({ ok: false, why: 'big' });
     const all = await Promise.resolve(said).then(JSON.parse).catch(() => null), m = said.length <= NOTE_MAX || all?.op === 'report' ? all : null; // the room is a report's alone
-    return say(await takeNote(m, me, env, now).catch((err) => {
+    return say(await takeNote(m, me, env, now, after).catch((err) => {
       console.error('note', err?.message); // GitHub's answer only: never the words or the key
       return { ok: false, why: 'later' };
     }));
@@ -188,10 +188,10 @@ async function answer(req, env, now) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     let res;
     try {
-      res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await answer(req, env, Date.now());
+      res = req.method === 'OPTIONS' ? new Response(null, { status: 204 }) : await answer(req, env, Date.now(), (work) => ctx.waitUntil(work));
     } catch (err) {
       console.error('home', err?.message); // the reason only: never a row, an email or a token
       res = say({ error: 'try later' }, 500);

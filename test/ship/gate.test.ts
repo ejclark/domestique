@@ -1,7 +1,7 @@
 /** The check a pull request has to pass (ADR 0048): the owner's rule on main asks for it by the name `test`. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -127,4 +127,11 @@ test('a pull request can only read, and never goes live by itself', () => {
 
 test('no workflow waits for an event GitHub turns away: pull_request_target on a public repository, since Dec 2, 2026', () => {
   for (const file of files(/^\.github\/workflows\/.*\.yml$/)) assert.doesNotMatch(readFileSync(file, 'utf8').replace(/^\s*#.*\n/gm, ''), /pull_request_target/, `${file} would fail at startup every time, and nothing in it would run`);
+});
+
+test('every workflow file can be read: a value with ": " in it, outside quotes, breaks the whole file, and GitHub then fails it on every push (Dec 30)', () => {
+  const broken = (text: string) => text.split('\n').filter((l) => /^\s*(- )?[\w-]+: +(?!['"|>&*[{#]).*(: |:$)/.test(l.replace(/ #.*/, '')));
+  assert.equal(broken("    if: github.event.issue.title == 'Bell, never close it: the app rings here'").length, 1, 'the one that got through');
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.yml'))) assert.deepEqual(broken(readFileSync(new URL(f, dir), 'utf8')), [], f);
 });

@@ -52,7 +52,7 @@ export const JOINT = [0, -0.0113, 0.0395];
 /** The spot in the pelvis the lifts steer by, 2 cm behind that joint: their numbers were set by it, and his middle stays where they put it. */
 export const STEER = [0, -0.0113, 0.0205];
 /** The middle of the hips (a pose's `hips`) for a hip joint at x, y with the pelvis turned like this. */
-export const hipsAt = ([x, y], pelvis) => { const r = turn(pelvis, STEER); return [x - r[0], y - r[1], 0]; };
+export const hipsAt = ([x, y]: number[], pelvis) => { const r = turn(pelvis, STEER); return [x - r[0], y - r[1], 0]; };
 /**
  * The hip joint over an ankle, seen from the side, for a shin tipped `shin` degrees forward and a thigh leaning `thigh`
  * degrees back from the knee (0 upright, 90 level). His knees going out to the side shorten both a little: wide 0..1 of a leg.
@@ -95,7 +95,7 @@ function felt(hard, much, [a, c], n = 300) {
   let lo = 0, hi = 60; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (go(m)[n] < 1) lo = m; else hi = m; }
   const way = go(hi), end = way[n]; return (u) => { const x = clamp(u) * n, i = Math.min(Math.floor(x), n - 1); return (way[i] + (way[i + 1] - way[i]) * (x - i)) / end; };
 }
-export function liftClock(beat = {}, starts = 'top', hard = null) {
+export function liftClock(beat: Partial<typeof BEAT> & {half?: {to: number, up: number, top: number, down: number, turn: number}} = {}, starts = 'top', hard = null) {
   const b = { ...BEAT, ...beat }; b.up *= GRIND; const total = b.down + b.turn + b.up + b.top, LOWER = hard ? felt((q) => hard(1 - q), SLOWS.down, [1.15, 1]) : ramp(1.2, 1.05), PUSH = hard ? felt(hard, SLOWS.up, [starts === 'bottom' ? 2.1 : 1.8, 1.8]) : ramp(1.5, 1.25), PART = ramp(1.5, 0.7), SINK = ramp(0.7, 1.05); // PART, SINK: a half rise turns round without stopping, or it reads as the end of a rep
   // half: { to, up, top, down, turn }: before the real way up he rises part of the way (to, 0..1) and sinks back once more
   const h = b.half, extra = h ? h.up + h.top + h.down + h.turn : 0, whole = total + extra;

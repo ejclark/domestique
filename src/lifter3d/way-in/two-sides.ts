@@ -7,9 +7,9 @@ import { smooth, mix } from '../maths.ts';
 
 /** Seconds: he holds the position still first, a whole breath of it, and only then goes round. */
 export const HOLDS = 4.4;
-const DOWN = 2.1, UP = 1.3, REST = 0.8, LOW = 0.3, STANDS = 1.3, CAMERA = [0.2, 1.1], OUT = 0.3;
+const DOWN = 2.1, UP = 1.3, REST = 0.8, LOW = 0.3, STANDS = 1.3, CAMERA: [number, number] = [0.2, 1.1], OUT = 0.3;
 /** [what he does, seconds, seen from]: k is how far down he is. */
-const PLAN = [['low', REST, 'side'], ['up', UP, 'side'], ['round', STANDS, 'front'], ['down', DOWN, 'front'], ['low', LOW, 'front'], ['up', UP, 'front'], ['round', STANDS, 'side'], ['down', DOWN, 'side']];
+const PLAN: [string, number, string][] = [['low', REST, 'side'], ['up', UP, 'side'], ['round', STANDS, 'front'], ['down', DOWN, 'front'], ['low', LOW, 'front'], ['up', UP, 'front'], ['round', STANDS, 'side'], ['down', DOWN, 'side']];
 export const ROUND = PLAN.reduce((t, [, s]) => t + s, 0);
 
 /**

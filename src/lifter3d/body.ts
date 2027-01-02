@@ -21,14 +21,14 @@ export async function opened(bin) {
   return b[0] !== 0x1f || b[1] !== 0x8b ? bin : new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 /** Let the page do what waits: a tap, the count, a word. Not a timer: those wait a second in a page that isn't looked at. */
-export const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+export const turn = () => new Promise<void>((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 const longest = (info) => Math.max(...info.hi.map((h, a) => h - info.lo[a]));
 /** What unpack() undoes. Each value is kept as its step from the one before, low bytes apart from high ones: steps are small and squeeze to half. */
 export function pack(info, { pos, index, who, how, tone }) {
   const n = info.points, t = index.length, out = new Uint8Array(n * 6 + t * 2 + n * 9), step = longest(info) / FINE;
   let at = 0; const two = (list) => { list.forEach((v, i) => { out[at + i] = v; out[at + list.length + i] = v >> 8; }); at += list.length * 2; };
   for (let a = 0; a < 3; a++) { let was = 0; two(Array.from({ length: n }, (_, i) => { const v = Math.round((pos[i * 3 + a] - info.lo[a]) / step), d = v - was; was = v; return (d << 1) ^ (d >> 31); })); }
-  let top = 0; two(Array.from(index, (v) => { const d = top - v; if (d < 0) throw new Error('points must be numbered in the order the triangles first use them'); if (!d) top++; return d; }));
+  let top = 0; two(Array.from<number, number>(index, (v) => { const d = top - v; if (d < 0) throw new Error('points must be numbered in the order the triangles first use them'); if (!d) top++; return d; }));
   out.set(who, at); at += n * 4;
   for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) out[at++] = how[i * 4 + k] - (i ? how[i * 4 - 4 + k] : 0);
   for (let i = 0; i < n; i++) out[at++] = tone[i] - (i ? tone[i - 1] : 0);
@@ -36,7 +36,7 @@ export function pack(info, { pos, index, who, how, tone }) {
 }
 /** The bytes as numbers. */
 export function unpack(info, bin) {
-  const n = info.points, t = Object.values(info.parts).reduce((a, b) => a + b, 0), b = new Uint8Array(bin), step = longest(info) / FINE;
+  const n = info.points, t = Object.values<number>(info.parts).reduce((a, b) => a + b, 0), b = new Uint8Array(bin), step = longest(info) / FINE;
   if (b.length !== n * 6 + t * 2 + n * 9) throw new Error('not the body body.json tells of: open the file with opened() first');
   let at = 0; const two = (len, each) => { for (let i = 0; i < len; i++) each(b[at + i] | (b[at + len + i] << 8), i); at += len * 2; };
   const pos = new Float32Array(n * 3), index = new Uint16Array(t), how = new Uint8Array(n * 4), tone = new Uint8Array(n);
