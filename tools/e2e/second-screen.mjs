@@ -35,12 +35,12 @@ export const secondScreenScenario = {
       for (const x of [mob, laptop]) {
         await lifting(x);
         if (x === mob) await x.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
-          s.setPrefs({ days: 4, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true } }); s.setPrefs({ pick: 'u4a' }); })`);
+          s.setPrefs({ days: 4, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true } }); })`);
         await x.go(`${base}devices.html`);
         await x.waitFor(`document.getElementById('google')`, 'Google’s button');
         await x.tap('#google');
         await x.waitFor(`/^(Copied|Signed|Up to)/.test(document.querySelector('.dv-now')?.textContent ?? '')`, 'the sign-in');
-        await lifting(x, '?in');
+        await lifting(x, x === mob ? '?look=u4a' : '?in'); // the bench day, whatever day this runs on
       }
       check(await laptop.evaluate(`document.getElementById('follow').hidden && document.getElementById('live').hidden`), 'the laptop follows before anything is open');
 

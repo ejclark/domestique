@@ -1,8 +1,8 @@
 /* The start screen on a laptop, a tablet or a TV: today on one screen, no scrolling, read from across the room (day-map.js).
    Left: the day and the one button. Middle: the lifter, front and back. Right: every lift, with its
-   muscle, its bench and its weight on its own row. Along the foot the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
+   muscle, its bench and its weight on its own row. On top the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
    lays it out. A phone keeps that one, upright or on its side: this one is drawn for 864 by 491. */
-.st-day-map, .st-day-side, .st-day-week, #day-more { display: none; }
+.st-day-map, .st-day-side, .st-day-week, .st-day-count, #day-more, .st-lift #look-back { display: none; }
 .st-lift #start-day { margin: 10px 0 6px; }
 .st-day-body { display: flex; justify-content: center; }
 .st-day-fig { display: block; }
@@ -10,18 +10,20 @@
 
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
   .st-lift #pick:not([data-open="true"]) #day-more { display: block; }
+  .st-lift #pick:not([data-open="true"], [data-more="true"]) #look-back:not([hidden]) { display: block; margin-top: 12px; min-height: 52px; padding: 5px 10px; font-size: 18px; line-height: 1.15; text-wrap: balance; }
+  .st-lift #pick #look-back.st-early { min-height: 44px; font-size: 14.5px; }
   .st-lift #pick[data-more="true"] #day-more { flex: none; min-height: 40px; margin: 0 0 8px; font-size: 15px; }
   html:has(.st-lift #pick:not([hidden], [data-more="true"], [data-open="true"])) { overflow: hidden; }
   .st-lift main:has(> #pick:not([hidden], [data-more="true"], [data-open="true"])) { box-sizing: border-box; height: calc(100 * var(--dvh)); padding-bottom: 12px; overflow: hidden; }
   .st-lift #pick:not([hidden], [data-more="true"], [data-open="true"]) { height: 100%; grid-template-columns: 204px 340px minmax(0, 320px); grid-template-rows: repeat(10, auto) minmax(0, 1fr) auto; justify-content: space-between; column-gap: 24px;
     & > .st-now { display: contents; }
-    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-week), & > .st-now > :not(#today-title, #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
+    & > :not(.fr-bar, .st-now, .st-day-map, .st-day-side, .st-day-count, .st-day-week), & > .st-now > :not(#today-title, #look-back:not([hidden]), #today-did, #today-next, #dropped, #start, #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #day-more) { display: none; }
 
     /* Left */
     & > .st-now > * { grid-column: 1; }
     #today-title { margin: 74px 0 0; }
     /* with more to say on the left, the day moves up to make room */
-    &:has(:is(#today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]))) #today-title { margin-top: 14px; }
+    &:has(:is(#look-back:not([hidden]), #today-did:not(:empty), #today-next:not(:empty), #dropped:not(:empty), #week-note:not([hidden]), #left-row:not([hidden]), #easy-row:not([hidden]), #bonus-row:not([hidden]), #buddy-row:not([data-tone="on"]), #notes-out:not([hidden]))) #today-title { margin-top: 14px; }
     & .st-today .st-part:first-child { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
     & .st-today .st-part:not(:first-child, :last-of-type) { font-size: 49px; white-space: nowrap; margin-bottom: 9px; }
     & .st-today .st-part:nth-child(5) { display: block; font: 600 19px/1.3 var(--font-text); letter-spacing: 0; color: var(--text); }
@@ -29,7 +31,10 @@
     & .st-today[data-long="true"] .st-part:not(:first-child, :last-of-type) { font-size: 35px; line-height: 1.05; white-space: normal; text-wrap: balance; }
     & #start { margin-top: 16px; min-height: 66px; font-size: 25px; padding: 0 8px; }
     & #start.st-goes-on { font-size: 20px; }
-    & #start.st-early { min-height: 52px; font-size: 17px; }
+    & #start.st-early { min-height: 52px; font-size: 17px; text-wrap: balance; }
+    & #look-back:not([hidden]) ~ #start { margin-top: 8px; }
+    & #today-did { margin-top: 5px; }
+    &:not([data-look=""]) #start.st-early { margin-top: 8px; min-height: 44px; }
     &:has(#bonus-row:not([hidden])) #start.st-early { margin-top: 6px; }
     &:has(#bonus-row:not([hidden])):has(#start.st-early) #today-title { margin-top: 6px; } /* a day that is done and has a bonus is the longest the column gets */
     & #start:not(.st-early, .st-goes-on) span { display: none; } /* the day's name is right above it */
@@ -39,9 +44,10 @@
     & #buddy-row span { font-size: 12.5px; line-height: 1.3; }
     /* The left column is as tall as the screen and no taller: with more to say there, what is wrong is said and how to mend it waits in Plan and settings */
     & #buddy-row { align-self: start; }
-    &:has(:is(#left-row, #easy-row, #bonus-row, #notes-out):not([hidden])) #buddy-row span { display: none; }
+    &:has(:is(#look-back, #left-row, #easy-row, #bonus-row, #notes-out):not([hidden])) #buddy-row span { display: none; }
     &:has(#left-row:not([hidden])) #today-next { display: none; } /* what is left of today comes before tomorrow */
     &:has(#left-row:not([hidden])) :is(#easy-row, #left-row > span) { display: none; } /* a workout half done says enough on the left: more lay over it (Dec 31) */
+    &:has(#look-back:not([hidden])):has(#left-row:not([hidden])) #today-did { display: none; }
     & :is(#easy-row, #bonus-row) b { font-size: 14px; white-space: nowrap; }
     & #notes-out { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; }
     &:has(#today-did:not(:empty)) #week-note:has(p > a) { display: none; } /* whose plan it is, is for before the first workout */
@@ -49,16 +55,18 @@
     & #day-more { grid-area: 12 / 1; align-self: center; justify-self: start; width: auto; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 10px; color: var(--text); font-size: 13.5px; }
 
     /* Middle */
-    & > .st-day-map { display: block; grid-area: 1 / 2 / 12 / 3; align-self: center; }
-    .st-day-fig img { width: auto; height: min(376px, calc(100 * var(--dvh) - 106px)); }
+    & > .st-day-map { display: block; grid-area: 1 / 2 / 13 / 3; align-self: center; margin-top: 74px; }
+    .st-day-fig img { width: auto; height: min(376px, calc(100 * var(--dvh) - 110px)); }
 
     /* Right: a row a lift. The name and its bench over the muscle and the sets, the weight big at the end */
-    & > .st-day-side { display: grid; grid-area: 1 / 3 / 12 / 4; align-self: center; }
+    & > .st-day-side { display: grid; grid-area: 1 / 3 / 13 / 4; align-self: center; margin-top: 74px; }
     .st-day-side ol, & > .st-day-week { list-style: none; margin: 0; padding: 0; }
     .st-day-lifts li { display: grid; gap: 3px; padding: 10px 0; border-top: 1px solid var(--rule); font: 600 14.2px/1.3 var(--font-text); color: var(--text); white-space: nowrap; }
     .st-day-lifts li:first-child { border-top: 0; }
     .st-day-lifts li > span { display: flex; align-items: baseline; }
+    .st-day-lifts li > span:first-of-type { column-gap: 6px; }
     .st-day-lifts b { font: 700 19px/1.2 var(--font-num); color: var(--strong); }
+    .st-day-lifts li > span > b:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; } /* too long a name gives way, never the weight beside it */
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
     /* The weight is set here too (tile-weight.js), from the same box; for a step on each side of it a row has no room, and a mouse needs none */
@@ -76,21 +84,24 @@
     .st-day-lifts[data-tight="true"] b { font-size: 16px; }
     .st-day-lifts[data-tight="true"] .st-day-lb b { font-size: 21px; }
     .st-day-lifts[data-tight="true"] .st-day-area { min-width: 42px; }
-    .st-day-lifts[data-tight="true"] .st-day-bench { width: 28px; margin-left: 7px; }
+    .st-day-lifts[data-tight="true"] .st-day-bench { width: 25px; margin-left: 5px; }
     .st-day-lifts[data-many="true"] li { padding: 5px 0; gap: 1px; }
     .st-day-lifts[data-many="true"] li b:first-child { font-size: 15px; }
     .st-day-lifts[data-many="true"] .st-day-lb b { font-size: 19px; }
     .st-day-lifts:is([data-many="true"], [data-tight="true"]) .st-lbs { --high: 24px; --lb: 17px; grid-template-columns: 62px; }
     /* A question about the week takes the right side until it is answered */
     &:has(#week-note:not([hidden]) button) > .st-day-side { display: none; }
-    & #week-note:has(button) { grid-area: 1 / 3 / 12 / 4; align-self: center; }
+    & #week-note:has(button) { grid-area: 1 / 3 / 13 / 4; align-self: center; margin-top: 74px; }
 
-    /* The foot: one quiet line, seven even steps, today boxed */
-    & > .st-day-week { display: grid; grid-area: 12 / 2 / 13 / 4; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 8px; }
+    /* On top, beside the day's name: seven even steps, today boxed, and over them how the week stands. It stood at the foot until Dec 31: "the days of the week are down below" */
+    & > .st-day-count { display: block; grid-area: 1 / 2 / 13 / 4; align-self: start; justify-self: end; margin: 2px 0 0; font: 700 13px/1.2 var(--font-text); color: var(--text); }
+    & > .st-day-week { display: grid; grid-area: 1 / 2 / 13 / 4; align-self: start; grid-template-columns: minmax(0, 1.25fr) repeat(6, minmax(0, 1fr)); margin-top: 20px; }
     .st-day-week li { display: grid; align-content: start; gap: 2px; padding: 6px 4px 6px 10px; border-radius: 9px; min-width: 0; }
     .st-day-week li:first-child { margin-right: 4px; background: var(--track); box-shadow: inset 0 0 0 1.5px var(--rule); }
     .st-day-week span { font: 600 12.5px/1.2 var(--font-text); color: var(--text); }
     .st-day-week b { font: 700 13px/1.2 var(--font-num); color: var(--strong); text-wrap: balance; }
     .st-day-week li[data-on="false"] b { color: var(--muted); font-weight: 500; }
+    /* the one on the screen, when it isn't today's */
+    .st-day-week li[data-look="true"] { box-shadow: inset 0 0 0 1.5px var(--strong); }
   }
 }

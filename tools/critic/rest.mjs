@@ -37,7 +37,7 @@ writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-g
 const browser = await launch(chrome);
 const cdp = await Cdp.open(browser.ws), rows = [], times = [], taken = [];
 try {
-  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), warmUp: a.includes('--warm'), now: Date.UTC(2027, 0, 4, 15), saved: /^[ul]4/.test(opt('--day', '')) ? { 'domestique:strength:v2': { days: 4, planAt: 1, gearSeen: true, ease: !a.includes('--full') } } : {}, path: `strength.html?day=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
+  const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), warmUp: a.includes('--warm'), now: Date.UTC(2027, 0, 4, 15), saved: /^[ul]4/.test(opt('--day', '')) ? { 'domestique:strength:v2': { days: 4, planAt: 1, gearSeen: true, ease: !a.includes('--full') } } : {}, path: `strength.html?look=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
   // only the pictures that are kept are really drawn: in between everything runs but the graphics card
   await p.evaluate(`(() => { const g = WebGL2RenderingContext.prototype; window.drawIt = false; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'clear']) { const real = g[n]; g[n] = function (...o) { if (window.drawIt) real.apply(this, o); }; } })()`);
   const h = hands(p, true), snap = async (name) => { await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })'); await p.evaluate('looker.loaded()'); writeFileSync(join(out, `${name}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 82 })).data, 'base64')); rows.push({ name, ...await p.evaluate(NOW) }); };

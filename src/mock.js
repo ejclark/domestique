@@ -17,6 +17,8 @@
  * app.js, so the shim is in place before Settings reads on page open.
  */
 
+import { greenwichDay } from './day.js';
+
 export const ICU_API = 'https://intervals.icu/api/v1/athlete/';
 export const FIXTURE_DIR = 'test/fixtures/icu/';
 /** The day the fixtures describe as "now" (their newest ride is 3 days before). */
@@ -49,7 +51,7 @@ export function route(url) {
  */
 export function shiftDates(json, days) {
   if (!days) return json;
-  const move = (s) => new Date(Date.parse(`${s.slice(0, 10)}T12:00:00Z`) + days * DAY).toISOString().slice(0, 10) + s.slice(10);
+  const move = (s) => greenwichDay(Date.parse(`${s.slice(0, 10)}T12:00:00Z`) + days * DAY) + s.slice(10);
   const walk = (v) => {
     if (Array.isArray(v)) return v.map(walk);
     if (!v || typeof v !== 'object') return v;

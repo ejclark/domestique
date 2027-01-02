@@ -83,7 +83,7 @@ export const liftMotionScenario = {
   long: true,
   async run(p, base) {
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-    await p.go(`${base}strength.html?day=easy`);
+    await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.evaluate(NOTE);
     const wait = (ms) => p.evaluate(`new Promise((ok) => setTimeout(ok, ${ms}))`);

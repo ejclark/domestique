@@ -36,7 +36,7 @@ test('Q: "I put the rest of my easy day off. What does this page start?" The eas
   const left = day.items.length - 2;
   assert.match(text('today-meta'), new RegExp(`^${left} lifts, about \\d+ min left$`));
   assert.equal($('day-lifts').children.length, left);
-  const week = () => $('day-week').children.map((c) => c.textContent).filter((t) => !t.endsWith('off'));
+  const week = () => $('day-week').children.map((c) => c.textContent).filter((t) => !/(off|rest)$/.test(t));
   assert.deepEqual(week().slice(0, 2), ['TodayEasy day', 'WedDay A'], 'today in the week is that workout too, and the plan moves on by a day');
   $('day-more').click(); await settle();
   assert.equal(text('start'), 'Carry on Easy day', 'Plan and settings is about the same workout');

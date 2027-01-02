@@ -13,17 +13,13 @@ import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
 import { HEARD_NOTE, JOINTS, NOTE } from './hurt-ask.js';
 import { usualRows } from './usual-ui.js';
+import { actionNode } from '../kit/press/button.js';
 
 const SURE = 'Tap again to delete';
 /** A tap this soon after a question appears was meant for what was there before (main.js settles its own buttons the same way). */
 const SETTLE_MS = 600;
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
-const button = (label, className, fn) => {
-  const b = make('button', className, label);
-  b.type = 'button';
-  b.addEventListener('click', fn);
-  return b;
-};
+const button = (label, does, className, fn) => actionNode(label, { does, type: 'button', class: className || undefined }, fn);
 
 /** "Say “no” or “my shoulder”": answers that work. @param {string[]} words */
 export const sayThis = (words) => (words.length ? `Say ${words.map((w) => `“${w}”`).join(' or ')}` : '');
@@ -107,17 +103,17 @@ export function askBox(host, { onPick, onWipe }) {
     top.append(line, say);
     const ways = make('div', 'st-ask-ways');
     ways.append(...q.buttons.map(([id, label]) => {
-      const b = button(label, id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id));
+      const b = button(label, 'save', id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id));
       if (JOINTS[id]) b.append(make('small', '', JOINTS[id]));
       b.dataset.sore = String(Boolean(q.sore?.includes(id)));
       return b;
     }));
     ways.dataset.parts = String(q.buttons.some(([id]) => AREAS[id]));
     const foot = make('div', 'st-ask-foot');
-    if (q.back) foot.append(button(`‹ ${q.back[1]}`, 'st-ghost', pick(q.back[0])));
+    if (q.back) foot.append(button(`‹ ${q.back[1]}`, 'open', 'st-ghost', pick(q.back[0])));
     if (q.sub) foot.append(make('p', 'st-sub', q.sub));
     if (q.wipe) {
-      const w = button(q.wipe, 'st-ghost st-ask-wipe', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
+      const w = button(q.wipe, 'delete', 'st-ghost st-ask-wipe', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
       foot.append(w);
     }
     const tiles = (q.lifts ?? []).map((r) => liftTile(r, onPick));
@@ -136,7 +132,7 @@ export function askBox(host, { onPick, onWipe }) {
   function small(q, live) {
     const box = make('div', 'st-ask-ways');
     box.dataset.n = String(q.buttons.length);
-    box.append(...q.buttons.map(([id, label], k) => button(label, k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
+    box.append(...q.buttons.map(([id, label], k) => button(label, 'save', k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
     const line = make('p', 'st-ask-line', q.choice ? q.line.slice(0, -q.choice.length) : q.line);
     if (q.choice) line.append(make('span', 'st-ask-choice', q.choice)); // what the buttons say again: a phone's rest has no room for it
     return [line, ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
@@ -205,10 +201,7 @@ export function typedWeight(row, { ex, lb, was, history, kit, keep }) {
   const ways = make('div', 'st-ask-ways');
   ways.dataset.n = '2';
   for (const [w, label] of [[over.safe, `${over.safe} instead`], [lb, `${lb} anyway`]]) {
-    const b = make('button', '', label);
-    b.type = 'button';
-    b.addEventListener('click', () => keep(w));
-    ways.append(b);
+    ways.append(button(label, 'save', '', () => keep(w)));
   }
   box.append(make('p', '', over.line), ways);
   box.setAttribute('role', 'status');

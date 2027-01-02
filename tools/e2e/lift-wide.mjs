@@ -8,10 +8,12 @@ import { writeFileSync } from 'node:fs';
 import { seedOf } from '../finish/seed.mjs';
 import { finishOn } from '../finish/open.mjs';
 import { PLACES } from '../../src/strength/places.js';
+import { SPLITS } from '../../src/strength/program.js';
 
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** His MacBook's window on Dec 30, with Chrome's bars and without them, a laptop, a larger one, a TV. */
+const HIS = [1376, 920]; // and the one of Dec 31, with two bars over it: taller than its width asks for, so a row has the least room there is
 const SIZES = [[1270, 730], [1280, 800], [1440, 813], [1512, 860], [1920, 1080]];
 /** Page code: what is wrong with the screen that is up. All of it has to be in the window where the page can't scroll. */
 export const LOOK = `(() => {
@@ -61,8 +63,8 @@ export const liftWideScenario = {
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/wide-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     /** At every size, as it stands. */
-    const look = async (what, prepare = null) => {
-      for (const [width, height] of SIZES) {
+    const look = async (what, prepare = null, sizes = SIZES) => {
+      for (const [width, height] of sizes) {
         await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await wait(120);
         if (prepare) await p.evaluate(prepare);
         const v = await p.evaluate(LOOK); looked += 1; p.doing = `${what} at ${width}x${height}`;
@@ -88,8 +90,13 @@ export const liftWideScenario = {
     }
     // the days with the longest names, before anything is lifted
     for (const day of ['u4a', 'l4a', 'easy']) {
-      await p.evaluate(`localStorage.clear(); sessionStorage.clear()`); await to('', `&day=${day}`);
+      await p.evaluate(`localStorage.clear(); sessionStorage.clear()`); await to('', `&look=${day}`);
       for (const rows of WITH) await look(`the start on ${day} with ${rows.join(', ') || 'nothing more'}`, put(rows));
+    }
+    // and every workout there is, in the window where a row is narrowest: one of them had its weight pushed out of the page, and it was none of the three above (Dec 31)
+    for (const [days, all] of [[4, ['u4a', 'l4a', 'u4b', 'l4b', 'easy', 'bonus']], [3, SPLITS[3].days], [2, SPLITS[2].days]]) for (const kit of days === 4 ? [{}, { pullbar: true }] : [{}]) {
+      await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: ${JSON.stringify(kit)}, lifts: Object.fromEntries(['db-bench', 'incline-press', 'cs-row', 'row', 'curl', 'rdl'].map((ex) => [ex, { weight: 52.5, reps: 10, guess: false }])), sessions: [], usual: { at: 1, weights: {} } })); })()`);
+      for (const day of all) { await to('', `&look=${day}`); await look(`the start on ${day}, ${days} days${kit.pullbar ? ', with a bar' : ''}`, null, [HIS]); }
     }
     await p.evaluate(`localStorage.clear(); sessionStorage.clear()`);
     for (const [what, sizes] of seen) bad.push(`${what} (${sizes.join(', ')})`);

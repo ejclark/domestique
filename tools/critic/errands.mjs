@@ -39,7 +39,7 @@ export async function MESSY_LIFT(w) {
   const after = await p.evaluate(CHOICES);
   add({ s: await sec(), who: 'I COME BACK', what: 'the page opened again', lost: left.filter(([name, on], i) => after[i]?.[0] === name && after[i][1] !== on).map(([name]) => name) });
 
-  await open(`?day=${day}`);
+  await open(`?look=${day}`);
   await pass(3);
   for (let i = 0; i < 5; i += 1) { await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))).forEach((e) => e.scrollTo({ top: ${i} * e.clientHeight * 0.8, behavior: 'instant' }))`); add({ s: await sec(), who: 'I LOOK', what: 'further down' }); await pass(2); }
   await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].forEach((e) => { if (e.scrollTop) e.scrollTop = 0; })`);

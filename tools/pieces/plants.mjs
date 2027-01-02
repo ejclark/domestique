@@ -16,7 +16,7 @@ const add = (into, html) => `document.querySelector(${JSON.stringify(into)}).ins
 const visible = (css, then) => `{ const e = [...document.querySelectorAll(${JSON.stringify(css)})].find((x) => x.checkVisibility() && x.getClientRects().length); ${then} }`;
 const PAGES = {
   'index.html': `document.readyState === 'complete' && Boolean(document.querySelector('main a[class]'))`,
-  'strength.html?day=u4a': `document.documentElement.dataset.ready === 'strength'`,
+  'strength.html?look=u4a': `document.documentElement.dataset.ready === 'strength'`,
   'ride.html': `document.readyState === 'complete' && Boolean(document.getElementById('demo'))`,
 };
 const BOX = 'display:block;width:180px;height:60px;padding:6px;', [front, lift, ride] = Object.keys(PAGES);

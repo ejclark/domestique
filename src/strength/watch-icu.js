@@ -5,11 +5,11 @@
  * intervals.icu, in the header.
  */
 import { authHeader, viaStrava } from '../icu.js';
+import { greenwichDay } from '../day.js';
 import { parseFit, fitsFromZip } from '../fit.js';
 
 const API = 'https://intervals.icu/api/v1';
 const DAY = 86400000;
-const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** The activity's start on the world's clock. @param {{start_date?: string}} a */
 const startOf = (a) => Date.parse(a?.start_date ?? '');
@@ -54,7 +54,7 @@ export async function setsInFile(buf) {
 export async function readWatch({ athlete, key }, workout, { fetchFn = globalThis.fetch } = {}) {
   const headers = { Authorization: authHeader(key) };
   try {
-    const list = await fetchFn(`${API}/athlete/${encodeURIComponent(athlete || '0')}/activities?oldest=${day(workout.at - DAY)}&newest=${day(workout.end + DAY)}`, { headers });
+    const list = await fetchFn(`${API}/athlete/${encodeURIComponent(athlete || '0')}/activities?oldest=${greenwichDay(workout.at - DAY)}&newest=${greenwichDay(workout.end + DAY)}`, { headers });
     if (list.status === 401 || list.status === 403) return { state: 'key' };
     if (!list.ok) return { state: 'offline' };
     const act = findActivity(await list.json(), workout);

@@ -16,7 +16,7 @@ const LAST = `if (!localStorage.getItem('domestique:strength:v2')) localStorage.
 const [out, size = '1512x860', only = ''] = process.argv.slice(2), [W, H] = size.split('x').map(Number), lifts = only ? only.split(',') : null;
 mkdirSync(out, { recursive: true });
 const site = await serve();
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}${LAST}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}${LAST}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const in3d = (what) => p.run(`import('/src/strength/in3d.js').then((m) => ${what})`);
 for (let i = 0; i < 480 && !(await in3d('m.state().ready')); i += 1) { const why = await in3d('m.state().why'); if (why) throw new Error(why); await new Promise((ok) => setTimeout(ok, 250)); }
 await p.run(`window.noDrawing = true; document.getElementById('start').click()`);

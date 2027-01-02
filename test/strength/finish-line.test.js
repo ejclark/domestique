@@ -1,7 +1,8 @@
 /** Your progress, worked out: every state it can be in, and the days on each side of a change. Invented numbers only. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARM_REAL, LINE, STALL, dayOf, dayStart, energyView, liftsView, mainLifts, progressRow, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
+import { ARM_REAL, LINE, STALL, dayStart, energyView, liftsView, mainLifts, progressRow, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
+import { localDay } from '../../src/day.js';
 import { STRENGTH_CUES, STRENGTH_SOURCES } from '../../src/strength/sources.js';
 import { madeUpLifter, madeUpRow } from './made-up-lifter.js';
 
@@ -46,7 +47,7 @@ test('a week is judged once it is over: moving a workout inside its week costs n
   const monday = workoutsView(week1, noon('2027-01-04'));
   assert.deepEqual([monday.state, monday.text], ['yes', '1 missed. You can miss 5 more and still reach 30.'], 'one is inside what the goal can take');
   assert.equal(workoutsView([did('2026-12-25'), ...week1.slice(1)], noon('2027-01-04')).state, 'no', 'two in the first week is not');
-  assert.equal(workoutsView([], dayStart('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'one day left can’t hold four');
+  assert.equal(workoutsView([], noon('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'one day left can’t hold four');
   assert.equal(workoutsView([did('2027-01-03')], noon('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'nor once today’s is done');
   assert.equal(workoutsView([...week1, did('2027-01-03')], noon('2027-01-04')).state, 'yes');
   assert.match(workoutsView([], noon('2026-12-27')).text, /starts Dec 28/);
@@ -158,7 +159,7 @@ test('a browser that keeps no rows still counts workouts from the page’s own l
   assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 30 workouts · lifts, tape');
   assert.equal(progressRow([], noon('2026-12-24')), '', 'nothing to see before the first workout');
   assert.match(progressRow([{ at: noon('2026-12-24') }], noon('2026-12-24')), /^1 workout so far · the count starts Dec 28/, 'a workout before the count begins is not hidden');
-  assert.equal(dayOf(dayStart('2027-01-09')), '2027-01-09');
+  assert.equal(localDay(dayStart('2027-01-09')), '2027-01-09');
 });
 
 test('the edges: days in words under two weeks, half the lifts up is enough, a discarded workout is out everywhere', () => {

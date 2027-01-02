@@ -12,7 +12,7 @@ import { AREAS, setsIn, liftedItems } from './areas.js';
 import { EXERCISES, RIR, atOrBelow, nextWeight } from './library.js';
 import { MOST, weeklySets } from './program.js';
 import { repsAt } from './next-load.js';
-import { dayAt } from './week-plan.js';
+import { liftDay } from '../day.js';
 
 /** After the warning the lifter may go up anyway. False: the coach holds the weight, and says so. The one line to change it. */
 export const THEIR_CALL = true;
@@ -82,11 +82,11 @@ export function historyOf(sessions, now) {
   const recent = sessions.filter((s) => s.at < now && s.at > now - LOOK_BACK_DAYS * DAY);
   const days = {};
   for (const s of recent) {
-    (days[dayAt(s.at)] ??= []).push(...liftedItems(s));
+    (days[liftDay(s.at)] ??= []).push(...liftedItems(s));
     for (const l of s.lifts ?? []) {
       const top = s.coached === false || !EXERCISES[l.ex] ? null : topOf(l);
       if (top != null) best[l.ex] = Math.max(best[l.ex] ?? 0, top);
-      if (l.past && dayAt(s.at) !== dayAt(now) && now - s.at < AGAIN_DAYS * DAY) for (const a of areasOf(l.ex)) past[a] = Math.max(past[a] ?? 0, s.at);
+      if (l.past && liftDay(s.at) !== liftDay(now) && now - s.at < AGAIN_DAYS * DAY) for (const a of areasOf(l.ex)) past[a] = Math.max(past[a] ?? 0, s.at);
     }
   }
   for (const items of Object.values(days)) for (const [a, n] of Object.entries(setsIn({ items }))) most[a] = Math.max(most[a] ?? 0, n);

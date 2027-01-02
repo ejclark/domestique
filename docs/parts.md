@@ -11,7 +11,7 @@ A part gets data in, gives HTML out, sees only the keys it declares, draws every
 | `gauge.hrv`, `gauge.resting-hr`, `gauge.sleep` | readiness, on the ride page | `mountReady`, src/ready-parts.js |
 | `gauge.reps` | the set just logged, on the lifting page | `setCheckHtml`, src/strength/set-check.js |
 | `atom.number`, `atom.state` | inside every gauge | src/part-atoms.js |
-| `atom.action` | plain buttons on seven screens | `action()`, src/part-action.js |
+| `atom.action` | every plain button but lifting's own page | `action()` and `actionNode()`, src/kit/press/button.js |
 
 Every part on a page carries `data-part`, `data-variant` and `data-state`: select by those, in tests and in CSS.
 

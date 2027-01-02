@@ -45,10 +45,10 @@ test('an area worked today or yesterday is never the nudge, and says when it was
   assert.equal(see([extra('row', 3, 2)]).areas.back.worked, 'today');
 });
 
-test('today and yesterday go by the calendar, not by 24 hours', () => {
+test('today and yesterday go by the days of lifting, which end at 3 at night, not by 24 hours', () => {
   const at = (h, m, back) => new Date(2026, 11, 25 - back, h, m).getTime();
   const when = (t) => see([{ ...extra('row', 3, 0), at: t }]).areas.back.worked;
-  assert.deepEqual([at(0, 0, 0), at(8, 59, 0), at(23, 59, 1), at(0, 0, 1), at(23, 59, 2)].map(when), ['today', 'today', 'yesterday', 'yesterday', null]);
+  assert.deepEqual([at(3, 0, 0), at(8, 59, 0), at(2, 59, 0), at(23, 59, 1), at(3, 0, 1), at(2, 59, 1), at(23, 59, 2)].map(when), ['today', 'today', 'yesterday', 'yesterday', 'yesterday', null, null]);
   assert.equal(see([extra('ez-curl', 3, 20)]).areas.back.worked, null, 'curls are not a day of back work');
   assert.equal(see([extra('row', 3, 20)]).areas.arms.worked, null, 'helping with a row is not a day of arm work');
 });
@@ -78,20 +78,20 @@ test('the words and shares at their edges', () => {
   assert.match(bodyText(n), /^Back: 0 of 9 planned sets \(lit\)$/m);
   assert.doesNotMatch(bodyText(n), /Chest: .*\(lit\)/);
   assert.match(bodyText(n, 'back'), /^Back is next to fill in\. /m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] Start, 10 min: One-arm dumbbell row$/m);
-  assert.match(bodyText(n, 'back'), /^\[Button\] Start both, 17 min: One-arm dumbbell row \+ Chest-supported row/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] Start, 12 min: One-arm dumbbell row$/m);
+  assert.match(bodyText(n, 'back'), /^\[Button\] Start both, 19 min: One-arm dumbbell row \+ Chest-supported row/m);
   assert.match(bodyText(see([extra('row', 3, 60)]), 'arms'), /^Arms\. 2 of 21 planned sets/m, '1.5 sets of help reads as 2');
-  assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Your week is even so far/);
+  assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Even over the last 7 days/);
 });
 
 test('a compound lift comes first where the area has one, and straight sets take the longer time', () => {
   const o = see([]).options;
   for (const a of ['back', 'shoulders', 'chest', 'legs']) assert.equal(EXERCISES[o[a][0].items[0].ex].kind, 'compound', a);
-  assert.equal(o.arms[1].minutes, 10);
-  assert.equal(o.back[1].minutes, 17, 'two back lifts are never alternated: one is no rest for the other');
+  assert.equal(o.arms[1].minutes, 13);
+  assert.equal(o.back[1].minutes, 19, 'two back lifts are never alternated: one is no rest for the other');
   assert.ok(!buildSteps(areaWorkout(see([]), 'back', 2), { superset: true, kit: DEFAULT_KIT }).some((s) => s.pair));
   assert.ok(buildSteps(areaWorkout(see([]), 'arms', 2), { superset: true, kit: DEFAULT_KIT }).some((s) => s.pair === 'B'));
-  assert.equal(see([], { superset: false }).options.arms[1].minutes, 14);
+  assert.equal(see([], { superset: false }).options.arms[1].minutes, 16);
 });
 
 test('"What counts?" Sets saved in the last seven days; a helper counts half; skipped lifts count nothing', () => {
@@ -126,7 +126,7 @@ test('"I want to work my ..." every area gives one lift or two his gear can do, 
       assert.ok(EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)), `${it.ex} works ${area}`);
       assert.ok(EXERCISES[it.ex].kit.every((k) => DEFAULT_KIT[k]), `${it.ex} fits the kit`);
     }
-    assert.ok(one.minutes >= (area === 'core' ? 3 : 4) && one.minutes <= 12 && two.minutes > one.minutes && two.minutes <= 22, `${area}: ${one.minutes}, ${two.minutes} min`);
+    assert.ok(one.minutes >= (area === 'core' ? 3 : 4) && one.minutes <= 15 && two.minutes > one.minutes && two.minutes <= 26, `${area}: ${one.minutes}, ${two.minutes} min`);
   }
   const arms = see([]).options.arms[1].items.map((i) => EXERCISES[i.ex].muscles[0]);
   assert.deepEqual([...arms].sort(), ['biceps', 'triceps']);

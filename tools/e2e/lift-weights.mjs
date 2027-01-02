@@ -52,7 +52,7 @@ const NOW = `(() => {
 async function everyMoment(p, base, [size, width, height, mobile], shot) {
   const bad = [], run = (ms) => p.evaluate(`rehearsal.run(${ms})`), seen = {};
   await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-  await fresh(p, base); await p.evaluate(FOUR); await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
+  await fresh(p, base); await p.evaluate(FOUR); await p.go(`${base}apps.html`); await p.go(`${base}strength.html?look=u4a`);
   await p.waitFor(`${READY} && window.rehearsal`, 'the lifting page');
   await p.evaluate(`rehearsal.ear.die(); document.getElementById('start').click()`); await run(1500);
   const press = (q) => p.evaluate(`(() => { const b = [...document.querySelectorAll('${q}')].filter((e) => e.checkVisibility() && !e.disabled).pop(); b?.click(); return Boolean(b); })()`);
@@ -99,7 +99,7 @@ export const liftWeightsScenario = {
     for (const [days, day, has] of DAYS) {
       await size(width, height, true);
       if (days === 4) { await p.evaluate(FOUR); }
-      await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`); await p.letters();
+      await p.go(`${base}strength.html?look=${day}`); await p.waitFor(READY, `the lifting page on ${day}`); await p.letters();
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
       await size(1512, 860, false); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`document.querySelector('#plan .st-lbs').checkVisibility()`, 'the plan on a laptop');
@@ -107,7 +107,7 @@ export const liftWeightsScenario = {
     }
     must(!bad.length, bad.join('; '));
     await p.evaluate('localStorage.clear()');
-    await p.go(`${base}strength.html?day=f3a`); await p.waitFor(READY, 'the lifting page');
+    await p.go(`${base}strength.html?look=f3a`); await p.waitFor(READY, 'the lifting page');
 
     await size(width, height, true);
     await p.evaluate(`${live('split-squat+')}.scrollIntoView({ block: 'center' })`);

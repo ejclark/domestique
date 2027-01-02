@@ -2,8 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { areasOf, benchIcon, dayBodyHtml, liftRowsOf, sevenDays } from '../../src/strength/day-map.js';
+import { areasOf, benchIcon, dayBodyHtml, liftRowsOf } from '../../src/strength/day-map.js';
 import { DAYS, EASY, SPLITS } from '../../src/strength/program.js';
+import { programView } from '../../src/strength/render.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { pickLine } from '../../src/strength/buddy-ui.js';
 
 const easy = DAYS[EASY];
@@ -40,19 +42,15 @@ test('Q: "What do I do, and what do I get out?" Every lift on its own row: short
   for (const day of Object.values(DAYS)) for (const r of liftRowsOf(day)) assert.ok(r.weight.n || r.weight.of, `${day.name}, ${r.name}: a weight or a word for none`);
 });
 
-test('Q: "What is next?" Today first, then the six days after it', () => {
-  const week = sevenDays(state(), EASY);
-  assert.deepEqual(week.map((d) => d.day), ['Today', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
-  assert.deepEqual(week.map((d) => d.id), [EASY, null, 'u4a', 'l4a', null, 'u4b', 'l4b']);
-  const monday = sevenDays(state({ now: new Date(2026, 11, 28, 9).getTime() }), 'u4a');
-  assert.equal(monday[0].id, 'u4a');
-});
-
-test('a split without fixed days goes on in turn after the one on the screen', () => {
-  const week = sevenDays(state({ days: 3 }), 'f3b');
-  assert.deepEqual(week.filter((d) => d.id).map((d) => d.id), ['f3b', 'f3c', 'f3a', 'f3b']);
-  for (const days of Object.keys(SPLITS)) assert.equal(sevenDays(state({ days: Number(days) })).length, 7);
-  assert.equal(sevenDays(state({ days: 3 }), 'only-in-a-newer-version')[0].name, 'Done', 'a workout from a device with a newer version doesn’t stop the page');
+test('Q: "What is next?" Today first, then the six days after it, for every split', () => {
+  const seven = (o) => programView({ phase: 'build', short: false, superset: true, kit: DEFAULT_KIT, lifts: {}, startAt: SATURDAY, ...state(o) }).seven;
+  assert.deepEqual(seven().map((d) => d.day), ['Today', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+  assert.deepEqual(seven().map((d) => d.id), [EASY, null, 'u4a', 'l4a', null, 'u4b', 'l4b']);
+  assert.equal(seven({ now: new Date(2026, 11, 28, 9).getTime() })[0].id, 'u4a');
+  const did = (dayId) => [{ dayId, name: dayId, at: SATURDAY, lifts: [] }];
+  assert.deepEqual(seven({ days: 3 }).filter((d) => d.id).map((d) => d.id), ['f3a', 'f3b', 'f3c', 'f3a'], 'a split without days of its own goes on in turn after today\'s');
+  assert.deepEqual(seven({ days: 3, sessions: did('f3a') }).filter((d) => d.id).map((d) => [d.id, d.state]), [['f3a', 'done'], ['f3b', 'plan'], ['f3c', 'plan'], ['f3a', 'plan']]);
+  for (const days of Object.keys(SPLITS)) assert.equal(seven({ days: Number(days) }).length, 7);
 });
 
 test('Q: "Gym buddy on? It is always on." Nothing on the glance while it works, a line that says what to do when it does not', () => {

@@ -733,7 +733,7 @@ async function keepRide() {
   open = null;
   if (!shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return void RideLog.mark(phone, { open: false }, ride.startedAt);
   if (Date.parse(log.data.startedAt) === ride.startedAt && ahead(phone, log.data)) saveLog(); // the last seconds, if there is room again
-  const how = await fileRide({ storage: phone, history: pastRides, ride, today: todayIso(), note, report: talk?.report });
+  const how = await fileRide({ storage: phone, history: pastRides, ride, note, report: talk?.report });
   unkept = how === 'unkept' ? ride : null;
   if (!riding) finish.say(how, ride.sum.moving);
   kept = ride.startedAt;
@@ -789,7 +789,6 @@ function showOpen(o) {
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
 const riderNow = () => ({ ftp: coach.anchors.power, maxHr: coach.anchors.hr, lthr: coach.anchors.lthr ?? null, kg: loadWeight(phone)?.kg ?? null });
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** As the app opens: a ride still open is the first thing on the screen, however long it waited; kept rides whose save failed are filed. */
 async function pickUp() {

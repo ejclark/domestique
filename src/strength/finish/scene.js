@@ -4,6 +4,9 @@
  * climbSvg() is the drawing alone, wide or tall, and the app puts its own question and way on under it. Pure: values in, an SVG
  * out. The lifter himself is handed in as { then, now }: a picture's address, 440 x 900 with a clear background, or an SVG.
  */
+import { dayWords } from '../finish-line.js';
+import { liftDay, localDay } from '../../day.js';
+
 const col = (name, hex) => `var(--fin-${name}, ${hex})`; // the page's day and night (strength-finish.css); on its own, night
 const INK = col('ink', '#dbe4f2'), MUTE = col('mute', '#8fa0c0'), PINK = col('now', '#e0559a'), HILL = col('hill', '#7d3c62'), LINE = col('line', '#a0527f'), SLATE = col('slate', '#55638a'), RULE = col('rule', '#22304f'), PLATE = col('plate', '#7f8fb8'), BAR = col('bar', '#aeb9d6'), CYAN = '#22d3ee';
 const DAY = 86400000;
@@ -12,7 +15,6 @@ const clamp = (v, a, b) => Math.min(Math.max(v, a), b), ease = (x) => 0.5 - Math
 const text = (x, y, s, size, { fill = INK, anchor = 'start', head = false, o = 1 } = {}) => `<text x="${+x.toFixed(1)}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-family="${head ? 'Space Grotesk' : 'Manrope'}, sans-serif" font-weight="${head ? 700 : 600}" opacity="${o}">${s}</text>`;
 /** The top of the scale, in percent. One scale from the first day to the last, so a week in January and one in February are drawn alike; only someone past it gets a longer one. */
 export const topOf = (more) => [40, 60, 80, 120, 160, 240, 320].find((n) => n >= more * 100) ?? 480;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], date = (t) => { const d = new Date(t); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
 
 /**
  * The two shapes. x0, x1: where day one and the last day stand; left, right: the drawing's edges; base: the ground; rise: how high
@@ -69,8 +71,8 @@ function climb({ view, end, body, ahead = [] }, t, g) {
   const span = nx - x0, em = small / 34, count = span > 560 * em ? `${n} workouts, a step each` : span > 340 * em ? `${n} workouts` : '', later = x1 - nx > 520 * em && to.length ? text((nx + x1) / 2, label, 'still to come', small, { fill: MUTE, anchor: 'middle' }) : '';
   return `${scale}<path d="M${g.left} ${base} H${g.right}" stroke="${SLATE}" stroke-width="4"/>${open}${hill}${flag}
   ${him(body, view.first ? x0 : go, view.first ? all[0].top : gy, 1)}
-  ${text(x0, label, 'day one', small, { fill: MUTE, anchor: 'middle' })}${span > 150 * em ? text(Math.min(nx, g.right - 60 * em), label, date(last.at), small, { anchor: 'middle' }) : ''}
-  ${count && text((all[0].foot + nx) / 2, label, count, small, { anchor: 'middle' })}${later}${x1 - nx > 160 * em ? text(g.right, label, date(t1), small, { fill: MUTE, anchor: 'end' }) : ''}`;
+  ${text(x0, label, 'day one', small, { fill: MUTE, anchor: 'middle' })}${span > 150 * em ? text(Math.min(nx, g.right - 60 * em), label, dayWords(localDay(liftDay(last.at))), small, { anchor: 'middle' }) : ''}
+  ${count && text((all[0].foot + nx) / 2, label, count, small, { anchor: 'middle' })}${later}${x1 - nx > 160 * em ? text(g.right, label, dayWords(localDay(t1)), small, { fill: MUTE, anchor: 'end' }) : ''}`;
 }
 
 /** The one number and the line under it. Under 2% is inside the noise of one more rep on one lift: no number for that. */

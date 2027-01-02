@@ -5,6 +5,8 @@
  * stay in sight under the list.
  */
 
+import { panel } from './kit/open/open.js';
+
 const $ = (id) => document.getElementById(id);
 
 /** The rider's numbers in one line; a sensor that gives none is left out. @param {{watts: number|null, hr: number|null}} live */
@@ -23,27 +25,23 @@ export function setupLabList() {
   const btn = $('lab-open');
   const body = document.body;
   if (!btn) return;
-  const open = () => body.dataset.labList === 'open';
   const ours = () => globalThis.history?.state?.labList === true;
   let picking = false; // Stamina switched off while on it moves the rider to Power, and the row stays to be switched on again
-  const set = (to, popped = false) => {
-    if (open() === to) return;
+  let popped = false; // the phone's Back has taken the step already
+  const list = panel(btn, $('lab-now'), { show(to) {
     if (to) globalThis.dispatchEvent?.(new Event('ride-lab-open')); // lab.js draws what is on
     body.dataset.labList = to ? 'open' : 'shut';
-    btn.setAttribute('aria-expanded', String(to));
     // a step of its own in the phone's history, so the phone's Back shuts the list and not the ride
     if (to) globalThis.history?.pushState({ ...globalThis.history.state, labList: true }, '');
     else if (popped) return;
     else if (ours() && body.dataset.riding === 'true') globalThis.history.back();
     else if (ours()) globalThis.history.replaceState({ ...globalThis.history.state, labList: undefined }, ''); // the ride is over and its pages move on: no step back under them
-  };
+  } });
   if (ours()) globalThis.history.replaceState({ ...globalThis.history.state, labList: undefined }, ''); // the page came back with the list shut
-  btn.addEventListener('click', () => set(!open()));
-  $('lab-back')?.addEventListener('click', () => set(false));
-  globalThis.addEventListener?.('popstate', () => set(false, true));
-  globalThis.addEventListener?.('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  $('lab-back')?.addEventListener('click', list.close);
+  globalThis.addEventListener?.('popstate', () => { popped = true; list.close(); popped = false; });
   $('lab-rows')?.addEventListener('change', () => { picking = true; setTimeout(() => { picking = false; }, 0); }, { capture: true });
-  globalThis.addEventListener?.('ride-view', () => !picking && set(false));
+  globalThis.addEventListener?.('ride-view', () => !picking && list.close());
   // a ride that ends takes the list with it, so the next one opens on the ride
-  new MutationObserver(() => { if (body.dataset.riding !== 'true') set(false); }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });
+  new MutationObserver(() => { if (body.dataset.riding !== 'true') list.close(); }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });
 }

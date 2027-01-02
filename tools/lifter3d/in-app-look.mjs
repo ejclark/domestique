@@ -21,7 +21,7 @@ const [out, list, size = '1512x860'] = process.argv.slice(2).filter((a) => !a.st
 mkdirSync(out, { recursive: true });
 const site = await serve();
 /** A workout of only these lifts comes from the day's own; the walk goes on until each has been seen in a set and in a rest. */
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
 const png = async (tab, clip) => Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).result.data, 'base64');
 const loaded = async (what) => { for (let i = 0; i < 480; i++) { const s = await state(); if (s.why) throw new Error(s.why); if (s.ready && (await p.run(`import('/src/strength/in3d.js').then((m) => ${JSON.stringify(what)}.every(m.has))`))) return; await new Promise((ok) => setTimeout(ok, 250)); } throw new Error('the 3D lifter never got ready'); };

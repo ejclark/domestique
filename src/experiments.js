@@ -9,7 +9,7 @@
 
 import { WAITING } from './lab-state.js';
 import { CHARTERS } from './view-charters.js';
-import { action } from './part-action.js';
+import { action } from './kit/press/button.js';
 
 const pic = (body) => `<svg class="lb-pic" viewBox="0 0 116 82" aria-hidden="true">${body}</svg>`;
 const line = (d, c = 'lb-ink', w = 3) => `<path class="${c}" d="${d}" stroke-width="${w}"/>`;

@@ -38,7 +38,7 @@ export function moved(a, b) {
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
     p.doing = 'leaving the page'; await p.go(`${base}apps.html`);
-    p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?day=easy`);
+    p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
   }
@@ -56,6 +56,7 @@ const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoun
 const onOffGone = (where, sizes) => ({
   name: `the microphone on, off or gone: nothing on the lifting page moves, ${where}`,
   long: true,
+  apart: 'long', // the five longest of all: each on a machine of its own
   async run(p, base) {
     const only = (process.env.MIC_SIZES ?? '').split(',').filter(Boolean);
     const bad = [], turns = []; let flips = 0;

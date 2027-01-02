@@ -35,6 +35,8 @@
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mjs, ADR 0119)
  *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mjs, ADR 0140)
+ *   how you say it, from talk to marks   a trial page: a made-up talk, its words plain and marked (tools/hear/how-said.mjs, ADR 0144)
+ *   think out loud, to the one question   a trial page: he talks, a made-up Claude answers, he cuts in, and says whether it got him (tools/hear/talk.mjs, ADR 0151)
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
@@ -70,6 +72,9 @@ import { findSecrets } from '../../src/shape.js';
 import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { holdsScenario } from './holds.mjs';
+import { liftPressesScenario, pressesScenario } from './presses.mjs';
+import { easierDayScenario } from './easier-day.mjs';
+import { opensScenario } from './opens.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
@@ -84,6 +89,8 @@ import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { hearScenario } from '../hear/walk.mjs';
 import { twoMicsScenario } from '../hear/two-mics.mjs';
+import { howSaidScenario } from '../hear/how-said.mjs';
+import { talkScenario } from '../hear/talk.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
@@ -92,7 +99,7 @@ import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
 import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
-import { oneSkinScenario } from './one-skin.mjs';
+import { oneSkinScenarios } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftTipsScenario } from './lift-tips.mjs';
 import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './lift-pair.mjs';
@@ -937,6 +944,10 @@ export const SCENARIOS = [
   },
   rideBarScenario,
   holdsScenario,
+  pressesScenario,
+  liftPressesScenario,
+  easierDayScenario,
+  opensScenario,
   nightRideScenario,
   pausedScenario,
   labScenario,
@@ -1003,6 +1014,8 @@ export const SCENARIOS = [
   liftsAcrossScenario,
   hearScenario,
   twoMicsScenario,
+  howSaidScenario,
+  talkScenario,
   returnScenario,
   bigScreenScenario,
   liftFrameScenario,
@@ -1011,7 +1024,7 @@ export const SCENARIOS = [
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,
-  oneSkinScenario,
+  ...oneSkinScenarios,
   lifterPhoneScenario,
   lifterSwapScenario,
   liftHandsScenario,

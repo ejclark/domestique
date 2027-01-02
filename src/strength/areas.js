@@ -8,7 +8,10 @@
 import { EXERCISES } from './library.js';
 import { DAYS, SPLITS, BONUS, SHORT_MIN, fitMinutes, weeklySets } from './program.js';
 import { dayPlan } from './build-up.js';
-import { estimates } from './planner.js';
+import { buildSteps } from './planner.js';
+import { ownPace, planMin } from './pace.js';
+import { atOwnPace } from './teach.js';
+import { dayAt, liftDay } from '../day.js';
 
 /** The areas in the order ties go; muscles are the library's names. */
 export const AREAS = {
@@ -48,12 +51,11 @@ export const setsIn = (workout) => byArea([workout]);
 /** Sets by area over the last seven days. */
 export const setsByArea = (sessions, now) => byArea(sessions.filter((s) => s.at > now - WINDOW && s.at <= now).map((s) => ({ items: liftedItems(s) })));
 
-/** 'today' or 'yesterday' by this phone's calendar when an area was lifted directly, else null. */
+/** 'today' or 'yesterday' when an area was lifted directly, else null. */
 function workedOn(area, sessions, now) {
-  const midnight = new Date(now).setHours(0, 0, 0, 0);
-  const before = new Date(midnight).setDate(new Date(midnight).getDate() - 1);
+  const today = liftDay(now);
   const last = Math.max(0, ...sessions.filter((s) => liftedItems(s).some((it) => EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)))).map((s) => s.at));
-  return last >= midnight ? 'today' : last >= before ? 'yesterday' : null;
+  return liftDay(last) >= today ? 'today' : liftDay(last) >= dayAt(today, -1) ? 'yesterday' : null;
 }
 
 /** One lift, then a second for another of the area's muscles when it has one: the program's own, compounds first. */
@@ -82,7 +84,8 @@ export function bodyView(s) {
   const least = KEYS.filter((a) => plan[a] && !areas[a].worked).sort((a, b) => areas[a].share - areas[b].share)[0];
   const nudge = best > 0 && least && areas[least].share <= best * BEHIND ? least : null;
   const extra = [dayPlan(BONUS, s)];
-  const timed = (items) => { const e = estimates({ items }, kit); return { items, minutes: superset ? e.superset : e.straight }; };
+  const pace = ownPace(sessions);
+  const timed = (items) => ({ items, minutes: planMin(atOwnPace(buildSteps({ items }, { superset, kit }), sessions, now), pace) }); // what the workout's own clock will say once it runs
   const lifts = Object.fromEntries(KEYS.map((a) => [a, liftsFor(a, a === 'core' ? [...week, ...extra] : week)]));
   const options = Object.fromEntries(KEYS.map((a) => [a, lifts[a].map((_, i) => timed(lifts[a].slice(0, i + 1)))]));
   const alone = Object.fromEntries(KEYS.map((a) => [a, lifts[a].map((it) => timed([it]))]));
@@ -99,7 +102,7 @@ export function areaChoices(view, area) {
   const both = view.options[area][1];
   return both ? [...alone, { name: 'Both', go: `Start both, ${both.minutes} min`, items: both.items }] : alone;
 }
-/** Every area's week so far, for the sheet before anything is picked. */
+/** Every area's last seven days, for the sheet before anything is picked. */
 export const areaWeek = (view) => KEYS.map((a) => ({ area: a, name: AREAS[a].name, share: view.areas[a].share, text: view.areas[a].planned ? `${whole(view.areas[a].done)} of ${whole(view.areas[a].planned)} sets` : 'extra' }));
 
 const whole = (n) => `${Math.round(n)}`; // a helper counts half, so a sum can end in .5; nobody does half a set
@@ -110,7 +113,7 @@ export function bodyWords(view, area = null) {
     return { title: area === view.nudge ? `${AREAS[area].name} is next to fill in`.replace(/^(Shoulders|Arms|Legs) is/, '$1 are') : AREAS[area].name,
       line: `${a.planned ? `${whole(a.done)} of ${whole(a.planned)} planned sets in the last 7 days.` : NOT_PLANNED}${a.worked ? ` You worked this ${a.worked}.` : ''}` };
   }
-  return { title: 'Pick what to work', line: view.nudge ? `Next to fill in: ${view.nudge}` : view.any ? 'Your week is even so far' : 'Tap a part of the body to pick what to work' };
+  return { title: 'Pick what to work', line: view.nudge ? `Next to fill in: ${view.nudge}` : view.any ? 'Even over the last 7 days' : 'Tap a part of the body to pick what to work' };
 }
 
 /** The map as text, for readers who can't see it (ADR 0018). */

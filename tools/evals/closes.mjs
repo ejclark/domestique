@@ -10,14 +10,14 @@
  *   which record on the page's log (cleared before each sample);
  * - the voice queue (voice.js createSpeaker), scripted and seeded.
  *
- * Known gaps are capability cases at 0% (docs/evals.md): the Adjust sheet
- * has no Escape and returns no focus. Written down, not fixed here.
+ * Where the place goes when one shuts is the browser's own doing, so a real
+ * one is asked: tools/e2e/opens.mjs.
  * Synthetic only (ADR 0003): no rider data, no spoken text recorded.
  */
 import { makeLog, tracker, isReason, closes } from '../../src/close-reasons.js';
 import { wireAdjustSheet } from '../../src/coach-ui.js';
 import { createSpeaker, PRIORITY, WAIT_MS, RETRY_MS, AFTER_CANCEL_MS, STALL_MS } from '../../src/voice.js';
-import { fakeDoc } from './fake-dom.mjs';
+import { fakeDoc, tapBeside } from './fake-dom.mjs';
 import { rng } from './core.mjs';
 
 /** The rider taps an element: a tap focuses a button, then clicks it (Chrome on Android). */
@@ -27,22 +27,19 @@ const tap = (el) => {
 };
 
 /**
- * The Adjust sheet wired as the page wires it, on a fake clock; animation
- * frames and the 280 ms hide run at once.
+ * The Adjust sheet wired as the page wires it, on a fake clock.
  */
 export function mountAdjust() {
-  const doc = fakeDoc();
+  const doc = fakeDoc({ dialogs: ['adjust'] });
   let t = 1000;
   const clock = { now: () => t, tick: (ms) => (t += ms) };
-  const els = { sheet: doc.getElementById('adjust'), opener: doc.getElementById('effort-open'), done: doc.getElementById('adjust-done'), backdrop: doc.getElementById('adjust-backdrop') };
-  els.sheet.hidden = true;
+  const els = { sheet: doc.getElementById('adjust'), opener: doc.getElementById('effort-open'), done: doc.getElementById('adjust-done') };
   const log = makeLog({ now: clock.now });
-  wireAdjustSheet(els, { track: tracker('adjust', { log, now: clock.now }), frame: (fn) => fn(), later: (fn) => fn() });
-  const inside = doc.getElementById('adj-narrow'); // a control inside the sheet
+  wireAdjustSheet(els, { track: tracker('adjust', { log, now: clock.now }) });
   return {
-    doc, els, log, clock, inside,
+    doc, els, log, clock,
     open: () => tap(els.opener),
-    isClosed: () => els.sheet.dataset.open === 'false' && els.sheet.hidden === true,
+    isClosed: () => !els.sheet.open,
   };
 }
 
@@ -96,7 +93,8 @@ async function closeSample(surface, path) {
     a.open();
     a.clock.tick(4200);
     if (path === 'close-button') tap(a.els.done);
-    if (path === 'backdrop') tap(a.els.backdrop);
+    if (path === 'backdrop') tapBeside(a.els.sheet);
+    if (path === 'escape') a.els.sheet.pressEscape();
     return { label: `adjust/${path}`, expect: path, closed: a.isClosed(), records: a.log.recent(), openMs: 4200 };
   }
   if (surface === 'link-sheet') {
@@ -124,7 +122,7 @@ async function closeSample(surface, path) {
 
 /** Every wired sheet and dialog close path, recorded. */
 export async function closeSamples() {
-  const paths = [['adjust', 'close-button'], ['adjust', 'backdrop'], ['link-sheet', 'close-button'], ['link-sheet', 'escape'], ['feedback', 'close-button'], ['feedback', 'back'], ['feedback', 'escape']];
+  const paths = [['adjust', 'close-button'], ['adjust', 'backdrop'], ['adjust', 'escape'], ['link-sheet', 'close-button'], ['link-sheet', 'escape'], ['feedback', 'close-button'], ['feedback', 'back'], ['feedback', 'escape']];
   const out = [];
   for (const [s, p] of paths) out.push(await closeSample(s, p));
   return out;
@@ -238,19 +236,6 @@ const same = (xs) => xs.every((x) => JSON.stringify(x) === JSON.stringify(xs[0])
 /** The close-reason cases (docs/evals.md); async because the dialogs' modules load on a fake page. */
 export async function closeCases() {
   const sheets = await closeSamples();
-  const adjustGap = () => {
-    const out = [];
-    for (const path of ['escape', 'close-button', 'backdrop']) {
-      const a = mountAdjust();
-      a.open();
-      if (path === 'escape') {
-        a.inside.focus();
-        a.doc.pressEscape();
-      } else tap(path === 'close-button' ? a.els.done : a.els.backdrop);
-      out.push({ label: `adjust/${path}`, path, closed: a.isClosed(), records: a.log.recent(), focusOnOpener: a.doc.activeElement === a.els.opener });
-    }
-    return out;
-  };
   return [
       {
         id: 'C-1', area: 'ui', kind: 'regression',
@@ -263,24 +248,6 @@ export async function closeCases() {
           { it: 'it says how long it was open, in whole ms', check: (s) => (Number.isInteger(s.records[0]?.ms) && s.records[0].ms >= 0 && (s.openMs === undefined || s.records[0].ms === s.openMs)) || `ms ${s.records[0]?.ms}` },
         ],
         samples: () => sheets,
-      },
-      {
-        id: 'C-2', area: 'ui', kind: 'capability',
-        given: 'the Adjust sheet is open from the effort bar',
-        when: 'the rider presses Escape (known gap: the sheet has no Escape yet)',
-        then: [
-          { it: 'it closes', check: (s) => s.closed || 'still open' },
-          { it: 'it records reason escape', check: (s) => s.records[0]?.reason === 'escape' || `got ${s.records[0]?.reason ?? 'nothing'}` },
-          { it: 'focus returns to the effort bar', check: (s) => s.focusOnOpener || 'focus stays inside the sheet' },
-        ],
-        samples: () => adjustGap().filter((s) => s.path === 'escape'),
-      },
-      {
-        id: 'C-3', area: 'ui', kind: 'capability',
-        given: 'the Adjust sheet is open from the effort bar',
-        when: 'the rider closes it with Done or the backdrop (known gap: focus is not returned)',
-        then: [{ it: 'focus returns to the effort bar that opened it', check: (s) => s.focusOnOpener || 'focus left on the hidden control' }],
-        samples: () => adjustGap().filter((s) => s.path !== 'escape'),
       },
       {
         id: 'C-4', area: 'voice', kind: 'regression',

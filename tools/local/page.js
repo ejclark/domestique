@@ -250,11 +250,13 @@ async function copy() {
   }
 }
 
-// On a laptop the start screen is one screen that doesn't scroll, and the way to sign in is at the page's foot (strength-start.css): here it stands beside the app's name
+// On a laptop the start screen is one screen that doesn't scroll, and the way to sign in is at the page's foot (strength-start.css): here it stands at the foot, under the lifter, who makes room for it; the line about the phone has the same place, and goes first
 document.head.append(Object.assign(document.createElement('style'), { textContent: `@media (orientation: landscape) { html:has(.st-lift #pick:not([hidden], [data-more="true"], [data-open="true"])) body.st-lift > p[data-home] {
-  position: fixed; top: 14px; left: 140px; z-index: 5; width: auto; margin: 0;
+  position: fixed; bottom: 12px; left: 50%; translate: -50%; z-index: 5; width: auto; margin: 0;
   & a { min-height: 40px; padding: 2px 9px; gap: 6px; } & svg { width: 20px; } & a[data-state="out"] svg { display: none; }
-} }` }));
+}
+body.st-lift:has(#follow:not([hidden])) > p[data-home] { display: none; }
+body.st-lift:has(> p[data-home] a) #pick:not([data-more="true"], [data-open="true"]) { & > .st-day-map { align-self: start; margin-top: 82px; } & .st-day-fig img { height: min(330px, calc(100 * var(--dvh, 1dvh) - 164px)); } } }` }));
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:50%;top:4px;translate:-50%;z-index:99;margin:0;padding:3px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';

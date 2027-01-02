@@ -44,7 +44,7 @@ function savedOf(now, { weeks, kit }) {
   if (weeks) for (let k = weeks * 4; k > 0; k -= 1) rows.push(madeUpRow(days[(weeks * 4 - k) % 4], now - Math.ceil(k * 1.75) * DAY - 3600000, easy));
   else rows.push(madeUpRow('u4a', now - 2 * DAY, easy), madeUpRow('u4b', now - DAY, easy));
   const said = rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }));
-  return { [KEY]: { days: 4, planAt: rows[0].at - 11 * 3600000, startAt: rows[0].at - 11 * 3600000, buddy: true, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: said, ...(kit && { kit: { ...DEFAULT_KIT, ...kit } }), ...(weeks && { ease: false, pick: 'u4a' }) } };
+  return { [KEY]: { days: 4, planAt: rows[0].at - 11 * 3600000, startAt: rows[0].at - 11 * 3600000, buddy: true, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: said, ...(kit && { kit: { ...DEFAULT_KIT, ...kit } }), ...(weeks && { ease: false }) } };
 }
 
 /** Page code: what he can see and hear now. */
@@ -72,7 +72,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
     const seed = p === a ? Object.entries(saved).map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('') : '';
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com'))} if (location.protocol.startsWith('http')) { ${seed} window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); } ${worldSource({ home: h.url, meter: true, ...(p === a && scene.deaf === 'blocked' && { mic: 'blocked' }) })};` });
   }
-  const lifting = async (p) => { await p.go(`${base}strength.html`); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page', 60000); };
+  const lifting = async (p, q = '') => { await p.go(`${base}strength.html${q}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page', 60000); };
   for (const p of [a, b].filter(Boolean)) {
     await lifting(p);
     await wait(1500);
@@ -80,7 +80,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
     await p.waitFor(`document.getElementById('google')`, 'the sign-in button');
     await p.tap('#google');
     await p.waitFor(`/^(Copied|Signed|Up to)/.test(document.querySelector('.dv-now')?.textContent ?? '')`, 'the sign-in', 30000);
-    await lifting(p);
+    await lifting(p, scene.weeks ? '?look=u4a' : '');
   }
   const t0 = await a.evaluate('rehearsal.now()'), at = (ms) => (ms - t0) / 1000, stamp = (s) => `${String(Math.floor(s / 60)).padStart(3)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const note = (what, text, ms) => { log.push([at(ms ?? s?.now ?? t0), what, text]); };

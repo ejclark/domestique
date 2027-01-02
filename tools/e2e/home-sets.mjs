@@ -186,22 +186,22 @@ export const sameWorkoutScenario = {
       check(/Starter plan\. Sign in/.test(await mob.evaluate(`document.getElementById('front-line').innerText`)), 'nor on a phone');
       await shot(mob, 'whose-signed-out-phone');
 
-      p.doing = 'the phone, four days a week';
+      p.doing = 'the phone, two days a week'; // a plan that is always due, whatever day this runs on, and not the one everybody starts with
       await mob.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
-        s.setPrefs({ days: 4, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true }, row: { weight: 42.5, reps: 8, guess: false } }); s.setPrefs({ pick: 'u4a' }); })`);
+        s.setPrefs({ days: 2, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true }, row: { weight: 42.5, reps: 8, guess: false } });  })`);
       await mob.go(`${base}devices.html`);
       await signIn(mob);
       await mob.waitFor(`/^Copied online/.test(${NOW})`, 'the phone’s copy');
       await lifting(mob, '?signed-in');
       const his = await first(mob);
-      check(/Bench/.test(his.title) && his.lifts.some((l) => /45/.test(l)), `the made-up phone is not as meant: ${JSON.stringify(his)}`);
+      check(/Day A/.test(his.title) && his.lifts.some((l) => /45/.test(l)), `the made-up phone is not as meant: ${JSON.stringify(his)}`);
 
       p.doing = 'one tap on the laptop, and the sign-in';
       await laptop.evaluate(`document.querySelector('#note-sub a').click()`);
       await signIn(laptop);
-      await laptop.waitFor(`document.documentElement.dataset.ready === 'strength' && /Bench/.test(document.getElementById('today-title').innerText) && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone’s workout on the laptop', 20000);
+      await laptop.waitFor(`document.documentElement.dataset.ready === 'strength' && /45/.test([...document.querySelectorAll('#day-lifts select')].map((s) => s.value).join()) && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone’s workout on the laptop', 20000);
       const there = await first(laptop);
-      check(JSON.stringify([there.lifts, there.note]) === JSON.stringify([his.lifts, his.note]) && /Bench and rows/.test(there.title), `the phone has ${JSON.stringify(his)}, the laptop ${JSON.stringify(there)}`);
+      check(JSON.stringify([there.lifts, there.note]) === JSON.stringify([his.lifts, his.note]) && /Day A/.test(there.title), `the phone has ${JSON.stringify(his)}, the laptop ${JSON.stringify(there)}`);
       await shot(laptop, 'whose-his');
 
       p.doing = 'a weight changed on the phone';

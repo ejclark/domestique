@@ -10,9 +10,9 @@ const at = (day, h = 9) => new Date(2025, 5, day, h).getTime(); // June 2025: th
 const view = (o) => programView({ days: 4, phase: 'build', short: false, superset: false, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: at(6), planAt: new Date(2025, 5, 9).getTime(), now: at(7), ...o });
 const told = (v) => v.strip.map((c) => `${c.day}${c.today ? '*' : ''} ${c.half || '-'} ${c.state}`);
 
-test('Q: My plan starts Monday and I picked the easy day for today. Does the week say so?', () => {
-  assert.deepEqual(told(view({ pick: EASY, pickAt: at(7) })).slice(0, 4), ['Today* Easy plan', 'Sun - open', 'Mon Bench plan', 'Tue Thighs plan']);
-  assert.equal(view({ pick: EASY, pickAt: at(7) }).strip.length, 7);
+test('Q: My plan starts Monday and today opens on the easy day. Does the week say so?', () => {
+  assert.deepEqual(told(view({})).slice(0, 4), ['Today* Easy plan', 'Sun - open', 'Mon Bench plan', 'Tue Thighs plan']);
+  assert.equal(view({}).strip.length, 7);
 });
 
 test('Q: And once it is done?', () => {
@@ -20,12 +20,11 @@ test('Q: And once it is done?', () => {
   assert.equal(told(view({ sessions }))[0], 'Today* Easy done');
 });
 
-test('Q: In a week that is under way, an open day shows the bonus I picked, and a planned day the easy day I picked instead', () => {
+test('Q: In a week that is under way, is a bonus or an easy day I look at ever taken for the day\'s own?', () => {
   const o = { startAt: at(1), planAt: at(2), now: at(7), sessions: [['u4a', 2], ['l4a', 3], ['u4b', 5], ['l4b', 6]].map(([dayId, d]) => ({ dayId, name: dayId, at: at(d), coached: true, setsDone: 12, minutes: 40, lifts: [] })) };
-  assert.equal(told(view({ ...o, pick: BONUS, pickAt: at(7) }))[0], 'Today* Bonus plan');
-  const monday = told(view({ ...o, sessions: [], now: at(2), pick: EASY, pickAt: at(2) }));
-  assert.match(monday[0], /^Today\* Easy plan/, 'what Start starts (Q19 in strength.test.js)');
-  assert.equal(monday.length, 7);
+  const spare = view({ ...o, pick: BONUS }), monday = view({ ...o, sessions: [], now: at(2), pick: EASY });
+  assert.deepEqual([told(spare)[0], spare.look.whose, spare.start], ['Today* - open', 'Extra, not in the plan', 'Start Bonus']);
+  assert.deepEqual([told(monday)[0], monday.look.back], ['Today* Bench plan', "Back to today's Bench and rows"]);
 });
 
 test('Q: Is the page dark on a phone, a laptop and a TV, whatever the computer is set to?', () => {
@@ -55,5 +54,5 @@ test('Q: And on Monday, after a lift, or when I open another day myself?', () =>
   assert.equal(view({ now: at(9) }).today.id, 'u4a', 'a day with a workout keeps it');
   const done = [{ dayId: EASY, name: 'Easy day', at: at(7, 8), coached: true, setsDone: 13, minutes: 33, lifts: [] }];
   assert.equal(view({ sessions: done, now: at(8) }).today.id, 'u4a', 'once I have lifted, the plan leads');
-  assert.equal(view({ pick: 'u4b', pickAt: at(7) }).today.id, 'u4b', 'my own pick stands');
+  assert.equal(view({ pick: 'u4b' }).today.id, 'u4b', 'my own pick stands');
 });

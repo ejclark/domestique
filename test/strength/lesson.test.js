@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ON, TEACHES, GAP_DAYS, askedFor, daysWith, feltLesson, lessonFor, mainLesson } from '../../src/strength/lesson/index.js';
+import { ON, TEACHES, GAP_DAYS, askedFor, feltLesson, lessonFor, mainLesson } from '../../src/strength/lesson/index.js';
 import { LESSONS } from '../../src/strength/lesson/lines.js';
 import { lessonFilm, lessonFor as filmFor, wrongAt } from '../../src/strength/lesson/film.js';
 import { REPS_AFTER_SEC } from '../../src/strength/film.js';
@@ -11,6 +11,7 @@ import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { AREAS } from '../../src/strength/areas.js';
 import { SOURCES as SHEET_SOURCES } from '../../tools/strength/sheet-sources/index.js';
 import { SOURCES as CUE_SOURCES } from '../../tools/strength/teaching-sources.js';
+import { daysOf } from '../../src/strength/teach.js';
 
 const DAY = 86400000;
 const NOW = new Date(2030, 0, 11, 8).getTime();
@@ -29,7 +30,7 @@ test('Q: "Have I done this before?" New until two workouts with a finished set; 
   assert.equal(of(day(7, 1)).first, false, 'one whole set is having done it');
   assert.equal(of(day(40), day(GAP_DAYS + 1)).lesson !== null, true, 'away for four weeks: once more');
   assert.equal(askedFor('reverse-lunge', [day(7), day(4)], NOW).right, 'Step back long, front heel down', 'asked for, it always comes back');
-  assert.equal(daysWith('reverse-lunge', [day(7), day(4), day(1, 3, 'row')]).length, 2);
+  assert.equal(daysOf('reverse-lunge', [day(7), day(4), day(1, 3, 'row')]).length, 2);
   assert.equal(lessonFor('leg-extension', [], NOW), null, 'a lift nobody has read a lesson of teaches the way it did');
 });
 

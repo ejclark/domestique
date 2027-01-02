@@ -25,7 +25,7 @@ const site = await serve(), lines = [], wrong = [], wait = (ms) => new Promise((
 
 /** One workout. first: the lifts it has, in order. */
 async function workout(device, first, name, todo) {
-  const [w, h] = SIZE[device], p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, w, h, { first: device === 'full' ? installed : null, before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const [w, h] = SIZE[device], p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, w, h, { first: device === 'full' ? installed : null, before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse), say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), run = (ms) => p.run(`rehearsal.run(${ms})`);
   const at = () => p.run(`import('/src/strength/in3d.js').then((m) => { const l = document.getElementById('live'), n = m.state().now; return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count, ex: n?.ex ?? null, on: n?.round?.on ?? null, step: n?.round?.step ?? null }); })`).then(JSON.parse);
   const shot = async (what) => {

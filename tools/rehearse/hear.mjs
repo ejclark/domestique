@@ -158,7 +158,7 @@ const scenario = {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-      await p.go(`${url}strength.html?day=${day}`);
+      await p.go(`${url}strength.html?look=${day}`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
       const plan = has('--tidy') ? {} : ROUGH;
       const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, follow: has('--follow') })})`);

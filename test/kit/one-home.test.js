@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 const NOT_A_HOLD = {
   'src/effort-pop.js': [1, 'a touch on the target keeps it from tucking itself away'],
   'src/gauge.js': [1, 'the effort dial is dragged'],
+  'src/kit/open/open.js': [1, 'a tap beside a box counts only when it began there'],
   'src/lift-lesson.js': [2, 'a swipe between two pictures: put on, and taken off'],
   'src/strength/look-round.js': [1, 'the lifter is turned and pinched'],
   'src/strength/main.js': [2, 'somebody is at the screen, whatever they press'],

@@ -43,7 +43,8 @@ export class Sim {
     this.trace = trace;
     this.old = [{ dayId: 'f3a', name: 'Day A', at: this.world.t - 5 * 86400000, coached: true, minutes: 40, setsDone: 20, setsPlanned: 22, reps: 190, upCount: 1, lifts: [] }]; // a workout from last week, which nothing here may touch
     const day = this.plan.day;
-    this.world.storage.set(KEY, JSON.stringify({ startAt: this.world.t - 6 * 86400000, superset: this.plan.superset, short: this.plan.short, pick: day, sessions: this.old, lifts: {}, ...(this.plan.usual === 'set' && { usual: { at: this.world.t - 5 * 86400000, weights: { 'db-bench': 30, row: 25 } } }) }));
+    this.world.search = `?look=${day}`;
+    this.world.storage.set(KEY, JSON.stringify({ startAt: this.world.t - 6 * 86400000, superset: this.plan.superset, short: this.plan.short, sessions: this.old, lifts: {}, ...(this.plan.usual === 'set' && { usual: { at: this.world.t - 5 * 86400000, weights: { 'db-bench': 30, row: 25 } } }) }));
     this.watch = new Watch(this);
   }
 

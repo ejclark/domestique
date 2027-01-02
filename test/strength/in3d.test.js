@@ -18,7 +18,7 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 
 test('3D is on for the lifts that have moved, and one page can ask for it or against it', () => {
   assert.equal(IN_3D, true);
-  assert.deepEqual(['', '?lifter=3d', '?day=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s, false)), ['off', 'on', 'any', 'off', 'off']);
+  assert.deepEqual(['', '?lifter=3d', '?look=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s, false)), ['off', 'on', 'any', 'off', 'off']);
   assert.deepEqual(['', '?lifter=flat'].map((s) => asked(s, true)), ['on', 'off']);
 });
 test('with no graphics card at hand it draws nothing: the flat figure is asked for every time', async () => {

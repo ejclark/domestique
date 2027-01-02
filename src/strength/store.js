@@ -1,7 +1,7 @@
 /**
  * Kept on the phone (localStorage, one JSON value): the lifter's kit, the
  * program settings (days per week, phase, short-day switch, start date for
- * the 5-week blocks, the four-day week's first day and its missed days), each lift's own numbers (weights move on after a
+ * the 5-week blocks, the day the four-day week was picked and its missed days), each lift's own numbers (weights move on after a
  * session, read back by lift on every day it appears), and a short list of
  * past sessions. A Map-backed stand-in works for tests. Demo sessions are
  * never saved. v2: the program replaced the v1 templates, so v1 data is
@@ -10,7 +10,7 @@
  */
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
-import { dayAt, startOf } from './week-plan.js';
+import { liftDay } from '../day.js';
 import { partOf } from './kit.js';
 import { whole } from './visits.js';
 import { K } from '../saved-keys.js';
@@ -24,9 +24,9 @@ export function memoryStorage() {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k) };
 }
 
-const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], pick: null, buddy: true, gearSeen: false, watch: null, watched: null,
+const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'build', short: false, superset: true, startAt: now, lifts: {}, sessions: [], buddy: true, gearSeen: false, watch: null, watched: null,
   count: true, known: {}, // the figure counts along (count.js); when a lift's teaching was last sent away, for that day only (teach.js)
-  // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
+  // the four-day week (week-plan.js): the day it was picked, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
   top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.js)
   away: null, // { at, kit }: what is different about the gear on that one day (kit.js partOf)
@@ -51,6 +51,7 @@ function readFrom(storage, now) {
   const fresh = blank(now);
   const data = { ...fresh, ...saved, kit: { ...fresh.kit, ...(saved.kit ?? {}) } };
   if (!SPLITS[data.days]) data.days = DEFAULT_DAYS;
+  delete data.pick; delete data.pickAt; // a workout looked at is never kept (main.js `look`): kept, it stood in for today's all day, on every device (Dec 31)
   return { data, started: Boolean(saved.startAt), said: saved.days };
 }
 
@@ -65,8 +66,8 @@ export class StrengthStore {
     if (data.planAt == null) {
       const move = started && said === MOVED.from;
       this.edit((d) => {
-        d.planAt = started && !move ? dayAt(now) : startOf(now); // a week under way goes on
-        if (move) Object.assign(d, { days: MOVED.to, was: MOVED.from, pick: null });
+        d.planAt = liftDay(now);
+        if (move) Object.assign(d, { days: MOVED.to, was: MOVED.from });
       });
     }
   }
@@ -111,7 +112,7 @@ export class StrengthStore {
   /** What is different just today (kit.js partOf), or null. Yesterday's is over by itself. @param {number} [now] */
   away(now = Date.now()) {
     const { away } = this.data;
-    return away && Object.keys(away.kit).length && new Date(away.at).toDateString() === new Date(now).toDateString() ? away : null;
+    return away && Object.keys(away.kit).length && liftDay(away.at) === liftDay(now) ? away : null;
   }
 
   setKit(kit) {
@@ -168,13 +169,12 @@ export class StrengthStore {
     });
   }
 
-  /** Days per week, phase, short day, supersets, the day being looked at, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
+  /** Days per week, phase, short day, supersets, the gym buddy on or off, gear cards seen, the watch on or off, the workout waiting for its reps. */
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
-      if (p.days !== undefined && p.days !== d.days) d.planAt = startOf(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'pick', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
-      if (p.pick !== undefined) d.pickAt = now;
-      if (p.days !== undefined) Object.assign(d, { pick: null, was: null });
+      if (p.days !== undefined && p.days !== d.days) d.planAt = liftDay(now);
+      for (const k of ['days', 'phase', 'short', 'superset', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
+      if (p.days !== undefined) d.was = null;
     });
   }
 
@@ -197,7 +197,6 @@ export class StrengthStore {
    */
   addSession(sum, lifts = {}, detail = null) {
     return this.edit((d) => {
-      d.pick = null;
       if (sum.at !== undefined && d.sessions.some((s) => s.at === sum.at)) return;
       mergeLifts(d, lifts);
       if (detail) forRow(d, sum.at, detail);

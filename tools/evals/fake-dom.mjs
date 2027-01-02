@@ -9,12 +9,16 @@
  * so focus checks here are about our code only).
  */
 
+/** A tap beside a box: it goes down and up on the dialog itself, outside its edges. */
+export const tapBeside = (dialog) => { for (const type of ['pointerdown', 'click']) dialog.dispatchEvent({ type, clientX: 200, clientY: 40 }); };
+
 /** A fake element. @param {object} doc @param {string} [id] @param {string} [tag] */
 export function fakeEl(doc, id = '', tag = 'div') {
   const on = {};
   const kids = {};
   const el = {
     id,
+    ownerDocument: doc,
     tagName: tag.toUpperCase(),
     hidden: false,
     open: false,
@@ -48,6 +52,8 @@ export function fakeEl(doc, id = '', tag = 'div') {
       if (k === 'open') el.open = false;
       delete el[`attr:${k}`];
     },
+    contains: (x) => x === el || el.children.some((c) => c.contains?.(x)),
+    getBoundingClientRect: () => ({ left: 0, right: 400, top: 300, bottom: 800 }),
     querySelector: (sel) => (kids[sel] ??= fakeEl(doc, sel)),
     querySelectorAll: () => [],
     appendChild: (c) => el.children.push(c),
@@ -86,6 +92,7 @@ export function fakeDoc({ dialogs = [] } = {}) {
     readyState: 'complete',
     documentElement: { dataset: {} },
     addEventListener() {},
+    querySelector: () => null,
     createElement: (tag) => fakeEl(doc, '', tag),
     getElementById(id) {
       if (!els.has(id)) els.set(id, fakeEl(doc, id, dialogs.includes(id) ? 'dialog' : 'div'));

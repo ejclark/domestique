@@ -4,7 +4,7 @@
  */
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
-import { action } from '../part-action.js';
+import { action } from '../kit/press/button.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -35,6 +35,9 @@ const subLine = (x, t) => [t, x.min ? `${x.min} min` : '', x.sub].filter(Boolean
 const linksOf = (x, items, now) => reasons(x, items, now).filter((w) => w.icon !== x.icon);
 const linkList = (ws) => (ws.length ? `<ul class="td-from">${ws.map((w) => `<li>${icon(w.icon, 18)}<span>${esc(w.text)}</span></li>`).join('')}</ul>` : '');
 
+/** The one thing to press, and what goes in its place, quieter. */
+const goOf = (x) => (x.go ? `<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a>${x.other ? `<a class="td-other" href="${esc(x.other.href)}">${esc(x.other.label)}</a>` : ''}` : '');
+
 /** One stop: its icon, name, and time. The whole row opens it. */
 function stop(x, now, cls = '', links = '') {
   const when = x.past ? '' : whenText(x, { now });
@@ -46,7 +49,7 @@ const title = (x, lead, now) => { const w = x.past ? '' : whenText(x, { lead, no
 
 /** The item that leads: open, with its picture, and the one button. */
 function card(x, now, links = '') {
-  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button>${links}<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a></div></div>`;
+  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button>${links}${goOf(x)}</div></div>`;
 }
 
 /** Nothing leads: either all of it is done, or nothing was planned. */
@@ -57,12 +60,12 @@ const calm = (items) => (items.some((x) => x.done)
 /**
  * The day in order.
  * @param {{items: object[], lead: object|null}} day @param {{now: number, date: string, set: boolean, tomorrow: object[]}} o
- *   links: say under each open item what the others told it
+ *   links: say under each open item what the others told it; planned: the lifting plan has its own days
  */
-export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false }) {
+export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false, planned = false }) {
   // Until the week is set nothing leads: asking for it is the one button
   const c = calm(items);
-  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride, lift and work. Then this page knows what today is.</span>${action('Set your usual week', { does: 'open', type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
+  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride${planned ? ' and work, and when you lift' : ', lift and work'}. Then this page knows what today is.</span>${action('Set your usual week', { does: 'open', type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
   const from = (x) => (links && x.go && !x.done ? linkList(linksOf(x, items, now)) : '');
   const rows = items.map((x) => (x === lead && set ? card(x, now, from(x)) : from(x) ? `<div>${stop(x, now, '', from(x))}</div>` : stop(x, now))).join('');
   const none = lead ? '' : `<div class="td-calm">${RIDGES}<h2>${c.head}</h2><p>${c.line}</p></div>`;
@@ -84,16 +87,20 @@ export function drawOne({ items, lead }, id, { now }) {
   const why = reasons(x, items, now);
   const pic = x.pic?.wide ? pictureOf(x) : x.pic?.body ? `${x.pic.first ? `<div class="td-first">${x.pic.first}</div>` : ''}${pictureOf(x)}` : `<div class="td-bare">${RIDGES}</div>`;
   return `<div class="td-one">${head}<div class="td-hero${x.pic?.wide ? ' td-has-wide' : x.pic?.body ? ' td-has-body' : ''}"><h2 tabindex="-1">${esc(x.done ? `${x.name}, done` : title(x, lead, now))}</h2>${big(x)}<p>${esc(x.sub)}</p>${x.aim ? `<p class="td-aim">${esc(x.aim)}</p>` : ''}${pic}${cap(x)}</div>`
-    + `<ul class="td-why">${why.map((w) => `<li>${icon(w.icon, 22)}<span>${esc(w.text)}</span></li>`).join('')}</ul>${x.go && !x.done ? `<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a>` : ''}${strip}</div>`;
+    + `<ul class="td-why">${why.map((w) => `<li>${icon(w.icon, 22)}<span>${esc(w.text)}</span></li>`).join('')}</ul>${x.done ? '' : goOf(x)}${strip}</div>`;
 }
 
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
 const field = (name, label, value, type = 'time') => `<label><span>${label}</span><input id="wk-${name}" name="${name}" type="${type}" value="${esc(value)}"></label>`;
 
-/** Your usual week: a tap for each day, and the times. */
-export function drawWeek(week, { failed = false } = {}) {
-  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.</p>
-<div class="td-grid" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${KINDS.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
+/**
+ * Your usual week: a tap for each day, and the times.
+ * @param {object} week @param {{failed?: boolean, planned?: boolean}} [o] planned: the lifting plan keeps to days of its own (week-plan.js keepsDays), so it isn't asked for them: nothing would hear the answer. The hour still counts
+ */
+export function drawWeek(week, { failed = false, planned = false } = {}) {
+  const kinds = planned ? KINDS.filter((k) => k !== 'lift') : KINDS;
+  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.${planned ? ' Your lifting plan has its own days.' : ''}</p>
+<div class="td-grid" data-kinds="${kinds.length}" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${kinds.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}

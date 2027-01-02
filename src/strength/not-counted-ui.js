@@ -1,7 +1,9 @@
 /** The last workouts, folded away at the foot of Your progress: which don't count, and the same button for each, both ways (not-counted.js). */
 import { WORDS } from './not-counted.js';
-import { dayOf, dayWords } from './finish-line.js';
+import { dayWords } from './finish-line.js';
+import { localDay } from '../day.js';
 import { clockLabel } from '../format.js';
+import { actionNode } from '../kit/press/button.js';
 
 /** Enough to find the one from yesterday (our own number). */
 export const LAST = 5;
@@ -23,8 +25,8 @@ export function drawLast(host, rows, set) {
   const status = el('p', { className: 'st-sub' });
   status.setAttribute('role', 'status');
   host.replaceChildren(el('summary', { textContent: TITLE }), el('ul', { className: 'st-pg-list' }, ...last.map((r) => {
-    const on = Boolean(r.notCounted), when = `${dayWords(dayOf(r.at))}, ${clockLabel(r.at)}`;
-    const b = el('button', { type: 'button', className: 'st-ghost', textContent: on ? WORDS.undo : WORDS.short, ariaLabel: `${on ? WORDS.undo : WORDS.short}: ${r.name}, ${when}` });
+    const on = Boolean(r.notCounted), when = `${dayWords(localDay(r.at))}, ${clockLabel(r.at)}`;
+    const b = actionNode(on ? WORDS.undo : WORDS.short, { does: on ? 'undo' : 'discard', type: 'button', class: 'st-ghost', about: `: ${r.name}, ${when}` });
     b.addEventListener('click', async () => {
       b.disabled = true;
       if (await set(r.at, !on)) return;

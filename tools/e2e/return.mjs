@@ -12,7 +12,7 @@ const SPOT = `(() => { const a = document.querySelector('[data-home] a'); const 
 const PLACES = [
   { name: 'front-door', at: 'index.html', ready: `document.querySelector('#apps a')`, next: '#apps a' },
   { name: 'lifting', at: 'strength.html', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
-  { name: 'lifting-a-day', at: 'strength.html?day=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
+  { name: 'lifting-a-day', at: 'strength.html?look=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
   { name: 'past-rides', at: 'ride.html#past', ready: `document.body.dataset.page === 'past'` },
   // a workout's end has no address: it is still there only if the browser kept the page
   { name: 'lift-finished', at: 'strength.html?end', ready: `document.documentElement.dataset.ready === 'strength'`, end: true },

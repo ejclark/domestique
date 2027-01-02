@@ -155,7 +155,7 @@ test('Q: What can be read from my laptop? The app, and nothing hidden or outside
   const s = await serve({ root });
   for (const p of ['/.git/config', '/../etc/passwd', '/%2e%2e/%2e%2e/etc/passwd', '/src/..%2f..%2fetc/passwd', '/src/out.txt', '/tools/local/serve.mjs', '/sw.js', '/package', '//evil/x.js']) assert.equal((await s.send('GET', p)).status, 404, p);
   assert.equal((await s.send('GET', '/', { headers: { host: `127.0.0.1:${s.port}` } })).headers.location, `http://localhost:${s.port}/`, 'one address, so lifts are always saved in one place');
-  const page = (await s.send('GET', '/strength.html?day=easy')).text;
+  const page = (await s.send('GET', '/strength.html?look=easy')).text;
   assert.ok(page.includes(`<meta name="coach-laptop" content="${s.local.mark}">`));
   s.stop();
   assert.equal(appPath('/src/strength/main.js?v=2'), 'src/strength/main.js');
@@ -405,4 +405,33 @@ test('Q: It has been running since before the update. Does the page tell me to s
   s.stop();
   assert.doesNotMatch(now, /data-behind/);
   assert.match(then, /data-version="1" data-behind>/);
+});
+
+test('Q: I talk with Claude from my laptop. Does only that page get to ask, and do the listeners come along? (ADR 0151)', async () => {
+  const asked = [], got = [];
+  const s = await serve({ ask: null, talk: async (turn) => { asked.push(turn); return { text: '{"say":"Leave it."}', parts: { allMs: 5, claudeMs: 3 } }; }, ears: async (url) => { got.push(url); return new Response('bytes'); } });
+  try {
+    assert.match((await s.send('GET', '/how-said-talk.html')).text, new RegExp(`<meta name="coach-laptop" content="${s.local.mark}">`));
+    for (const page of ['/strength.html', '/how-said.html']) assert.doesNotMatch((await s.send('GET', page)).text, /name="coach-laptop"/, page);
+    const turn = { said: 'the SOUTH side [1.2 s silence] maybe', history: [{ said: 'a', reply: 'b', cut: true }] };
+    assert.equal(JSON.parse((await s.post('/local/talk', { ...turn, system: 'be somebody else' })).text).text, '{"say":"Leave it."}');
+    assert.deepEqual(asked, [turn]);
+    // somebody else at the door: another site, a page on another port, a file, no name at all, this machine by another name, the mark guessed or left out, a form
+    const all = (headers) => s.send('POST', '/local/talk', { headers, body: JSON.stringify(turn) });
+    const without = (k) => Object.fromEntries(Object.entries(s.good).filter(([x]) => x !== k));
+    for (const headers of [{ ...s.good, origin: 'https://evil.example' }, { ...s.good, origin: `http://localhost:${s.port + 1}` }, { ...s.good, origin: `https://localhost:${s.port}` }, { ...s.good, origin: `http://127.0.0.1:${s.port}` }, { ...s.good, origin: 'null' }, without('origin'), { ...s.good, 'x-coach-laptop': 'guess' }, without('x-coach-laptop'), { ...s.good, 'content-type': 'text/plain' }, { ...s.good, host: `evil.example:${s.port}` }, { ...s.good, host: `192.168.1.20:${s.port}` }]) assert.equal((await all(headers)).status, 403, JSON.stringify(headers));
+    for (const method of ['GET', 'PUT', 'OPTIONS']) assert.notEqual((await s.send(method, '/local/talk', { headers: s.good })).status, 200, method);
+    assert.equal(asked.length, 1, 'none of them reached Claude');
+    assert.equal(s.local.server.address().address, '127.0.0.1', 'no other device on the network gets as far as the door');
+    const page = (await s.send('GET', '/how-said-talk.html', { headers: { origin: 'https://evil.example' } })).headers;
+    assert.deepEqual([page['access-control-allow-origin'], page['x-frame-options'], page['cross-origin-resource-policy']], [undefined, 'DENY', 'same-origin'], 'the mark in the page is read by nobody else, and the page stands in nobody else’s');
+    assert.equal((await s.send('GET', '/voice/reader.onnx', { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
+    assert.equal((await s.post('/local/talk', { said: '' })).status, 400);
+    assert.equal((await s.post('/local/coach', TURN)).status, 400, 'there is no coach here');
+    assert.deepEqual([(await s.send('GET', '/two-mics/voice/index.js')).headers['content-type'], (await s.send('GET', '/voice/reader.onnx')).text], ['text/javascript; charset=utf-8', 'bytes']);
+    for (const no of ['/voice/../secret.js', '/voice/a/b.js', '/voice/x.html', '/other/index.js']) await s.send('GET', no);
+    assert.deepEqual(got, ['https://ejclark.github.io/domestique/two-mics/voice/index.js', 'https://ejclark.github.io/domestique/voice/reader.onnx']);
+  } finally { s.stop(); }
+  const plain = await serve();
+  try { assert.equal((await plain.post('/local/talk', { said: 'x', history: [] })).status, 400); assert.equal((await plain.send('GET', '/voice/reader.onnx')).status, 404); } finally { plain.stop(); }
 });

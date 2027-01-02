@@ -21,6 +21,7 @@ import { quarters, historyPath, parseHistory, eftpPoints } from './icu-history.j
 import { parseWellness } from './readiness.js';
 import { isoDayLabel } from './format.js';
 import { K } from './saved-keys.js';
+import { greenwichDay } from './day.js';
 
 export const ICU_KEY = K.icu;
 /** The last read, never the key (icu-ui.js writes it; the Today page reads it). */
@@ -109,7 +110,7 @@ const hasPower = (a) => [a?.icu_average_watts, a?.average_watts, a?.icu_weighted
  * @returns {{recent: number, strava: number, power: number}}
  */
 export function rideCounts(acts, now, days = 42) {
-  const from = new Date(now - days * DAY).toISOString().slice(0, 10);
+  const from = greenwichDay(now - days * DAY);
   const all = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
   const readable = all.filter((a) => !viaStrava(a));
   // The same ride can arrive twice (Eric's Peloton rides reach both Garmin and Strava): a Strava ride
@@ -161,8 +162,8 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
       const year = await get('/power-curves.json?type=Ride&curves=1y').then(parseCurve, () => ({ bests: [] }));
       curve = { ...year, window: '1y' };
     }
-    const oldest = new Date(now - 365 * DAY).toISOString().slice(0, 10);
-    const newest = new Date(now).toISOString().slice(0, 10);
+    const oldest = greenwichDay(now - 365 * DAY);
+    const newest = greenwichDay(now);
     const acts = await get(`/activities?oldest=${oldest}&newest=${newest}`);
     const since = ftp ? ftpSince(acts, ftp) : null;
     const rides = (acts ?? []).filter((a) => Number.isFinite(a?.icu_ftp));
@@ -172,7 +173,7 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
     const qs = quarters(now);
     const history = await get(historyPath(qs)).then((j) => parseHistory(j, qs), () => null);
     // Garmin sleep, HRV and resting heart rate for readiness (readiness.js); a refused read leaves it empty
-    const wellness = await get(`/wellness?oldest=${new Date(now - 90 * DAY).toISOString().slice(0, 10)}&newest=${newest}`).then(parseWellness, () => []);
+    const wellness = await get(`/wellness?oldest=${greenwichDay(now - 90 * DAY)}&newest=${newest}`).then(parseWellness, () => []);
     return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts), wellness, rideSpans: rideSpans(acts, now), ridesWithPower90: rideCounts(acts, now, 90).power };
   } catch (err) {
     return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };

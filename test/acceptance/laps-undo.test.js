@@ -66,7 +66,7 @@ test('no lap button on the ride screen: marking one is in Adjust, with its undo;
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
   assert.doesNotMatch(part('<section class="controls">', '</section>'), /lap-undo|id="lap"/);
-  const adjust = part('<div id="adjust"', '</section>');
+  const adjust = part('<dialog id="adjust"', '</dialog>');
   assert.match(adjust, /id="lap"/);
   assert.match(adjust, /id="lap-undo"[^>]*hidden/);
   assert.match(html, /id="auto-lap" type="number"/);

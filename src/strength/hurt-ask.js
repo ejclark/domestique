@@ -8,7 +8,8 @@
  */
 import { AREAS } from './areas.js';
 import { normal } from '../talk.js';
-import { dayAt, longDay } from './week-plan.js';
+import { longDay } from './week-plan.js';
+import { liftDay } from '../day.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
 import { areaIn, dayWith, isJustTired, sayGreat, sayHurt, plainHurt } from './hurt.js';
 import { torn } from './torn.js';
@@ -81,7 +82,7 @@ export class HurtAsk {
       this.step = null;
       this.apply();
       if (!this.workout.items.length) Object.assign(this, { step: 'more', said: this.nothingLeft() });
-    } else if (misses.some((m) => m.why === 'sore' && dayAt(m.at) === dayAt(now))) this.step = 'where'; // they said so on the start screen: not asked twice
+    } else if (misses.some((m) => m.why === 'sore' && liftDay(m.at) === liftDay(now))) this.step = 'where'; // they said so on the start screen: not asked twice
     this.told = this.step === 'where';
   }
 
@@ -94,7 +95,7 @@ export class HurtAsk {
 
   /** Did this part hurt before the last workout too? A day off for it counts, a second try at the same day doesn't. */
   again(a) {
-    return this.before().some((h) => h.where[a] && dayAt(h.at) < dayAt(this.now) && this.now - h.at < ROW_DAYS * 24 * HOUR && this.sessions.filter((s) => s.at >= h.at).length <= 1);
+    return this.before().some((h) => h.where[a] && liftDay(h.at) < liftDay(this.now) && this.now - h.at < ROW_DAYS * 24 * HOUR && this.sessions.filter((s) => s.at >= h.at).length <= 1);
   }
 
   /**
@@ -107,7 +108,7 @@ export class HurtAsk {
     const last = this.before().at(-1);
     const was = last && Object.keys(last.where);
     const wipe = saved.length ? `Delete ${saved.length === 1 ? 'this answer' : `all ${saved.length} answers`}` : '';
-    const sub = was?.length ? `${longDay(last.at)} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
+    const sub = was?.length ? `${longDay(liftDay(last.at))} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
     if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ...PARTS], wipe, say: SAY };
     if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [...PARTS, ['no', this.sore.length ? 'Nowhere else' : 'Just tired']], wipe: '', say: [this.sore.length ? 'no' : 'just tired', 'my shoulder'] };
     if (this.step === 'move') return { title: `When ${many(this.area) ? 'do' : 'does'} your ${part(this.area)} hurt?`, sub: '', options: [['yes', `Any time I move ${many(this.area) ? 'them' : 'it'}`], ['no', 'Only with weight'], ['not', many(this.area) ? "They don't hurt" : "It doesn't hurt"]], wipe: '', back: ['where', `Not my ${part(this.area)}`], say: ['any time', 'only with weight'] };

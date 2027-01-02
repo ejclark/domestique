@@ -27,7 +27,8 @@ globalThis.fetch = async (url, o) => {
   return { ok: true, json: async () => ({ stop_reason: 'end_turn', usage: { input_tokens: 800, output_tokens: 40 }, content: [{ type: 'text', text: JSON.stringify({ say: 'Two left is the plan.', sets: [{ n: 3, reps: null, left: 2 }], weight: 'same', act: 'none', feedback: false }) }] }) };
 };
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
-storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, pick: 'u4a', superset: true })); // asked before: they didn't know
+storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, superset: true })); // asked before: they didn't know
+globalThis.location = { pathname: '/strength.html', search: '?look=u4a', hash: '', href: 'http://localhost/strength.html?look=u4a' };
 globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 250); // he moves, as on a phone: a page that stands still counts no reps in a rest
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');

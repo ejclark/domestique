@@ -9,6 +9,7 @@ import { climbSvg } from './scene.js';
 import { likely } from '../short-set.js';
 import { sayThis } from '../ask-ui.js';
 import { WORDS, setNotCounted } from '../not-counted.js';
+import { actionNode } from '../../kit/press/button.js';
 
 /** Later than this after the last set the answer is a guess (our own rule). */
 export const FRESH_MS = 30 * 60000;
@@ -100,20 +101,15 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     if (!set) return void open.replaceChildren();
     const { near, reps } = set, more = shown.sets.length - 1; // near: the number is what the count had got to, not the plan's
     const list = shown.list ?? (near ? likely(reps) : likely(reps, true));
-    const tap = (text, go, word = true) => {
-      const b = el('button', { type: 'button', textContent: text });
-      b.dataset.word = String(word);
-      b.addEventListener('click', () => { if (Date.now() - shown.since >= SETTLE_MS) go(); });
-      return b;
-    };
+    const tap = (text, does, go, word = true) => actionNode(text, { does, type: 'button', 'data-word': word }, () => { if (Date.now() - shown.since >= SETTLE_MS) go(); });
     const move = (to) => () => { Object.assign(shown, { list: to, since: Date.now() }); drawOpen(); };
     open.replaceChildren(
       el('h2', { textContent: `${set.lift}, set ${set.set}: ${reps} rep${reps === 1 ? '' : 's'}?` }),
       el('p', { className: 'st-open-say', textContent: fault || [!shown.hears ? 'It ended early. How many was it?' : sayThis([`I got ${list.at(-1)}`]), more ? `${more} more to answer` : ''].filter(Boolean).join(' · ') }),
       el('div', { className: 'st-open-row' },
-        ...(list[0] > 1 ? [tap('Fewer', move(likely(list[0], true)))] : []),
-        ...list.map((n) => tap(String(n), () => fixSet(set.i, n), false)),
-        list.includes(reps) || near || shown.list ? tap('More', move(likely(list.at(-1) + 2))) : tap(`All ${reps}`, () => fixSet(set.i, reps))));
+        ...(list[0] > 1 ? [tap('Fewer', 'open', move(likely(list[0], true)))] : []),
+        ...list.map((n) => tap(String(n), 'save', () => fixSet(set.i, n), false)),
+        list.includes(reps) || near || shown.list ? tap('More', 'open', move(likely(list.at(-1) + 2))) : tap(`All ${reps}`, 'save', () => fixSet(set.i, reps))));
   }
 
   /** The one button for a lift that isn't to count, and what it did. Nothing asks for it. */

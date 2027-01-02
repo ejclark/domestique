@@ -99,7 +99,7 @@ test('what is not ours, or not needed, never loads the page again', () => {
 
 test('the guard is first, Start waits for main.js, and the line is one plain line', () => {
   assert.ok(page.indexOf('id="boot-guard"') < page.indexOf('rel="stylesheet"') && page.indexOf('id="boot-guard"') < page.indexOf('type="module"'));
-  assert.match(page, /<button id="start"[^>]* disabled>Getting ready<\/button>/);
+  assert.match(page, /<button id="start"[^>]* disabled[^>]*>Getting ready<\/button>/);
   assert.match(page, /<p id="boot-failed"[^>]* role="alert" hidden>[^<]{20,110}<\/p>\s*<button id="start"/);
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8').trim().split('\n').slice(-3).join('\n');
   assert.match(main, /\$\('start'\)\.disabled = false[\s\S]*dataset\.ready = 'strength';[\s\S]*domestique:booted/, 'the last thing it does');

@@ -64,9 +64,9 @@ of it does, is on Your gear (`#gear`; `kit.js`, `gear-words.js`, `gear-change.js
 - **Overhead triceps stays at 8 lb** (`fixedOnly` in `library.js`): it uses the short fixed dumbbells alone, because the adjustable one is long
   enough to reach the pad and the head. It adds reps instead; its backup is the kickback.
 - **Small lifts rest a minute** (`REST_SMALL` in `planner.js`), four days only, and the plan's minutes follow the lifter's own pace (ADR 0077).
-- **Bonus** (`BONUS`, `strength.html?day=bonus`): dead bug, lateral raise, reverse crunch, calf raise, about 14 min, no bench. Offered
+- **Bonus** (`BONUS`, `strength.html?look=bonus`): dead bug, lateral raise, reverse crunch, calf raise, about 14 min, no bench. Offered
   on a day with no workout; never next, never missed.
-- **Easy day** (`EASY`, `strength.html?day=easy`): five light lifts, 13 sets, one at a time, about 32 min, mostly chest and
+- **Easy day** (`EASY`, `strength.html?look=easy`): five light lifts, 13 sets, one at a time, about 32 min, mostly chest and
   arms. Offered under Start after 14 days with no lift, always in This week, never "next up" by itself. Its loads run light
   to heavy to light, with one fixed-dumbbell warm-up, so there is one dial change a lift at most.
 - **A day counts** once half its planned sets are done (`didDay`): one set and Finish keeps the numbers, and the day stays next.
@@ -83,7 +83,7 @@ of it does, is on Your gear (`#gear`; `kit.js`, `gear-words.js`, `gear-change.js
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
-- **Short on time**: a 25-minute switch keeps the first two pairs (main
+- **Short on time**: a switch to about half an hour keeps the first two pairs (main
   lifts), names what it skipped, and fits the window.
 - **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`; every screen has its place in the address, ADR 0107 and `places.js`): a card a day with its lifts and how long,
   days off narrow, a missed day struck through with where it went, next week's first beside a week all done; the easy day and the bonus
@@ -241,13 +241,13 @@ source; `test/strength/sources.test.js` checks each module's header cites its
 ids. New in the program: weekly sets and half credit (dose-response), planned
 variation (exercise-variation), the lean phase (recomposition), short day
 (time-efficient), and the kit facts: dumbbell settings, leg attachment, EZ
-bar weight. Starting weights, set length (40 s) and setup (60 s per new lift
-or pair) are design estimates, labelled so.
+bar weight. Starting weights, the pace of a rep and 30 s for a change of lift
+(`count.js`, `pace.js`) are design estimates, labelled so.
 
 ## Code
 Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
-next day), `planner.js` (order, rests, estimates), `session.js`,
+next day), `planner.js` (order, rests), `pace.js` (the one sum for how long), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
 `next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for

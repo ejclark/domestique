@@ -1,12 +1,10 @@
 /**
  * What a workout works, for the start screen: the lifter from the front and from behind, the lifts in order (each with its muscle, its
- * bench and its weight on its own row), and the next seven days, today first. Pure: a workout in, a view out. The body is the 3D lifter's own.
+ * bench and its weight on its own row). Pure: a workout in, a view out. The seven days under it are render.js programView `seven`. The body is the 3D lifter's own.
  */
 import { benchFor } from './bench-set.js';
 import { EXERCISES } from './library.js';
-import { DAYS, SPLITS, nextDay } from './program.js';
-import { moveFor } from './technique.js';
-import { WEEKDAYS, dayAt, dowOf, keepsDays, nextSeven } from './week-plan.js';
+import { tileName } from './lift-tile.js';
 import { BANDS } from './library.js';
 
 /** Muscles as the areas anyone names. */
@@ -41,7 +39,7 @@ function weightOf({ load, side }, w) {
 /** Every lift of the day as one row: its short name, the area it is there for, sets × reps, the weight, and the bench it needs (degrees from flat, or null). */
 export const liftRowsOf = (workout) => workout.items.map((it) => {
   const ex = EXERCISES[it.ex];
-  return { id: it.ex, name: moveFor(it.ex)?.short ?? ex.name.replace(/ \(.*\)$/, ''), area: areaOf(it.ex).toLowerCase(), sets: `${it.sets} × ${it.low}-${it.high}${ex.side ? ' each side' : ''}`, weight: weightOf(ex, it.weight), bench: benchFor(it.ex)?.back ?? null };
+  return { id: it.ex, name: tileName({ id: it.ex, name: ex.name }), area: areaOf(it.ex).toLowerCase(), sets: `${it.sets} × ${it.low}-${it.high}${ex.side ? ' each side' : ''}`, weight: weightOf(ex, it.weight), bench: benchFor(it.ex)?.back ?? null };
 });
 
 /** The bench as it stands for a lift, small enough for a line of text. @param {number} back degrees from flat */
@@ -50,22 +48,4 @@ export function benchIcon(back) {
   const y = back ? 22 : 16;
   const pad = back ? `M20 ${y}H58M18 ${y}L${(18 - 17 * Math.cos(a)).toFixed(1)} ${(y - 17 * Math.sin(a)).toFixed(1)}` : `M7 ${y}H57`;
   return `<svg class="st-day-bench" viewBox="0 0 64 36" role="img" aria-label="${back ? `bench up to ${back} degrees` : 'bench flat'}"><path d="${pad}" stroke-width="5"/><path d="M${back ? 26 : 16} ${y + 2}V34M${back ? 52 : 48} ${y + 2}V34" stroke-width="3.5"/></svg>`;
-}
-
-/**
- * Today and the six days after it. A split that keeps to a calendar asks week-plan.js, the others their suggested week.
- * @param {{days: number, sessions: object[], planAt: number, now: number}} s @param {string|null} pick the workout on the screen: today's, when the plan has none
- */
-export function sevenDays(s, pick = null) {
-  const cells = keepsDays(s.days) ? nextSeven(s) : null;
-  const { days, week } = SPLITS[s.days];
-  let turn = days.indexOf(days.includes(pick) ? pick : nextDay(s.days, s.sessions)) + (days.includes(pick) ? 1 : 0);
-  return Array.from({ length: 7 }, (_, n) => {
-    const at = dayAt(s.now, n);
-    const cell = cells?.[n];
-    const suggested = () => (n && week.includes(WEEKDAYS[dowOf(at)]) ? days[turn++ % days.length] : null);
-    const planned = cells ? (['plan', 'done'].includes(cell?.state) ? cell.id : null) : suggested();
-    const id = !n && pick && (!cells || DAYS[pick]?.outside) ? pick : planned;
-    return { day: n ? WEEKDAYS[dowOf(at)] : 'Today', id, name: id ? DAYS[id]?.name ?? 'Done' : '', /* a day only a newer version knows, lifted on another device */ done: cell?.state === 'done' };
-  });
 }

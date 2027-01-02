@@ -17,7 +17,9 @@
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
 import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
-import { estimates } from './planner.js';
+import { buildSteps } from './planner.js';
+import { planMin } from './pace.js';
+import { liftDay, mondayOf } from '../day.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
@@ -113,7 +115,7 @@ DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and 
   S('row', 2, 8, 12, 15, { light: true }), S('incline-press', 3, 8, 12, 15),
   S('curl', 2, 10, 15, 8, { light: true }),
 ] };
-/** Its place in the address: strength.html?day=easy. */
+/** Its place in the address: strength.html?look=easy. */
 export const EASY = 'easy';
 
 /**
@@ -134,9 +136,8 @@ export const AWAY_DAYS = 14;
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
 /** A saved workout's name as the day is called now: the four days were Upper 1 to Lower 2 before. Any other name stays as it was saved. */
 export const nameNow = (s) => (/^(Upper|Lower) [12]$/.test(s.name ?? '') ? DAYS[s.dayId]?.name ?? s.name : s.name);
-const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
-/** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
-const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
+/** Days of lifting from one moment to another, so a morning five minutes earlier is not a day less. */
+const daysBetween = (a, b) => Math.round((liftDay(b) - liftDay(a)) / 86400000);
 /** Long enough between two workouts to start easy again. */
 export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
 /** One lift's worth of sets: fewer is a workout opened and barely touched. */
@@ -190,8 +191,8 @@ export function weekInfo(startAt, now) {
   return { week, block, inBlock, swapWeek: block * BLOCK_WEEKS + 1 };
 }
 
-/** The day the blocks are counted from: a split that keeps to a calendar counts from its own first day, not from the day the app was first opened. */
-export const blockStart = (s) => (SPLITS[s.days].on ? s.planAt ?? s.startAt : s.startAt);
+/** The day the blocks are counted from: a split that keeps to a calendar counts from the Monday of its own first week, so lifts change between two weeks and never inside one. */
+export const blockStart = (s) => (SPLITS[s.days].on ? mondayOf(s.planAt ?? s.startAt) : s.startAt);
 
 /** The lift that fills a slot this block. */
 export function rotate(ex, block, kit) {
@@ -280,12 +281,13 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
 }
 
 /**
- * A day named in the page's address (?day=a, ?day=B, ?day=f3a) as a day id of
- * the current split, or null. Lets a link open straight to a day (Dec 20: the
- * owner opened the page to try Day A and saw Day B).
+ * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of
+ * the current split, or null: a link that opens on a look at it (Dec 20: the
+ * owner opened the page to try Day A and saw Day B). The old ?day= is no longer heard: the Today page wrote it
+ * into every way in, and an old one, kept in the browser, opened on a workout already done (Dec 31).
  */
 export function dayFromQuery(search, days) {
-  const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
+  const v = new URLSearchParams(search ?? '').get('look')?.trim().toLowerCase();
   if (!v) return null;
   if (OUTSIDE.includes(v)) return v;
   const order = SPLITS[days]?.days ?? [];
@@ -321,8 +323,9 @@ export function weeklySets(workouts) {
 /** The muscles the weekly-sets line reports, in body order. */
 export const MUSCLES = ['quads', 'hamstrings', 'glutes', 'chest', 'back', 'shoulders', 'rear-delts', 'biceps', 'triceps'];
 
-/** A short day, minutes. */
-export const SHORT_MIN = 25;
+/** A short day, minutes: our own, about half an hour by the one sum for how long (pace.js), and a minute over is still that. */
+export const SHORT_MIN = 30;
+const OVER_MIN = 1;
 
 /**
  * A shorter version of a day for a short window (short-day): drop the last
@@ -335,7 +338,7 @@ export const SHORT_MIN = 25;
 export function fitMinutes(workout, minutes, kit) {
   let items = workout.items.slice();
   const dropped = [];
-  const fits = (its) => estimates({ brisk: workout.brisk, items: its }, kit).superset <= minutes;
+  const fits = (its) => planMin(buildSteps({ brisk: workout.brisk, items: its }, { superset: true, kit })) <= minutes + OVER_MIN;
   const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
     if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes

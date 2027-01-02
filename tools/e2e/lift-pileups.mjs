@@ -4,6 +4,7 @@
  * time back, the last set put right. On Dec 30 Eric met the menu, "Say done" and "Through? Set done" on one pile, and the phone's line over the weight he wanted to change:
  * every check had looked at one of them at a time. The weight's − and + also have to be there and land, with the microphone on and the mouse at rest.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "on one pile" --shots "{out}"
+ *   ... --lag 600     every look takes so many ms longer, as on a busy machine: nothing may come or go for it
  */
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.js';
@@ -12,6 +13,7 @@ import { finishOn } from '../finish/open.mjs';
 import { LOOK } from './lift-wide.mjs';
 
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+const LAG_MS = process.argv.includes('--lag') ? Number(process.argv[process.argv.indexOf('--lag') + 1]) || 0 : 0;
 /** His laptop with Chrome's bars, a common one, and his two windows of Dec 30 on the big screen. */
 const SIZES = [[1270, 730], [1512, 860], [1856, 988], [1873, 1079]];
 /** Page code: the line about the phone, as the page has it on its first screen while a phone is lifting. */
@@ -41,7 +43,7 @@ export const liftPileupsScenario = {
     const look = async (what, { steps = true } = {}) => {
       const wrong = (b, at) => seen.set(`${what}: ${b}`, [...(seen.get(`${what}: ${b}`) ?? []), at]);
       for (const s of SIZES) {
-        await size(s); await wait(80); await run(0.3); looked += 1; p.doing = `${what} at ${s.join('x')}`;
+        await size(s); await wait(80 + LAG_MS); await run(0.3); looked += 1; p.doing = `${what} at ${s.join('x')}`;
         const v = await p.evaluate(LOOK), no = steps ? await p.evaluate(STEPS) : '';
         for (const b of [...v.bad, ...(no ? [no] : [])]) wrong(b, s.join('x'));
         if (process.env.SHOTS && (s[0] === 1873 || v.bad.length)) writeFileSync(`${process.env.SHOTS}/pile-${String(looked).padStart(3, '0')}-${what.replace(/[^a-z0-9]+/gi, '-')}-${s[0]}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
@@ -58,8 +60,9 @@ export const liftPileupsScenario = {
     await finishOn(p, base, seedOf({ days: 24 }), { size: 'mac', open: true });
     await p.evaluate(`localStorage.removeItem('domestique:strength:open')`);
     await size(SIZES[1]);
-    await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
+    await p.go(`${base}apps.html`); await p.go(`${base}strength.html?look=u4a`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
+    await p.evaluate('rehearsal.held = true'); // only `run` turns the workout's clock. It went on by itself during a look, so on a busy machine "how many more?" had had its 20 s and was gone before it was tapped
     if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
     await p.evaluate(PHONE);
     await tap('#start', 6); await say('no', 6);

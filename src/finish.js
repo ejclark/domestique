@@ -9,7 +9,7 @@
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
 import { drawOnly } from './home/follow.js';
-import { action } from './part-action.js';
+import { action } from './kit/press/button.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -47,7 +47,7 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
 
 /** What each button does, in its own word, so no line has to explain them. With no reading there is nothing to save or discard: Done only leaves. */
 const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went' };
-/** What each does (part-action.js). Done with nothing to save only shuts the screen. */
+/** What each does (src/kit/press/button.js). Done with nothing to save only shuts the screen. */
 const DOES = { done: 'save', copy: 'send', resume: 'run', discard: 'discard', story: 'open' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 

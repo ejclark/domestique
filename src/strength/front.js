@@ -31,11 +31,12 @@ export const bigName = (name) => { const [, first, rest] = /^(.*?)( and .*)?$/.e
  * The one line on top. Never two things at once: what isn't said here stands on the page below.
  * @param {{today: object, note: object|null, easy: object}} vm render.js programView
  * @param {{left?: string, setsLeft?: number, mic?: {title: string, tone: string}, ears?: boolean, out?: boolean}} [o] left: a workout begun and not finished; mic: buddy-ui.js pickLine; out: signed out, so words stay here; whose: a plan that isn't theirs (whose-plan.js)
- * @returns {{say: string, to: 'plan'|'left'|'easy'|'in'|'usual', done?: boolean}|null} to: where a tap on it goes
+ * @returns {{say: string, to: 'plan'|'left'|'easy'|'in'|'usual'|'today', done?: boolean}|null} to: where a tap on it goes
  */
 export function frontLine(vm, { left = '', setsLeft = 0, mic = null, ears = true, out = false, whose = null } = {}) {
   const { rest, part } = vm.today;
-  if (left) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'left' };
+  if (left && !vm.look) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'left' };
+  if (vm.look) return { say: `${vm.look.whose}. Back to today`, to: 'today' };
   if (rest) return { say: `${rest.did ? 'Done today' : 'Rest day'}. Next one ${rest.when}`, to: 'plan', done: Boolean(rest.did) };
   if (whose) return { say: whose.short, to: whose.at ? 'usual' : whose.way ? 'in' : 'plan' };
   if (vm.note?.kind === 'miss') return { say: vm.note.id === vm.today.id ? 'Moved here from a missed day' : 'You missed a day. What happened?', to: 'plan' };
@@ -90,8 +91,8 @@ export function fill(host, groups) {
   cards.forEach((c, i) => { for (const part of ['.st-tile-words', '.st-tile-go > .st-off']) { const [was, is] = [had[i].querySelector(part), c.querySelector(part)]; if (was && is) was.replaceWith(is); } });
 }
 
-/** @param {{lifts: () => object[], easy: () => void, left: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then; refit: the list again, for a lift of the plan's while what is left of another workout stands there */
-export function mountFront({ lifts, easy, left, redraw, refit = () => {} }) {
+/** @param {{lifts: () => object[], easy: () => void, left: () => void, today: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then; refit: the list again, for a lift of the plan's while what is left of another workout stands there */
+export function mountFront({ lifts, easy, left, today, redraw, refit = () => {} }) {
   let line = null, top = { name: '', date: '' };
   const day = () => lifts().map((l) => l.id);
   /** The lift that is large: the address says which, and only one of today's. */
@@ -127,7 +128,7 @@ export function mountFront({ lifts, easy, left, redraw, refit = () => {} }) {
   $('front-back').addEventListener('click', leave);
   const down = () => $('front-week').scrollIntoView?.({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   $('front-plan').addEventListener('click', down);
-  $('front-line').addEventListener('click', () => (line?.to === 'easy' ? easy() : line?.to === 'left' ? left() : line?.to === 'in' ? globalThis.location?.assign('devices.html') : line?.to === 'usual' ? globalThis.location?.assign('#usual') : down()));
+  $('front-line').addEventListener('click', () => (line?.to === 'easy' ? easy() : line?.to === 'left' ? left() : line?.to === 'today' ? today() : line?.to === 'in' ? globalThis.location?.assign('devices.html') : line?.to === 'usual' ? globalThis.location?.assign('#usual') : down()));
   globalThis.matchMedia?.(UPRIGHT).addEventListener?.('change', () => { redraw(); look(); });
   return {
     /** A tap on a lift: large; on the large one he stands still, or goes on. @returns {boolean} false: it is somebody else's tap (its how-to page) */

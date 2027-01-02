@@ -59,7 +59,7 @@ async function load(d) {
   const t = await Transcriber.load({ language: 'en', modelArch: ARCH[d.size], options: d.tune, downloader: downloader(AssetDownloader, show) });
   if (d.terms) t.setKeyterms(d.terms);
   stream = t.createStream({ updateInterval: d.every });
-  const tell = (done) => ({ line }) => postMessage({ k: 'line', text: line.text ?? '', done });
+  const tell = (done) => ({ line }) => postMessage({ k: 'line', text: line.text ?? '', done, at: line.id, from: line.startTime, sec: line.duration });
   stream.addListener({ onLineTextChanged: tell(false), onLineCompleted: tell(true), onError: (e) => postMessage({ k: 'fail', why: String(e.error) }) });
   stream.start();
   cut = d.cut;
@@ -74,7 +74,7 @@ function hear(x) {
 }
 onmessage = async ({ data: d }) => {
   if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: Boolean(await (d.k === 'have' ? caches.has(STORE).then((is) => is && caches.open(STORE).then((c) => c.match(WHOLE))) : caches.delete(STORE)).catch(() => false)) }); return; }
-  try { if (d.k === 'load') await load(d); else if (stream) hear(d.x); } catch (e) {
+  try { if (d.k === 'load') await load(d); else if (d.k === 'end') { stream.stop(); postMessage({ k: 'ended' }); } else if (stream) hear(d.x); } catch (e) {
     if (d.k === 'load' && !/download/.test(e?.message)) await caches.delete(STORE).catch(() => false); // whatever is wrong with what is kept, the next try starts afresh
     postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) }); }
 };

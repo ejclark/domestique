@@ -33,7 +33,7 @@ function ridden(s, n, until = n) {
   log.data.samples = secs(n);
   return { log, ride: rideFromLog(log.data, RIDER) };
 }
-const keep = (s, history, ride) => keepRide({ storage: s, history, ride, today: '2030-01-05' });
+const keep = (s, history, ride) => keepRide({ storage: s, history, ride });
 
 test('no room for the small values: the ride is still saved, whole, and not offered again as unfinished', async () => {
   const s = store(); const { ride } = ridden(s, 300, 100); s.room = s.used;

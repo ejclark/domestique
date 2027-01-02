@@ -20,7 +20,7 @@ async function begun(p, o) {
     local = createLocal({ port, ask: async () => ({ error: 'busy' }), ...o });
     try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
   }
-  await p.go(`http://localhost:${port}/strength.html?day=easy`);
+  await p.go(`http://localhost:${port}/strength.html?look=easy`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
   await p.tap('#buddy-row'); // by taps from here: there is no microphone

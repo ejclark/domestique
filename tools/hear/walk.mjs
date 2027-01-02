@@ -30,7 +30,7 @@ const READER = `(() => {
     } }) };\`;
   const real = window.fetch, digest = crypto.subtle.digest.bind(crypto.subtle);
   let files; // asked for only once the page is up: its own script needs the page around it
-  const known = () => (files ??= import('/src/hear-page.js').then((m) => m.FILES));
+  const known = () => (files ??= import('/src/reader-files.js').then((m) => m.FILES));
   window.fetch = async (url, init) => {
     const name = /\\/voice\\/([^/?]+)$/.exec(String(url?.url ?? url))?.[1];
     if (!name) return real(url, init);

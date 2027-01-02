@@ -22,14 +22,14 @@ export async function LIFT(w) {
     await p.tap(`#${id}`);
     return true;
   };
-  await p.go(`${url}strength.html?day=${day}${solid ? '&lifter=3d-any' : ''}`);
+  await p.go(`${url}strength.html?look=${day}${solid ? '&lifter=3d-any' : ''}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
   await pass(2);
   await take('the page as it opens');
   // looking round before the first workout, as anyone would: how a lift is done, what the plan asks. On a laptop both wait behind one button
-  const more = await tap('day-more');
+  const other = await p.evaluate(shown('look-back')), more = await tap('day-more'); // other: the workout of this walk isn't today's
   if (more) { await pass(2); await take('the plan and the settings'); }
   for (const [row, opens, why, closes] of [['week-row', 'week-panel', 'the week ahead', 'week-close'], ['settings-row', 'settings-panel', 'how the plan is set up', 'settings-close']]) {
     if (!await tap(row)) throw new Error(`the walk found no way to "${opens}" (tools/critic/scripts.mjs)`);
@@ -54,7 +54,10 @@ export async function LIFT(w) {
     await pass(1);
   }
   if (await p.evaluate(shown('settings-panel')) && !await tap('settings-close')) await tap('settings-row');
-  if (more) await tap('day-more');
+  if (more && other) { // "Back to today" would go to today's: the browser's own Back goes to the workout that was on the screen
+    add({ s: await sec(), who: 'I TAP', what: "the browser's Back" });
+    for (let i = 0; i < 9 && await p.evaluate('Boolean(location.hash)'); i += 1) { await p.evaluate('history.back()'); await new Promise((ok) => setTimeout(ok, 80)); } // real time, not the walk's
+  } else if (more) await tap('day-more');
   await p.evaluate('scrollTo(0, 0)');
   await pass(1);
   if (!await tap('start')) throw new Error('the walk found no Start button (tools/critic/scripts.mjs)');

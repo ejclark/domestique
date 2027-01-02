@@ -6,12 +6,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REASONS, MAX, KEY, isReason, makeLog, summarize, tracker, watchDialog, closes } from '../src/close-reasons.js';
+import { REASONS, MAX, KEY, isReason, makeLog, summarize, tracker, closes } from '../src/close-reasons.js';
 import { diagnostics } from '../src/diag.js';
 import { simPeer } from '../src/link-sim.js';
-import { wireAdjustSheet } from '../src/coach-ui.js';
 import { mountAdjust, mountLink, mountFeedback, withPage, voicePaths, closeCases } from '../tools/evals/closes.mjs';
-import { fakeDoc } from '../tools/evals/fake-dom.mjs';
+import { tapBeside } from '../tools/evals/fake-dom.mjs';
 import { runCase } from '../tools/evals/core.mjs';
 import { SUITES } from '../tools/evals/run.mjs';
 
@@ -94,57 +93,17 @@ test('a tracker records once, only while open, and never throws into a close pat
   assert.equal(log.recent().length, 1);
 });
 
-test('a watched dialog: cancel means escape, because() names a code close, else programmatic', () => {
-  const doc = fakeDoc({ dialogs: ['d'] });
-  const d = doc.getElementById('d');
-  const log = makeLog({ now: () => 1 });
-  const w = watchDialog(d, 'd', { log, now: () => 1 });
-  d.showModal(); w.opened();
-  d.pressEscape();
-  d.showModal(); w.opened();
-  w.because('close-button'); d.close();
-  d.showModal(); w.opened();
-  d.close();
-  w.because('completed'); d.close(); // closing a closed dialog sends no close event: nothing
-  d.showModal(); w.opened(); // a stale because() from before doesn't carry into the next opening
-  d.close();
-  assert.deepEqual(log.recent().map((r) => r.reason), ['escape', 'close-button', 'programmatic', 'programmatic']);
-});
-
-test('Adjust sheet: Done and the backdrop record why, and the sheet moves exactly as before', () => {
-  const a = mountAdjust();
-  assert.equal(a.els.sheet.hidden, true);
-  a.open();
-  assert.equal(a.els.sheet.hidden, false);
-  assert.equal(a.els.sheet.dataset.open, 'true');
-  a.clock.tick(1500);
-  a.els.done.click();
-  assert.ok(a.isClosed());
-  a.open();
-  a.clock.tick(250);
-  a.els.backdrop.click();
-  assert.ok(a.isClosed());
-  assert.deepEqual(a.log.recent().map(({ what, reason, ms }) => [what, reason, ms]), [['adjust', 'close-button', 1500], ['adjust', 'backdrop', 250]]);
-});
-
-test('Adjust sheet keeps its timings: shown on the next frame, hidden 280 ms after closing', () => {
-  const doc = fakeDoc();
-  const frames = [];
-  const laters = [];
-  const els = { sheet: doc.getElementById('adjust'), opener: doc.getElementById('o'), done: doc.getElementById('d'), backdrop: doc.getElementById('b') };
-  let taught = 0;
-  wireAdjustSheet(els, { onOpen: () => taught++, track: tracker('adjust', { log: makeLog() }), frame: (fn) => frames.push(fn), later: (fn, ms) => laters.push([fn, ms]) });
-  els.opener.click();
-  assert.equal(els.sheet.dataset.open, undefined);
-  frames.shift()();
-  assert.equal(els.sheet.dataset.open, 'true');
-  assert.equal(taught, 1); // the band's drag hint, as before
-  els.done.click();
-  assert.equal(els.sheet.dataset.open, 'false');
-  assert.equal(els.sheet.hidden, false);
-  assert.equal(laters[0][1], 280);
-  laters[0][0]();
-  assert.equal(els.sheet.hidden, true);
+test('Adjust sheet: Done, a tap beside it and Escape each shut it and record why', () => {
+  const a = mountAdjust(), { sheet, done } = a.els;
+  assert.equal(sheet.open, false);
+  for (const [ms, shut] of [[1500, () => done.click()], [250, () => tapBeside(sheet)], [40, () => sheet.pressEscape()]]) {
+    a.open();
+    assert.equal(sheet.open, true);
+    a.clock.tick(ms);
+    shut();
+    assert.ok(a.isClosed());
+  }
+  assert.deepEqual(a.log.recent().map(({ what, reason, ms }) => [what, reason, ms]), [['adjust', 'close-button', 1500], ['adjust', 'backdrop', 250], ['adjust', 'escape', 40]]);
 });
 
 test('group ride sheet: Close, Escape and a finished link each record their reason', async (t) => {
@@ -203,12 +162,11 @@ test('Copy diagnostics carries the close summary and the last records, and null 
   assert.deepEqual(blob.closes.last[0], { what: 'adjust', reason: 'backdrop', at: 9, ms: 5 });
 });
 
-test('the close evals: wired paths are regression cases at 100%; the known gaps are capability cases', async () => {
+test('the close evals: every way out of every sheet is a regression case at 100%', async () => {
   assert.ok(SUITES.closes);
   const results = (await closeCases()).map(runCase);
   const by = Object.fromEntries(results.map((r) => [r.id, r]));
   for (const id of ['C-1', 'C-4', 'C-5']) assert.ok(by[id].kind === 'regression' && by[id].ok, `${id}: ${by[id].failures.join(' | ')}`);
-  assert.equal(by['C-1'].n, 7);
+  assert.equal(by['C-1'].n, 8);
   assert.equal(by['C-5'].n, 200);
-  for (const id of ['C-2', 'C-3']) assert.equal(by[id].kind, 'capability');
 });

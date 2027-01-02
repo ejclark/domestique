@@ -80,20 +80,17 @@ test('two phones that differ at the first meeting are asked about, as before: no
   assert.equal(b.news(), 'ask');
 });
 
-test('another day picked on the phone is the day on the laptop; so is a weight, a rest day’s end and the answer to a missed day', async () => {
+test('a workout looked at on the phone stays there, and the laptop opens on its own today; a weight goes over, and so does, a rest day’s end and the answer to a missed day', async () => {
   const h = home(), phone = await device(h, { handheld: true }), laptop = await device(h);
   weeksIn(phone);
   await phone.go(); await laptop.go();
-  const day = phone.store().data.days === 4 ? 'u4b' : 'f3a';
-  phone.store().setPrefs({ pick: day }, now);
+  const old = JSON.parse(phone.storage.getItem(K.strength)); phone.storage.setItem(K.strength, JSON.stringify({ ...old, pick: 'u4b', pickAt: now })); // as a page from before Dec 31 kept it
   phone.store().addMiss('2026-12-14', 'sore', now);
   await phone.go(); await laptop.go();
   assert.deepEqual(laptop.sees(), phone.sees());
   assert.deepEqual(laptop.store().data.misses.map((m) => m.day), ['2026-12-14'], 'it isn’t asked again there');
   assert.doesNotMatch(laptop.storage.getItem(K.strength), /sore/, 'why stays on the phone');
-  laptop.store().setPrefs({ pick: null }, now + 1000);
-  await laptop.go(); await phone.go();
-  assert.equal(phone.store().data.pick, null);
+  for (const d of [phone, laptop]) assert.equal(d.store().data.pick, undefined);
   assert.equal(phone.store().data.misses[0].why, 'sore', 'and the phone keeps its own answer');
 });
 
@@ -202,17 +199,14 @@ test('no plan came in time and he lifted from the starter on the laptop: his wei
   assert.equal(phone.store().sessions.length, 2, 'the workouts themselves are there');
 });
 
-test('a day picked later wins over one picked earlier, whichever arrives last; a workout ended for good stays ended; an answered day is told to the other', async () => {
+test('a workout ended for good stays ended; an answered day is told to the other', async () => {
   const h = home(), phone = await device(h, { handheld: true }), laptop = await device(h);
   weeksIn(phone);
   await phone.go(); await laptop.go();
-  laptop.store().setPrefs({ pick: 'u4b' }, now - 3 * DAY);
-  await laptop.go();
-  phone.store().setPrefs({ pick: 'l4b' }, now);
   phone.store().setPrefs({ letGo: now - DAY }, now);
   phone.store().addMiss('2026-12-14', 'sore', now);
   await phone.go(); await laptop.go(); await phone.go(); await laptop.go();
-  for (const d of [phone, laptop]) { const { pick, letGo, misses } = d.store().data; assert.deepEqual([pick, letGo, misses.map((m) => m.day)], ['l4b', now - DAY, ['2026-12-14']]); }
+  for (const d of [phone, laptop]) { const { letGo, misses } = d.store().data; assert.deepEqual([letGo, misses.map((m) => m.day)], [now - DAY, ['2026-12-14']]); }
 });
 
 for (const [first, order] of [['the laptop', (l, p) => [l, p, l, p]], ['the phone', (l, p) => [p, l, p, l]]]) test(`he lifted on the laptop signed out, at the app's weights, and signs in there for the first time after it, ${first} heard first: the workout goes up and stays, his weights stay his`, async () => {

@@ -13,6 +13,7 @@ import { rideSummary, saveBests, saveSteady, loadBests, setBests, dropSteady } f
 import { shouldKeep } from './history.js';
 import { workoutOf } from './ride-place.js';
 import { Laps } from './laps.js';
+import { localDay } from './day.js';
 
 /** How far the log says, in miles; null in a log from before it said whether its speed was measured. @param {object} data */
 const milesOf = ({ samples, speedEst }) => (speedEst === undefined ? null : samples.reduce((mi, s) => mi + (s.held ? 0 : (s.mph ?? 0) / 3600), 0));
@@ -91,19 +92,19 @@ export async function putBack({ history, storage, id, report }) {
   await history.discard(id, null);
   const { talk = [] } = await history.get(id);
   report?.give(talk);
-  countRide(storage, ride.sum, new Date(id).toISOString().slice(0, 10));
+  countRide(storage, ride.sum, localDay(id));
 }
 
 /**
  * Save, tapped: the ride goes into Past rides whole. A phone with no room for a small value (its log's standing, its bests)
  * still keeps the ride: those have a store of their own, some 5 MB, and Past rides has the disk.
- * @param {{storage: Storage, history: import('./history.js').History, ride: object, today: string, note?: Function, report?: object}} o ride: with its samples as the page holds them
+ * @param {{storage: Storage, history: import('./history.js').History, ride: object, note?: Function, report?: object}} o ride: with its samples as the page holds them
  * @returns {Promise<'saved'|'failed'|'unkept'>} failed: its log has all of it and is filed the next time the app opens; unkept: part of it is only in this page
  */
-export async function keepRide({ storage, history, ride, today, note = () => {}, report }) {
+export async function keepRide({ storage, history, ride, note = () => {}, report }) {
   RideLog.mark(storage, { open: false }, ride.startedAt); // first, so a page closed right here still files it
   try {
-    countRide(storage, ride.sum, today);
+    countRide(storage, ride.sum, localDay(ride.startedAt));
   } catch (err) {
     note('history-error', { error: String(err), at: 'bests' });
   }

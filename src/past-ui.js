@@ -9,7 +9,7 @@
 import { listLine } from './history.js';
 import { dayLabel } from './format.js';
 import { GRACE_MS } from './finish.js';
-import { action } from './part-action.js';
+import { action } from './kit/press/button.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
