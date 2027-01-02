@@ -1,0 +1,2 @@
+pass  from the live version, mid-workout  37048 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":39540,"results":[{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":37048,"detail":{"live":"58dae00","sets":7}}]}

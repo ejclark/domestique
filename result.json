@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--require",
+  "--only",
+  "live version, mid-workout"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 40
+}
