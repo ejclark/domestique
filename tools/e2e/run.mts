@@ -33,7 +33,7 @@
  *   a new version mid-ride   taken over a pause, by voice and by tap, and failing in three ways (swap.mts)
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mts)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mts)
- *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
+ *   the phone test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mts, ADR 0119)
  *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mts, ADR 0140)
  *   how you say it, from talk to marks   a trial page: a made-up talk, its words plain and marked (tools/hear/how-said.mts, ADR 0144)
  *   think out loud, to the one question   a trial page: he talks, a made-up Claude answers, he cuts in, and says whether it got him (tools/hear/talk.mts, ADR 0151)
