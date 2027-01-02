@@ -82,7 +82,7 @@ function ownDown(from, down, at, ex) {
 export class RepCount {
   declare ex: string; declare of: number; declare sides: any; declare slow: any; declare isOff: boolean; declare own: boolean;
   declare open: boolean; declare start: number; declare side: number; declare first: number; declare from: number;
-  declare heldAt: any;
+  declare heldAt: any; declare more: boolean; declare past: boolean;
   /** @param o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
   constructor(step: {ex: string, reps: number, side?: boolean; own?: boolean; set?: number; open?: boolean}, { now, lead = getInSec(step.ex), slow = 1 }: {now: number, lead?: number, slow?: number}) {
     Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: goesOn(step) && !step.side }); // open: it counts on past the target (build-up.ts)
@@ -91,6 +91,8 @@ export class RepCount {
     this.first = now + lead * 1000; // the first rep of this side
     this.from = 0; // reps this side already had then
     this.heldAt = null; // paused, since then
+    this.more = false; // this side goes on past its number, because they said so (keepOn)
+    this.past = false; // one of them did
   }
 
   get rep() {
@@ -104,7 +106,7 @@ export class RepCount {
 
   /** On to the other side once this one is over. */
   turn(now) {
-    if (this.side >= this.sides || this.done(now) < this.of) return;
+    if (this.side >= this.sides || this.more || this.done(now) < this.of) return;
     this.first += ((this.of - this.from) * this.rep + switchSec(this.ex)) * 1000;
     this.from = 0;
     this.side += 1;
@@ -114,7 +116,7 @@ export class RepCount {
    * @returns
    *   left: whole seconds to the first rep; at: seconds into the figure's rep, whole reps past 0
    */
-  view(clock): {state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number, reps?: number} {
+  view(clock): {state: 'watch'|'lead'|'follow'|'switch'|'finished'|'off'|'own', n: number, of: number, left: number, side: number, sides: number, moving: boolean, at: number, reps?: number, more?: boolean} {
     const now = this.heldAt ?? clock;
     const { of, sides } = this;
     if (this.own && !this.isOff) return { state: 'own', n: 0, of, left: 0, side: 1, sides, moving: true, at: (now - this.start) / 1000 };
@@ -127,14 +129,42 @@ export class RepCount {
       const lead = until <= LEAD;
       return { state: lead ? 'lead' : side > 1 ? 'switch' : 'watch', n: this.from, of, left: Math.ceil(until - 1e-6), side, sides, moving: !lead, at: lead ? 0 : LEAD - until };
     }
-    if (reps >= of && !this.open) return { state: 'finished', n: of, of, left: 0, side, sides, moving: false, at: 0 };
+    if (reps >= of && !this.goes) return { state: 'finished', n: of, of, left: 0, side, sides, moving: false, at: 0 };
     const at = (reps - Math.floor(reps)) * repSec(this.ex);
-    return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps };
+    return { state: 'follow', n: Math.floor(reps + HOLD / repSec(this.ex) + 1e-9), of, left: 0, side, sides, moving: true, at, reps, more: this.more };
   }
 
-  /** Whole reps by now, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or one side at a time). */
-  sofar(now) {
-    return this.isOff || this.own || !this.open ? null : Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
+  /** Does the count go on past the number? */
+  get goes() {
+    return this.open || this.more;
+  }
+
+  /**
+   * "Keep going": past the number, from where they stand. Said while it is about to be the other side's turn, it is back to the first.
+   * @returns false: there is nothing to go on with */
+  keepOn(now): boolean {
+    const { state, side, n } = this.view(now);
+    const turning = side > 1 && (state === 'switch' || (state === 'lead' && !n));
+    if (!turning && !(side === this.sides && ['finished', 'follow'].includes(state))) return false;
+    if (turning) this.side = 1;
+    if (turning || state === 'finished') Object.assign(this, { from: this.of, first: now });
+    this.more = this.past = true;
+    return true;
+  }
+
+  /** The first side is through with its extra reps: the other one's turn, and it gets as many. */
+  otherSide(now): boolean {
+    if (!this.more || this.side >= this.sides) return false;
+    Object.assign(this, { of: Math.max(this.of, Math.floor(this.done(now - HEARD_SEC * 1000))), more: false, side: this.side + 1, from: 0, first: now + switchSec(this.ex) * 1000 });
+    return true;
+  }
+
+  /** Whole reps by now, a side, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or never meant to pass its number). */
+  sofar(clock) {
+    if (this.isOff || this.own || !(this.open || this.past)) return null;
+    const now = this.heldAt ?? clock;
+    if (!this.goes && this.done(now) >= this.of) return this.of; // through with it, and standing there
+    return Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
   /** Whole reps of both sides, `less` seconds ago; null when it can't say (off, or at their own pace). */
@@ -163,6 +193,7 @@ export class RepCount {
   again(now, lead = LEAD) {
     this.isOff = false;
     this.own = false;
+    this.more = false;
     this.first = now + lead * 1000;
     this.from = 0;
   }
@@ -177,7 +208,7 @@ export class RepCount {
   /** They are on this rep: go on from there. */
   at(n: number, now) {
     const { state } = this.view(now);
-    if (state === 'off' || n < 0 || (n >= this.of && !this.open)) return false;
+    if (state === 'off' || n < 0 || (n >= this.of && !this.goes)) return false;
     this.from = n;
     this.first = now - HEARD_SEC * 1000;
     return true;
@@ -193,7 +224,7 @@ export class RepCount {
   back(now, lead = LEAD) {
     if (this.isOff || this.own) return;
     this.turn(now);
-    if (this.done(now) >= this.of && !this.open) return; // finished before they looked
+    if (this.done(now) >= this.of && !this.goes) return; // finished before they looked
     this.from = Math.max(this.from, Math.floor(this.done(now)));
     this.first = Math.max(this.first, now + lead * 1000);
   }

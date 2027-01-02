@@ -24,6 +24,8 @@ import { Session } from './session.ts';
 import { speechFor, finishLine, targetParts, fixedLine, clockAt, paceWord, offerSay, turned, LOCK_LINE } from './words.ts';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC, repSec } from './count.ts';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.ts';
+import { waysOut, drawEnds, goWay, WAYS } from './ends.ts';
+import type { Way } from './ends.ts';
 import { putDown, putsDown, handsFull, downMs, downSolid, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.ts';
 import { Pace, ownPace, planSec } from './pace.ts';
 import { benchChange } from './bench-set.ts';
@@ -62,7 +64,7 @@ import { HurtAsk, soreNow, fitLift } from './hurt-ask.ts';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.ts';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.ts';
 import { SHORTS, likely } from './short-set.ts';
-import { StrengthStore } from './store.ts';
+import { StrengthStore, staysAsWritten } from './store.ts';
 import { isStarter, whosePlan } from './whose-plan.ts';
 import { copyNow, hasSets, isPhone } from '../home/follow.ts';
 import { asker as askHome, signedIn } from '../home/sync.ts';
@@ -105,7 +107,7 @@ import { wireProgress } from './progress-ui.ts';
 import { keepOpen, loadOpen, dropOpen, reopen, openLines, goingLines, briefly, backLine, wasHere, isHere } from './open-lift.ts';
 import { backTo, tried } from './step-back.ts';
 import { wirePosition } from './position-ui.ts';
-import { fill, frontLine, mountFront, moveName } from './front.ts';
+import { fill, carriedOn, frontLine, mountFront, moveName } from './front.ts';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.ts';
 import { oneTab } from './one-tab.ts';
 import { closesAt, goOn as goOnSteps, leadsToday, restOf, rootOf, stillOpen, wholeRows } from './visits.ts';
@@ -184,7 +186,9 @@ const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { clim
 /** The day the screen is about, when it isn't today, and the workout taken into today by hand: this page's alone, never saved and never another device's, and gone with a reload, with Undo, with a workout and with time. */
 const HERE: {at: number|null, id: string|null, pulled: string|null, did: number} = { at: null, id: null, pulled: null, did: 0 };
 let looked = HERE;
-const viewWith = (more) => programView({ ...store.data, kit: store.kit, own: store.data.kit, away: store.away(), lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
+/** The workout whose lifts were just taken back here (carry.ts): the line can turn it round again. */
+let tookBack: number|null = null;
+const viewWith = (more) => programView({ ...store.data, kit: store.kit, own: store.data.kit, away: store.away(), lifts: store.lifts, sessions: store.sessions, now: Date.now(), tookBack, ...more });
 const view = () => viewWith({ pick: looked.id ?? looked.pulled, pulled: looked.pulled });
 /** One of the seven days, pressed. */
 const showDay = (at) => { const row = vm.rows.find((d) => d.at === at); if (!row) return; looked = row.today ? { ...looked, at: null, id: null } : { ...looked, at, id: row.id }; if (placeOf(here()).name === 'lift') go('', { replace: true }); drawPick(); };
@@ -346,6 +350,7 @@ const LINE = {
   left: () => { looked = HERE; leftAsked = true; later = false; drawPick(); globalThis.scrollTo?.(0, 0); },
   easy: () => pullIn(vm.easy.id),
   note: () => noteBox.open(),
+  carry: () => { const { at, on } = vm.carry; tookBack = on ? at : null; store.edit((d) => staysAsWritten(d, at, on)); drawPick(); },
   mic: () => { go('#settings'); $('listen').scrollIntoView?.({ block: 'center' }); },
   usual: () => go('#usual'),
   in: () => globalThis.location?.assign(wayTo(location.href)),
@@ -353,7 +358,7 @@ const LINE = {
 const front = mountFront({ lifts: () => shownLifts, line: (to) => LINE[to]() });
 const setsIn = (w) => w.items.reduce((n, it) => n + it.sets, 0);
 /** What the one quiet line has to say: about today. What is left of a workout that isn't the one on the screen has its name: another one begun in its place would end it (visits.ts), so it is named before. */
-const lineNow = (open, row) => (open && !looked.pulled && row.id !== open.dayId ? { say: `${bigName(restOf(open).name)[0]}: ${setsIn(restOf(open))} sets left`, to: 'left' as const } : !row.today || looked.pulled ? null : frontLine(vm, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
+const lineNow = (open, row) => (open && !looked.pulled && row.id !== open.dayId ? { say: `${bigName(restOf(open).name)[0]}: ${setsIn(restOf(open))} sets left`, to: 'left' as const } : looked.pulled ? null : !row.today ? carriedOn(vm, row) : frontLine({ ...vm, carry: carriedOn(vm, row) }, { whose: whoseNow(), setsLeft: open ? setsIn(restOf(open)) : 0, mic: pickLine({ on: store.data.buddy, key: buddy.key(), ears: buddy.ears }), ears: buddy.ears, out: store.data.buddy && Boolean(buddy.words.shut()) }));
 /** @param o on: what is left, when Start goes on with it; lifts: the day has any to show */
 function drawFront({ on, open, row, minutes, name, whose, lifts }: {on: ReturnType<typeof restOf>|null, open: Parameters<typeof restOf>[0]|null, row: Row, minutes: number, name: string, whose: string, lifts: boolean}) {
   const groups = !lifts ? [] : on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;
@@ -754,7 +759,7 @@ function countTick(now) {
 }
 
 /** Start the count (over), turn it off, move it, slow it: by tap or by voice. */
-function countDo(what, n = 0): boolean|string {
+function countDo(what, n = 0): boolean|string|Way[] {
   if (!run || run.demo || run.session.phase !== 'set') return false;
   const now = Date.now();
   if (what === 'off') {
@@ -767,6 +772,8 @@ function countDo(what, n = 0): boolean|string {
     const { ex } = run.session.step; // they want this lift counted: the rest of its sets too
     run.session.steps = run.session.steps.map((s) => (s.ex === ex && s.own ? { ...s, own: false } : s));
   } else if (!run.count) return false;
+  else if (what === 'ways') return waysNow(now);
+  else if (WAYS.includes(what) && !goWay(what, run, buddy, now)) return false;
   else if (what === 'go') { if (!run.count.go(now)) return true; }
   else if (['wait', 'more'].includes(what)) { // more time where there is some to give, else slower reps
     const { state, side } = run.count.view(now);
@@ -785,6 +792,29 @@ function countDo(what, n = 0): boolean|string {
   setBy();
   draw();
   return true;
+}
+
+/** The ways out of the set that stand on the screen now (ends.ts). */
+function waysNow(now = Date.now()) {
+  if (!run || run.demo || run.look || run.session.phase !== 'set' || optionsAt !== null || run.limits?.open) return []; // a question has the same place, and goes first
+  const { step } = run.session, { rep, getIn: first } = paceOf(step);
+  return waysOut(run.count?.view(now) ?? null, step, now - (run.session.setAt ?? now) > (first + step.reps * (step.side ? 2 : 1) * rep) * 1000);
+}
+
+/** The one line of words in a set: the ways out of it once its reps are done, and what goes with them. @returns those ways */
+function drawWords(c, lifting: boolean, caption: string): Way[] {
+  const ways = lifting ? waysNow() : [];
+  drawEnds($('ends'), ways, Boolean(run.follows) || buddy.hears(), takeWay);
+  $('live').dataset.ends = ways.join(' '); // the button at the foot goes while it stands up here (strength-set.css)
+  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
+  return ways;
+}
+
+/** One of them, by tap. "Done" is the button at the foot, in the place where it is read. */
+function takeWay(way: Way) {
+  if (!run || run.demo || run.follows || !settled()) return;
+  if (way === 'done') $('done').click();
+  else countDo(way);
 }
 
 /** "Wait" by tap: the same as said (buddy.ts stand). With no coach it stands paused, and "Carry on" goes on. */
@@ -1488,8 +1518,8 @@ function setCaption(c, step, now) {
   const whose = buddy.view()?.whose;
   if (whose) return whose;
   return captionFor(c ?? { state: 'off', at: (now - (run.session.setAt ?? now)) / 1000 }, step, {
-    done: buddy.hears() ? 'done' : '', setsDone: run.session.log.length, plannedSec: first + step.reps * (step.side ? 2 : 1) * rep,
-    overSec: run.counted?.v.state === 'finished' ? (now - run.countedAt) / 1000 : 0, asked: run.buddy && framed() ? buddy.view()?.setAsk ?? '' : '',
+    done: buddy.hears() ? 'done' : '', setsDone: run.session.log.filter((r) => r.kind === 'work').length, plannedSec: first + step.reps * (step.side ? 2 : 1) * rep,
+    overSec: run.counted?.v.state === 'finished' ? (now - run.countedAt) / 1000 : 0, asked: run.buddy && (framed() || waysNow(now).length) ? buddy.view()?.setAsk ?? '' : '',
   });
 }
 
@@ -1504,9 +1534,9 @@ function drawSetNow(v, c, now, nextLb) {
   $('live').dataset.beat = String(Boolean(moreThanLast(c, beat)));
   const caption = lifting ? setCaption(c, v.step, now) : '';
   drawCount(c, lifting, { beat, say: caption, showing: Boolean(run.look) });
-  $('set-say').textContent = stripWord(c) ? '' : caption; // the seconds have that line, and what is said stands beside them
+  const ways = drawWords(c, lifting, caption);
   drawUnder(v.phase === 'set' || v.phase === 'checkin' ? v.step : null, cueWords(v.step, lifting), toGo(c), v.phase === 'set' ? nextLb : null);
-  drawSetDone(v, lifting);
+  drawSetDone(v, lifting && !ways.length);
 }
 /** The words under the lifter in a set: its own cue, lit at its moment (drawCueNow), or the last thing that the rest showed. */
 function cueWords(step, lifting: boolean): string {
@@ -1517,7 +1547,7 @@ function cueWords(step, lifting: boolean): string {
   $('live').dataset.cued = String(Boolean(own) && framed());
   return own ? own.say : told.at(-1) ?? '';
 }
-/** The button that ends a set. On a laptop and a TV the coach's question stands with the words, and the button is only the answer. */
+/** The button that ends a set. Once its ways out stand there (ends.ts), and on a laptop and a TV, the coach's question stands with the words, and the button is only the answer. */
 function drawSetDone(v, lifting: boolean) {
   const ask = lifting && run.buddy && !framed() ? buddy.view()?.setAsk ?? '' : '';
   $('done').dataset.asks = String(Boolean(ask)); // two lines on it
@@ -1972,7 +2002,7 @@ for (const ev of ['pointerdown', 'pointermove', 'keydown']) globalThis.addEventL
 function drawHands(v, question) {
   const now = Date.now();
   fixOver(v, now);
-  const { free, buttons } = handsFree({ phase: v.phase, hears: Boolean(run.follows) || (!run.demo && buddy.hears()), touchedAt: run.follows ? null : touchedAt, now, open: optionsAt !== null || run.open === run.session.i, asks: Boolean(run.buddy && (buddy.view()?.setAsk || buddy.view()?.readyAsk)) });
+  const { free, buttons } = handsFree({ phase: v.phase, hears: Boolean(run.follows) || (!run.demo && buddy.hears()), touchedAt: run.follows ? null : touchedAt, now, open: optionsAt !== null || run.open === run.session.i, asks: Boolean(run.buddy && ((buddy.view()?.setAsk && !waysNow(now).length) || buddy.view()?.readyAsk)) });
   run.free = free;
   $('live').dataset.hands = free ? 'free' : 'on';
   $('live').dataset.buttons = String(buttons);
@@ -2149,6 +2179,8 @@ function sumOff() {
 function stillAt(ex) {
   return putsDown(ex) ? { t: 0, solid: downSolid(ex, END_SEC) } : { at: 0, ring: [], t: 0, solid: { k: 0, back: false } };
 }
+/** When a workout cut short began, if its day is done all the same (week-plan.ts joined). */
+const countedAt = (row: Parameters<typeof rootOf>[0]|null): number|null => store.sessions.find((s) => row && s.joined && s.at === rootOf(row))?.at ?? null;
 /** Longer than any way of putting the weights down takes, seconds. */
 const END_SEC = 60;
 
@@ -2171,7 +2203,7 @@ function end({ not = false }: {not?: boolean} = {}) {
     const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), before);
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries<object>({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
-    kept = store.addSession(lift, next, detail);
+    kept = store.addSession(lift, next, detail, { asWritten: Boolean(workout.sore) });
     looked = HERE;
     ending = pendingFrom({ session, workout, sum, before, after: store.lifts });
     if (counted && kept) watch.ended(ending);
@@ -2228,7 +2260,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     const against = all && againstLast(wholeRows(others.filter((r) => rootOf(r) !== rootOf(me))), all.flatMap((r) => r.log), { at: rootOf(me), dayId, items: all.flatMap((r) => r.items) });
     const beat = against ? beatsOf(against) : d.beat, line = against ? resultLine(day, against, EXERCISES) : d.line ?? resultLine(sum);
     const rest = words || all ? { ...words, menu: menuOf(all ?? [me], words && still, kit, beat) } : {};
-    const vm = summaryView(day, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, beat, rest });
+    const vm = summaryView(day, { demo, kept, dayId, next: up?.after ?? '', due: up?.due, counted: countedAt(me), beat, rest });
     drawSummary(vm, kit);
     const steps = [...mine.toSorted((a, b) => a.at - b.at).flatMap((r) => r.log.filter((l) => l.kind === 'work')), ...(d.steps ?? d.log)];
     openEnd({ steps, log: d.log, title: vm.title, line, at: `Done at ${clockAt(d.endedAt ?? Date.now())}${all ? `, ${all.length} visits` : ''}` }, framed());
@@ -2243,13 +2275,16 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   $('summary').hidden = false;
   const ending = d.ending ?? null;
   /** A set put right on this page, one that never got its count or one that got the wrong one: the weights for next time follow it, and a refresh shows it so. */
-  const fix = (i, reps) => {
-    const done = newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps)));
+  const fix = (i, reps, was?) => {
+    const done = newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps, was)));
     watch.recount();
     return done;
   };
-  watchTook = (r) => void (d.ending === ending && shown(r));
-  lateHurt = () => void (ending && !ending.sore && shown(saveHurt(store, ending)));
+  watchTook = (r) => void (d.ending === ending && shown(r) && finish.recheck());
+  lateHurt = () => {
+    const done = ending && !ending.sore ? saveHurt(store, ending) : null;
+    if (done) shown({ ...done, log: d.log }); // no count changed: what the coach holds open about one stays open (fix-talk.ts)
+  };
   const shown = (done: ReturnType<typeof saveSet>) => {
     if (!done) return null;
     of = Object.assign(done.sum, sum.spent && { spent: sum.spent });

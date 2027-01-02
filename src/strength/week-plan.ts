@@ -85,6 +85,19 @@ function weekOf(s, day) {
   return { cells, today, dropped: [...dropped, ...left.map((k) => order[k])] };
 }
 
+/**
+ * A workout stopped before half its sets has its day again, when the week has room for it. Where coming back would push another one out, it counts (`joined`), and
+ * the next one takes in what was missed (carry.ts). Asked as the week stood the morning after, so the answer stays. Nothing of it is saved.
+ * @param sessions newest first
+ */
+export function withJoined<S extends {at: number, dayId: string, setsDone: number, setsPlanned?: number}>(sessions: S[], { days, planAt }: {days: number, planAt: number}): S[] {
+  const order = SPLITS[days]?.days ?? [], open = sessions.findIndex((s) => order.includes(s.dayId) && s.setsDone > 0 && !didDay(s));
+  if (!keepsDays(days) || open < 0) return sessions;
+  const cut = sessions[open], before = withJoined(sessions.slice(open + 1), { days, planAt }), now = noonOf(dayAt(liftDay(cut.at), 1)), as = { ...cut, joined: true };
+  const lost = (one: S) => planWeek({ days, planAt, now, sessions: [one, ...before] }).dropped.length;
+  return [...sessions.slice(0, open), lost(cut) > lost(as) ? as : cut, ...before];
+}
+
 /** Today and the six days after it, however the week falls: this week's cells, then next week's own plan. */
 export function nextSeven(s): ReturnType<typeof planWeek>['cells'] {
   const { cells, today } = planWeek(s);

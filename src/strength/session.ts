@@ -67,6 +67,8 @@ export const READY_SEC = 5;
 const SHORT = 2;
 /** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
 export const PUT_DOWN_SEC = 6;
+/** Nobody is taken to have done more reps than this on the count's word alone: it ran on while the weights were down (our own number; twice the plan's where that is more). */
+const MOST_COUNTED = 30;
 
 /** The time a set's reps need, both sides, at the pace the figure moves (card.ts). */
 /** How many it was is known: no question is left on the row. */
@@ -315,8 +317,20 @@ export class Session {
 
   /** An open set's reps when no number came with it: the count on the screen, if it went past the plan's; short of it, silence means what it always does. */
   counted(step, said) {
-    const n = said ? null : this.countOf(step);
-    return { open: true, ...(n > step.reps && { reps: n, byCount: true }) };
+    const n = said ? null : this.countOf(step), most = Math.max(MOST_COUNTED, 2 * step.reps), past = n > step.reps && n <= most;
+    return { ...(step.open && { open: true }), ...((past || n > most || (step.more && !said)) && { reps: past ? n : step.reps, byCount: true }) };
+  }
+
+  /** The time to say how many it was is over. What the count put there stays a question: it can't see when they stopped, and a "done" that comes late is no rep. Only a little past the number of an open set does it stand. */
+  unspoken() {
+    const row = this.log.at(-1), s = this.step;
+    if (!row?.byCount || row.toldReps || s?.ex !== row.ex || s.set !== row.set) return;
+    if (s.more || row.reps <= s.reps || row.reps > s.reps * 1.5) row.unsure = true;
+  }
+
+  /** They go on past this set's number: what it was is counted, and asked, as for an open one. */
+  keepOn() {
+    this.steps = this.steps.map((s, k) => (k === this.i ? { ...s, more: true } : s));
   }
 
   /** The set stood still for this long: they were reading how it is done. */
@@ -354,7 +368,7 @@ export class Session {
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.picked(s.ex) && this.chosen[s.ex] !== this.i) this.choose(s.ex, null); // what was picked during this set is for the next one
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...((s.open || s.more) && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
@@ -408,7 +422,9 @@ export class Session {
 
   /** The last set's reps are right as they stand. */
   vouch() {
-    delete this.log.at(-1)?.unsure;
+    const row = this.log.at(-1);
+    delete row?.unsure;
+    delete row?.byCount; // somebody has said so
   }
 
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). How many it was is another question: a "10?" stays one (Dec 30). */
@@ -472,6 +488,7 @@ export class Session {
 
   /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. inRest: that many seconds of the rest are still on the clock, and the count goes on from them. */
   go(now = null, ranOut = false, inRest = 0): Moment[] {
+    this.unspoken();
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
@@ -714,6 +731,7 @@ export class Session {
   finish(now): Moment[] {
     if (this.phase === 'done') return [];
     this.alive(now);
+    this.unspoken();
     this.phase = 'done';
     this.endedAt = now;
     this.pending = null;

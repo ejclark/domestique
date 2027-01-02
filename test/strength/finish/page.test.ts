@@ -118,3 +118,14 @@ test('A set I stopped early and never answered for: it says "10?", and one tap p
   assert.equal(bars().length, 10, 'how hard it was is still there to answer');
   $('again').click();
 });
+
+test('Q: My watch has just given the set its count. Does the page still ask me "10?"', async () => {
+  const { wireSets, unspoken } = await import('../../../src/strength/finish/sets.ts');
+  const host = document.createElement('div'), log = [{ kind: 'work', ex: 'curl', set: 1, reps: 10, unsure: true }, { kind: 'work', ex: 'row', set: 1, reps: 9, unsure: true }];
+  const on = wireSets({ host, settle: 0, onFixed: () => {} });
+  on.show({ sets: unspoken(log), log: () => log, fix: () => null });
+  assert.equal(on.openSet()?.i, 0);
+  log[0] = { kind: 'work', ex: 'curl', set: 1, reps: 8, unsure: false };
+  on.recheck();
+  assert.equal(on.openSet()?.i, 1, 'the row has still not been spoken for');
+});

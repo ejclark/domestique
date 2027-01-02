@@ -1,7 +1,11 @@
 /** The made-up gym with the page's own rep count in it (count.ts), wired as main.ts wires it: for what is said to a count under way. */
 import { gym } from './buddy-gym.ts';
 import { RepCount, LEAD, WAIT_SEC, getInSec } from '../../src/strength/count.ts';
+import { waysOut, goWay, WAYS } from '../../src/strength/ends.ts';
 import { countSay, sayAfter, DONE_SEC } from '../../src/strength/out-of-sight.ts';
+
+/** The ways out of the set, or one of them taken. */
+const wayOf = (what, run, b, now) => (what === 'ways' ? waysOut(run.count.view(now), run.session.step) : goWay(what, run, b, now));
 
 /** @param o as gym(); its `wait` and `say` run the count too. first: when each set's first rep came, seconds after the set came on; nums: numbers said */
 export function countedGym(o: Loose = {}) {
@@ -9,11 +13,12 @@ export function countedGym(o: Loose = {}) {
   let count = null, was = null, through = 0, seen = 0, from = 0;
   const c = Object.assign(g, { first: [], nums: [], count: () => count });
   const getIn = (s) => (session.phase === 'set' && session.leadIn != null && s.ex === session.step?.ex ? session.leadIn : getInSec(s.ex));
-  Object.assign(session, { getIn, reached: (less) => count?.reached(now(), less) ?? null });
+  Object.assign(session, { getIn, countOf: () => count?.sofar(now()) ?? null, reached: (less) => count?.reached(now(), less) ?? null });
   b.counting = () => true;
   b.count = (what, n = 0) => {
     if (session.phase !== 'set' || !count) return false;
     const { state } = count.view(now());
+    if (['ways', ...WAYS].includes(what)) return wayOf(what, { count, session }, b, now());
     if (what === 'again') count.again(now(), LEAD);
     else if (what === 'go') count.go(now());
     else if (what === 'at') return count.at(n, now());

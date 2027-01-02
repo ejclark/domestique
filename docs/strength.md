@@ -119,7 +119,7 @@ Bands go lighter → heavier → both first. Each lift's numbers are kept by lif
 
 ## The coach
 One screen that never scrolls (ADR 0040; drawing in `live-ui.ts`). Set (`strength-set.css`: which set it is, the one
-big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`), rest (the clock over a bar
+big number and its bar top left, the lifter on the floor line, under it the seconds before the first rep, or one line of words when it is needed, `captionFor`; from the last planned rep on, “Done” and “Keep going” stand there as buttons, `ends.ts`), rest (the clock over a bar
 that wears away on the left, the next set on the
 right, the next lift moving between them, and one line of text under it, `restFoot`; ADR 0077), summary (per lift: up, hold with the
 reason, or the ceiling rung), Show me (a 1-minute made-up workout).
