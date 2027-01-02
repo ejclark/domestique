@@ -8,12 +8,12 @@ import { gym } from '../strength/buddy-gym.ts';
 import { fixIn, near, whichIn } from '../../src/strength/fix-set.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
 import { summarize, sessionLifts } from '../../src/strength/summary.ts';
-import { nextForWorkout, liftUpdates } from '../../src/strength/progression.ts';
-import { pendingFrom, saveReps, saveSet } from '../../src/strength/watch-save.ts';
+import { heldToday, nextForWorkout, liftUpdates } from '../../src/strength/progression.ts';
+import { pendingFrom, saveHurt, saveReps, saveSet } from '../../src/strength/watch-save.ts';
 import { liftDetail } from '../../src/strength/lift-rows.ts';
 import { EXERCISES } from '../../src/strength/library.ts';
 import { settleLift } from '../../src/strength/settle.ts';
-import type { Item, Kit, Row } from '../../src/strength/shapes.ts';
+import type { Item, Kit, NumbersByLift, Row } from '../../src/strength/shapes.ts';
 
 const row = (ex: string, set: number, reps: number, weight = 20) => ({ kind: 'work', ex, name: EXERCISES[ex].name, load: EXERCISES[ex].load, set, of: 2, reps, weight, rir: null, t: 1000 * set });
 const LOG = [{ ...row('goblet-squat', 1, 8), kind: 'warmup' }, row('goblet-squat', 1, 10), row('goblet-squat', 2, 10), row('sl-rdl', 1, 16), row('row', 1, 10), row('row', 2, 9), row('hammer-curl', 1, 12), row('curl', 1, 11)];
@@ -74,37 +74,61 @@ test('Q: A set that was sure of its number was still wrong. Does next time follo
   assert.equal(store.lifts.curl.weight, up, 'put back, it is as it was');
 });
 
-/** A finished workout of a curl, a row and a goblet squat, each row and squat set at the top of its range: begun as `day` says, with this gear for today alone. */
-function ended({ reps = 12, easy = false, today = null }: { reps?: number, easy?: boolean, today?: Kit | null } = {}) {
+type Day = { items: Item[], log: Row[], lifts?: NumbersByLift, easy?: boolean, sore?: boolean, earlier?: Record<string, number>, today?: Kit, awayMs?: number };
+const AT = Date.UTC(2026, 11, 30, 18);
+/** That workout, ended as main.ts end() does it: next time has the gear of every day. */
+function ended({ items, log, lifts = {}, easy = false, sore = false, earlier, today, awayMs = 0 }: Day) {
   const phone = memoryStorage(), store = new StrengthStore(phone);
+  store.edit((d) => { d.lifts = structuredClone(lifts); });
   if (today) store.setGear({ ...store.kit, ...today }, { today: true });
-  const items: Item[] = [{ ex: 'curl', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }, ...['row', 'goblet-squat'].map((ex) => ({ ex, sets: 2, low: 8, high: 12, reps: 12, weight: easy ? 35 : 30, usual: easy ? 40 : undefined, last: 'again' }))];
-  const startedAt = Date.now() - 36e5, workout = { name: 'Day T', items, easy }, log: Row[] = items.flatMap((it) => [1, 2].map((set) => row(it.ex, set, it.ex === 'curl' ? 10 : reps, it.weight)));
-  const session = { startedAt, endedAt: startedAt + 3e6, log }, before = { ...store.lifts }, sum = summarize(workout, log, store.kit, { ...session, setsPlanned: 6 });
-  const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit), before), detail = liftDetail(workout, { ...before, ...next }, session, before), lift = { at: startedAt, name: 'Day T', reps: sum.reps, setsPlanned: 6, lifts: sessionLifts(sum) };
+  const session = { startedAt: AT, endedAt: AT + 36e5, log, awayMs }, before = { ...store.lifts }, kit = store.data.kit;
+  const workout = { ...heldToday({ name: 'Day T', items, easy }, { steps: [], log, sore }), earlier }, sum = summarize(workout, log, kit, { ...session, setsPlanned: log.length });
+  const next = liftUpdates(workout, nextForWorkout(workout, log, kit), before), detail = liftDetail(workout, { ...before, ...next }, session, before), lift = { at: AT, name: 'Day T', reps: sum.reps, setsPlanned: log.length, lifts: sessionLifts(sum) };
   store.addSession(lift, next, detail);
-  return { phone, store, lift: { ...lift, ...detail, id: startedAt }, p: pendingFrom({ session, workout, sum, before, after: store.lifts, kit: store.kit }) };
+  return { phone, store, sum, lift: { ...lift, ...detail, id: AT }, p: pendingFrom({ session, workout, sum, before, after: store.lifts, kit }) };
 }
-const others = (store: StrengthStore) => JSON.stringify([store.lifts.row, store.lifts['goblet-squat']]);
+const numbers = (store: StrengthStore) => JSON.stringify(Object.entries(store.lifts).toSorted(([a], [b]) => (a < b ? -1 : 1)).map(([ex, n]) => [ex, Object.entries(n).toSorted(([a], [b]) => (a < b ? -1 : 1))]));
+const again = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+/** Any workout at all, the same one each time the test runs. */
+function anyDay(r: () => number): Day {
+  const one = <T,>(of: T[]) => of[Math.floor(r() * of.length)], lifts: NumbersByLift = {};
+  const all = ['curl', 'row', 'goblet-squat', 'rdl', 'hammer-curl', 'db-bench'];
+  for (const ex of [...all, 'ez-rdl']) if (r() < 0.7) lifts[ex] = { weight: one([20, 30, 40, 50]), reps: 10, guess: false, last: one(['up', 'hold', 'again', 'held', 'light']), ...(r() < 0.15 && { day: 15 }), ...(r() < 0.15 && { start: 20 }) };
+  const items = ['curl', ...all.slice(1).filter(() => r() < 0.5)].map((ex): Item => ({ ex, sets: 2, low: 8, high: one([12, 20]), reps: 10, weight: lifts[ex]?.weight ?? 30, guess: !lifts[ex], last: lifts[ex]?.last, tempo: r() < 0.3 }));
+  const log = items.flatMap((it) => [1, 2].map((set): Row => ({ ...row(it.ex, set, one([7, 8, 10, 12, 20]), it.weight), rir: one([null, 1, 2, 4]), ...(r() < 0.1 && { unsure: true, byCount: true }) })));
+  return { items, log, lifts, easy: r() < 0.3, sore: r() < 0.2, ...(r() < 0.3 && { earlier: { [one(all)]: 25 } }), ...(r() < 0.5 && { today: { dbWeights: [10, 20, 30] } }), awayMs: one([0, 15 * 60000]) };
+}
 
-test('Q: The dumbbells were others just today, or I asked for an easy day. I put one curl count right. Do the other lifts keep what the workout gave them, also when I take it back?', () => {
-  for (const day of [{ today: { dbWeights: [10, 20, 30] } }, { today: { dbWeights: [10, 20, 30, 40, 50] } }, { easy: true, reps: 8 }]) {
-    const { store, p } = ended(day), was = others(store), curl = JSON.stringify(store.lifts.curl), first = { ...p.log[0] };
-    saveSet(store, p, 0, 9);
-    assert.equal(others(store), was, JSON.stringify(day));
-    assert.notEqual(JSON.stringify(store.lifts.curl), curl);
-    saveSet(store, p, 0, 10, first);
-    assert.deepEqual([others(store), JSON.stringify(store.lifts.curl)], [was, curl]);
+test('Q: I put one count right. Is everything else as if the workout had ended with that count, and is it all back when I take it back? On any day: other gear, easy, something hurt, a page loaded again in between', () => {
+  let seed = 7;
+  const r = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let n = 0; n < 400; n += 1) {
+    const day = anyDay(r), i = Math.floor(r() * day.log.length), reps = [6, 9, 12, 20][Math.floor(r() * 4)], say = `workout ${n}: set ${i} to ${reps}`;
+    const { unsure, byCount, ...set } = day.log[i], right = ended({ ...day, log: day.log.with(i, { ...set, reps, toldReps: true }) });
+    const mine = ended(day), was = numbers(mine.store), first = mine.p.log[i];
+    let p = again(mine.p);
+    const done = saveSet(mine.store, p, i, reps);
+    assert.deepEqual([numbers(mine.store), done?.sum.minutes], [numbers(right.store), right.sum.minutes], say);
+    p = again(p);
+    saveSet(mine.store, p, i, first.reps, first);
+    assert.equal(numbers(mine.store), was, `${say}, and back`);
+    saveHurt(mine.store, p);
+    assert.equal(numbers(mine.store), numbers(ended({ ...day, sore: true }).store), `${say}, back, and it hurt`);
+    const watch = ended(day);
+    watch.store.setPrefs({ watched: again(watch.p) });
+    saveReps(watch.store, [{ i, reps, logged: day.log[i].reps }]);
+    assert.equal(numbers(watch.store), numbers(right.store), `${say}, from the watch`);
   }
 });
 
-test('Q: I set a weight by hand, put another lift’s count right, and then leave the workout out. Does my weight stay, said or from the watch?', () => {
-  for (const watch of [false, true]) {
-    const { phone, store, lift, p } = ended();
+test('Q: I set a weight by hand, put another lift’s count right, and then leave the workout out. Does my weight stay, said or from the watch, and for a lift I never got to?', () => {
+  for (const [watch, rowed] of [[false, true], [true, true], [false, false]]) {
+    const items: Item[] = ['curl', 'row'].map((ex) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, weight: 30 }));
+    const { phone, store, lift, p } = ended({ items, log: ['curl', ...(rowed ? ['row'] : [])].flatMap((ex) => [row(ex, 1, 10, 30), row(ex, 2, 10, 30)]) });
     if (watch) store.setPrefs({ watched: p });
     store.setLifts({ row: { weight: 55, reps: 8, own: true } });
     const done = watch ? saveReps(store, [{ i: 0, reps: 9, logged: 10 }]) : saveSet(store, p, 0, 9);
-    assert.equal(done?.lift?.weights?.row.weight, lift.weights?.row.weight, 'its row says what it left, not what I set since');
+    assert.equal(done?.lift?.weights?.row?.weight, lift.weights?.row?.weight, 'its row says what it left, not what I set since');
     settleLift(phone, { ...lift, ...done?.lift, discarded: Date.now() }, []);
     assert.equal(new StrengthStore(phone).lifts.row.weight, 55);
   }

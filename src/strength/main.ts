@@ -79,7 +79,7 @@ import { DemoDriver, DEMO_WORKOUT, DEMO_KIT } from './demo.ts';
 import { createBuddyVoice } from './buddy-voice.ts';
 import { setupBuddy, pickLine, waitLine, heldWord, heldOver } from './buddy-ui.ts';
 import { setupWatch, START_LINE, START_NOTE, STOP_LINE } from './watch-ui.ts';
-import { pendingFrom, saveHurt, saveSet } from './watch-save.ts';
+import { pendingFrom, saveHurt, saveSet, type Pending } from './watch-save.ts';
 import { dayList, programView, liveView, summaryView, SOON_SEC } from './render.ts';
 import { dayLook, mountDays } from './start-ui.ts';
 import { bigName, type Row } from './start-week.ts';
@@ -2189,7 +2189,8 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!run) return;
   sheetOff();
   goOff();
-  const { session, kit, demo, dayId, watch: counted, past = [] } = run, workout = { ...heldToday(run.workout, session), earlier: lastDone(goneToday()) };
+  const { session, demo, dayId, watch: counted, past = [] } = run, kit = gearNext(run),
+    workout = { ...heldToday(run.workout, session), earlier: lastDone(goneToday()) };
   clearInterval(run.timer);
   releaseWakeLock();
   const { partOf = null } = run;
@@ -2233,6 +2234,10 @@ function end({ not = false }: {not?: boolean} = {}) {
   updates.look(); // nothing looked during the lift
 }
 
+/** What next time's weights are worked out with: the gear of every day, also after a day with other dumbbells (ADR 0161). */
+const gearNext = ({ demo, kit }: { demo: boolean, kit: import('./shapes.ts').Kit }) => (demo ? kit : store.data.kit);
+/** The workout with what was told of it late, that it hurt: a page loaded again then says the same weights. */
+const asTold = (workout: Loose, ending: Pending|null) => (ending?.sore ? { ...workout, items: ending.items, sore: true } : workout);
 /** They tell on the finish page that something hurt (buddy-doubt.ts). */
 let lateHurt = () => {};
 /** By lift, how it beat its last time. */
@@ -2289,7 +2294,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     if (!done) return null;
     of = Object.assign(done.sum, sum.spent && { spent: sum.spent });
     up = view();
-    keepDone(Object.assign(d, { log: done.log, row: done.lift }));
+    keepDone(Object.assign(d, { log: done.log, row: done.lift, workout: asTold(d.workout, ending) }));
     drawDone();
     return { row: done.lift, saved: done.lift && keepLift(store, liftRows, done.lift) };
   };
