@@ -1346,7 +1346,7 @@ export class Buddy {
   mayGoOn(t) {
     const { step } = this.session;
     if (this.session.phase !== 'rest' || step.kind !== 'work' || this.owes(t) || t - this.askedAt < ANSWER_MS || this.toldWays || this.byTap || !this.counting() || goesOn(step)) return;
-    this.cue(() => { this.toldWays = true; return 'More in you at the end? Say keep going.'; });
+    this.cue(() => { this.toldWays = true; return 'Still easy at the last rep? Say keep going.'; });
   }
 
   /** "Keep going" at the end of a set, "other side" after one that went on (ends.ts). @param over it was speaking @returns taken */
