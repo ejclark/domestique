@@ -2281,7 +2281,10 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
     return done;
   };
   watchTook = (r) => void (d.ending === ending && shown(r) && finish.recheck());
-  lateHurt = () => void (ending && !ending.sore && shown(saveHurt(store, ending)));
+  lateHurt = () => {
+    const done = ending && !ending.sore ? saveHurt(store, ending) : null;
+    if (done) shown({ ...done, log: d.log }); // no count changed: what the coach holds open about one stays open (fix-talk.ts)
+  };
   const shown = (done: ReturnType<typeof saveSet>) => {
     if (!done) return null;
     of = Object.assign(done.sum, sum.spent && { spent: sum.spent });

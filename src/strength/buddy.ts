@@ -645,6 +645,12 @@ export class Buddy {
     return phase === 'set' && t - setAt < (leadIn ?? this.session.getIn(step)) * 1000 && row?.unsure ? row : null;
   }
 
+  /** "How many did you get?" "Yes": as many as the count has put there. null: that isn't asked ("all of them" may mean the plan's: it stays a question) */
+  countStands() {
+    const row = this.session.log.at(-1);
+    return this.wantReps && ['rest', 'checkin'].includes(this.session.phase) && row?.byCount && !row.toldReps ? () => { this.wantReps = false; this.session.vouch(); this.log.sets(this.session.log); } : null;
+  }
+
   /** What a "yes" does once that question has gone from the screen. null: something else is open, or nothing is. */
   lateYes() {
     return this.unsureRow() && !this.limits.open && !this.fewer && this.wantUnit == null ? () => { this.session.vouch(); this.log.sets(this.session.log); } : null;
@@ -1077,7 +1083,7 @@ export class Buddy {
     if (this.hurt?.open) return this.hurt.plain?.(text) ?? plainHurt(text); // alone on the screen, however long they think
     if (normal(text).split(' ').length > 4) return false;
     if (this.ending && t - this.ending < ENDING_MS && ['yes', 'no'].includes(parseHeard(text)?.type)) return true;
-    if (this.unsureRow(t) && !(this.room && this.busy(t)) && (this.room ? yesNo(text) : parseHeard(text)?.type) === 'yes') return true; // "Last set 10? reps" asks on the screen all rest long
+    if ((this.unsureRow(t) ?? this.countStands()) && !(this.room && this.busy(t)) && (this.room ? yesNo(text) : parseHeard(text)?.type) === 'yes') return true; // "Last set 10? reps" asks on the screen all rest long
     if (this.doubt === this.session.i && t - this.doubtAt < 2 * ANSWER_MS && this.session.phase === 'set' && parseHeard(text)?.type === 'done') return true; // "Tell me again"
     if (t - this.askedAt > ANSWER_MS) return false;
     if (this.limits.open && ((plainAnswer(text, this.limits.open) && !(this.room && /^(is|it|thats|you|we|he|she|they)\b/.test(normal(text)))) || (limitAnswer(text, this.limits.open) === 'no' && (!this.room || yesNo(text) === 'no')))) return true;

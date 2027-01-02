@@ -102,6 +102,19 @@ test('Q: I went on past the number and nobody knows how far. Is that ever taken 
   };
   const [rest, kept] = await ends('curl', (g) => g.wait(3 * repSec('curl') + 5));
   assert.deepEqual([rest.unsure, kept.unsure, kept.reps === rest.reps], [undefined, true, true], 'never told: a question on the last page, and nothing goes up on it');
+  for (const words of ['yes', 'yeah']) {
+    const g = countedGym({ key: null, workout: { name: 'S', items: [{ ex: 'curl', sets: 2, low: 8, high: 12, reps: 10, weight: 15 }] } });
+    await g.say('ready');
+    await g.wait(getInSec('curl') + 10 * repSec('curl') + 2);
+    await g.say('keep going');
+    await g.wait(3 * repSec('curl') + 5);
+    await g.say('done');
+    await g.wait(25);
+    const { reps } = g.session.log[0];
+    await g.say(words);
+    for (let i = 0; i < 300 && g.session.phase !== 'set'; i++) await g.wait(1);
+    assert.deepEqual([g.session.log[0].reps, g.session.log[0].unsure], [reps, undefined], `"How many did you get?" "${words}": what stands there is right`);
+  }
   const [late] = await ends('curl', (g) => g.wait(300));
   assert.equal(late.reps, 10, '"done" five minutes later: the ten it is sure of');
 });
@@ -119,4 +132,20 @@ test('Q: I paused after I went on. Do the seconds of the pause count as reps?', 
   const { of } = r.view(turned);
   assert.ok(of > 10);
   assert.equal(r.sofar(turned + (switchSec('row') + of * repSec('row')) * 1000 + 100), of, 'the other arm is through with as many: none is taken off');
+});
+
+test('Q: The open last set, and I said "done" late. Is a little past the number still taken, and far past it asked about?', async () => {
+  const late = async (sec: number) => {
+    const g = countedGym({ workout: { name: 'S', items: [{ ex: 'curl', sets: 1, low: 8, high: 12, reps: 10, weight: 15, open: true }] } });
+    Object.assign(g.session.steps.at(-1), { open: true });
+    await g.say('ready');
+    await g.wait(getInSec('curl') + 10 * repSec('curl') + sec);
+    await g.say('done');
+    for (let i = 0; i < 300 && g.session.phase !== 'done'; i++) await g.wait(1);
+    return g.session.log[0];
+  };
+  const [near, far, asleep] = [await late(3 * repSec('curl') + 6), await late(60), await late(300)];
+  assert.ok(near.reps > 11 && near.reps <= 14 && !near.unsure, `${near.reps}`);
+  assert.ok(far.reps > 15 && far.unsure, `${far.reps}`);
+  assert.deepEqual([asleep.reps, asleep.unsure], [10, true]);
 });

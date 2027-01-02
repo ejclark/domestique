@@ -317,14 +317,15 @@ export class Session {
 
   /** An open set's reps when no number came with it: the count on the screen, if it went past the plan's; short of it, silence means what it always does. */
   counted(step, said) {
-    const n = said ? null : this.countOf(step), past = n > step.reps && n <= Math.max(MOST_COUNTED, 2 * step.reps);
-    return { ...(step.open && { open: true }), ...((past || (step.more && !said)) && { reps: past ? n : step.reps, byCount: true }) };
+    const n = said ? null : this.countOf(step), most = Math.max(MOST_COUNTED, 2 * step.reps), past = n > step.reps && n <= most;
+    return { ...(step.open && { open: true }), ...((past || n > most || (step.more && !said)) && { reps: past ? n : step.reps, byCount: true }) };
   }
 
-  /** The time to say how many it was is over. A set they went on with, or one the count ran far past, stays a question: it can't see when they stopped, and a "done" that comes late is no rep. */
+  /** The time to say how many it was is over. What the count put there stays a question: it can't see when they stopped, and a "done" that comes late is no rep. Only a little past the number of an open set does it stand. */
   unspoken() {
     const row = this.log.at(-1), s = this.step;
-    if (row?.byCount && !row.toldReps && s?.ex === row.ex && s.set === row.set && (s.more || row.reps > s.reps * 1.5)) row.unsure = true;
+    if (!row?.byCount || row.toldReps || s?.ex !== row.ex || s.set !== row.set) return;
+    if (s.more || row.reps <= s.reps || row.reps > s.reps * 1.5) row.unsure = true;
   }
 
   /** They go on past this set's number: what it was is counted, and asked, as for an open one. */
