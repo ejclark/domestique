@@ -75,3 +75,15 @@ test('the slow rounds have not begun: he does the lift meanwhile', () => {
   assert.equal(lessonNow(moment({ film: rounds(), t: 0 })).idle, false);
   assert.equal(lessonNow(moment({ film: rounds({ own: true }), t: -1 })).idle, false, 'they asked for it');
 });
+test('the first of the three lights like any other, in the steps, in the list and in the walk', () => {
+  const list = lessonNow(moment({ film: flat({ steps: THREE, step: () => 0 }) }));
+  assert.deepEqual([list.up, list.part], [0, 0]);
+  assert.equal(lessonNow(moment({ film: rounds({ parts: true, moment: () => ({ step: 0 }) }) })).under, 'more about 0');
+});
+test('a lesson ends on its last second', () => {
+  assert.deepEqual([7.99, 8].map((t) => lessonNow(moment({ t })).on), [true, false]);
+});
+test('a line is held for the first lift only: not in the slow rounds, not when they ask, not beside a lesson of ours', () => {
+  const first = { phase: 'ready', setUp: true, step: { ex: EX, reps: 10 }, held: 1 }, none = { step: () => -1 };
+  for (const o of [{ film: rounds(none) }, { film: flat(none), look: true }, { film: flat(none), has: true, line: () => ({ text: 'So', tone: 'right' }) }, { film: null }]) assert.equal(lessonNow(moment({ ...first, ...o })).keeps, null);
+});
