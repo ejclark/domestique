@@ -174,7 +174,7 @@ function finished() {
   const before = { ...store.lifts }, sum = summarize(workout, log, store.kit, { startedAt: 5, endedAt: 6e5, setsPlanned: 3 });
   const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit), {});
   store.addSession({ at: 5, name: 'Easy', reps: sum.reps, setsPlanned: 3, lifts: sessionLifts(sum) }, next, liftDetail(workout, next, madeUp(session)));
-  return { store, p: pendingFrom({ session, workout, sum, before, after: store.lifts }) };
+  return { store, p: pendingFrom({ session, workout, sum, before, after: store.lifts, kit: store.kit }) };
 }
 
 test('Q: I put it right at the end, with one tap. Does everything follow?', () => {

@@ -41,7 +41,7 @@ function phone(mine: object = { weight: 35, reps: 10, guess: false, last: 'hold'
     const workout = { ...heldToday({ name: 'Pretend day', items: [item] }, { steps: [], log, sore }), earlier };
     const sum = summarize(workout, log, kit, { startedAt: at, endedAt: at + 60000, setsPlanned: 4 }), before = { ...store.lifts };
     store.addSession({ dayId: 'u4a', at, setsDone: log.length, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, kit), before));
-    return { sum, pending: pendingFrom({ session: { startedAt: at, endedAt: at + 60000, log }, workout, sum, before, after: store.lifts }) };
+    return { sum, pending: pendingFrom({ session: { startedAt: at, endedAt: at + 60000, log }, workout, sum, before, after: store.lifts, kit: store.kit }) };
   };
   return { store, plan, bench, week, forget: () => aims.forget(), aim: () => aims.of(bench(), { kit, history: () => ({ best: {} }) }) };
 }

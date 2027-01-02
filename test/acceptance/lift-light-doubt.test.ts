@@ -126,7 +126,7 @@ test('Q: "That was a good one. My shoulder was acting up on the bench, though." 
     const sum = summarize(workout, log, kit, { startedAt: 5, endedAt: 9, setsPlanned: 3 }), was = { ...store.lifts };
     store.addSession({ dayId: 'u4a', at: 5, setsDone: 3, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, kit), was));
     assert.equal(store.lifts[EX].weight, 35);
-    const p = pendingFrom({ session: { startedAt: 5, endedAt: 9, log }, workout, sum, before: was, after: store.lifts });
+    const p = pendingFrom({ session: { startedAt: 5, endedAt: 9, log }, workout, sum, before: was, after: store.lifts, kit: store.kit });
     let shown = null;
     g.b.closing(); g.b.finished('Done.', { rate: () => ({ kept: true }), rated: () => true, hurt: () => { shown = saveHurt(store, p); } } as never);
     g.session.phase = 'done'; await g.wait(8); g.b.mode = 'wrap'; await say(g, line);

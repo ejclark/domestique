@@ -1,0 +1,5 @@
+# One corrected count moved the weights of other lifts (Jan 2, the read of the saved sets)
+
+Putting a count right on the last page doesn't change one number: it works the whole workout out again. The end of the workout had gone by the gear of that day and by "easy today"; the second working out went by the lasting gear, knew nothing of easy, and read the other lifts' numbers as they stood by then. As long as every day was ordinary nobody could tell. "Just today" gear and "put any count right" came in two releases the same evening, each tested alone. The first mend kept the gear and the easy day, and had more of the same kind in it; a second reader found them with 5,800 made-up workouts.
+
+Rule: what works something out a second time is handed everything the first time was, kept with it. Its test makes up hundreds of days, compares the whole of what is saved with a fresh ending that had the right count from the start, and takes the change back. A single example finds the one you thought of.
