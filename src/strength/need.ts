@@ -46,6 +46,3 @@ export function ladder(steps: Step[], ex: string): number[] {
   const all = inTurn(steps.filter((s) => s.ex === ex && !['body', 'band'].includes(s.load)).map((s) => s.weight));
   return all.length > 1 ? all : [];
 }
-
-/** The same for an ear: "Bench. Dials: 17.5, 25, 35 pounds. Medium band." */
-export const needsSaid = (list: Piece[]) => list.map((p) => `${p.name}${p.weights.length ? `: ${p.weights.join(', ')} pounds` : ''}.`).join(' ');

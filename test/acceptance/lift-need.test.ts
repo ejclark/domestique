@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.ts';
 import { SPLITS, resolveDay } from '../../src/strength/program.ts';
 import { buildSteps } from '../../src/strength/planner.ts';
-import { ladder, needs, needsSaid } from '../../src/strength/need.ts';
+import { ladder, needs } from '../../src/strength/need.ts';
 
 const L = (weight: number, reps: number) => ({ weight, reps, guess: false, last: 'up' });
 const LIFTS = { 'db-bench': L(35, 9), row: L(35, 10), 'close-press': L(20, 11), 'hammer-curl': L(17.5, 10), 'lateral-raise': L(8, 15) };
@@ -15,7 +15,6 @@ test('Q: What do I get out before I start, and which weights does it take?', () 
   assert.equal(list[0].name, 'Bench');
   assert.deepEqual(by('dials')?.weights, [17.5, 25, 35, 20], 'in the order the dials are turned, each once');
   assert.deepEqual(by('fixed')?.weights, [8], 'the fixed pair stands beside the adjustable one, by its own weight');
-  assert.match(needsSaid(list), /^Bench\. Dials: 17\.5, 25, 35, 20 pounds\. Fixed: 8 pounds\./);
 });
 
 test('Q: A band caught me off guard halfway. Does every day with a band say so up front, and which?', () => {
