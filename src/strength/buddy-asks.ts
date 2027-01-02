@@ -6,7 +6,8 @@
 import { EXERCISES } from './library.ts';
 import { ANSWER_MS } from './buddy.ts';
 import { liftName } from './buddy-words.ts';
-import { eachLeft, moreLeft } from './heard.ts';
+import { maybeHurt } from './maybe-hurt.ts';
+import { eachLeft, moreInRemark, moreLeft } from './heard.ts';
 import { followSet } from './next-load.ts';
 import { SHORTS, likely } from './short-set.ts';
 
@@ -50,10 +51,16 @@ export const asks = {
 
   /** How many more, in a line heard: a number that says of what ("five left") answers it as soon as it can be read. */
   leftIn(text: string) {
-    const left = this.leftRows().length ? moreLeft(text) : null;
-    if (!left) return null;
-    if (this.tankOf().length === 1 && ((left.named && !this.room) || !this.tank.shown)) return left;
-    return left.range && left.n <= 4 && !(this.room && this.busy(this.now())) ? left : null; // "maybe one or two" is nothing else in a rest, asked aloud or not
+    const rows = this.leftRows(), left = rows.length ? moreLeft(text) : null;
+    if (left && this.tankOf().length === 1 && ((left.named && !this.room) || !this.tank.shown)) return left;
+    if (left?.range && left.n <= 4 && !(this.room && this.busy(this.now()))) return left; // "maybe one or two" is nothing else in a rest, asked aloud or not
+    return rows.length === 1 ? this.leftByTheWay(text, this.session.log[rows[0]].reps) : null;
+  },
+
+  /** "That was quick, I could have done six more": also where it asked how many they got. Never with a sore part or a dizzy head in it, or in this workout: it makes the next set heavier. */
+  leftByTheWay(text: string, did: number) {
+    const n = this.room || this.session.sore || maybeHurt(text) ? null : moreInRemark(text, did);
+    return n === null ? null : { n, named: true, range: false, remark: true };
   },
 
   /**
