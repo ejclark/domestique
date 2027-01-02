@@ -90,7 +90,7 @@ export function openStops(row, all) {
 
 /** The old list and the rows that are a file each, as one text receipts() can read: the oldest first, an answer after what it answers. @param files what is in them */
 export function together(list: string, files: string[]) {
-  const own = files.map((f) => JSON.parse(f)).sort((a, b) => !a.page - !b.page || (a.made < b.made ? -1 : a.made > b.made ? 1 : a.id < b.id ? -1 : 1));
+  const own = files.map((f) => JSON.parse(f)).sort((a, b) => Number(!a.page) - Number(!b.page) || (a.made < b.made ? -1 : a.made > b.made ? 1 : a.id < b.id ? -1 : 1));
   return [list.trimEnd(), ...own.map((r) => JSON.stringify(r))].join('\n');
 }
 const LIST = 'metrics/critic.jsonl', OWN = 'metrics/critic/rows';
@@ -99,6 +99,8 @@ const whole = (root) => {
   return together(existsSync(join(root, LIST)) ? readFileSync(join(root, LIST), 'utf8') : '', existsSync(own) ? readdirSync(own).filter((f) => f.endsWith('.json')).map((f) => readFileSync(join(own, f), 'utf8')) : []);
 };
 
+/** A page's row in screens.json, as much of it as is asked for here. also: files that count as part of it; unwalked: sections the walk leaves out, each with why. */
+type Screen = { judged: string, also?: string[], unwalked?: Record<string, string> };
 export const load = (root = ROOT) => ({
   screens: JSON.parse(readFileSync(join(root, 'tools/critic/screens.json'), 'utf8')).pages,
   rows: receipts(whole(root)),
@@ -112,7 +114,7 @@ export function check(root: string = ROOT, walked: Loose[] = []): {page: string,
   for (const page of readdirSync(root).filter((f) => f.endsWith('.html'))) {
     if (!screens[page]) out.push({ page, why: `${page} is a new page no critic knows. Give it a row in tools/critic/screens.json: a walk, or why none is needed.` });
   }
-  for (const [page, s] of Object.entries(screens)) {
+  for (const [page, s] of Object.entries<Screen>(screens)) {
     if (!existsSync(join(root, page))) { out.push({ page, why: `tools/critic/screens.json names ${page}, which is gone. Take its row out.` }); continue; }
     if (s.judged !== 'every push') continue;
     const now = fingerprint(root, page, s.also);
