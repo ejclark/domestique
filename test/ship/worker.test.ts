@@ -134,7 +134,7 @@ test('loading again is for once: a site that keeps changing under a page does no
 test('two pages open on two versions each get their own; the hearing test, films asked for in pieces and the version itself are left alone', async () => {
   const p = phone(), one = release('aaaaaaa', { 'src/x.js': 'x one' }), two = release('bbbbbbb', { 'src/x.js': 'x two' }); p.site = one; const a = await p.open(); p.site = two; const b = await p.open(); p.sleep();
   assert.deepEqual([await p.ask(a.id, 'src/x.js'), await p.ask(b.id, 'src/x.js')], ['x one', 'x two']);
-  for (const [url, headers] of [['version.json', {}], ['voice/big.bin', {}], ['src/a.mp4', { range: 'bytes=0-' }]]) { let taken = false; p.on.fetch({ request: { url: HOME + url, method: 'GET', mode: 'cors', headers: new Headers(headers) }, respondWith: () => { taken = true; }, waitUntil() {} }); assert.equal(taken, false, url); }
+  for (const [url, headers] of [['version.json', {}], ['voice/big.bin', {}], ['src/a.mp4', { range: 'bytes=0-' }]] as const) { let taken = false; p.on.fetch({ request: { url: HOME + url, method: 'GET', mode: 'cors', headers: new Headers(headers) }, respondWith: () => { taken = true; }, waitUntil() {} }); assert.equal(taken, false, url); }
 });
 
 test('a page that was still on its way as the worker got ready is taken when it asks, and nothing else it may be told does that', async () => {

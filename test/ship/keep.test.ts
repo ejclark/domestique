@@ -9,7 +9,7 @@ import { hashOf, list } from '../../tools/weight/list.mts';
 
 const dirs = [], DAY = 86400000; after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 /** A built release, listed as build-site.sh does it. */
-const built = (version, files) => { const d = mkdtempSync(join(tmpdir(), 'keep-')); dirs.push(d); for (const [f, t] of Object.entries(files)) { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), t); } list(d, version); return d; };
+const built = (version, files) => { const d = mkdtempSync(join(tmpdir(), 'keep-')); dirs.push(d); for (const [f, t] of Object.entries<string>(files)) { mkdirSync(dirname(join(d, f)), { recursive: true }); writeFileSync(join(d, f), t); } list(d, version); return d; };
 const from = (d) => async (f) => (d && existsSync(join(d, f)) ? readFileSync(join(d, f)) : null), text = (d, f) => readFileSync(join(d, f), 'utf8');
 const A = { 'ride.html': 'a', 'b/c-1.js': 'one', 'b/c-same.js': 'same', 'src/man.bin': 'old man' }, B = { 'ride.html': 'b', 'b/c-2.js': 'two', 'b/c-same.js': 'same', 'src/man.bin': 'new man' };
 

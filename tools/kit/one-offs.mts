@@ -17,7 +17,7 @@ const split = (list) => { const out = ['']; let d = 0; for (const c of list) { i
 export function oneOffs(page: string = 'strength.html'): {sheets: string[], looks: string[]} {
   const html = read(page), sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"]+)"/g)].map((m) => m[1]);
   const names = new Set([...html.matchAll(/<button\b[^>]*?class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).map((c) => `.${c}`)), ids = new Set([...html.matchAll(/<button\b[^>]*?id="([^"]+)"/g)].map((m) => `#${m[1]}`));
-  const looks = new Set();
+  const looks = new Set<string>();
   for (const f of sheets) for (const [, list, body] of read(f).replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!SHAPE.test(` ${body}`)) continue;
     for (const sel of split(list)) { const s = subject(sel); if (STATE.test(s) || /::/.test(s)) continue; const parts = s.match(/[.#]?[\w-]+/g) ?? []; if (parts.some((p) => p === 'button' || names.has(p) || ids.has(p))) looks.add(sel.replace(/\s+/g, " ")); }

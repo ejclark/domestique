@@ -8,8 +8,9 @@ import { tab } from '../../src/saved.ts';
 import { K } from '../../src/saved-keys.ts';
 import { DEFAULT_KIT } from '../../src/strength/library.ts';
 import { resolveDay } from '../../src/strength/program.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 const NOW = Date.UTC(2026, 11, 28, 15), MIN = 60000;
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: NOW });
 

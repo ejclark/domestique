@@ -18,14 +18,14 @@ const run = (ex, from, to, front = false) => {
   for (let t = 0; t < to; t += 1 / 60) { const back = backAt(t), v = hand.at({ k: kAt(t), back, by: 1000 / 60, front, always: true, soon: (dt) => kAt(t + dt), takes: back ? DOWN : UP }); if (t >= from) out.push({ t, k: kAt(t), back, ...v }); }
   return out;
 };
-const VIEWS = [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]], dot = (v) => v.strokes.find((s) => s.look === 'dot'), wayOf = (v) => v.strokes.find((s) => s.pts.length === 61), floor = (v) => v.strokes.filter((s) => s.pts.length === 11), dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+const VIEWS = [['row', false], ['row', true], ['split-squat', false], ['split-squat', true]] as const, dot = (v) => v.strokes.find((s) => s.look === 'dot'), wayOf = (v) => v.strokes.find((s) => s.pts.length === 61), floor = (v) => v.strokes.filter((s) => s.pts.length === 11), dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
 /** Where along the way (0..1) the head is. */
 const headK = (ex, front) => { const { of, off } = LIGHTS[ex][front ? 'front' : 'side'][0].light, at = placeOf(ex), pts = Array.from({ length: 101 }, (_, i) => at(of, i / 100).map((v, a) => v + off[a])); return (v) => pts.reduce((best, p, i) => (dist(p, dot(v).pts[0]) < dist(pts[best], dot(v).pts[0]) ? i : best), 0) / 100; };
 
 test('from every side: which way now? the light is ahead of him the way he goes, out and home', () => {
   for (const [ex, front] of VIEWS) {
     const v = run(ex, REP, 2 * REP, front), at = headK(ex, front), out = v.filter((x) => !x.back && x.k > 0.1 && x.k < 0.8), home = v.filter((x) => x.back && x.k > 0.2 && x.k < 0.9);
-    assert.ok(out.length > 10 && home.length > 30); if (LIGHTS[ex][front ? 'front' : 'side'][0].light.home === false) { assert.ok(home.every((x) => !dot(x)), 'none behind his hip'); home.length = 0; } for (const x of out) assert.ok(at(x) > x.k + 0.04, `${ex} ${front} out at ${x.k}: ${at(x)}`); for (const x of home) assert.ok(at(x) < x.k - 0.04, `${ex} ${front} home at ${x.k}: ${at(x)}`);
+    assert.ok(out.length > 10 && home.length > 30); if ((LIGHTS[ex][front ? 'front' : 'side'][0].light as { home?: boolean }).home === false) { assert.ok(home.every((x) => !dot(x)), 'none behind his hip'); home.length = 0; } for (const x of out) assert.ok(at(x) > x.k + 0.04, `${ex} ${front} out at ${x.k}: ${at(x)}`); for (const x of home) assert.ok(at(x) < x.k - 0.04, `${ex} ${front} home at ${x.k}: ${at(x)}`);
   }
 });
 test('and in a picture that stands still? its tail lies behind it, thin where it came from', () => {

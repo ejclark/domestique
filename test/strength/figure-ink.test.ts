@@ -155,7 +155,7 @@ test('a set draws its rep once: the second time round is the same frames, and a 
 test('the bench press opens its elbows: the technique sheet’s points, both views from the same arm', () => {
   const m = MOVES['db-bench'];
   // how far down, wrist, elbow, elbow out, hand out, upper arm to torso (lift-technique/bench.md, Dec 25: 60° at the bottom)
-  const sheet = [[1, [112, 106.8], [112, 133.8], 23.5, 23.5, 60], [0.75, [115.5, 98.4], [115.5, 124.4], 25.7, 18.2, 68], [0.5, [119, 90.1], [119, 114.8], 23.7, 12.8, 76], [0.25, [122.5, 81.7], [122.5, 106.6], 17.7, 7.4, 83], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]];
+  const sheet = [[1, [112, 106.8], [112, 133.8], 23.5, 23.5, 60], [0.75, [115.5, 98.4], [115.5, 124.4], 25.7, 18.2, 68], [0.5, [119, 90.1], [119, 114.8], 23.7, 12.8, 76], [0.25, [122.5, 81.7], [122.5, 106.6], 17.7, 7.4, 83], [0, [126, 73.3], [126, 100.2], 3.7, 2, 90]] as const;
   for (const [t, wrist, elbow, eOut, hOut, deg] of sheet) {
     const j = jointsOf(m, t);
     assert.ok(len(sub(j.near.wrist, wrist)) < 0.3 && len(sub(j.near.elbow, elbow)) < 0.3, `${t}: ${j.near.wrist} ${j.near.elbow}`);

@@ -16,7 +16,7 @@ const later = (result) => { const r = { result }; queueMicrotask(() => r.onsucce
 const store = { put: (v) => { kept.set(v.id, structuredClone(v)); return {}; }, get: (id) => ({ result: kept.get(id) }), getAll: () => ({ result: [...kept.values()] }) };
 globalThis.indexedDB = madeUp({ open: () => later({ transaction: () => { const tx = { objectStore: () => store }; queueMicrotask(() => queueMicrotask(() => tx.oncomplete())); return tx; }, close() {} }) });
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: NOW });
 const { rows, body } = madeUpLifter(NOW, { miss: [5], tape: false });
 storage.set(KEY, JSON.stringify({ startAt: 1, days: 4, buddy: false, gearSeen: true, usual: { at: 0, weights: {} }, sessions: rows.map(({ log, items, ...s }) => s).reverse() }));

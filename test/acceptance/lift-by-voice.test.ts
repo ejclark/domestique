@@ -20,7 +20,7 @@ test('Q: Can I do with a word whatever a button on the screen does? Every contro
 test('Q: Was a button added that nobody can say?', () => assert.deepEqual(unlisted(), []));
 
 test('Q: I say "one rep less". Is the set ever kept as one rep?', async () => {
-  for (const [line, by] of [['one rep less', -1], ['take a rep off', -1], ['one less rep', -1], ['minus one', -1], ['add a rep', 1]]) {
+  for (const [line, by] of [['one rep less', -1], ['take a rep off', -1], ['one less rep', -1], ['minus one', -1], ['add a rep', 1]] as const) {
     const { g } = await at('rest');
     const { reps } = g.session.log.at(-1);
     await g.say(line);
@@ -68,7 +68,7 @@ test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or f
   await g.wait(6);
   assert.equal(g.session.log.at(-1).kind, 'warmup');
   const weight = g.session.next.weight;
-  for (const [line, reps] of [['I got eight', 8], ['eight reps', 8], ['I did 9', 9], ['14x', 14]]) {
+  for (const [line, reps] of [['I got eight', 8], ['eight reps', 8], ['I did 9', 9], ['14x', 14]] as const) {
     const from = g.now();
     await g.say(line);
     await g.wait(4);

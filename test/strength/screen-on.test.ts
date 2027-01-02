@@ -3,8 +3,9 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from './page-dom.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const heard = [];
 document.addEventListener = (t, fn) => { if (t === 'visibilitychange') heard.push(fn); };

@@ -18,7 +18,7 @@ test('a weight in the middle of a sentence is a weight, and only one they ask fo
   for (const [t, n] of [
     ['for this lift I am going to want 40 pounds on each side', 40], ['it is showing 15 pounds but I need 35 lbs in each hand', 35], ['could you please switch the weight to 25s', 25],
     ['okay not 20 I need 30 pounds', 30], ['that should say forty pounds each hand', 40], ['set me up with 17.5 pounds on the rows', 17.5], ['change the weight to 50 please thank you coach', 50],
-  ]) assert.equal(lb(t), n, t);
+  ] as const) assert.equal(lb(t), n, t);
   for (const t of ['I want to lose 10 pounds', 'he needs 45 pounds', 'I need 45 minutes', 'I do not want 45 pounds', 'my friend wants 60 pounds on there', 'we need 20 pounds of dog food', 'I never lift 50 pounds', 'last week I was going to use 40 pounds', 'I wish I was in my 30s', 'I got 8 reps', 'I need 30 seconds', 'I would walk 500 miles', 'these plates look like they are on backwards']) assert.equal(lb(t), null, t);
   for (const t of ['those are the wrong weights', 'why can you not change the weight when I ask', 'the weight is not right']) assert.equal(lb(t), 'which', t);
   for (const t of ['the weights are tilted the wrong way in the picture', 'wrong weight again but it does not matter'.replace('does not', "doesn't")]) assert.equal(lb(t), null, t);

@@ -49,7 +49,7 @@ function folder(root, dir) {
 
 /** Everything that can reach this page's screen or speaker, sorted. @param also folders that feed it from outside */
 export function filesOf(root: string, page: string, also: string[] = []) {
-  const got = new Set();
+  const got = new Set<string>();
   const todo = [page, ...also.flatMap((d) => folder(root, d))];
   while (todo.length) {
     const asked = todo.pop(), f = [asked, asked.replace(/js$/, 'ts')].find((x) => existsSync(join(root, x))) ?? asked; // a page names a script as the browser sees it

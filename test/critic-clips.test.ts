@@ -144,7 +144,7 @@ test('muscles: the arm the owner objected to is caught by plain code, the body a
     brachialis: [[0.318, 1.311], [0.347, 1.315], [0.368, 1.286], [0.403, 1.247], [0.398, 1.222], [0.379, 1.215], [0.367, 1.24], [0.345, 1.277]],
   };
   const PARTS = { ...chart.PARTS, ...Object.fromEntries(Object.entries(asHeSawIt).map(([n, edge]) => [n, { front: [{ edge }] }])) };
-  PARTS.brachialis.back = [{ edge: [[0.33, 1.31], [0.345, 1.3], [0.364, 1.27], [0.395, 1.238], [0.376, 1.232], [0.355, 1.255], [0.336, 1.288]] }];
+  PARTS.brachialis.back = madeUp([{ edge: [[0.33, 1.31], [0.345, 1.3], [0.364, 1.27], [0.395, 1.238], [0.376, 1.232], [0.355, 1.255], [0.336, 1.288]] }]);
   const old = misplaced(body, { ...chart, PARTS }, { fromOutside: false });
   assert.ok(shares(old).biceps > 2 * FAR, `biceps ${shares(old).biceps}%`);
   assert.match(far(old).join(), /biceps: \d+% of its color lies on the wrong side/);

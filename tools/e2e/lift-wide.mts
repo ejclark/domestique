@@ -89,7 +89,7 @@ export const liftWideScenario = {
       for (const says of WITH) await look(`the start on ${day}, "${says}"`, put(says));
     }
     // and every workout there is, in the window where a row is narrowest: one of them had its weight pushed out of the page, and it was none of the three above (Dec 31)
-    for (const [days, all] of [[4, ['u4a', 'l4a', 'u4b', 'l4b', 'easy', 'bonus']], [3, SPLITS[3].days], [2, SPLITS[2].days]]) for (const kit of days === 4 ? [{}, { pullbar: true }] : [{}]) {
+    for (const [days, all] of [[4, ['u4a', 'l4a', 'u4b', 'l4b', 'easy', 'bonus']], [3, SPLITS[3].days], [2, SPLITS[2].days]] as const) for (const kit of days === 4 ? [{}, { pullbar: true }] : [{}]) {
       await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: ${JSON.stringify(kit)}, lifts: Object.fromEntries(['db-bench', 'incline-press', 'cs-row', 'row', 'curl', 'rdl'].map((ex) => [ex, { weight: 52.5, reps: 10, guess: false }])), sessions: [], usual: { at: 1, weights: {} } })); })()`);
       for (const day of all) { await to('', `&look=${day}`); await look(`the start on ${day}, ${days} days${kit.pullbar ? ', with a bar' : ''}`, null, [HIS]); }
     }

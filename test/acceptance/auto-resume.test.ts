@@ -112,7 +112,7 @@ test('Q2b the averages on the Power and Heart rate views hold still too', () => 
 
 test('Q3 my foot knocks the pedal round, or I shuffle at the light: does it start up on me?', () => {
   const knock = (every, len, watts) => (i) => (i % every < len ? { ...STILL, watts, rpm: 30 } : STILL);
-  for (const [name, f] of [['one knock every 20 s', knock(20, 1, 60)], ['a hard shove, three seconds of the 3 s average', knock(30, 3, 90)], ['a shuffle every 5 s', knock(5, 2, 120)], ['soft pedaling under 40 W', { ...STILL, watts: 25, rpm: 50 }]]) {
+  for (const [name, f] of [['one knock every 20 s', knock(20, 1, 60)], ['a hard shove, three seconds of the 3 s average', knock(30, 3, 90)], ['a shuffle every 5 s', knock(5, 2, 120)], ['soft pedaling under 40 W', { ...STILL, watts: 25, rpm: 50 }]] as const) {
     assert.equal(new Rig().ride(60, RIDING).pause().ride(180, f).coach.paused, true, name);
   }
 });

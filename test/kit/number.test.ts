@@ -13,7 +13,7 @@ test('it writes its limits, its step and its unit, and may be empty only where t
 test('a number that can\'t be is not kept: outside the old one stays, between two steps it goes to the nearest', () => {
   const ftp = { min: 60, max: 600, had: '200' }, weights = { min: 5, max: 52.5, step: 2.5 };
   for (const [typed, o, want] of [['60', ftp, { value: '60' }], ['600', ftp, { value: '600' }], ['59', ftp, { no: 'From 60 to 600. Back to 200.' }], ['601', ftp, { no: 'From 60 to 600. Back to 200.' }], ['', ftp, { no: 'From 60 to 600. Back to 200.' }], ['x', { min: 1, max: 9 }, { no: 'From 1 to 9.' }],
-    ['', { min: 80, max: 220, empty: true }, { value: '' }], ['41', weights, { value: '40' }], ['41.5', weights, { value: '42.5' }], ['52.5', weights, { value: '52.5' }], ['180.25', { min: 30, max: 550, step: 0.1 }, { value: '180.3' }], ['0.3', { min: 0.25, max: 9, step: 'any' }, { value: '0.3' }], ['9', { min: 0, max: 10, step: 4 }, { value: '8' }], ['10', { min: 0, max: 10, step: 4 }, { value: '8' }]]) assert.deepEqual(possible(typed, o), want, `${typed} in ${JSON.stringify(o)}`);
+    ['', { min: 80, max: 220, empty: true }, { value: '' }], ['41', weights, { value: '40' }], ['41.5', weights, { value: '42.5' }], ['52.5', weights, { value: '52.5' }], ['180.25', { min: 30, max: 550, step: 0.1 }, { value: '180.3' }], ['0.3', { min: 0.25, max: 9, step: 'any' }, { value: '0.3' }], ['9', { min: 0, max: 10, step: 4 }, { value: '8' }], ['10', { min: 0, max: 10, step: 4 }, { value: '8' }]] as const) assert.deepEqual(possible(typed, o), want, `${typed} in ${JSON.stringify(o)}`);
 });
 
 test('on the page: the old number comes back with the words beside it, and nobody hears of a change that wasn\'t one', () => {

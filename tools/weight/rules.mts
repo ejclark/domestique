@@ -37,7 +37,7 @@ function png(b) {
     const guess = (f, [a, u, c]: number[]) => { if (f < 2) return f ? a : 0; if (f === 2) return u; if (f === 3) return (a + u) >> 1; const p = a + u - c, x = Math.abs(p - a), y = Math.abs(p - u), z = Math.abs(p - c); return x <= y && x <= z ? a : y <= z ? u : c; };
     for (let r = 0; r < rows; r++) for (let k = 1; k < row; k++) { const i = r * row + k; plain[i] = raw[i] + guess(raw[r * row], near(i, k, r)); }
     const tries = [0, 1, 2, 3, 4].map((f) => { const o = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { o[r * row] = f; for (let k = 1; k < row; k++) { const i = r * row + k; o[i] = plain[i] - guess(f, near(i, k, r)); } } return o; });
-    const mix = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { const pick = tries.map((t) => t.subarray(r * row, (r + 1) * row)).map((t) => [t, t.subarray(1).reduce((a, v) => a + (v < 128 ? v : 256 - v), 0)]).sort((x, y) => x[1] - y[1])[0][0]; pick.copy(mix, r * row); }
+    const mix = Buffer.alloc(raw.length); for (let r = 0; r < rows; r++) { const pick = tries.map((t) => t.subarray(r * row, (r + 1) * row)).map((t) => [t, t.subarray(1).reduce((a, v) => a + (v < 128 ? v : 256 - v), 0)] as const).sort((x, y) => x[1] - y[1])[0][0]; pick.copy(mix, r * row); }
     for (const t of [...tries, mix]) best = Math.min(best, deflateSync(t, { level: 9 }).length);
   }
   return { left: extra + Math.max(0, was.length - best), how: 'pack it again with oxipng or zopflipng --strip: the same dots' };

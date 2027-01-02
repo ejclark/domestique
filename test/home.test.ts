@@ -413,7 +413,7 @@ test('"What does this button delete?" It says account, asks on a screen of its o
 });
 
 test('"Am I still signed in?" Deleted or signed out, the page says so in its title, before it offers Google again', () => {
-  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]]) {
+  for (const [at, says] of [['deleted', /Your account is deleted/], ['out', /You’re signed out/], ['elsewhere', /You’re signed out/]] as const) {
     const html = page({ me: null, at });
     assert.match(html.match(/<h1[^>]*>(.*?)<\/h1>/)[1], says, at);
     assert.match(html, /signed out/i, at);

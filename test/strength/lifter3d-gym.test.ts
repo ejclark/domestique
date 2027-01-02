@@ -13,14 +13,14 @@ import { sub, len } from '../../src/lifter3d/maths.ts';
 import { frames, options } from '../../tools/lifter3d/film.mts';
 
 test('each prop under the bench keeps its length and stands on its own rung in every notch, between the feet', () => {
-  for (const [name, list] of [['back', BACK_NOTCHES], ['seat', SEAT_NOTCHES]]) {
+  for (const [name, list] of [['back', BACK_NOTCHES], ['seat', SEAT_NOTCHES]] as const) {
     const all = list.map((d) => prop(name, pads(name === 'back' ? { incline: d } : { seat: d })[name])), long = len(sub(all[0].foot, all[0].top));
     for (const p of all) { assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-3, `${name} prop changes length`); assert.ok(p.foot[0] > -0.3 && p.foot[0] < 0.84 && p.top[1] > p.foot[1] + 0.04, `${name} prop off the frame`); }
     const x = rungs(name).map((r) => r[0]).sort((a, b) => a - b); for (let i = 1; i < x.length; i++) assert.ok(x[i] - x[i - 1] > 0.012, `${name} rungs ${x[i] - x[i - 1]} m apart: no room for a pin`);
   }
 });
 test('changing a notch lifts the pin out, along and down into the next one, and the pad only tips as far as that takes', () => {
-  for (const [name, from, to] of [['seat', -15, 0], ['seat', 0, 10], ['seat', 10, 20], ['back', 0, 15], ['back', 30, 45], ['back', 75, 85], ['back', 85, 0]]) {
+  for (const [name, from, to] of [['seat', -15, 0], ['seat', 0, 10], ['seat', 10, 20], ['back', 0, 15], ['back', 30, 45], ['back', 75, 85], ['back', 85, 0]] as const) {
     const long = len(sub(...['foot', 'top'].map((k) => moving(name, from, to, 0)[k]))), way = Array.from({ length: 41 }, (_, i) => moving(name, from, to, i / 40));
     assert.ok(Math.abs(way[0].deg - from) < 0.05 && Math.abs(way[40].deg - to) < 0.05, `${name} ${from} to ${to} ends at ${way[40].deg}`);
     for (const p of way) assert.ok(Math.abs(len(sub(p.foot, p.top)) - long) < 1e-6 && p.deg > Math.min(from, to) - 1 && p.deg < Math.max(from, to) + 9, `${name} ${from} to ${to}: ${p.deg}`);

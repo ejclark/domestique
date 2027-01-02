@@ -88,7 +88,7 @@ test('the offer of easy sets comes after the weight is settled, once, and a ques
 });
 
 test('a weight for a lift they name, in the words people use; what is not understood is not called done', async () => {
-  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]]) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
+  for (const [line, want] of [['give me 35 for the curls', { weight: 35, lift: 'curl' }], ['put thirty on the rows', { weight: 30, lift: 'row' }], ['can we do like the 35s', { weight: 35 }], ['go 45', { weight: 45 }], ['give me 40s again', { weight: 40 }], ['make the bench 40', { weight: 40, lift: 'bench' }], ['put 40 back on the bench', { weight: 40, lift: 'bench' }], ['30 on the row', { weight: 30, lift: 'row' }], ['15 on the close grip', { weight: 15, lift: 'close-grip' }]] as const) assert.deepEqual(parseHeard(line), { type: 'weight', ...want }, line);
   const g = await resting({ left: 3 });
   g.session.steps = g.session.steps.map((s) => ({ ...s, guess: true }));
   await g.say('put 15 on the curls');
@@ -133,7 +133,7 @@ test('on the laptop, where they may be on the phone: a bare answer counts right 
     await g.wait(8);
     return { g, hurt };
   };
-  for (const [line, open] of [['no', false], ['yeah sounds good', true], ['my back is killing this deal', true], ['coach, no', false]]) {
+  for (const [line, open] of [['no', false], ['yeah sounds good', true], ['my back is killing this deal', true], ['coach, no', false]] as const) {
     const { g, hurt } = await start();
     await g.say(line);
     assert.equal(hurt.open, open, line);

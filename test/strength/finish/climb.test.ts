@@ -116,7 +116,7 @@ test('Is every word on the finish whole, and off the lifter, whatever the day an
 });
 
 test('"is that me, before and after?" one lifter stands on the climb, on its last step, and none over day one', () => {
-  for (const rows of [[bench(0, 20, 10)], [bench(0, 20, 10), bench(20, 25, 10)]]) for (const shape of ['wide', 'tall']) {
+  for (const rows of [[bench(0, 20, 10)], [bench(0, 20, 10), bench(20, 25, 10)]]) for (const shape of ['wide', 'tall'] as const) {
     const svg = climbSvg({ view: climbView(rows), end: T0 + 60 * DAY, name: 'x', grown: [], ahead: [], next: null, body: 'him.webp' }, shape);
     assert.equal(svg.split('him.webp').length - 1, 1); assert.match(svg, />day one</);
   }
