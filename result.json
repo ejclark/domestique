@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--only",
+  "nothing counted",
+  "--shots",
+  "{out}",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 12
+}

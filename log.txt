@@ -1,0 +1,2 @@
+pass  a try-out on a phone says that nothing counted  1960 ms
+{"ok":true,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":11607,"results":[{"name":"a try-out on a phone says that nothing counted","device":"pixel6","ok":true,"ms":1960}]}
