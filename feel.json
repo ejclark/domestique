@@ -1,0 +1,1812 @@
+{
+ "part": "ride",
+ "page": "strength.html",
+ "cpu": 3.6,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1798,
+   "mid": 1798,
+   "high": 1798
+  },
+  "Start to the ride on screen": {
+   "n": 2,
+   "low": 106,
+   "mid": 106,
+   "high": 318
+  },
+  "Start to the first number": {
+   "n": 2,
+   "low": 1130,
+   "mid": 1130,
+   "high": 1314
+  },
+  "Start to numbers that move": {
+   "n": 2,
+   "low": 2066,
+   "mid": 2066,
+   "high": 2244
+  },
+  "riding, overview: work ms a second": {
+   "n": 2,
+   "low": 340,
+   "mid": 340,
+   "high": 424
+  },
+  "riding, overview: of it script": {
+   "n": 2,
+   "low": 20,
+   "mid": 20,
+   "high": 24
+  },
+  "riding, overview: of it styles": {
+   "n": 2,
+   "low": 220,
+   "mid": 220,
+   "high": 273
+  },
+  "riding, overview: of it layout": {
+   "n": 2,
+   "low": 23,
+   "mid": 23,
+   "high": 28
+  },
+  "riding, overview: times laid out a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, overview: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, overview: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, overview: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, overview: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, overview, held still: work ms a second": {
+   "n": 2,
+   "low": 342,
+   "mid": 342,
+   "high": 482
+  },
+  "riding, overview, held still: of it script": {
+   "n": 2,
+   "low": 16,
+   "mid": 16,
+   "high": 24
+  },
+  "riding, overview, held still: of it styles": {
+   "n": 2,
+   "low": 230,
+   "mid": 230,
+   "high": 316
+  },
+  "riding, overview, held still: of it layout": {
+   "n": 2,
+   "low": 21,
+   "mid": 21,
+   "high": 33
+  },
+  "riding, overview, held still: times laid out a second": {
+   "n": 2,
+   "low": 56,
+   "mid": 56,
+   "high": 57
+  },
+  "riding, overview, held still: pictures a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "riding, overview, held still: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, overview, held still: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, overview, held still: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 53
+  },
+  "riding, heart: work ms a second": {
+   "n": 2,
+   "low": 316,
+   "mid": 316,
+   "high": 378
+  },
+  "riding, heart: of it script": {
+   "n": 2,
+   "low": 15,
+   "mid": 15,
+   "high": 19
+  },
+  "riding, heart: of it styles": {
+   "n": 2,
+   "low": 185,
+   "mid": 185,
+   "high": 221
+  },
+  "riding, heart: of it layout": {
+   "n": 2,
+   "low": 18,
+   "mid": 18,
+   "high": 24
+  },
+  "riding, heart: times laid out a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "riding, heart: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, heart: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, heart: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, heart: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, heart, held still: work ms a second": {
+   "n": 2,
+   "low": 319,
+   "mid": 319,
+   "high": 345
+  },
+  "riding, heart, held still: of it script": {
+   "n": 2,
+   "low": 15,
+   "mid": 15,
+   "high": 15
+  },
+  "riding, heart, held still: of it styles": {
+   "n": 2,
+   "low": 202,
+   "mid": 202,
+   "high": 222
+  },
+  "riding, heart, held still: of it layout": {
+   "n": 2,
+   "low": 16,
+   "mid": 16,
+   "high": 17
+  },
+  "riding, heart, held still: times laid out a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 59
+  },
+  "riding, heart, held still: pictures a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "riding, heart, held still: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, heart, held still: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, heart, held still: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, pwr: work ms a second": {
+   "n": 2,
+   "low": 339,
+   "mid": 339,
+   "high": 409
+  },
+  "riding, pwr: of it script": {
+   "n": 2,
+   "low": 19,
+   "mid": 19,
+   "high": 20
+  },
+  "riding, pwr: of it styles": {
+   "n": 2,
+   "low": 202,
+   "mid": 202,
+   "high": 255
+  },
+  "riding, pwr: of it layout": {
+   "n": 2,
+   "low": 20,
+   "mid": 20,
+   "high": 25
+  },
+  "riding, pwr: times laid out a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, pwr: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, pwr: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, pwr: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, pwr: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 50
+  },
+  "riding, pwr, held still: work ms a second": {
+   "n": 2,
+   "low": 327,
+   "mid": 327,
+   "high": 372
+  },
+  "riding, pwr, held still: of it script": {
+   "n": 2,
+   "low": 18,
+   "mid": 18,
+   "high": 20
+  },
+  "riding, pwr, held still: of it styles": {
+   "n": 2,
+   "low": 204,
+   "mid": 204,
+   "high": 234
+  },
+  "riding, pwr, held still: of it layout": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 19
+  },
+  "riding, pwr, held still: times laid out a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, pwr, held still: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, pwr, held still: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, pwr, held still: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, pwr, held still: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, power: work ms a second": {
+   "n": 2,
+   "low": 255,
+   "mid": 255,
+   "high": 267
+  },
+  "riding, power: of it script": {
+   "n": 2,
+   "low": 16,
+   "mid": 16,
+   "high": 19
+  },
+  "riding, power: of it styles": {
+   "n": 2,
+   "low": 171,
+   "mid": 171,
+   "high": 181
+  },
+  "riding, power: of it layout": {
+   "n": 2,
+   "low": 7,
+   "mid": 7,
+   "high": 8
+  },
+  "riding, power: times laid out a second": {
+   "n": 2,
+   "low": 61,
+   "mid": 61,
+   "high": 61
+  },
+  "riding, power: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, power: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, power: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, power: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, dial: work ms a second": {
+   "n": 2,
+   "low": 336,
+   "mid": 336,
+   "high": 393
+  },
+  "riding, dial: of it script": {
+   "n": 2,
+   "low": 15,
+   "mid": 15,
+   "high": 20
+  },
+  "riding, dial: of it styles": {
+   "n": 2,
+   "low": 216,
+   "mid": 216,
+   "high": 258
+  },
+  "riding, dial: of it layout": {
+   "n": 2,
+   "low": 19,
+   "mid": 19,
+   "high": 20
+  },
+  "riding, dial: times laid out a second": {
+   "n": 2,
+   "low": 49,
+   "mid": 49,
+   "high": 50
+  },
+  "riding, dial: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, dial: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, dial: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 18
+  },
+  "riding, dial: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, riders: work ms a second": {
+   "n": 2,
+   "low": 262,
+   "mid": 262,
+   "high": 366
+  },
+  "riding, riders: of it script": {
+   "n": 2,
+   "low": 13,
+   "mid": 13,
+   "high": 18
+  },
+  "riding, riders: of it styles": {
+   "n": 2,
+   "low": 181,
+   "mid": 181,
+   "high": 249
+  },
+  "riding, riders: of it layout": {
+   "n": 2,
+   "low": 7,
+   "mid": 7,
+   "high": 10
+  },
+  "riding, riders: times laid out a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "riding, riders: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, riders: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, riders: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, riders: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, lap: work ms a second": {
+   "n": 2,
+   "low": 421,
+   "mid": 421,
+   "high": 431
+  },
+  "riding, lap: of it script": {
+   "n": 2,
+   "low": 18,
+   "mid": 18,
+   "high": 19
+  },
+  "riding, lap: of it styles": {
+   "n": 2,
+   "low": 266,
+   "mid": 266,
+   "high": 271
+  },
+  "riding, lap: of it layout": {
+   "n": 2,
+   "low": 24,
+   "mid": 24,
+   "high": 26
+  },
+  "riding, lap: times laid out a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, lap: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, lap: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, lap: worst gap in 20 ms": {
+   "n": 2,
+   "low": 18,
+   "mid": 18,
+   "high": 18
+  },
+  "riding, lap: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, all: work ms a second": {
+   "n": 2,
+   "low": 227,
+   "mid": 227,
+   "high": 238
+  },
+  "riding, all: of it script": {
+   "n": 2,
+   "low": 16,
+   "mid": 16,
+   "high": 16
+  },
+  "riding, all: of it styles": {
+   "n": 2,
+   "low": 176,
+   "mid": 176,
+   "high": 185
+  },
+  "riding, all: of it layout": {
+   "n": 2,
+   "low": 4,
+   "mid": 4,
+   "high": 4
+  },
+  "riding, all: times laid out a second": {
+   "n": 2,
+   "low": 3,
+   "mid": 3,
+   "high": 3
+  },
+  "riding, all: pictures a second": {
+   "n": 2,
+   "low": 59,
+   "mid": 59,
+   "high": 60
+  },
+  "riding, all: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, all: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, all: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "riding, data: work ms a second": {
+   "n": 2,
+   "low": 218,
+   "mid": 218,
+   "high": 271
+  },
+  "riding, data: of it script": {
+   "n": 2,
+   "low": 15,
+   "mid": 15,
+   "high": 18
+  },
+  "riding, data: of it styles": {
+   "n": 2,
+   "low": 168,
+   "mid": 168,
+   "high": 215
+  },
+  "riding, data: of it layout": {
+   "n": 2,
+   "low": 4,
+   "mid": 4,
+   "high": 4
+  },
+  "riding, data: times laid out a second": {
+   "n": 2,
+   "low": 2,
+   "mid": 2,
+   "high": 2
+  },
+  "riding, data: pictures a second": {
+   "n": 2,
+   "low": 60,
+   "mid": 60,
+   "high": 60
+  },
+  "riding, data: usual gap ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, data: worst gap in 20 ms": {
+   "n": 2,
+   "low": 17,
+   "mid": 17,
+   "high": 17
+  },
+  "riding, data: longest standstill ms": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  },
+  "errors": {
+   "n": 2,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1798
+  },
+  {
+   "side": "",
+   "what": "Start to the ride on screen",
+   "v": 318
+  },
+  {
+   "side": "",
+   "what": "Start to the first number",
+   "v": 1314
+  },
+  {
+   "side": "",
+   "what": "Start to numbers that move",
+   "v": 2244
+  },
+  {
+   "side": "",
+   "what": "riding, overview: work ms a second",
+   "v": 424
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it script",
+   "v": 24
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it styles",
+   "v": 273
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it layout",
+   "v": 28
+  },
+  {
+   "side": "",
+   "what": "riding, overview: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, overview: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, overview: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, overview: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: work ms a second",
+   "v": 482
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it script",
+   "v": 24
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it styles",
+   "v": 316
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it layout",
+   "v": 33
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: times laid out a second",
+   "v": 56
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: longest standstill ms",
+   "v": 53
+  },
+  {
+   "side": "",
+   "what": "riding, heart: work ms a second",
+   "v": 316
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it script",
+   "v": 15
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it styles",
+   "v": 185
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it layout",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, heart: times laid out a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, heart: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, heart: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: work ms a second",
+   "v": 319
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it script",
+   "v": 15
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it styles",
+   "v": 202
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it layout",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: times laid out a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: work ms a second",
+   "v": 339
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it script",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it styles",
+   "v": 202
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it layout",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: longest standstill ms",
+   "v": 50
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: work ms a second",
+   "v": 327
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it script",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it styles",
+   "v": 204
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it layout",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, power: work ms a second",
+   "v": 255
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it script",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it styles",
+   "v": 171
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it layout",
+   "v": 8
+  },
+  {
+   "side": "",
+   "what": "riding, power: times laid out a second",
+   "v": 61
+  },
+  {
+   "side": "",
+   "what": "riding, power: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, power: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, power: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, power: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, dial: work ms a second",
+   "v": 393
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it script",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it styles",
+   "v": 258
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it layout",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, dial: times laid out a second",
+   "v": 49
+  },
+  {
+   "side": "",
+   "what": "riding, dial: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, dial: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, dial: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, dial: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, riders: work ms a second",
+   "v": 262
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it script",
+   "v": 13
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it styles",
+   "v": 181
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it layout",
+   "v": 7
+  },
+  {
+   "side": "",
+   "what": "riding, riders: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, riders: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, riders: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, riders: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, riders: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, lap: work ms a second",
+   "v": 421
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it script",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it styles",
+   "v": 266
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it layout",
+   "v": 26
+  },
+  {
+   "side": "",
+   "what": "riding, lap: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, lap: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, lap: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, lap: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, lap: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, all: work ms a second",
+   "v": 238
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it script",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it styles",
+   "v": 185
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "riding, all: times laid out a second",
+   "v": 3
+  },
+  {
+   "side": "",
+   "what": "riding, all: pictures a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, all: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, all: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, all: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, data: work ms a second",
+   "v": 218
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it script",
+   "v": 15
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it styles",
+   "v": 168
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "riding, data: times laid out a second",
+   "v": 2
+  },
+  {
+   "side": "",
+   "what": "riding, data: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, data: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, data: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, data: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "Start to the ride on screen",
+   "v": 106
+  },
+  {
+   "side": "",
+   "what": "Start to the first number",
+   "v": 1130
+  },
+  {
+   "side": "",
+   "what": "Start to numbers that move",
+   "v": 2066
+  },
+  {
+   "side": "",
+   "what": "riding, overview: work ms a second",
+   "v": 340
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it script",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it styles",
+   "v": 220
+  },
+  {
+   "side": "",
+   "what": "riding, overview: of it layout",
+   "v": 23
+  },
+  {
+   "side": "",
+   "what": "riding, overview: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, overview: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, overview: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: work ms a second",
+   "v": 342
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it script",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it styles",
+   "v": 230
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: of it layout",
+   "v": 21
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: times laid out a second",
+   "v": 57
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, overview, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, heart: work ms a second",
+   "v": 378
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it script",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it styles",
+   "v": 221
+  },
+  {
+   "side": "",
+   "what": "riding, heart: of it layout",
+   "v": 24
+  },
+  {
+   "side": "",
+   "what": "riding, heart: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, heart: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, heart: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, heart: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: work ms a second",
+   "v": 345
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it script",
+   "v": 15
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it styles",
+   "v": 222
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: of it layout",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: times laid out a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, heart, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: work ms a second",
+   "v": 409
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it script",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it styles",
+   "v": 255
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: of it layout",
+   "v": 25
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: work ms a second",
+   "v": 372
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it script",
+   "v": 20
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it styles",
+   "v": 234
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: of it layout",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, pwr, held still: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, power: work ms a second",
+   "v": 267
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it script",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it styles",
+   "v": 181
+  },
+  {
+   "side": "",
+   "what": "riding, power: of it layout",
+   "v": 7
+  },
+  {
+   "side": "",
+   "what": "riding, power: times laid out a second",
+   "v": 61
+  },
+  {
+   "side": "",
+   "what": "riding, power: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, power: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, power: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, power: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, dial: work ms a second",
+   "v": 336
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it script",
+   "v": 15
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it styles",
+   "v": 216
+  },
+  {
+   "side": "",
+   "what": "riding, dial: of it layout",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, dial: times laid out a second",
+   "v": 50
+  },
+  {
+   "side": "",
+   "what": "riding, dial: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, dial: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, dial: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, dial: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, riders: work ms a second",
+   "v": 366
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it script",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it styles",
+   "v": 249
+  },
+  {
+   "side": "",
+   "what": "riding, riders: of it layout",
+   "v": 10
+  },
+  {
+   "side": "",
+   "what": "riding, riders: times laid out a second",
+   "v": 59
+  },
+  {
+   "side": "",
+   "what": "riding, riders: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, riders: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, riders: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, riders: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, lap: work ms a second",
+   "v": 431
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it script",
+   "v": 19
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it styles",
+   "v": 271
+  },
+  {
+   "side": "",
+   "what": "riding, lap: of it layout",
+   "v": 24
+  },
+  {
+   "side": "",
+   "what": "riding, lap: times laid out a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, lap: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, lap: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, lap: worst gap in 20 ms",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, lap: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, all: work ms a second",
+   "v": 227
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it script",
+   "v": 16
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it styles",
+   "v": 176
+  },
+  {
+   "side": "",
+   "what": "riding, all: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "riding, all: times laid out a second",
+   "v": 3
+  },
+  {
+   "side": "",
+   "what": "riding, all: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, all: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, all: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, all: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "riding, data: work ms a second",
+   "v": 271
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it script",
+   "v": 18
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it styles",
+   "v": 215
+  },
+  {
+   "side": "",
+   "what": "riding, data: of it layout",
+   "v": 4
+  },
+  {
+   "side": "",
+   "what": "riding, data: times laid out a second",
+   "v": 2
+  },
+  {
+   "side": "",
+   "what": "riding, data: pictures a second",
+   "v": 60
+  },
+  {
+   "side": "",
+   "what": "riding, data: usual gap ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, data: worst gap in 20 ms",
+   "v": 17
+  },
+  {
+   "side": "",
+   "what": "riding, data: longest standstill ms",
+   "v": 0
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  }
+ ]
+}
