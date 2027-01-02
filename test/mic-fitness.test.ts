@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import { Listener } from '../src/talk-listen.ts';
 import { play, timed } from '../tools/mic/chrome.mts';
 import { WORKOUT, fared, fitness, lines, unfit, written } from '../tools/mic/talk.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 /** Eight made-up workouts: one alone let a listener through that waits on a slow connection (the eighth is the one that catches it). */
-const DAYS = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => timed(lines(WORKOUT, seed)));
+const DAYS = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => timed(lines(madeUp(WORKOUT), seed)));
 const bad = (chrome, more: (...a: any[]) => any = () => null) => DAYS.flatMap(({ said, end }, i) => {
   const events = play({ Listener, said, end, ...chrome, noise: chrome.noise?.(said, end) });
   return [...unfit(fitness(said, events)), more(events)].filter(Boolean).map((x) => `workout ${i + 1}: ${x}`);
@@ -38,7 +39,7 @@ test('whole workouts with noise in every pause: heard all the same, and it doesn
   const crowd = (events) => { const t = events.filter((e) => e.k === 'start').map((e) => e.t), most = Math.max(...t.map((a) => t.filter((b) => b >= a && b < a + 60).length)); return most > 8 && `${most} times in one minute`; };
   assert.deepEqual(bad({ noise: pauses }, (e) => often(150)(e) || crowd(e)), []); // a quiet workout has about 100
   for (const { said, end } of DAYS) { // an old connection that has listened to noise loses the first words after it, one in three of them
-    const f = fitness(said, play({ Listener, said, end, noise: pauses(said, end), stale: (session) => session % 3 === 1 }));
+    const f = fitness(said, play({ Listener, said, end, noise: madeUp(pauses(said, end)), stale: (session) => session % 3 === 1 }));
     assert.ok(f.heard >= 0.99, `${f.heard} of his lines: the next remark needs a connection of its own`);
   }
   const n = starts(play({ Listener, said: [], end: 600, noise: [[1, 600]] }));
@@ -47,7 +48,7 @@ test('whole workouts with noise in every pause: heard all the same, and it doesn
 
 test('after minutes of noise he says something just as the connection is changed: at most a word of it is lost', () => {
   for (let s = 0; s < 30; s += 0.1) {
-    const said = [{ text: 'the garage fan is a little too loud today', from: 200 + s, to: 203 + s }], [line] = fared(said, written(play({ Listener, said, end: 260, noise: [[1, 260]] }), 'heard'));
+    const said = [{ text: 'the garage fan is a little too loud today', from: 200 + s, to: 203 + s }], [line] = fared(said, written(madeUp(play({ Listener, said, end: 260, noise: [[1, 260]] })), 'heard'));
     assert.ok(line.right >= 8 / 9, `${said[0].from} s: ${line.right}`);
   }
 });

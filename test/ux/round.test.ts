@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { plan, agentsFor, riderPrompt, perAgent, parseTokens, logRound, report, flags, checkOut, explicitBanks, narrow, prep, selectionText } from '../../tools/ux-eval/round.mts';
 import { parseAnswers, joinReplies, gradePart, taskTable, hardTasks, draftStatus, draftFindings, heldoutKey, costFlags, nextFindingId, expertSev3, quote, reportMd } from '../../tools/ux-eval/round-report.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const FX = new URL('../fixtures/ux-round/', import.meta.url).pathname;
 const TOOL = new URL('../../tools/ux-eval/round.mts', import.meta.url).pathname;
@@ -213,7 +214,7 @@ test('the details a reader acts on: lowest ease, tie-breaks, hard counts, expert
 
 test('the report counts open and candidate drafts and shows personas only for a mixed panel', () => {
   const graded = gradePart([{ id: 'a', persona: 'p', must: [['yes']] }], [{ id: 'a', answer: 'yes', ease: 6, rider: 'r1' }]);
-  const md = reportMd({ round: 1, commit: 'c', parts: [{ part: 'tuned', graded, missing: [], broken: [], riders: 1 }], expert: [], ideas: new Map(), drafts: [{ status: 'open' }, { status: 'candidate' }, { status: 'candidate' }] });
+  const md = reportMd(madeUp({ round: 1, commit: 'c', parts: [{ part: 'tuned', graded, missing: [], broken: [], riders: 1 }], expert: [], ideas: new Map(), drafts: [{ status: 'open' }, { status: 'candidate' }, { status: 'candidate' }] }));
   assert.match(md, /3 rows in findings-draft\.jsonl \(1 open, 2 candidate\)/);
   assert.doesNotMatch(md, /by persona/);
 });

@@ -137,7 +137,7 @@ export function renderAt(root: string, sha: string, banks: string[]) {
  * Changed tasks per bank between two commits.
  * @param io injectable for tests
  * */
-export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }: {from: string, to?: string, banks?: string[], root?: string}, io: {render?: (root: string, sha: string, banks: string[]) => Record<string, Record<string, string>|null>, resolve?: (root: string, ref: string) => string, unseen?: (root: string, a: string, b: string) => string[]} = {}): {from: string, to: string, unseen: string[], banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>} {
+export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }: {from: string, to?: string, banks?: string[], root?: string}, io: {render?: (root: string, sha: string, banks: string[]) => Record<string, Record<string, string>|null>, resolve?: (root: string, ref: string) => string, unseen?: (root: string, a: string, b: string) => string[]} = {}): {from: string, to: string, unseen: string[], banks: Array<{bank: string, changed: string[], unchanged: string[], total: number; added?: string[]}>} {
   if (!from) throw new Error('--from <sha> is required');
   const rs = io.resolve ?? resolveSha, render = io.render ?? renderAt;
   const paths = banks.map((b) => resolve(b));

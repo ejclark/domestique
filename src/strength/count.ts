@@ -84,7 +84,7 @@ export class RepCount {
   declare open: boolean; declare start: number; declare side: number; declare first: number; declare from: number;
   declare heldAt: any; declare more: boolean; declare past: boolean;
   /** @param o lead: seconds to the first rep; slow: 1.2 is a fifth slower */
-  constructor(step: {ex: string, reps: number, side?: boolean; own?: boolean}, { now, lead = getInSec(step.ex), slow = 1 }: {now: number, lead?: number, slow?: number}) {
+  constructor(step: {ex: string, reps: number, side?: boolean; own?: boolean; set?: number; open?: boolean}, { now, lead = getInSec(step.ex), slow = 1 }: {now: number, lead?: number, slow?: number}) {
     Object.assign(this, { ex: step.ex, of: step.reps, sides: step.side ? 2 : 1, slow, isOff: false, own: Boolean(step.own), open: goesOn(step) && !step.side }); // open: it counts on past the target (build-up.ts)
     this.start = now;
     this.side = 1;

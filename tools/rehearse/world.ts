@@ -9,7 +9,7 @@
  *   home: the address of a made-up home online that may be asked (tools/home/stand-in.mts);
  *   killed: the phone closes the page without a word, so nothing it saves on the way out gets saved
  */
-export function world(opts = {}) {
+export function world(opts: Record<string, string> = {}) {
   if (opts.killed) for (const e of ['beforeunload', 'pagehide', 'visibilitychange']) window.addEventListener(e, (ev) => ev.stopImmediatePropagation(), true);
   /* ---------- the clock ---------- */
   const Real = { Date: window.Date, setTimeout: window.setTimeout.bind(window), setInterval: window.setInterval.bind(window), clearInterval: window.clearInterval.bind(window) };

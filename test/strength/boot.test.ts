@@ -18,7 +18,7 @@ function open({ tried = 0, storage = true }: { tried?: number; storage?: boolean
   const no = () => { throw new Error('not here'); };
   const start = { textContent: 'Getting ready', disabled: true, onclick: null }, line = { hidden: true };
   const env = {
-    reloads: 0, kept, start, line, dataset: {},
+    reloads: 0, kept, start, line, dataset: {} as Record<string, string>,
     sessionStorage: storage ? { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } : { getItem: no, setItem: no, removeItem: no },
     setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: (id) => { timers[id - 1].fn = () => {}; },
     addEventListener: (type, fn) => { (on[type] ??= []).push(fn); },

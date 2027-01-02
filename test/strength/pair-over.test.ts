@@ -2,11 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pairOver } from '../../src/strength/pair-over.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** A place on the page, and the pictures it was given. */
 const place = () => ({ hidden: true, kids: [], replaceChildren(...n) { this.kids = n; }, get firstElementChild() { return this.kids[0] ?? null; } });
 const made = [];
-globalThis.document = { createElement: () => { const on: Loose = {}, node = { setAttribute() {}, still: { naturalWidth: made.kept ? 540 : 0, addEventListener: (k, fn) => { on[k] = fn; } }, loads: () => on.load() }; made.push(node); return node; } };
+globalThis.document = madeUp({ createElement: () => { const on: Loose = {}, node = { setAttribute() {}, still: { naturalWidth: made.kept ? 540 : 0, addEventListener: (k, fn) => { on[k] = fn; } }, loads: () => on.load() }; made.push(node); return node; } });
 
 test('Q: "Where did he go?" In a gym with no signal he stays and acts the mistake out; two dark panes never take his place', () => {
   const host = place();

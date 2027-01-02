@@ -22,7 +22,7 @@ function fakeWindow() {
   const els = { start: { click: () => clicks.push(win.Date.now()) }, clock: { textContent: '0:00' } };
   const win = {
     Date, setTimeout, clearTimeout, setInterval, clearInterval,
-    performance: {}, navigator: {}, EventTarget, Event, MessageChannel,
+    performance: {} as Record<string, () => void>, navigator: {}, EventTarget, Event, MessageChannel,
     location: { protocol: 'http:' },
     localStorage: { setItem: (k, v) => store.set(k, String(v)), getItem: (k) => store.get(k) ?? null },
     addEventListener() {},

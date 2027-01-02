@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { viewIn, drawsNow, wireLook, LOOK_MS } from '../../src/strength/look-round.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
 import { meantFor } from '../../src/strength/plain-talk.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const VIEWS = {
   side: ['side', 'side view', 'Side view, please.', 'show me the side', 'from the side', 'can I see it from the side', 'pure side view', 'let me see that from the side', 'show me the side angle'],
@@ -24,10 +25,10 @@ test('the light is there while he learns or rests, and gone before the set gets 
 });
 test('a tap is not a drag; a drag turns him, two fingers bring him nearer, and it is over when the last one lifts', () => {
   const el = () => { const on: Loose = {}; return { on, dataset: {}, kids: [], clientHeight: 400, append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, fire(t, o) { on[t]({ button: 0, pointerId: 1, preventDefault() {}, ...o }); } }; };
-  const was = globalThis.document; globalThis.document = { createElement: el };
+  const was = globalThis.document; globalThis.document = madeUp({ createElement: el });
   try {
     const stage = el(), fig = el(), did = []; let view = null, there = true;
-    const look = wireLook({ stage, fig, turn: (n) => { did.push(n); view = n === 'home' ? null : n; return true; }, drag: (w) => did.push(['drag', ...w.map((x) => Math.round(x * 100))]), zoom: (z) => did.push(['zoom', z > 0]), now: () => view, can: () => there, after: () => did.push('over') });
+    const look = wireLook(madeUp({ stage, fig, turn: (n) => { did.push(n); view = n === 'home' ? null : n; return true; }, drag: (w) => did.push(['drag', ...w.map((x) => Math.round(x * 100))]), zoom: (z) => did.push(['zoom', z > 0]), now: () => view, can: () => there, after: () => did.push('over') }));
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 3, clientY: 2 }); fig.fire('pointerup', {}); assert.deepEqual(did, [], 'a tap');
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 40, clientY: 0 }); fig.fire('pointerup', {}); assert.deepEqual(did.splice(0), [['drag', 10, 0], 'over']);
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointerdown', { pointerId: 2, clientX: 0, clientY: 50 }); fig.fire('pointermove', { pointerId: 2, clientX: 0, clientY: 90 }); assert.deepEqual(did.splice(0), [['zoom', true]]); fig.fire('pointerup', {}); fig.fire('pointerup', { pointerId: 2 }); did.length = 0;

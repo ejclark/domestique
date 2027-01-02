@@ -67,7 +67,7 @@ export const benched = (id, items = load()) => items.some((x) => x.id === id && 
  * What the bench changes in the lenses a lifting change needs. The builder's own walk is off, unless this is the one in ten or the change
  * touches pain or safety; saved data, sign-in and private details go to a fresh reader, whom nothing here switches off.
  * */
-export function sit(routed: {id: string, name: string, why: string, files: string[], content: string[], independent: string[]}[], { files, lines = [], key = null, items = load(), lenses = [] }: {files: string[], lines?: string[], key?: string|null, items?: Loose[], lenses?: {id: string, name: string}[]}) {
+export function sit(routed: {id: string, name: string, why: string, files: string[], content: string[], independent: string[]; bench?: boolean}[], { files, lines = [], key = null, items = load(), lenses = [] }: {files: string[], lines?: string[], key?: string|null, items?: Loose[], lenses?: {id: string, name: string}[]}) {
   if (!files.some((f) => LIFTING.test(f))) return routed;
   const out = routed.map((r) => ({ ...r }));
   let pain = false;

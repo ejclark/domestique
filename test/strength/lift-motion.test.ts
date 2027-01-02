@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FigureClock } from '../../src/strength/figure-clock.ts';
 import { jumps, slowing } from '../../tools/e2e/lift-motion.mts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** Pictures: each [ms waited, ms the figure moved on]. */
 const film = (...steps) => { let at = 0, t = 0; return [[0, 'row', 0], ...steps.map(([gap, by]) => [at += gap, 'row', (t += by) / 1000])]; };
@@ -24,7 +25,7 @@ test('a machine that draws every picture slowly keeps the pace, and only that', 
 test('a film that was slow before the watching began keeps the pace, and what went before is not judged', () => {
   const seen = film(...slow, [245, 245], [400, 400], [240, 240], [40, 40], [40, 300]);
   assert.match(jumps(seen.slice(3)).bad[0], /jumps 245 ms/, 'the first pictures left out: a right step looks like a jump');
-  assert.deepEqual(jumps(seen, 3).bad.map((b) => b.split(' at ')[0]), ['row jumps 300 ms'], 'and only the real one is one');
+  assert.deepEqual(jumps(madeUp(seen), 3).bad.map((b) => b.split(' at ')[0]), ['row jumps 300 ms'], 'and only the real one is one');
   const next = film(...slow, [245, 40]).concat([[1700, 'curl', 0], [1945, 'curl', 0.245]]);
   assert.match(jumps(next).bad[0], /curl jumps 245 ms/, 'another film starts over');
 });

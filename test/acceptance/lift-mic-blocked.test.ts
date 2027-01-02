@@ -3,15 +3,16 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../strength/page-dom.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 let current = null;
-globalThis.speechSynthesis = {
+globalThis.speechSynthesis = madeUp({
   speaking: false, pending: false, getVoices: () => [], resume() {},
   speak(u) { current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
-};
-globalThis.SpeechSynthesisUtterance = class {
-declare text: any; constructor(t) { this.text = t; } };
+});
+globalThis.SpeechSynthesisUtterance = madeUp(class {
+declare text: any; constructor(t) { this.text = t; } });
 globalThis.SpeechRecognition = class extends EventTarget {
   start() { setTimeout(() => { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); }, 50); }
   abort() { this.onend?.(); }

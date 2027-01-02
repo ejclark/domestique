@@ -9,7 +9,7 @@
 import { gear } from './rig.ts';
 import { tween } from './tween.ts';
 import { worn, FLOOR, THICK, joints, body, front, add, sub, mul, unit, lerp2, rad } from './figure.ts';
-import type { Mark } from './figure.ts';
+import type { Mark, Pose } from './figure.ts';
 
 const KIT_W = 2.6;
 
@@ -63,7 +63,7 @@ export function dbEnd(at, { faint = false, r = 9.5 }: { faint?: boolean; r?: num
  * for lifts where the foot really is off the floor (the pad, not the floor,
  * carries it); every other foot still has to stand on a drawn surface.
  */
-export function hangs(cards: Record<string, {pose: object}>, side) {
+export function hangs(cards: Record<string, {pose: Pose}>, side) {
   const poses = [...Object.values(cards).map((c) => c.pose)];
   const far = (cards.top ?? cards.bottom).pose; // the far end of the rep (Top when the rep starts at the bottom)
   for (let i = 0; i <= 40; i++) poses.push(tween(cards.start.pose, far, i / 40));

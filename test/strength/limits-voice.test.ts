@@ -10,6 +10,7 @@ import { HurtAsk } from '../../src/strength/hurt-ask.ts';
 import { buildSteps } from '../../src/strength/planner.ts';
 import { memoryStorage } from '../../src/strength/store.ts';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** In the rest after the first working set of the bench, the row next: a weight said now is for the row. */
 async function resting({ left = 0, reps = 8 }: { left?: number; reps?: number } = {}) {
@@ -177,8 +178,8 @@ test('someone who chose to go all out is not told off for it', () => {
 test('a first workout asks what hurts, then what they usually lift, and an answer keeps what hurts', async () => {
   let g = null;
   const days = (usual) => dayPlan('u4a', { days: 4, kit, lifts: {}, sessions: [], startAt: 0, planAt: 0, now: 1_000_000, ease: false, usual });
-  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(w, { kit, superset: true })), onClose: () => g.b.hurtDone() });
-  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(hurt.fit(days({ at: 1_000_000, weights })), { kit, superset: true })) });
+  const hurt = new HurtAsk({ storage: memoryStorage(), workout: days(null), kit, now: 1_000_000, onDay: (w) => g.session.replan(buildSteps(madeUp(w), { kit, superset: true })), onClose: () => g.b.hurtDone() });
+  const check = () => ({ asks: true, onUsual: (weights) => g.session.replan(buildSteps(madeUp(hurt.fit(days({ at: 1_000_000, weights }))), { kit, superset: true })) });
   g = gym({ key: null, workout: hurt.workout, superset: true, warmup: true, hurt, check });
   await g.wait(3);
   assert.match(g.last(), /^Anything hurting/);

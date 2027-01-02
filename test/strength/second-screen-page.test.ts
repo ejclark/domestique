@@ -41,7 +41,7 @@ test('the workout of the phone comes up by itself, goes when they sign out, and 
   storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true, usual: { at: 0, weights: {} } }));
   storage.set(K.homeSignIn, await signIn('rider@example.com'));
   const s = new StrengthStore(memoryStorage(), T), plan = dayPlan('u4a', { ...s.data, kit: s.kit, lifts: {}, sessions: [], now: T });
-  const w = { workout: plan, dayId: 'u4a', session: new Session(buildSteps(plan, { superset: true, kit: s.kit })), count: null };
+  const w: { workout: typeof plan, dayId: string, session: Session, count: null, hurt?: WarmUp, pace?: Pace } = { workout: plan, dayId: 'u4a', session: new Session(buildSteps(plan, { superset: true, kit: s.kit })), count: null };
   const out = new LiveOut({ ask: asker(WHERE.home, JSON.parse(await signIn('rider@example.com')).token, h.fetch) });
   await import('../../src/strength/main.ts');
   await settle();

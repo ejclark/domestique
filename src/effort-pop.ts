@@ -32,7 +32,7 @@ export function onNumber(el: {closest?: (ask: string) => {querySelector?: (ask: 
  *   foot: what it stands on: the ride bar, or the sign on it while paused
  * @returns settle: the foot changed under it
  */
-export function setupEffortPop({ ride, bar, btn, foot, isRiding, body = document.body, set = setTimeout, clear = clearTimeout, height = () => innerHeight }: {ride: HTMLElement, bar: HTMLElement, btn: HTMLElement, foot: () => HTMLElement, isRiding: () => boolean, body?: HTMLElement, set?: typeof setTimeout, clear?: typeof clearTimeout, height?: () => number}): {open: () => void, close: () => void, settle: () => void} {
+export function setupEffortPop({ ride, bar, btn, foot, isRiding, body = document.body, set = setTimeout, clear = clearTimeout, height = () => innerHeight }: {ride: HTMLElement, bar: HTMLElement, btn: HTMLElement, foot: () => HTMLElement, isRiding: () => boolean, body?: HTMLElement, set?: (f: () => void, ms: number) => unknown, clear?: (timer: unknown) => void, height?: () => number}): {open: () => void, close: () => void, settle: () => void} {
   let timer = null;
   const wait = () => {
     clear(timer);

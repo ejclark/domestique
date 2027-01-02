@@ -6,7 +6,7 @@
  * Handed over as text, so it can't import from this folder; the app's own plans and heart model it loads from the page.
  * @param o ride: seed.mts rideOf; truth: what is really so, carried over a closed page
  * */
-export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Promise<{end: 'done'|'reload'|'tab', truth: Loose, found: Loose[], log: any[]}> {
+export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Promise<{end: 'done'|'reload'|'tab', truth: Loose, found: Loose[], log: any[], t?: { kind: string }}> {
   const w = window.rehearsal;
   const c = window.chaos;
   const { PLANS, bandOf } = await import(new URL('src/plan.js', location.href).href);

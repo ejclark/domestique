@@ -19,6 +19,8 @@ IntelliSense and changes in many places made by script. We had 1,700 scripts wit
   kept and two new ones let by. Try it again only when a clean read and one with notes say the same over a day of edits.
 - **The old pile is cleared by shared types first** (Jan 1). Two or three types that many files pass around (`Step`, a ride's summary, what a shelf has to be able to do) take out more than any file by itself. A change of
   types alone is proven by `tools/types/same.mts`: every changed file, squeezed by the release's minifier, is the same before and after, and the few that aren't are shown.
+- **A test's stand-in says that it is one** (Jan 2). A test hands the app a page with two parts, or an answer with only `ok`. `madeUp(x)` (`tools/types/made-up.mts`) says so in one place: what is
+  given is still held against the real thing, only what was left out is let go. Never in the app's own code, and never `as any`.
 - **Strict by folder:** `tsconfig.strict.json` names the folders held to every strict rule. One goes in when it is clean, and never comes out.
 
 ## Consequences

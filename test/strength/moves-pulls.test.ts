@@ -195,7 +195,7 @@ test('push-up: one straight line head to heels at the top and bottom, hands unde
 test('band moves: the band runs from the hand to its anchor, the anchor never moves, and the pull ends by the body', () => {
   const fp = MOVES['face-pull'];
   const br = MOVES['band-row'];
-  for (const [m, at] of [[fp, [186, 38]], [br, [130, 165]]]) {
+  for (const [m, at] of [[fp, [186, 38]], [br, [130, 165]]] as const) {
     assert.equal(m.starts, 'bottom', `${m.id}: the rep starts with the arms straight`);
     for (const c of cardsOf(m)) {
       const j = joints(m.cards[c].pose);

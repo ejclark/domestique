@@ -11,6 +11,7 @@ import { CHECKS, judge } from '../../tools/season/checks.ts';
 import { NUMBERS, numbers } from '../../tools/season/numbers.ts';
 import { PEOPLE } from '../../tools/season/people.ts';
 import { TRIES } from '../../tools/season/tries.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const R = await loadRules();
 const STEADY = { noise: false, misses: 'none', away: 0, badNights: 0, weekend: true, bonus: false, easy: false, early: false, told: false, leaves: null, taps: false, openedBefore: 3, does: 'asked', tells: 'honest', gain: 0.22, spare: 2.5 };
@@ -108,5 +109,5 @@ test('rests twice as long show in the minutes a workout takes', async () => {
 });
 
 test('every try still fits the files it changes', () => {
-  for (const [name, t] of Object.entries(TRIES)) { assert.ok(t.says, name); copyWith(t.edits, REPO); }
+  for (const [name, t] of Object.entries(TRIES)) { assert.ok(t.says, name); copyWith(madeUp(t.edits), REPO); }
 });

@@ -104,7 +104,7 @@ function duoText(room: ReturnType<typeof createRoom>, now: number) {
  *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
  *   the second their packets stop arriving.
  */
-export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number, from?: number}}) {
+export function liveScreen(o: {plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},   heart?: {hrShift?: number, driftPct?: number, from?: number}, glance?: boolean}) {
   const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null, heart = {}, glance = false } = o;
   const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
@@ -362,7 +362,7 @@ const RIDES = {
   steady: (p) => ({ samples: blocks([[600, 0.6], [2400, 0.78], [600, 0.55]], p.ftp), free: true }),
   pushing: (p) => ({ samples: freeRide(T0, p.ftp), free: true }),
   strap: () => ({ samples: strapOnlyRide(T0), free: true, speedEst: false }),
-  workout: (p, o = {}) => {
+  workout: (p, o: Record<string, number> = {}) => {
     const { samples, intervals } = o.fade || (o.reps ?? 5) < 5 ? variedVo2(p.ftp, o) : vo2Workout(T0, p.ftp);
     const plan = '5 × 3 min VO2';
     // last time was the plain ride, so a faded or cut-short one compares against a clean run
