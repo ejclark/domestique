@@ -1,0 +1,65 @@
+this machine: 1352 by Lighthouse's measure, slowed 2.7 times
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "should I ease off a little here" > "Are you on the trainer, or out on the road?"
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+nothing hurts: "no" > "First up, bench press, 17.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+before the first set: "ready" > "8 reps. Say done. Follow my count."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+lift, done: "done" > "6."
+lift, a weight: "make it 25 pounds" > "25 is a big jump from 20. Stay at 20, or say 25 anyway."
+lift, ready: "ready" > "Now bench press, 15 pounds each hand. 5 reps."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "should I ease off a little here" > "Are you on the trainer, or out on the road?"
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+nothing hurts: "no" > "First up, bench press, 17.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+before the first set: "ready" > "8 reps. Say done. Follow my count."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+lift, done: "done" > "6."
+lift, a weight: "make it 25 pounds" > "25 is a big jump from 20. Stay at 20, or say 25 anyway."
+lift, ready: "ready" > "Now bench press, 15 pounds each hand. 5 reps."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "should I ease off a little here" > "Are you on the trainer, or out on the road?"
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+nothing hurts: "no" > "First up, bench press, 17.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+before the first set: "ready" > "8 reps. Say done. Follow my count."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+lift, done: "done" > "6."
+lift, a weight: "make it 25 pounds" > "25 is a big jump from 20. Stay at 20, or say 25 anyway."
+lift, ready: "ready" > "Now bench press, 15 pounds each hand. 5 reps."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+machine: 1352 (1352 to 1352, 1)
+ride, a number: last word to the answer: 1101 (1077 to 2026, 9)
+ride, a number: line closed to the answer: 650 (626 to 1571, 9)
+ride, asks Claude: last word to the answer: 1068 (-256 to 2029, 9)
+ride, asks Claude: line closed to the answer: 614 (-707 to 1578, 9)
+nothing hurts: last word to the answer: 706 (705 to 709, 3)
+nothing hurts: line closed to the answer: 255 (253 to 258, 3)
+before the first set: last word to the answer: 508 (507 to 512, 3)
+before the first set: line closed to the answer: 12 (12 to 36, 3)
+before the first set: last word to the screen: 499 (498 to 501, 3)
+lift, done: last word to the answer: 725 (25 to 730, 9)
+lift, done: line closed to the answer: 274 (-475 to 279, 9)
+lift, a weight: last word to the answer: -10 (-13 to 857, 9)
+lift, a weight: line closed to the answer: -461 (-465 to 406, 9)
+lift, done: last word to the screen: 502 (500 to 511, 3)
+lift, ready: last word to the answer: 480 (478 to 488, 3)
+lift, ready: line closed to the answer: 19 (19 to 28, 3)
+lift, ready: last word to the screen: 494 (484 to 496, 3)
+errors: 0 (0 to 0, 3)
