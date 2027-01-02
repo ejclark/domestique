@@ -67,6 +67,8 @@ export const READY_SEC = 5;
 const SHORT = 2;
 /** From the last rep to "done": the weight goes down first (our own number). Too few is a rep to add; too many is a weight they never earned. */
 export const PUT_DOWN_SEC = 6;
+/** Nobody is taken to have done more reps than this on the count's word alone: it ran on while the weights were down (our own number; twice the plan's where that is more). */
+const MOST_COUNTED = 30;
 
 /** The time a set's reps need, both sides, at the pace the figure moves (card.ts). */
 /** How many it was is known: no question is left on the row. */
@@ -315,8 +317,14 @@ export class Session {
 
   /** An open set's reps when no number came with it: the count on the screen, if it went past the plan's; short of it, silence means what it always does. */
   counted(step, said) {
-    const n = said ? null : this.countOf(step);
-    return { ...(step.open && { open: true }), ...(n > step.reps && { reps: n, byCount: true }) };
+    const n = said ? null : this.countOf(step), past = n > step.reps && n <= Math.max(MOST_COUNTED, 2 * step.reps);
+    return { ...(step.open && { open: true }), ...((past || (step.more && !said)) && { reps: past ? n : step.reps, byCount: true }) };
+  }
+
+  /** The time to say how many it was is over. A set they went on with, or one the count ran far past, stays a question: it can't see when they stopped, and a "done" that comes late is no rep. */
+  unspoken() {
+    const row = this.log.at(-1), s = this.step;
+    if (row?.byCount && !row.toldReps && s?.ex === row.ex && s.set === row.set && (s.more || row.reps > s.reps * 1.5)) row.unsure = true;
   }
 
   /** They go on past this set's number: what it was is counted, and asked, as for an open one. */
@@ -413,7 +421,9 @@ export class Session {
 
   /** The last set's reps are right as they stand. */
   vouch() {
-    delete this.log.at(-1)?.unsure;
+    const row = this.log.at(-1);
+    delete row?.unsure;
+    delete row?.byCount; // somebody has said so
   }
 
   /** Reps left in the tank for the last set (0 to 4, 4 meaning 4 or more). How many it was is another question: a "10?" stays one (Dec 30). */
@@ -477,6 +487,7 @@ export class Session {
 
   /** Rest is over: the next set is on. ranOut: the clock got there by itself, so nobody is standing at the screen. inRest: that many seconds of the rest are still on the clock, and the count goes on from them. */
   go(now = null, ranOut = false, inRest = 0): Moment[] {
+    this.unspoken();
     this.i += 1;
     if (now) this.times.go = now;
     this.dropped = null;
@@ -719,6 +730,7 @@ export class Session {
   finish(now): Moment[] {
     if (this.phase === 'done') return [];
     this.alive(now);
+    this.unspoken();
     this.phase = 'done';
     this.endedAt = now;
     this.pending = null;

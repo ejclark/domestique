@@ -25,6 +25,7 @@ function redo(d, p, rows, extra?) {
   const log = p.log.map((r, i) => {
     const row = rows.find((x) => x.i === i);
     if (!row) return r;
+    if (row.was) return { ...row.was }; // taken back: with its question mark, if it had one
     const { unsure, byCount, ...rest } = r; // somebody has looked at it
     return { ...rest, reps: row.reps, ...(row.told && { toldReps: true }) };
   });
@@ -51,12 +52,12 @@ const afterOf = (d, p, done) => Object.fromEntries(Object.keys(p.after).map((ex)
 
 /**
  * The reps of one set, said or tapped on the finish page. p is brought up to date, so the next set starts from this one; what waits for the watch too.
- * @param i its place in the log @returns null: it couldn't be saved
+ * @param i its place in the log @param was the set as it stood before, when this takes a count back @returns null: it couldn't be saved
  */
-export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number): {sum: Loose, lift: Loose|null, log: Loose[]}|null {
+export function saveSet(store: import('./store.ts').StrengthStore, p: ReturnType<typeof pendingFrom>, i: number, reps: number, was?: {reps: number}): {sum: Loose, lift: Loose|null, log: Loose[]}|null {
   let done = null;
   const ok = store.edit((d) => {
-    done = redo(d, p, [{ i, reps, told: true }]);
+    done = redo(d, p, [{ i, reps, told: true, was }]);
     const after = afterOf(d, p, done);
     if (d.watched?.at === p.at) Object.assign(d.watched, { log: copy(done.log), after });
     done.after = after;

@@ -13,8 +13,8 @@ import { actionNode } from '../../kit/press/button.ts';
 type Kept = {kind: string, ex: string, name?: string, set: number, reps: number, unsure?: boolean};
 /** A set nobody has spoken for. near: the number is what the count had got to, not the plan's */
 export type Open = {i: number, lift: string, set: number, reps: number, near: boolean};
-/** sets: those that never got their count; log: the workout as it is kept now; fix: saves one, null: it couldn't; next: that lift's weight next time, where this changed it */
-export type Sets = {sets?: Open[], log?: () => Kept[], fix?: (i: number, reps: number) => {row: unknown, saved: unknown, next: number|null}|null, hears?: boolean};
+/** sets: those that never got their count; log: the workout as it is kept now; fix: saves one, null: it couldn't, was: the set as it stood, to take a count back; next: that lift's weight next time, where this changed it */
+export type Sets = {sets?: Open[], log?: () => Kept[], fix?: (i: number, reps: number, was?: Kept) => {row: unknown, saved: unknown, next: number|null}|null, hears?: boolean};
 
 const el = <T extends keyof HTMLElementTagNameMap>(tag: T, props: Partial<HTMLElementTagNameMap[T]> = {}, ...kids: Node[]) => {
   const n = Object.assign(document.createElement(tag), props);
@@ -27,6 +27,8 @@ export const unspoken = (log: (Kept & {unsure?: boolean, byCount?: boolean, cut?
 const setsOf = (log: Kept[], ex: string) => log.map((r, i) => ({ ...r, i })).filter((r) => r.kind === 'work' && r.ex === ex);
 /** What stands under the question about a set that never got its count. */
 const askLine = (hears: boolean, top: number, more: number) => `${hears ? sayThis([`I got ${top}`]) : 'It ended early. How many was it?'}${more ? ` · ${more} more to answer` : ''}`;
+/** A lift's sets again, one of them put right. null: that was taken back, and it is a question again */
+const nowSays = (r: Kept, next: number|null) => (r.unsure ? null : { ex: r.ex, i: null, said: `Set ${r.set} is ${r.reps} now.${next ? ` Next time ${next} lb.` : ''}` });
 const FAULT = 'Not saved: this device has no room for it.';
 const upper = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
 const head = (title: string, say: string) => [el('h2', { textContent: title }), el('p', { className: 'st-open-say', textContent: say })];
@@ -50,14 +52,14 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
   const log = (): Kept[] => w?.log?.() ?? [];
 
   /** How many it was, from a tap or from the coach. @returns null: it couldn't be saved */
-  function fixSet(i: number, reps: number): {next: number|null}|null {
-    const done = w?.fix?.(i, reps);
+  function fixSet(i: number, reps: number, was?: Kept): {next: number|null}|null {
+    const done = w?.fix?.(i, reps, was);
     if (!done) return draw(FAULT), null;
     const r = log()[i], asked = open.some((s) => s.i === i);
     turn(() => {
-      open = open.filter((s) => s.i !== i);
+      open = unspoken(log());
       list = null;
-      if (r && (!asked || lift)) lift = { ex: r.ex, i: null, said: `Set ${r.set} is ${reps} now.${done.next ? ` Next time ${done.next} lb.` : ''}` };
+      if (!asked || lift) lift = nowSays(r, done.next);
     });
     onFixed(done);
     return { next: done.next };

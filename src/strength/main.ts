@@ -2275,8 +2275,8 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
   $('summary').hidden = false;
   const ending = d.ending ?? null;
   /** A set put right on this page, one that never got its count or one that got the wrong one: the weights for next time follow it, and a refresh shows it so. */
-  const fix = (i, reps) => {
-    const done = newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps)));
+  const fix = (i, reps, was?) => {
+    const done = newWeight(d.log[i].ex, () => shown(saveSet(store, ending, i, reps, was)));
     watch.recount();
     return done;
   };

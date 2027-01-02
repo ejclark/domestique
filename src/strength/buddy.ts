@@ -1564,7 +1564,7 @@ export class Buddy {
    * @param line what has to be said before anything else @param how where "how hard was it" and the reps of a set nobody answered for go (finish/page.ts); null: it isn't asked
    * @param bye the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => {next: number|null}|null, log?: () => {kind: string, ex: string, name?: string, set: number, reps: number}[], look?: (ex: string) => void, lift?: () => string|null, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
+  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number, was?: import('./fix-talk.ts').Mend['fixed']['was']) => {next: number|null}|null, log?: () => {kind: string, ex: string, name?: string, set: number, reps: number}[], look?: (ex: string) => void, lift?: () => string|null, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
     Object.assign(this, { how, mend: {} });
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');
@@ -1589,13 +1589,11 @@ export class Buddy {
     }
     if (this.how?.fix && this.fixes(text)) return true; // first: it names the set, where "I got eight" is about the one that is asked for
     const said = parseHeard(text), open = this.how?.open?.();
-    if (open && said?.type === 'log' && said.reps != null) { // "I got eight": a bare number says how hard it was
-      this.reply(this.how.fix(open.i, said.reps) ? `${said.reps} reps.` : 'It isn\'t saved, there is no room.');
-      return true;
-    }
+    if (open && said?.type === 'log' && said.reps != null) return this.puts(open.i, said.reps); // "I got eight": a bare number says how hard it was
     const hard = this.how && hardIn(text);
     if (hard) {
       const { kept } = this.how.rate(hard);
+      if (this.mend.fixed) this.mend.fixed.at = -Infinity; // "no, nine" is about this number now
       this.reply(`${hard}. ${kept ? '' : 'It isn\'t saved, there is no room. '}${this.goodbye()}`); // the screen goes on to ask what to change, and it is still heard
       return true;
     }

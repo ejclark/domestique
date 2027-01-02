@@ -15,7 +15,7 @@ import { rootOf } from './visits.ts';
 import { liftDay, mondayOf } from '../day.ts';
 import { longDay } from './week-plan.ts';
 
-type Item = { ex: string, sets: number };
+type Item = { ex: string, sets: number, asked?: number };
 type Workout = { items: Item[], brisk?: boolean };
 type Kit = Parameters<typeof buildSteps>[1]['kit'];
 /** A saved workout, as the plan counts it (store.ts sessions). */
@@ -45,7 +45,7 @@ function missedOf(goes: Saved[], plan: Item[]): Item[] {
     const instead = rows.some((l) => l.ex === it.ex) ? undefined : [...others].find((ex) => sameMuscle(it.ex, ex));
     others.delete(instead);
     const left = it.sets - did(instead ?? it.ex);
-    return left > 0 ? [{ ...it, sets: left }] : [];
+    return left > 0 ? [{ ...it, sets: left, ...(left < it.sets && { asked: it.asked ?? it.sets }) }] : []; // asked: one set left of four moves no weight by itself (progression.ts)
   });
 }
 /** How much two lifts work the same muscle: a main one of both 1, a main one of the one that only helps in the other half, as sets are counted (program.ts weeklySets). */

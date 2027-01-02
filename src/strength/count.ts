@@ -160,10 +160,11 @@ export class RepCount {
   }
 
   /** Whole reps by now, a side, less the time it takes to put the weight down and say so; null when it can't say (off, at their own pace, or never meant to pass its number). */
-  sofar(now) {
+  sofar(clock) {
     if (this.isOff || this.own || !(this.open || this.past)) return null;
-    const reps = Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
-    return this.goes ? reps : Math.min(this.of, reps);
+    const now = this.heldAt ?? clock;
+    if (!this.goes && this.done(now) >= this.of) return this.of; // through with it, and standing there
+    return Math.max(0, Math.floor(this.done(now - PUT_DOWN_SEC * 1000)));
   }
 
   /** Whole reps of both sides, `less` seconds ago; null when it can't say (off, or at their own pace). */

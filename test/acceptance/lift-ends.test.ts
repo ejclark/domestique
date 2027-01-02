@@ -86,3 +86,37 @@ test('Q: I didnâ€™t say anything and just put them down. Is that still the planâ
   const c = new RepCount(STEP, { now: 0 });
   assert.equal(c.sofar(600_000), null, 'nobody went on, so no count is made up');
 });
+
+test('Q: I went on past the number and nobody knows how far. Is that ever taken for reps I did, or for a heavier weight?', async () => {
+  /** Ten, "keep going", then what comes before "done". @returns the row, in the rest and once the next set is on */
+  const ends = async (ex: string, then: (g: ReturnType<typeof countedGym>) => Promise<unknown>) => {
+    const g = countedGym({ workout: { name: 'S', items: [{ ex, sets: 3, low: 8, high: 12, reps: 10, weight: 15 }] } });
+    await g.say('ready');
+    await g.wait(getInSec(ex) + 10 * repSec(ex) + 2);
+    await g.say('keep going');
+    await then(g);
+    await g.say('done');
+    const row = { ...g.session.log[0] };
+    for (let i = 0; i < 300 && g.session.phase !== 'set'; i++) await g.wait(1);
+    return [row, g.session.log[0]];
+  };
+  const [rest, kept] = await ends('curl', (g) => g.wait(3 * repSec('curl') + 5));
+  assert.deepEqual([rest.unsure, kept.unsure, kept.reps === rest.reps], [undefined, true, true], 'never told: a question on the last page, and nothing goes up on it');
+  const [late] = await ends('curl', (g) => g.wait(300));
+  assert.equal(late.reps, 10, '"done" five minutes later: the ten it is sure of');
+});
+
+test('Q: I paused after I went on. Do the seconds of the pause count as reps?', () => {
+  const c = new RepCount(STEP, { now: 0 }), last = (getInSec('curl') + 10 * repSec('curl')) * 1000;
+  c.keepOn(last + 1000);
+  const then = last + 1000 + 3 * repSec('curl') * 1000;
+  c.hold(then);
+  assert.equal(c.sofar(then + 60000), c.sofar(then));
+  const r = new RepCount(ROW, { now: 0 }), first = (getInSec('row') + 10 * repSec('row')) * 1000;
+  r.keepOn(first + 1000);
+  const turned = first + 1000 + 3.2 * repSec('row') * 1000;
+  assert.ok(r.otherSide(turned));
+  const { of } = r.view(turned);
+  assert.ok(of > 10);
+  assert.equal(r.sofar(turned + (switchSec('row') + of * repSec('row')) * 1000 + 100), of, 'the other arm is through with as many: none is taken off');
+});

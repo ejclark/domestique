@@ -8,14 +8,14 @@ import { digits, parseHeard } from './heard.ts';
 import { afterName } from './buddy-name.ts';
 import { normal } from '../talk.ts';
 import * as W from './buddy-words.ts';
-/** What is open about it. which: "Which set?" was asked; sure: "… was ten?" was asked; fixed: the last one put right, and when; seen: every count as it stood then, so a press in between closes all of it */
-export type Mend = {which?: {ex: string, reps: number}|null, sure?: {i: number, reps: number}|null, fixed?: {i: number, was: number, at: number}|null, seen?: string};
+/** What is open about it. which: "Which set?" was asked; sure: "… was ten?" was asked; fixed: the last one put right, the set as it was before, and when; seen: the log as it stood then: each save makes a new one, so a press in between closes all of it */
+export type Mend = {which?: {ex: string, reps: number}|null, sure?: {i: number, reps: number}|null, fixed?: {i: number, was: Kept, at: number}|null, seen?: Kept[]};
 
-type Kept = {kind: string, ex: string, name?: string, set: number, reps: number};
+type Kept = {kind: string, ex: string, name?: string, set: number, reps: number, unsure?: boolean};
 /** What it needs of the coach. how: where a count goes (finish/page.ts) */
 interface Ear {
   mode: string; mend: Mend; now: () => number; reply: (line: string) => void;
-  how: {log?: () => Kept[], fix?: (i: number, reps: number) => {next: number|null}|null, look?: (ex: string) => void, lift?: () => string|null}|null;
+  how: {log?: () => Kept[], fix?: (i: number, reps: number, was?: Kept) => {next: number|null}|null, look?: (ex: string) => void, lift?: () => string|null}|null;
 }
 
 /** A "no" this soon after it said a count back is about that count, ms (our own number): later it says that nothing else is to change. */
@@ -24,9 +24,10 @@ const ABOUT_MS = 15000;
 const SHORT = /^(?:no|nope|nah)(?: (?:no|nope|sorry|um|uh|it|its|that|thats|i|was|is|did|got|said|meant|only|just|actually|make))* (\d{1,2})(?: reps?)?$/;
 /** A "no" and nothing more. "No thanks" says goodbye. */
 const BARE = /^(?:no|nope|nah)(?: (?:no|nope|wrong|thats wrong))*$/;
+/** The number in a short "no, eight"; 0: it is none. */
+const shortOf = (text: string) => { const n = Number(SHORT.exec(digits(normal(text)))?.[1] ?? 0); return n <= PLAIN_MOST ? n : 0; };
+const LEFT = 'Left as it was.';
 const upper = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
-/** Every count as it stands. */
-const counts = (log: Kept[]) => log.map((r) => r.reps).join();
 const reps = (n: number) => `${n} rep${n === 1 ? '' : 's'}`;
 
 export const fixTalk = {
@@ -36,13 +37,13 @@ export const fixTalk = {
     return log.length > 0 && (fixIn(text, log) !== null || (Boolean(this.mend.which || this.mend.sure || this.mend.fixed) && ['back', 'undo'].includes(parseHeard(text)?.type)));
   },
 
-  /** That set is this many reps. */
-  puts(this: Ear & typeof fixTalk, i: number, n: number): boolean {
+  /** That set is this many reps. @param back the set as it stood before, to take the last one back */
+  puts(this: Ear & typeof fixTalk, i: number, n: number, back?: Kept): boolean {
     const row = this.how.log()[i];
     if (!row) return false;
-    const was = row.reps, done = this.how.fix(i, n);
-    this.mend = { fixed: done ? { i, was, at: this.now() } : null, seen: counts(this.how.log()) };
-    this.reply(done ? `${upper(W.shortName(row))}, set ${row.set}: ${reps(n)}.${done.next ? ` Next time ${done.next} pounds.` : ''}` : 'It isn\'t saved, there is no room.');
+    const done = this.how.fix(i, n, back);
+    this.mend = { fixed: done ? { i, was: row, at: this.now() } : null, seen: this.how.log() };
+    this.reply(done && back?.unsure ? LEFT : done ? `${upper(W.shortName(row))}, set ${row.set}: ${reps(n)}.${done.next ? ` Next time ${done.next} pounds.` : ''}` : 'It isn\'t saved, there is no room.');
     return true;
   },
 
@@ -52,18 +53,20 @@ export const fixTalk = {
     if (which) {
       const i = whichIn(text, log.flatMap((r, k) => (r.kind === 'work' && r.ex === which.ex ? [{ i: k, set: r.set }] : [])));
       if (i !== null) return this.puts(i, which.reps);
+      const other = shortOf(text);
+      if (other) return this.asksWhich({ ...which, reps: other });
     }
     if (sure && type === 'yes') return this.puts(sure.i, sure.reps);
-    const i = sure?.i ?? (!which && fixed && this.now() - fixed.at < ABOUT_MS ? fixed.i : null), n = i === null ? 0 : Number(SHORT.exec(digits(normal(text)))?.[1] ?? 0);
-    if (n > 0 && n <= PLAIN_MOST) return Math.abs(n - log[i].reps) > FAR ? this.asksSure(i, n) : this.puts(i, n);
+    const i = sure?.i ?? (!which && fixed && this.now() - fixed.at < ABOUT_MS ? fixed.i : null), n = i === null ? 0 : shortOf(text);
+    if (n) return Math.abs(n - log[i].reps) > FAR ? this.asksSure(i, n) : this.puts(i, n);
     if (which || sure) return type === 'no' || takesBack ? this.leaves() : null;
-    return fixed && (takesBack || (i !== null && BARE.test(normal(text)))) ? this.puts(fixed.i, fixed.was) : null;
+    return fixed && (takesBack || (i !== null && BARE.test(normal(text)))) ? this.puts(fixed.i, fixed.was.reps, fixed.was) : null;
   },
 
   /** Nothing is put right after all. */
   leaves(this: Ear & typeof fixTalk): boolean {
     this.mend = {};
-    this.reply('Left as it was.');
+    this.reply(LEFT);
     return true;
   },
 
@@ -79,19 +82,24 @@ export const fixTalk = {
   fixes(this: Ear & typeof fixTalk, said: string): boolean {
     const text = afterName(said) ?? said, log = this.how.log?.() ?? [];
     if (!log.length) return false;
-    if (this.mend.seen !== counts(log)) this.mend = {}; // a press, or the watch, came in between: what was open is about counts that are gone
+    if (this.mend.seen !== log) this.mend = {}; // a press, or the watch, came in between: what was open is about counts that are gone
     const answer = this.answersCount(text);
     if (answer !== null) return answer;
     const fix = fixIn(text, log, this.mend.which?.ex ?? this.how.lift?.() ?? log[this.mend.fixed?.i]?.ex ?? null);
-    this.mend = { fixed: this.mend.fixed, seen: counts(log) };
+    this.mend = { fixed: this.mend.fixed, seen: log };
     if (!fix) return false;
     if ('i' in fix && !fix.ask) return this.puts(fix.i, fix.reps);
     if ('i' in fix) return this.asksSure(fix.i, fix.reps);
-    if ('ex' in fix) {
-      this.mend.which = fix;
-      this.how.look?.(fix.ex);
-    }
-    this.reply('ex' in fix ? 'Which set?' : 'Which one? Say it like, second set of rows was eight.');
+    if ('ex' in fix) return this.asksWhich(fix);
+    this.reply('Which one? Say it like, second set of rows was eight.');
+    return true;
+  },
+
+  /** A set of that lift was this many, and nobody has said which. */
+  asksWhich(this: Ear & typeof fixTalk, which: {ex: string, reps: number}): boolean {
+    this.mend = { ...this.mend, which, sure: null };
+    this.how.look?.(which.ex);
+    this.reply('Which set?');
     return true;
   },
 };

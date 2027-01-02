@@ -8,6 +8,7 @@ import { StrengthStore, memoryStorage, staysAsWritten } from '../../src/strength
 import { programView, summaryView } from '../../src/strength/render.ts';
 import { buildWeek, dayPlan } from '../../src/strength/build-up.ts';
 import { sessionLifts } from '../../src/strength/summary.ts';
+import { nextTime } from '../../src/strength/progression.ts';
 import { saveHurt } from '../../src/strength/watch-save.ts';
 import { GROUPS } from '../../src/home/sets.ts';
 import { EXERCISES } from '../../src/strength/library.ts';
@@ -257,4 +258,13 @@ test('the line stands where the changed workout stands, never on the day it came
   const v = view(phone([[1, 'bench'], [2, 'incline'], [4, 'thighs', 1]]), at(4, 20));
   assert.deepEqual(v.rows.filter((r) => carriedOn(v, r)).map((r) => [r.at, r.id]), [[at(6, 0), 'l4b']]);
   assert.equal(v.rows.filter((r) => carriedOn({ ...v, carry: null }, r)).length, 0);
+});
+
+test('he stopped in the middle of a lift: the set left over does not move its weight by itself', () => {
+  const store = phone([]), items = dayPlan('u4a', { ...store.data, kit: store.kit, lifts: store.lifts, sessions: [], now: at(0) }).items;
+  const { ex, sets, low, high, weight } = items[0];
+  store.addSession({ dayId: 'u4a', name: 'bench', at: at(0), coached: true, minutes: 9, setsDone: sets - 1, setsPlanned: 15, lifts: sessionLifts({ lifts: [{ ex, name: ex, planned: sets, done: sets - 1, sets: '', nextText: '' }] }) }, {}, null);
+  const left = view(store, at(1)).workout.items.find((it) => it.ex === ex);
+  assert.equal(left.sets, 1);
+  for (const reps of [low - 1, high, high + 3]) assert.equal(nextTime({ ...left, weight: 20, reps: low }, [{ reps, weight: 20, rir: 2 }], store.kit).weight, 20, `${reps} reps in the one set; the plan had ${weight}`);
 });

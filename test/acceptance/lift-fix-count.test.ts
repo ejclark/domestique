@@ -92,15 +92,16 @@ test('Q: My watch counted too. Do its numbers and mine undo each other?', () => 
 });
 
 /** The last page of a workout, as the coach has it. */
-async function page(log = structuredClone(LOG).slice(1)) {
-  const g = gym({ key: null }), fixed = [], looked = [];
+async function page(kept = structuredClone(LOG).slice(1)) {
+  const g = gym({ key: null }), fixed = [], looked = [], log = () => kept;
+  /** As watch-save.ts saves one: every save is a new log. */
+  const save = (i: number, reps: number, was?: typeof kept[0]) => { kept = kept.map((r, k) => (k !== i ? r : was ? { ...was } : { ...r, reps, toldReps: true })); fixed.push([i, reps]); return { next: reps < 12 ? null : 25 }; };
   g.b.mode = 'wrap';
   g.b.finished('', {
-    rate: (n) => (fixed.push(['hard', n]), { kept: true }), rated: () => false, open: () => null, log: () => log, look: (ex) => looked.push(ex),
-    fix: (i, reps) => { log[i].reps = reps; fixed.push([i, reps]); return { next: reps < 12 ? null : 25 }; },
+    rate: (n) => (fixed.push(['hard', n]), { kept: true }), rated: () => false, open: () => null, log, look: (ex) => looked.push(ex), fix: save,
   }, () => 'See you Thursday.');
   await g.wait(12);
-  return { g, log, fixed, looked };
+  return { g, log, fixed, looked, press: (i: number, n: number) => void save(i, n) };
 }
 
 test('Q: By voice on the last page: does it say back what it kept, and what that does to next time?', async () => {
@@ -167,7 +168,7 @@ test('Q: Which numbers can I press? The near ones first, and never none', () => 
 });
 
 test('Q: I said no with more in it than a number. Is it read as what it says, and never as the count of the set before?', async () => {
-  const then = async (line: string) => { const { g, log, fixed } = await page(); await g.say('the second set of rows was eight'); await g.wait(4); await g.say(line); await g.wait(4); return { now: log.map((r) => r.reps), fixed, g }; };
+  const then = async (line: string) => { const { g, log, fixed } = await page(); await g.say('the second set of rows was eight'); await g.wait(4); await g.say(line); await g.wait(4); return { now: log().map((r) => r.reps), fixed, g }; };
   const was = (await then('hmm')).now, at = (i: number, n: number) => was.map((r, k) => (k === i ? n : r));
   assert.equal(was[4], 8);
   assert.deepEqual((await then('no, the first set of rows was seven')).now, at(3, 7), 'another set');
@@ -181,19 +182,25 @@ test('Q: I said no with more in it than a number. Is it read as what it says, an
 });
 
 test('Q: I pressed a number after I had said one. Does a late "go back", "no" or "yes" ever undo my press?', async () => {
-  const { g, log, fixed } = await page(), press = (i: number, n: number) => { log[i].reps = n; fixed.push([i, n]); };
+  const { g, log, press } = await page();
   await g.say('the second set of rows was eight');
   await g.wait(3);
   press(4, 7);
   await g.say('go back');
   await g.wait(3);
-  assert.equal(log[4].reps, 7);
+  assert.equal(log()[4].reps, 7);
   await g.say('the last set was ten');
   await g.wait(3);
   press(6, 8);
   await g.say('yes');
   await g.wait(3);
-  assert.equal(log[6].reps, 8, '"was it 10 reps?" was answered by the press');
+  assert.equal(log()[6].reps, 8, '"was it 10 reps?" was answered by the press');
+  await g.say('the last set was ten');
+  await g.wait(3);
+  press(6, 8);
+  await g.say('yes');
+  await g.wait(3);
+  assert.equal(log()[6].reps, 8, 'and by a press of the number that stood there');
 });
 
 test('Q: "Which set?" Never mind. Is the one I fixed before left alone?', async () => {
@@ -205,7 +212,7 @@ test('Q: "Which set?" Never mind. Is the one I fixed before left alone?', async 
     await g.wait(3);
     await g.say(line);
     await g.wait(3);
-    assert.equal(log[2].reps, 13, line);
+    assert.equal(log()[2].reps, 13, line);
   }
 });
 
@@ -217,5 +224,42 @@ test('Q: I took a count back on a light day. Is that ever a sign that something 
   await g.wait(3);
   await g.say('go back');
   await g.wait(3);
-  assert.deepEqual([log[4].reps, hurt], [9, 0]);
+  assert.deepEqual([log()[4].reps, hurt], [9, 0]);
+});
+
+/** The last page over a workout that is really saved, with one set nobody has spoken for. */
+async function savedPage(unsure: number) {
+  const { store, p } = kept(), g = gym({ key: null }), hard: number[] = [];
+  p.log = p.log.map((r, i) => (i === unsure ? { ...r, reps: 12, unsure: true } : r));
+  saveSet(store, p, -1, 0);
+  g.b.mode = 'wrap';
+  g.b.finished('', {
+    rate: (n) => (hard.push(n), { kept: true }), rated: () => false, log: () => p.log,
+    open: () => { const i = p.log.findIndex((r) => r.unsure); return i < 0 ? null : { i, reps: p.log[i].reps }; },
+    fix: (i, reps, was) => saveSet(store, p, i, reps, was) && { next: null },
+  }, () => 'See you Thursday.');
+  await g.wait(12);
+  const tell = async (...lines: string[]) => { for (const l of lines) { await g.say(l); await g.wait(4); } };
+  return { g, p, store, hard, tell };
+}
+
+test('Q: Nobody knew how many it was. I give a number, then take it back. Is it a question again, and does next time wait for it?', async () => {
+  const { p, store, tell } = await savedPage(1), was = JSON.stringify([p.log, store.lifts.curl]);
+  await tell('the second set of curls was nine');
+  assert.deepEqual([p.log[1].reps, p.log[1].unsure], [9, undefined]);
+  await tell('go back');
+  assert.deepEqual([p.log[1].reps, p.log[1].unsure], [12, true]);
+  assert.equal(JSON.stringify([p.log, store.lifts.curl]), was, 'as if nobody had said a thing');
+});
+
+test('Q: "I got ten." "No, nine." Is the set nine, and how hard it was still not said?', async () => {
+  const one = await savedPage(1);
+  await one.tell('I got ten', 'no, nine');
+  assert.deepEqual([one.p.log[1].reps, one.hard], [9, []]);
+  const two = await savedPage(-1);
+  await two.tell('the rows were eight', 'no, seven', 'the first one');
+  assert.deepEqual([two.p.log.map((r) => r.reps), two.hard], [[12, 16, 7, 9], []], 'asked which set, and the number changed meanwhile');
+  const three = await savedPage(-1);
+  await three.tell('the second set of rows was eight', 'seven');
+  assert.deepEqual([three.p.log[3].reps, three.hard], [8, [7]], 'a bare number says how hard it was');
 });
