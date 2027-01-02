@@ -45,6 +45,7 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
   await tap(`document.getElementById('gear-row')`, 'Gear, from the first screen', 40); // the four ways on are 40 high
   await p.waitFor(`!document.getElementById('gear').hidden`, 'Your gear'); await wait(300);
   await shot('1-list'); await count('open');
+  if (!await p.evaluate(`document.getElementById('gear-say').getBoundingClientRect().bottom <= document.getElementById('gear-list').getBoundingClientRect().top`)) bad.push('the box to say a change stands under the list');
 
   await tap(tick('bench'), 'the bench unticked'); await shot('2-asks');
   if (!/bench/i.test(await text('.st-gear-diff'))) bad.push('unticked, and nothing says what changed');
