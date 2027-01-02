@@ -130,7 +130,7 @@ test('"I closed the page while my new phone was copying." What had come is in th
     const h = home();
     const old = asker(HOME, (await signIn(h)).token, h.fetch);
     const send = async (kind, row) => old(`/row/${kind}/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(row.id) }, body: await pack({ ...row, changed: row.id }) });
-    for (let i = 0; i < 3; i++) await send('lift', { id: T + i, at: T + i, name: `Day ${i}`, weights: { 'db-bench': { lb: 30 + i } } });
+    for (let i = 0; i < 3; i++) await send('lift', { id: T + i, at: T + i, name: `Day ${i}`, weights: { 'db-bench': { weight: 30 + i } } });
     await send('ride', { id: T + 5, sum: { bests: [{ sec: 60, w: 240 }] } });
     await send('ride', { id: T + 6, sum: { bests: [{ sec: 60, w: 200 }] } });
     const { storage } = await signIn(h);
@@ -146,7 +146,7 @@ test('"I closed the page while my new phone was copying." What had come is in th
     const lifting = new StrengthStore(storage);
     assert.equal(store.dbs.get('domestique-lifts').size, 3);
     assert.deepEqual(lifting.sessions.map((s) => s.at), [T + 2, T + 1, T], 'every lift that is on the phone is in its list');
-    assert.equal(lifting.lifts['db-bench'].lb, 32, 'and the newest one’s weight');
+    assert.equal(lifting.lifts['db-bench'].weight, 32, 'and the newest one’s weight');
     assert.equal(loadBests(storage)[60], 240);
     assert.ok(storage.getItem(K.homeMark));
   } finally {

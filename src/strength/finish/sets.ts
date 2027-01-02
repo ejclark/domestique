@@ -9,10 +9,13 @@ import { shortName } from '../buddy-words.ts';
 import { plainName } from './view.ts';
 import { sayThis } from '../ask-ui.ts';
 import { actionNode } from '../../kit/press/button.ts';
+import type { Row } from '../shapes.ts';
 
-type Kept = {kind: string, ex: string, name?: string, set: number, reps: number, unsure?: boolean};
+type Kept = Pick<Row, 'kind'|'ex'|'name'|'set'|'reps'|'unsure'|'byCount'|'cut'>;
 /** A set nobody has spoken for. near: the number is what the count had got to, not the plan's */
 export type Open = {i: number, lift: string, set: number, reps: number, near: boolean};
+/** The lift they pressed, the set of it (its place in the log) once one is, and what was just said of it. */
+type Pressed = {ex: string, i: number|null, said: string};
 /** sets: those that never got their count; log: the workout as it is kept now; fix: saves one, null: it couldn't, was: the set as it stood, to take a count back; next: that lift's weight next time, where this changed it */
 export type Sets = {sets?: Open[], log?: () => Kept[], fix?: (i: number, reps: number, was?: Kept) => {row: unknown, saved: unknown, next: number|null}|null, hears?: boolean};
 
@@ -22,13 +25,13 @@ const el = <T extends keyof HTMLElementTagNameMap>(tag: T, props: Partial<HTMLEl
   return n;
 };
 /** The sets nobody has spoken for. */
-export const unspoken = (log: (Kept & {unsure?: boolean, byCount?: boolean, cut?: string})[]): Open[] => log.flatMap((r, i) => (r.unsure ? [{ i, lift: plainName(r.ex), set: r.set, reps: r.reps, near: Boolean(r.byCount || r.cut) }] : []));
+export const unspoken = (log: Kept[]): Open[] => log.flatMap((r, i: number) => (r.unsure ? [{ i, lift: plainName(r.ex), set: r.set ?? 1, reps: r.reps, near: Boolean(r.byCount || r.cut) }] : []));
 /** One lift's working sets, each with its place in the log. */
-const setsOf = (log: Kept[], ex: string) => log.map((r, i) => ({ ...r, i })).filter((r) => r.kind === 'work' && r.ex === ex);
+const setsOf = (log: Kept[], ex: string) => log.map((r, i: number) => ({ ...r, i })).filter((r) => r.kind === 'work' && r.ex === ex);
 /** What stands under the question about a set that never got its count. */
 const askLine = (hears: boolean, top: number, more: number) => `${hears ? sayThis([`I got ${top}`]) : 'It ended early. How many was it?'}${more ? ` · ${more} more to answer` : ''}`;
 /** A lift's sets again, one of them put right. null: that was taken back, and it is a question again */
-const nowSays = (r: Kept, next: number|null) => (r.unsure ? null : { ex: r.ex, i: null, said: `Set ${r.set} is ${r.reps} now.${next ? ` Next time ${next} lb.` : ''}` });
+const nowSays = (r: Kept, next: number|null): Pressed|null => (r.unsure ? null : { ex: r.ex, i: null, said: `Set ${r.set} is ${r.reps} now.${next ? ` Next time ${next} lb.` : ''}` });
 const FAULT = 'Not saved: this device has no room for it.';
 const upper = (t: string) => t.replace(/^./, (c) => c.toUpperCase());
 const head = (title: string, say: string) => [el('h2', { textContent: title }), el('p', { className: 'st-open-say', textContent: say })];
@@ -38,14 +41,14 @@ const head = (title: string, say: string) => [el('h2', { textContent: title }), 
  *   onFixed: a count was changed and saved
  */
 export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, menu?: HTMLElement, settle: number, onFixed: (done: {row: unknown, saved: unknown}) => void}) {
-  let w: Sets|null = null, open: Open[] = [], lift: {ex: string, i: number|null, said: string}|null = null, list: number[]|null = null, since = 0;
+  let w: Sets|null = null, open: Open[] = [], pressed: Pressed|null = null, list: number[]|null = null, since = 0;
 
   const turn = (change: () => void) => { change(); since = Date.now(); draw(); };
   const tap = (text: string, does: 'open'|'save', go: () => void, word = true) => actionNode(text, { does, type: 'button', 'data-word': word }, () => { if (Date.now() - since >= settle) go(); });
   /** Another stretch of numbers. */
   const other = (text: string, to: number[]) => tap(text, 'open', () => turn(() => { list = to; }));
   /** The numbers to press for a set, with a way to lower ones, and at the end the way to higher ones, or something else. */
-  const numbers = (now: number[], i: number, end = other('More', likely(now.at(-1) + 2))) => el('div', { className: 'st-open-row' }, ...[now[0] > 1 && other('Fewer', likely(now[0], true)), ...now.map((n) => tap(String(n), 'save', () => fixSet(i, n), false)), end].filter(Boolean));
+  const numbers = (now: number[], i: number, end = other('More', likely(now[now.length - 1] + 2))) => el('div', { className: 'st-open-row' }, ...[...(now[0] > 1 ? [other('Fewer', likely(now[0], true))] : []), ...now.map((n: number) => tap(String(n), 'save', () => fixSet(i, n), false)), end]);
 
   /** The first set nobody has spoken for. */
   const openSet = (): Open|null => (w ? open[0] ?? null : null);
@@ -59,7 +62,7 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
     turn(() => {
       open = unspoken(log());
       list = null;
-      if (!asked || lift) lift = nowSays(r, done.next);
+      if (!asked || pressed) pressed = nowSays(r, done.next);
     });
     onFixed(done);
     return { next: done.next };
@@ -67,44 +70,45 @@ export function wireSets({ host, menu, settle, onFixed }: {host: HTMLElement, me
 
   /** The sets of one of today's lifts, each with its count; null puts them away. From a tap on its picture, or by voice. */
   function look(ex: string|null) {
-    turn(() => { list = null; lift = ex && log().length ? { ex, i: null, said: '' } : null; });
-    if (lift) host.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    turn(() => { list = null; pressed = ex && log().length ? { ex, i: null, said: '' } : null; });
+    if (pressed) host.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }
   menu?.addEventListener('click', (e) => {
-    const li = (e.target as HTMLElement).closest?.('li'), ex = li?.querySelector<HTMLElement>('[data-ex]')?.dataset.ex;
-    if (w && ex && li.dataset.did === 'true') look(li.dataset.open === 'true' ? ex : null); // the picture has just opened or closed itself (recap.ts)
+    const li = (e.target as HTMLElement).closest?.('li'), ex = li?.querySelector<HTMLElement>('[data-ex]')?.dataset?.ex;
+    if (w && ex && li?.dataset?.did === 'true') look(li.dataset.open === 'true' ? ex : null); // the picture has just opened or closed itself (recap.ts)
   });
 
-  function drawLift(fault: string) {
+  function drawLift(lift: Pressed, fault: string) {
     const name = upper(shortName({ ex: lift.ex, name: lift.ex })), rows = setsOf(log(), lift.ex), at = rows.find((r) => r.i === lift.i);
     if (at) {
       const now = list ?? near(at.reps);
       return [...head(`${name}, set ${at.set}`, fault || `It says ${at.reps}. How many was it?`), numbers(now, at.i)];
     }
-    if (!rows.length) return head(name, 'Lifted in an earlier visit: its counts are saved.');
-    const last = rows.at(-1), how = w.hears ? sayThis([`set ${last.set} was ${Math.max(1, last.reps - 2)}`]) : 'Press the one that is wrong.';
-    return [...head(`${name}: wrong count?`, fault || lift.said || how), el('div', { className: 'st-open-row' }, ...rows.map((r) => Object.assign(tap(String(r.reps), 'open', () => turn(() => { lift = { ...lift, i: r.i, said: '' }; list = null; }), false), { ariaLabel: `Set ${r.set}, ${r.reps} reps: change it` })))];
+    const last = rows.at(-1);
+    if (!last) return head(name, 'Lifted in an earlier visit: its counts are saved.');
+    const how = w?.hears ? sayThis([`set ${last.set} was ${Math.max(1, last.reps - 2)}`]) : 'Press the one that is wrong.';
+    return [...head(`${name}: wrong count?`, fault || lift.said || how), el('div', { className: 'st-open-row' }, ...rows.map((r) => Object.assign(tap(String(r.reps), 'open', () => turn(() => { pressed = { ...lift, i: r.i, said: '' }; list = null; }), false), { ariaLabel: `Set ${r.set}, ${r.reps} reps: change it` })))];
   }
 
   function drawOpen({ i, lift: name, set, reps, near: close }: Open, fault: string) {
-    const now = list ?? likely(reps, !close), say = fault || askLine(w.hears, now.at(-1), open.length - 1);
+    const now = list ?? likely(reps, !close), say = fault || askLine(Boolean(w?.hears), now[now.length - 1], open.length - 1);
     const all = !now.includes(reps) && !close && !list;
     return [...head(`${name}, set ${set}: ${reps} rep${reps === 1 ? '' : 's'}?`, say), numbers(now, i, all ? tap(`All ${reps}`, 'save', () => fixSet(i, reps)) : undefined)];
   }
 
   function draw(fault = '') {
     const set = openSet();
-    host.hidden = !lift && !set;
-    host.replaceChildren(...(lift ? drawLift(fault) : set ? drawOpen(set, fault) : []));
+    host.hidden = !pressed && !set;
+    host.replaceChildren(...(pressed ? drawLift(pressed, fault) : set ? drawOpen(set, fault) : []));
   }
 
   return {
     openSet, fixSet, look, log,
     /** Whose sets they have before them, or null. */
-    lift: () => lift?.ex ?? null,
+    lift: () => pressed?.ex ?? null,
     /** Counts came in from elsewhere (the watch): a set that has its count now isn't asked about with the old one. */
     recheck() { turn(() => { open = open.filter((s) => log()[s.i]?.unsure); }); },
     /** @param now the workout on the page; null: none, or it isn't to count */
-    show(now: Sets|null) { turn(() => { [w, open, lift, list] = [now, now?.sets ?? [], null, null]; }); },
+    show(now: Sets|null) { turn(() => { [w, open, pressed, list] = [now, now?.sets ?? [], null, null]; }); },
   };
 }

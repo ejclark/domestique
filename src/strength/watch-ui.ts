@@ -6,7 +6,7 @@
 import { loadIcu } from '../icu.ts';
 import { readWatch, setsInFile } from './watch-icu.ts';
 import { matchSets, matchText, lookText, liftLines, type Row } from './watch-match.ts';
-import { saveReps } from './watch-save.ts';
+import { saveReps, type Pending } from './watch-save.ts';
 import { actionNode } from '../kit/press/button.ts';
 import { saidNode, drawn as toHear } from '../kit/say/said.ts';
 
@@ -164,7 +164,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
       draw();
     },
     /** A workout just ended. @param pending pendingFrom() */
-    ended(pending: Loose) {
+    ended(pending: Pending) {
       found = null;
       saved = '';
       state = 'waiting';

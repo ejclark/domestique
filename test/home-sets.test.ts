@@ -426,7 +426,7 @@ test('only what is named goes online: a new field beside the numbers stays here'
   const h = home();
   const a = await device(h);
   setAll(a);
-  a.store().edit((d) => { (d.kit as typeof d.kit & { note?: string }).note = 'said'; Object.assign(d, { hand: { ...d.hand, x: 'said' }, hurt: 'said' }); d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; });
+  a.store().edit((d) => { (d.kit as typeof d.kit & { note?: string }).note = 'said'; Object.assign(d, { hand: { ...d.hand, x: 'said' }, hurt: 'said' }); Object.assign(d.usual.weights, { said: 'said' }); Object.assign(d.lifts['db-bench'], { why: 'said' }); });
   await a.round();
   for (const { id } of rowsOf(h)) assert.doesNotMatch(JSON.stringify(await bodyOf(h, id)), /said/, id);
 });

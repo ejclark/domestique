@@ -2,7 +2,7 @@
 /**
  * What the bundler already knows about code that nobody uses, and two shapes that hide it from the bundler (docs/adr/0142). Runs in every release on the bundle that is
  * made there anyway (test/ship/bundle.test.ts). Nothing here may be new:
- *   file     no page reaches it
+ *   file     no page reaches it (one that holds only types has nothing to reach)
  *   export   no page takes it, and its own file names it only once: it is there for nobody, or for a test or a tool alone
  *   barrel   one file hands on what another file has. Import it from where it is
  *   catalog  a list put together from other files' things keeps all of them in every page that opens it
@@ -40,10 +40,13 @@ export function shapes(js: string): string[] {
 /** Said in the script itself, and good until its day. */
 export const waits = (js: string, today: string = new Date().toISOString().slice(0, 10)) => (/waits for its screen: [^]*?\bby (\d{4}-\d\d-\d\d)/i.exec(js)?.[1] ?? '') >= today;
 
+/** Does any of it run? A file of types alone reaches no page, and needs none: the type checker says when nobody uses it. */
+const runs = (js: string) => bare(js).replace(/export\s*\{\s*\};?/g, '').trim() !== '';
+
 /** @param made what bundle() gave @param files every script of ours */
 export function dead({ unused, spare }: {unused: string[], spare: Record<string, string[]>}, read: (file: string) => string, files: string[]): string[] {
   const lone = Object.entries(spare).flatMap(([f, names]) => { const js = bare(read(f)); return names.filter((n) => times(js, n) === 1 && !shapes(js).includes(`barrel ${n}`)).map((n) => `${f}: export ${n}`); });
-  return [...unused.filter((f) => !waits(read(f))).map((f) => `${f}: file`), ...lone, ...files.flatMap((f) => shapes(read(f)).map((s) => `${f}: ${s}`))].sort();
+  return [...unused.filter((f) => runs(read(f)) && !waits(read(f))).map((f) => `${f}: file`), ...lone, ...files.flatMap((f) => shapes(read(f)).map((s) => `${f}: ${s}`))].sort();
 }
 export const old = () => JSON.parse(readFileSync(OLD, 'utf8'));
 

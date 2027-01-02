@@ -6,8 +6,32 @@
 import { changedAt, changeTime } from '../saved.ts';
 import { K } from '../saved-keys.ts';
 
+type Kind = 'ride' | 'lift';
+/** How a round ended. */
+type Ended = 'all' | 'part' | 'stopped' | 'later' | 'signed-out';
+/** Where one kind's rows are kept (saved.ts records). */
+type Shelf = NonNullable<ReturnType<typeof import('../saved.ts').records>>;
+/** A workout's row as it is kept, as far as this file looks into it; the rest passes through unread. One thrown away can have none of it but when. */
+type Workout = {
+  id: number, form?: number, changed?: number, discarded?: number, notCounted?: number, name?: string, talk?: unknown, partOf?: number, before?: unknown, sum?: { moving?: string },
+  items?: { ex: string, asIs?: boolean | string, stays?: boolean, light?: boolean }[], lifts?: { ex: string, sets?: string }[],
+  log?: { ex: string, kind?: string, cut?: string, unsure?: boolean, told?: boolean, toldReps?: boolean }[], events?: { type: string, t?: number, intent?: string, text?: string }[],
+};
+/** What markOf() tells. */
+type Mark = {
+  person?: number, after: number, sent: Record<string, number>, at: number | null, had?: Record<string, number>, only?: number, unsure?: number, hushed?: number, spare?: string,
+  failed?: Record<string, number>, refused?: Record<string, { changed: number, at: number, status: number }>,
+};
+/** A line of the home's list. `gone`: thrown away, and when. */
+type Held = { kind: string, id: string, changed: number, seq: number, gone: number | null };
+/** The home can hold a kind that this version of the app doesn't know yet. */
+const isKind = (kind: string): kind is Kind => kind === 'ride' || kind === 'lift';
+/** What is thrown can be anything; what the home says no with has its status (asker). */
+const statusOf = (err: unknown) => (err as { status?: number } | null)?.status;
+const wordsOf = (err: unknown) => String((err as { message?: string } | null)?.message ?? err);
+
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
-export const TRAVELS = {
+export const TRAVELS: Record<Kind, string[]> = {
   ride: ['id', 'form', 'changed', 'discarded', 'sum', 'samples', 'snap', 'inBand', 'totals', 'events'],
   lift: ['id', 'form', 'changed', 'at', 'dayId', 'name', 'coached', 'minutes', 'setsDone', 'setsPlanned', 'reps', 'upCount', 'lifts', 'items', 'weights', 'log', 'end', 'awayMs', 'counted', 'partOf'],
 };
@@ -18,11 +42,11 @@ const GONE = ['id', 'form', 'changed', 'discarded'];
  * held light because of it, the question itself on a ride. Of what the voice said, that it spoke and when, not the words: they can answer what was told.
  */
 /** The k-th set of a lift in the words a workout is kept in ("3 × 10, 9?, 8 at 20 lb", summary.ts setsText), without its question mark. */
-const answered = (text, at) => { const [, head, reps, rest] = /^(\d+ × )([\d?, ]+)( .*)$/s.exec(text ?? '') ?? []; return reps ? head + reps.split(', ').map((r, k) => (at.has(k) ? r.replace('?', '') : r)).join(', ') + rest : text; };
+const answered = (text: string, at?: Set<number>) => { const [, head, reps, rest] = /^(\d+ × )([\d?, ]+)( .*)$/s.exec(text ?? '') ?? []; return reps ? head + reps.split(', ').map((r, k) => (at?.has(k) ? r.replace('?', '') : r)).join(', ') + rest : text; };
 /** Which sets of each lift were cut short, counted within the lift, warm-ups aside. */
-const cutsOf = (log): Map<string, Set<number>> => { const n: Loose = {}, at = new Map(); for (const { ex, kind, cut } of log) { if (kind === 'warmup') continue; const k = n[ex] = (n[ex] ?? -1) + 1; if (cut) at.set(ex, (at.get(ex) ?? new Set()).add(k)); } return at; };
+const cutsOf = (log: NonNullable<Workout['log']>) => { const n: Record<string, number> = {}, at = new Map<string, Set<number>>(); for (const { ex, kind, cut } of log) { if (kind === 'warmup') continue; const k = n[ex] = (n[ex] ?? -1) + 1; if (cut) at.set(ex, (at.get(ex) ?? new Set()).add(k)); } return at; };
 const HUSH = {
-  lift: (row) => {
+  lift: (row: Partial<Workout>): Partial<Workout> => {
     const cuts = cutsOf(row.log ?? []);
     return {
       ...row,
@@ -32,20 +56,20 @@ const HUSH = {
       ...(row.lifts && cuts.size && { lifts: row.lifts.map((l) => (cuts.has(l.ex) && l.sets ? { ...l, sets: answered(l.sets, cuts.get(l.ex)) } : l)) }),
     };
   },
-  ride: (row) => ({
+  ride: (row: Partial<Workout>): Partial<Workout> => ({
     ...row,
     ...(row.events && { events: row.events.filter((e) => e.type !== 'talk-asked' || e.intent !== 'unwell').map((e) => { const { text, ...rest } = e; return /^speech-/.test(e.type) ? rest : e; }) }),
   }),
 };
-export const forTheRoad = (kind, row) => HUSH[kind](Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f] !== undefined).map((f) => [f, row[f]])));
+export const forTheRoad = (kind: Kind, row: Partial<Workout>): Partial<Workout> => HUSH[kind](Object.fromEntries((row.discarded ? GONE : TRAVELS[kind]).filter((f) => row[f as keyof Workout] !== undefined).map((f) => [f, row[f as keyof Workout]])));
 /** Did a page from before HUSH send more of this row than that? */
-const toldMore = (kind, row) => { const { items, log, events, lifts } = HUSH[kind](row); return JSON.stringify([items, log, events, lifts]) !== JSON.stringify([row.items, row.log, row.events, row.lifts]); };
+const toldMore = (kind: Kind, row: Workout) => { const { items, log, events, lifts } = HUSH[kind](row); return JSON.stringify([items, log, events, lifts]) !== JSON.stringify([row.items, row.log, row.events, row.lifts]); };
 
-const withoutBefore = ({ before, ...row }) => row;
+const withoutBefore = ({ before, ...row }: Workout) => row;
 
-const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-export const pack = async (row) => through(new TextEncoder().encode(JSON.stringify(row)), new CompressionStream('gzip'));
-export const unpack = async (bytes) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
+const through = async (bytes: BlobPart, stream: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+export const pack = async (row: unknown) => through(new TextEncoder().encode(JSON.stringify(row)), new CompressionStream('gzip'));
+export const unpack = async (bytes: BlobPart) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
 /** This device's sign-in, or null. */
 export function signedIn(storage: KeepsShelf): {token: string, person: number, who: string, email?: string}|null {
@@ -64,7 +88,7 @@ export function signedIn(storage: KeepsShelf): {token: string, person: number, w
  * home loses it, so what was thrown away here doesn't come back; after: for an older page, after a rollback; refused: rows the home turned down, { 'ride:1': { changed, at, status } }; hushed: copies from before HUSH have been sent again;
  * failed: rows that didn't get through, { 'ride:1': 3 }: they go after the others next time, the last to fail at the end; spare: writeMark. Someone else's is not this one's.
  */
-export function markOf(storage, person) {
+export function markOf(storage: KeepsShelf, person: number | undefined): Mark {
   try {
     const m = JSON.parse(storage.getItem(K.homeMark) ?? 'null');
     if (m?.person === person) return m;
@@ -82,7 +106,7 @@ let unsaid = 0;
  * time is made 0: then no page shows a tick from it. That makes it shorter, so it fits where nothing else does.
  * @returns whether it is down
  */
-export function writeMark(storage, mark): boolean {
+export function writeMark(storage: KeepsShelf, mark: Mark): boolean {
   const bare = JSON.stringify({ ...mark, spare: '' }).length;
   for (const room of [SPARE, (storage.getItem(K.homeMark) ?? '').length - bare, null]) {
     try {
@@ -137,13 +161,13 @@ export const asker = (home: string, token: string, get: typeof fetch = globalThi
 /** A row the home turned down is offered again this much later, or as soon as it changes. */
 const AGAIN = 24 * 3600_000;
 /** The home's own words for a row it can't keep or hasn't got (home/server.ts). Any other no is trouble on the way, and passes. */
-const aboutTheRow = (status) => [400, 404, 413].includes(status);
+const aboutTheRow = (status: number) => [400, 404, 413].includes(status);
 /** So many rows in a row the home fails at is the home, not the rows. The next round starts with the others, in case it was the rows. */
 const ENOUGH = 3;
 
 /** Everything the home holds for this person, by name, without what is in it. */
-export async function look(ask): Promise<Map<string, {kind: string, id: string, changed: number, seq: number, gone: number|null}>> {
-  const holds = new Map();
+export async function look(ask: ReturnType<typeof asker>) {
+  const holds = new Map<string, Held>();
   for (let after = 0; ;) {
     const page = await (await ask(`/since/${after}`)).json();
     if (!Array.isArray(page)) throw new Error('that was no list');
@@ -162,21 +186,21 @@ export async function look(ask): Promise<Map<string, {kind: string, id: string, 
  * @returns part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
-export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: KeepsShelf; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
+export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: KeepsShelf; person: number; rows: Record<Kind, Shelf | null>; busy: () => boolean; came?: (kind: Kind, row: Workout, had: Workout | null | undefined, seq: number) => void; now?: () => number }): Promise<{did: Ended, sent: number, got: number, why?: string}> {
   const mark = markOf(storage, person);
-  mark.had ??= {};
-  const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };
+  const had = mark.had ??= {};
+  const met = (name: string, changed: number) => { had[name] = Math.max(changed, had[name] ?? 0); };
   for (const [name, changed] of Object.entries(mark.sent)) met(name, changed); // what a page from before this note took in
   let missed = false; // something the home has isn't here, or something here couldn't be looked at: no tick
   let doubted = mark.unsure; // a save during this round leaves a later one, which this round can't settle
   let full = false; // no room for the note: it is in memory still, and the round goes on, but it can't end well
   let [leftAt, heard] = [mark.at, unsaid]; // how this round left the note: changed since, a save here or in another tab found no room to say so
-  let holds = new Map(); // what the home was last seen to hold
+  let holds = new Map<string, Held>(); // what the home was last seen to hold
   const keep = (settled = false) => {
     count();
     const { unsure, at } = markOf(storage, person);
     missed ||= (at === 0 && leftAt !== 0) || unsaid !== heard;
-    const open = missed || [...here].some(([name, r]) => r.discarded && holds.has(name) && !holds.get(name).gone); // thrown away, and its copy is still online
+    const open = missed || [...here].some(([name, r]) => r.discarded && holds.has(name) && !holds.get(name)?.gone); // thrown away, and its copy is still online
     const saved = unsure !== doubted;
     mark.unsure = (settled && !saved ? undefined : unsure) ?? (open ? now() : undefined);
     if (!saved) doubted = mark.unsure; // this round's own doubt, for it to settle
@@ -184,11 +208,12 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     [leftAt, heard] = [full ? 0 : mark.at, unsaid];
   };
   const n = { sent: 0, got: 0 };
-  const kinds = Object.keys(TRAVELS).filter((k) => rows[k]);
+  const kinds = (Object.keys(TRAVELS) as Kind[]).filter((k) => rows[k]);
+  const shelf = (kind: Kind) => { const kept = rows[kind]; if (!kept) throw new Error(`no ${kind} kept here`); return kept; }; // only ever asked for one of `kinds`
   /** What is here: enough of each row to compare, not its readings. */
-  const here: Map<string, {kind: string, id: number, discarded?: number, changed: number}> = new Map();
-  const partly = []; // kinds with a row or more this device can't read just now
-  const unread = []; // kinds this device can't read at all: nothing is known of them
+  const here = new Map<string, { kind: Kind, id: number, discarded?: number, changed: number }>();
+  const partly: Kind[] = []; // kinds with a row or more this device can't read just now
+  const unread: Kind[] = []; // kinds this device can't read at all: nothing is known of them
   const count = () => { if (!unread.length) mark.only = [...here.values()].filter((r) => !r.discarded && !isOnline(mark, r.kind, r)).length; };
   /** What the home was seen to hold is what counts as sent. */
   const believe = () => {
@@ -202,17 +227,17 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     mark.after = Math.min(mark.after, last()); // a home put back counts from lower again
   };
   const last = () => Math.max(0, ...[...holds.values()].map((r) => r.seq));
-  const end = (did, why?) => {
+  const end = (did: Ended, why?: string) => {
     if (did === 'all') delete mark.failed;
     keep(did === 'all' || did === 'part');
-    if (full && (did === 'all' || did === 'part')) return { did: 'later', ...n, why: 'no room for the note' };
+    if (full && (did === 'all' || did === 'part')) return { did: 'later' as const, ...n, why: 'no room for the note' };
     return { did, ...n, ...(why && { why }) };
   };
   try {
-    const left = []; // what didn't go or come, and why
+    const left: (string | number)[] = []; // what didn't go or come, and why
     let soon = false; // some of it was trouble on the way, not the row's own
     for (const kind of kinds) {
-      const all = await rows[kind].readable().catch(() => { unread.push(kind); return { rows: [], unread: 1 }; });
+      const all = await shelf(kind).readable().catch(() => { unread.push(kind); return { rows: [], unread: 1 }; });
       if (all.unread) {
         partly.push(kind);
         left.push('unread here');
@@ -223,41 +248,41 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     holds = await look(ask);
     believe(); // also when this round goes no further: what was thought copied, and isn't there, is said
     /** One that didn't get through steps back behind the others: whichever it is, it can't keep them waiting round after round. */
-    const stepsBack = (name, why) => {
+    const stepsBack = (name: string, why: string | number) => {
       mark.failed = { ...mark.failed, [name]: Math.max(0, ...Object.values<number>(mark.failed ?? {})) + 1 }; // a count, not the time: a phone's clock jumps
       left.push(why);
       soon = true;
       keep();
     };
-    const gotThrough = (name) => { if (mark.failed) delete mark.failed[name]; };
+    const gotThrough = (name: string) => { if (mark.failed) delete mark.failed[name]; };
     const noted = mark.at !== 0;
     /** Those that failed last go last. Where that can't be noted for the next round, or wasn't, any order: then none is first every time. */
-    const inTurn = (list) => {
+    const inTurn = <T>(list: Iterable<[string, T]>) => {
       const by = new Map([...list].map(([name]) => [name, full || !noted ? Math.random() : mark.failed?.[name] ?? 0]));
-      return [...list].sort(([a], [b]) => by.get(a) - by.get(b));
+      return [...list].sort(([a], [b]) => (by.get(a) ?? 0) - (by.get(b) ?? 0));
     };
     if (!mark.hushed) { // once: copies from before HUSH are sent again without it, each as a newer version, or the home would turn them down
       for (const [name, { kind, id, discarded }] of [...here]) {
-        const row = !discarded && mark.sent[name] ? await rows[kind].get(id).catch(() => null) : null;
-        if (!row || row.discarded || holds.get(name)?.changed > changedAt(row) || !toldMore(kind, row)) continue; // a newer one there comes in below
+        const row = !discarded && mark.sent[name] ? await shelf(kind).get(id).catch(() => null) : null;
+        if (!row || row.discarded || (holds.get(name)?.changed ?? 0) > changedAt(row) || !toldMore(kind, row)) continue; // a newer one there comes in below
         if (busy()) return end('stopped');
         const changed = changeTime(Math.max(changedAt(row), holds.get(name)?.changed ?? 0));
-        await rows[kind].put(row, { changed, came: true });
+        await shelf(kind).put(row, { changed, came: true });
         here.set(name, { kind, id, changed });
       }
       mark.hushed = 1;
     }
     keep(); // so that it is known whether there is room for the note, and that what is gone online isn't called copied if the page closes
     let failed = 0;
-    const went = new Map(); // what the home said yes to in this round, and which version
+    const went = new Map<string, number>(); // what the home said yes to in this round, and which version
     for (const [name, { kind, id }] of inTurn(here)) {
       const there = holds.get(name)?.changed ?? 0;
-      if (there >= here.get(name).changed) continue;
-      let row; // as it is now: it may have been discarded, or put back, while the ones before it went
+      if (there >= (here.get(name)?.changed ?? 0)) continue;
+      let row: Workout | null | undefined; // as it is now: it may have been discarded, or put back, while the ones before it went
       try {
-        row = await rows[kind].get(id);
+        row = await shelf(kind).get(id);
       } catch (err) {
-        stepsBack(name, String(err?.message ?? err));
+        stepsBack(name, wordsOf(err));
         continue;
       }
       if (!row) continue;
@@ -281,21 +306,22 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
         went.set(name, changed);
         met(name, changed);
         gotThrough(name);
-        if (no) delete mark.refused[name];
+        if (no) delete mark.refused?.[name];
         keep(); // now: the page may close before the second look
         failed = 0;
       } catch (err) {
         if (err instanceof SignedOut) throw err;
-        if (aboutTheRow(err.status)) { // first: a no about this row is an answer, not one more failure (it may come right after two)
-          left.push(err.status);
+        const status = statusOf(err);
+        if (status && aboutTheRow(status)) { // first: a no about this row is an answer, not one more failure (it may come right after two)
+          left.push(status);
           failed = 0;
-          mark.refused = { ...mark.refused, [name]: { changed, at: now(), status: err.status } };
+          mark.refused = { ...mark.refused, [name]: { changed, at: now(), status } };
           gotThrough(name);
           keep();
           continue;
         }
-        stepsBack(name, err.status ?? String(err?.message ?? err));
-        if (!err.status || (failed += 1) >= ENOUGH) break; // no answer, or the home itself: no more now. The look below says whether anybody is there
+        stepsBack(name, status ?? wordsOf(err));
+        if (!status || (failed += 1) >= ENOUGH) break; // no answer, or the home itself: no more now. The look below says whether anybody is there
       }
     }
     if (went.size) holds = await look(ask); // sent isn't the same as there
@@ -307,18 +333,19 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     }
     keep();
     /** One row from the home, or null when this one can't be had or read: the ones after it still come. */
-    const fetched = async (kind, id) => {
-      let bytes;
+    const fetched = async (kind: Kind, id: string): Promise<Workout | null> => {
+      let bytes: Uint8Array<ArrayBuffer>;
       try {
         bytes = new Uint8Array(await (await ask(`/row/${kind}/${id}`)).arrayBuffer());
       } catch (err) {
-        if (!err.status) throw err; // no answer, or signed out
-        left.push(err.status);
-        soon ||= !aboutTheRow(err.status);
+        const status = statusOf(err);
+        if (!status) throw err; // no answer, or signed out
+        left.push(status);
+        soon ||= !aboutTheRow(status);
         missed = true;
         return null;
       }
-      const row = await unpack(bytes).catch(() => null);
+      const row: Workout | null = await unpack(bytes).catch(() => null);
       if (row?.discarded || row?.id === Number(id)) return row;
       left.push('unreadable');
       missed = true;
@@ -326,23 +353,23 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     };
     for (const [name, { kind, id, changed, gone, seq }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
       // a version this device sent, or already took in, isn't news: one since taken off the phone must not come back
-      if (!rows[kind] || unread.includes(kind) || mark.had[name] >= changed) continue;
+      if (!isKind(kind) || !rows[kind] || unread.includes(kind) || had[name] >= changed) continue;
       if (gone && partly.includes(kind) && here.has(name)) { // what it set is worked out again from the others, and one of them can't be read: later
         missed = true;
         continue;
       }
       if (busy()) return end('stopped');
       try {
-        const newer = async () => { const mine = await rows[kind].get(Number(id)); return { mine, wins: !mine || changed > changedAt(mine) }; };
+        const newer = async () => { const mine = await shelf(kind).get(Number(id)); return { mine, wins: !mine || changed > changedAt(mine) }; };
         if ((await newer()).wins) {
-          const got = gone ? { discarded: gone } : await fetched(kind, id);
+          const got: Workout | null = gone ? { id: Number(id), discarded: gone } : await fetched(kind, id);
           if (!got) continue;
           const { mine, wins } = await newer(); // again: it may have been changed or thrown away here while the home's was on its way
           if (!wins) continue;
           // discarded since the list was read: only that word came, so what this device has stays whole, to put back; an older version sends a second go without saying whose it is
           const row = got.discarded ? mine && { ...mine, discarded: got.discarded } : { ...(mine?.talk && { talk: mine.talk }), ...(mine?.partOf && { partOf: mine.partOf }), ...got, ...(mine && !mine.discarded && { before: withoutBefore(mine) }) };
           if (row) { // a discard of something this device never had needs nothing
-            await rows[kind].put(row, { changed, came: true });
+            await shelf(kind).put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });
             try { came(kind, row, mine, seq); } catch { /* no room for what it sets beside it: the workout itself is here */ }
             n.got += 1;
@@ -351,7 +378,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       } catch (err) {
         if (err instanceof SignedOut) throw err;
         missed = true;
-        stepsBack(name, String(err?.message ?? err)); // no answer, or no room for it here: the next round starts with the others
+        stepsBack(name, wordsOf(err)); // no answer, or no room for it here: the next round starts with the others
         break;
       }
       gotThrough(name);
@@ -360,12 +387,12 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       keep();
     }
     // one saved here in the meantime isn't settled by this round, also where the save found no room to say so
-    for (const kind of kinds) missed ||= (await rows[kind].ids().catch(() => [NaN])).some((id) => !here.has(`${kind}:${id}`));
+    for (const kind of kinds) missed ||= (await shelf(kind).ids().catch(() => [NaN])).some((id: number) => !here.has(`${kind}:${id}`));
     keep(); // before the time goes in: whether it was taken out meanwhile shows only until then
     if (!missed) mark.after = last();
     mark.at = now();
     return left.length ? end(soon ? 'later' : 'part', left.join(', ')) : end('all');
   } catch (err) {
-    return end(err instanceof SignedOut ? 'signed-out' : 'later', String(err?.message ?? err));
+    return end(err instanceof SignedOut ? 'signed-out' : 'later', wordsOf(err));
   }
 }

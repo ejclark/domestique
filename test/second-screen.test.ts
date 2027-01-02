@@ -69,7 +69,7 @@ test('"Does it see what hurts?" Neither the words, nor the lift held for it, nor
   w.session = new Session(w.session.steps.map((s) => ({ ...s, light: true, asIs: true })));
   w.session.start(T); w.session.done(T + 40_000);
   Object.assign(w.session.log[0], { cut: true, unsure: true, note: 'my shoulder' });
-  w.session.limits = [{ said: 'my knee hurts' }]; w.session.taught = { 'db-bench': { hid: 'x' } };
+  w.session.limits = [{ why: 'day', ex: 'db-bench', took: null, said: 'my knee hurts' }]; w.session.taught = { 'db-bench': { hid: 'x' } };
   const text = JSON.stringify(snapshotOf(w));
   assert.doesNotMatch(text, /asIs|"light"|cut|unsure|shoulder|knee|hurt|sore|taught|limits/);
 });

@@ -244,7 +244,7 @@ const withGear = <S extends Loose>(s: S, today: boolean): S => (today ? s : { ..
  *   It changes what stands on the screen and behind the quiet button, never what today is: the week and every word about today stay the plan's.
  *   pulled: another workout taken into today by hand, and nothing saved of it: the week stands as the plan leaves it once it is done
  */
-export function programView(s: {days: number, phase: string, short?: boolean, superset: boolean, kit: Loose, lifts: Loose,   sessions: Loose[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null, asWritten?: number[]|null, tookBack?: number|null, left?: string|null, pulled?: string|null,   misses?: Loose[]}) {
+export function programView(s: {days: number, phase: string, short?: boolean, superset: boolean, kit: Loose, own?: Loose, away?: {at: number, kit: object}|null, lifts: Loose,   sessions: Loose[], startAt: number, now: number, pick?: string|null, planAt?: number|null, was?: number|null, asWritten?: number[]|null, tookBack?: number|null, left?: string|null, pulled?: string|null,   misses?: Loose[]}) {
   const split = SPLITS[s.days];
   const wk = weekInfo(blockStart(s), s.now);
   const cal = keepsDays(s.days) ? { ...s, planAt: s.planAt ?? s.startAt } : null;
