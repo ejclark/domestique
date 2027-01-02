@@ -1,49 +1,30 @@
 {
-  "before": "607198d2d174d464c85eb5ea9c4724d44c8d8a27",
-  "after": "0cfec9491dbb3edde0952e2daa9273bf0b11117b",
-  "paths": 69,
+  "before": "bfe6c304591eecdc8aff3c974a62eef82f30c109",
+  "after": "d4669a06b0fcaea277444d96034b783cb8c95fd1",
+  "paths": 18,
   "kinds": {
     "visual": true,
-    "voice": true,
-    "numbers": true,
+    "voice": false,
+    "numbers": false,
     "other": [
-      "docs/adr/0148-one-reading-one-clock.md",
-      "docs/lessons/two-rules-agreed-at-every-round-number.md",
-      "test/acceptance/r2-1a.test.ts",
-      "test/acceptance/talk.test.ts",
-      "test/director.test.ts",
-      "test/instructions.test.ts",
-      "test/kit/moments.test.ts",
-      "test/kit/read.test.ts",
-      "test/kit/time.test.ts",
-      "test/metrics.test.ts",
+      "docs/lessons/a-number-could-only-be-mended-in-its-own-minute.md",
+      "docs/strength.md",
+      "test/acceptance/lift-fix-count.test.ts",
       "test/ship/e2e.test.ts",
-      "test/story-key.test.ts",
-      "test/zones.test.ts",
-      "tools/e2e/readings-plants.mts",
-      "tools/e2e/readings.mts",
+      "tools/e2e/lift-fix-count.mts",
       "tools/e2e/run.mts",
-      "tools/proto/clusters.html",
-      "tools/ux-eval/screens.mts"
+      "tools/e2e/times.json",
+      "tools/finish/seed.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "voice": 1888,
-    "screens": 113092,
-    "total": 115889
+    "screens": 131149,
+    "total": 133417
   },
   "skipped": [],
-  "voice": {
-    "harness": {
-      "before": "current",
-      "after": "current"
-    },
-    "rides": 16,
-    "changed": 0
-  },
   "screens": [
     {
       "screen": "start",
@@ -58,10 +39,15 @@
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4574,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 78,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2242
+      }
     },
     {
       "screen": "focus",
@@ -111,11 +97,16 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 19680,
+      "strong": 785,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 420,
+        "y0": 663,
+        "x1": 1023,
+        "y1": 2058
+      }
     },
     {
       "screen": "demo-warmup",
@@ -397,5 +388,7 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed"
+  ]
 }

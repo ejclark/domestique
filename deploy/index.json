@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d4669a0",
+    "at": "2027-01-02T03:27:40.666Z",
+    "run": "53241690342",
+    "note": "Let any set's count be put right on the last page; Number the made-up lifter's sets as the page writes them down; Keep the watch, a hand-set weight and a \"no\" safe beside a fixed count; +2 more. Look at screens: strength."
+  },
+  {
     "sha": "bfe6c30",
     "at": "2027-01-02T03:15:16.775Z",
     "run": "53240338483",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T09:13:13.507Z",
     "run": "53117664114",
     "note": "Let the commit check speak up at a commit only. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "0cfec94",
-    "at": "2027-01-01T09:09:03.074Z",
-    "run": "53117002992",
-    "note": "Say one thing about one moment in every ride view; Write lifting's two clocks with the kit's; Name the last view in the walk over the ride views; +7 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
