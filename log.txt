@@ -1,0 +1,34 @@
+what it has: 0.0 s
+  node: none
+npm: none
+mise: none
+git: /usr/bin/git
+curl: /usr/bin/curl
+Darwin arm64
+1 clone: 10.3 s
+2 get mise: 1.0 s
+  | mise by @jdx – installing 1 tool
+  | mise node@24.24.0 v24.24.0
+  | mise █████████████░░░ 0/1 · 3.1s
+  node@24.24.0  npm -v  3.1s
+  | mise node@24.24.0 11.21.3
+  | mise ✓ node@24.24.0  3.2s  node-v24.24.0-darwin-arm64.tar.gz
+  | mise ████████████████ 1/1 · installed 1 tool in 3.2s
+  | [start] $ node tools/ts/serve.mts
+  | Domestique is at http://127.0.0.1:8000/
+Open it in Chrome, and leave this window open. Control and C stops it.
+3 mise run start, until the page answers: 4.5 s
+node:child_process:610
+  validateString(file, 'file');
+  ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "file" argument must be of type string. Received null
+    at normalizeSpawnArguments (node:child_process:610:3)
+    at spawn (node:child_process:873:13)
+    at start (file:///Users/runner/work/domestique/domestique/job/tools/e2e/run.mts:201:16)
+    at launch (file:///Users/runner/work/domestique/domestique/job/tools/e2e/run.mts:196:39)
+    at file:///Users/runner/work/domestique/domestique/job/tools/look/fresh-machine.mts:42:23 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.24.0
