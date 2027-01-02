@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commit": "e50d42b",
+  "commit": "3141e7d",
   "viewport": {
     "width": 412,
     "height": 915,
@@ -42,7 +42,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 14414
+      "ms": 14482
     },
     {
       "id": "live-01",
@@ -75,7 +75,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 18668
+      "ms": 19094
     },
     {
       "id": "live-03",
@@ -108,7 +108,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 16659
+      "ms": 15574
     },
     {
       "id": "live-03",
@@ -141,7 +141,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 16092
+      "ms": 16399
     },
     {
       "id": "live-08",
@@ -185,7 +185,7 @@
         "text": "Overview power W 138 Z2 Endurance cadence rpm 87 heart bpm 154 Ease -3 bpm Z3 Z1 Z2 Z4 Z5 15:00 ride time Pause Pause to finish"
       },
       "error": null,
-      "ms": 10429
+      "ms": 11391
     },
     {
       "id": "live-08",
@@ -229,7 +229,7 @@
         "text": "Overview power W 138 Z2 Endurance cadence rpm 87 heart bpm 154 Ease -3 bpm Z3 Z1 Z2 Z4 Z5 15:00 ride time Pause Pause to finish"
       },
       "error": null,
-      "ms": 9994
+      "ms": 11202
     },
     {
       "id": "live-10",
@@ -269,7 +269,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 16659
+      "ms": 15574
     },
     {
       "id": "live-10",
@@ -309,7 +309,7 @@
         "text": "Overview power W ± 226 98 rpm On target Z5 Z1 Z2 Z3 Z4 Z6 Z7 Interval 1 212–240 W 1:20 left Next: Rest 3 min under 110 W Interval 2 3 min 212–240 W Rest 3 min under 110 W Interval 3 3 min 212–240 W Rest 3 min under 110 W Interval 4 3 min 212–240 W then 3 more steps, 16 min heart bpm 188 Z5 Z1 Z2 Z3 Z4 11:40 of 47:00 Pause Pause to finish"
       },
       "error": null,
-      "ms": 16092
+      "ms": 16399
     },
     {
       "id": "live-11",
@@ -354,7 +354,7 @@
         "text": "Overview power W 0 cadence rpm -- no sensor heart bpm 110 Recovery Z1 Z2 Z3 Z4 Z5 4:50 ride time Pause Pause to finish"
       },
       "error": null,
-      "ms": 5836
+      "ms": 6457
     },
     {
       "id": "live-11",
@@ -399,7 +399,7 @@
         "text": "Overview power W 0 cadence rpm -- no sensor heart bpm 110 Recovery Z1 Z2 Z3 Z4 Z5 4:50 ride time Pause Pause to finish"
       },
       "error": null,
-      "ms": 5123
+      "ms": 6007
     }
   ]
 }
