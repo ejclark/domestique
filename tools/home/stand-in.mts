@@ -47,11 +47,12 @@ export function madeUpGoogle() {
 }
 
 /** The server called straight, with no port. */
-export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test' }: { invited?: string; site?: string } = {}): {fetch: typeof fetch, card: Function, env: Loose, db: DatabaseSync} {
+export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test' }: { invited?: string; site?: string } = {}): {fetch: typeof fetch, card: Function, env: Loose, db: DatabaseSync, after: Promise<unknown>[]} {
   const google = madeUpGoogle();
   const { db, ...DB } = d1();
+  const after: Promise<unknown>[] = []; // what the server goes on with once it has answered
   const env = { DB, SITE: site, INVITED: invited, GOOGLE_CLIENT: CLIENT, KEYS_URL: `data:application/json,${encodeURIComponent(JSON.stringify(google.keys))}` };
-  return { env, db, card: google.card, fetch: (url, o) => server.fetch(new Request(url, o), env) };
+  return { env, db, card: google.card, after, fetch: (url, o) => server.fetch(new Request(url, o), env, { waitUntil: (work: Promise<unknown>) => after.push(work) }) };
 }
 
 /** The same on a port, for a real browser. */

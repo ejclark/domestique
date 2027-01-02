@@ -5,7 +5,12 @@ on:
   push:
     branches: [main]
     paths: ['home/**', 'tools/home/**', 'src/home/where.ts', '.github/workflows/home.yml']
+  # By hand: the reader of remarks over made-up talk (docs/adr/0122), on whatever branch it is started; only main is ever put live.
   workflow_dispatch:
+    inputs:
+      read:
+        description: 'Try the reader on made-up talk first: all, or the flags of tools/home/remarks-trial.mts. Empty: just put it live'
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -23,8 +28,15 @@ jobs:
           node-version: 24
       # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this step.
       - run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0
-      - run: node --test test/home.test.ts test/home-private-notes.test.ts test/home-second-look.test.ts test/home-sets.test.ts
+      - run: node --test test/home.test.ts test/home-private-notes.test.ts test/home-second-look.test.ts test/home-sets.test.ts test/home-remarks.test.ts
       - run: node tools/home/trial.mts
+      - name: The reader of remarks, over made-up talk
+        if: github.event_name == 'workflow_dispatch' && inputs.read
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          READ: ${{ inputs.read }}
+        run: node tools/home/remarks-trial.mts "$READ"
       - name: Put it live
         if: github.ref == 'refs/heads/main'
         env:
