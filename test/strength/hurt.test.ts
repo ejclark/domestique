@@ -8,6 +8,7 @@ import { resolveDay } from '../../src/strength/program.ts';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.ts';
 import { memoryStorage } from '../../src/strength/store.ts';
 import { nextForWorkout, liftUpdates } from '../../src/strength/progression.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const HOUR = 3600000;
 const T = new Date(2030, 0, 10, 7).getTime();
@@ -174,7 +175,7 @@ test('by voice, in one breath or in three, and "ready" is never kept as a no', (
 test('a lighter day leaves the numbers for next time alone, and never sends one up', () => {
   const { workout } = dayWith(day('u4a'), { arms: 'load' }, kit);
   const log = workout.items.flatMap((it) => Array.from({ length: it.sets }, () => ({ kind: 'work', ex: it.ex, reps: it.high, weight: it.weight, rir: 4 })));
-  const next = nextForWorkout(workout, log, kit);
+  const next = nextForWorkout(madeUp(workout), log, kit);
   assert.deepEqual(next.map((n) => n.action), ['none', 'none', 'none', 'none', 'up']);
   assert.deepEqual(Object.keys(liftUpdates(workout, next, {})), ['lateral-raise']);
 });

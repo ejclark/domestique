@@ -2,9 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wasHere, isHere, openLines } from '../../src/strength/open-lift.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const kept = new Map();
-globalThis.sessionStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+globalThis.sessionStorage = madeUp({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) });
 const open = { savedAt: 1_000_000, workout: { name: 'Easy day' }, session: { i: 0, phase: 'rest', steps: [{ kind: 'work', name: 'Curl' }, { kind: 'work', name: 'Curl' }], log: [{ kind: 'work' }] } };
 
 test('Q: The page reloaded while I was on the bench. Do I have to walk to the laptop?', () => {

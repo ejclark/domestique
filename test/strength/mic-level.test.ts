@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { micLevel } from '../../src/strength/mic-level.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const wait = async () => {};
 const made = ({ peak = 0, state = 'granted', agent = 'Macintosh', fails = null, ticks = true, muted = false }: { peak?: number; state?: string; agent?: string; fails?: any; ticks?: boolean; muted?: boolean } = {}) => {
@@ -16,7 +17,7 @@ const made = ({ peak = 0, state = 'granted', agent = 'Macintosh', fails = null, 
     async resume() {}
     async close() { seen.closed += 1; }
   }
-  return { seen, look: () => micLevel({ nav, Context, wait }) };
+  return { seen, look: () => micLevel(madeUp({ nav, Context, wait })) };
 };
 
 test('nothing at all is dead, the hush of a still room is alive, and it is let go of each time', async () => {
@@ -35,7 +36,7 @@ test('what it can\'t measure it doesn\'t call dead', async () => {
   assert.equal(await made({ ticks: false }).look(), 'unknown', 'the sound never ran');
   assert.equal(await made({ ticks: false, muted: true }).look(), 'dead', 'and yet Chrome says it is muted');
   assert.equal(await made({ fails: 'SecurityError' }).look(), 'unknown');
-  assert.equal(await micLevel({ nav: { userAgent: 'x' }, wait }), 'unknown');
+  assert.equal(await micLevel({ nav: madeUp({ userAgent: 'x' }), wait }), 'unknown');
 });
 
 test('it never asks for the microphone, and on a phone it never opens one beside the listener\'s', async () => {

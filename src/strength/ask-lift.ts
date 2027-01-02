@@ -84,7 +84,7 @@ export class Asker {
   /** @param ids today's lifts */
   prepare(ids: string[]) { return Promise.all([...new Set(ids)].filter((id) => !this.notes.has(id)).map(async (id) => this.notes.set(id, await notesOf(id)))); }
   /** @param lifts the one it is likeliest about first */
-  answer(text: string, lifts: string[]): {say: string, from: string, score: number, ex: string}|null {
+  answer(text: string, lifts: string[]): {say: string, from: string, score: number, ex: string; short?: string}|null {
     let best = null; for (const ex of new Set(lifts)) { const a = answerIn(this.notes.get(ex), text); if (a && (!best || a.score > best.score + 0.1)) best = { ...a, ex }; }
     if (best) this.shorts.set(best.say, best.short);
     return best;

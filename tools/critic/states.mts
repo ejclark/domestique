@@ -128,7 +128,7 @@ function plain(mobile) {
 }
 
 /** The page open at a moment, with what was saved before. */
-export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark', warmUp = false }) {
+export async function open(cdp, base, { device, now, saved = {} as Record<string, string|object>, path = 'strength.html', deaf = false, theme = 'dark', warmUp = false }) {
   const p = await cdp.page(device, { warmUp });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');

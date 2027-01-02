@@ -24,7 +24,7 @@ function phone(src = SW) {
   const key = (r) => new URL(typeof r === 'string' ? r : r.url, HOME).href, plain = (u) => u.split('?')[0];
   const store = (m) => ({ match: async (r, o) => (o?.ignoreSearch ? [...m].find(([k]) => plain(k) === plain(key(r)))?.[1] : m.get(key(r)))?.clone(), put: async (r, res) => { m.set(key(r), res); }, delete: async (r) => m.delete(key(r)), keys: async () => [...m.keys()].map((url) => ({ url })) });
   const caches = { open: async (n) => { if (!stores.has(n)) stores.set(n, new Map()); return store(stores.get(n)); }, keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n), match: async (r, o) => { for (const m of stores.values()) { const x = await store(m).match(r, o); if (x) return x; } } };
-  const fetch = async (r, o = {}) => {
+  const fetch = async (r, o: Record<string, string> = {}) => {
     const url = new URL(key(r)), f = decodeURIComponent(url.pathname.slice('/app/'.length)); if (!p.signal) throw new TypeError('Failed to fetch');
     p.asked.push(f); if (p.down) return new Response('down', { status: p.down }); const old = o.cache !== 'reload' && p.edge[f], from = old || p.site; // edge: a machine on the way that still has the last release's file
     const text = f === 'files.json' ? from.json : from.all[f]; return text === undefined ? new Response('no such page', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : 'text/javascript' } });

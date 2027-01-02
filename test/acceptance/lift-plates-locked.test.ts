@@ -8,6 +8,7 @@ import { gym } from '../strength/buddy-gym.ts';
 import { turned, LOCK_LINE } from '../../src/strength/words.ts';
 import { withLock } from '../../src/strength/buddy-words.ts';
 import { setupLines } from '../../src/strength/live-ui.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 const each = (weight) => ({ load: 'each', weight });
 const one = (weight) => ({ load: 'one', weight });
@@ -16,15 +17,15 @@ const lift = (ex, weight, more?) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, 
 const locks = (g) => g.spoken.filter((s) => s.text.includes(LOCK_LINE)).map((s) => s.text);
 
 test('Q: Did I turn the dials for this set? Read from what I lifted, not from the line before it', () => {
-  assert.ok(turned([], each(20), kit), 'the first lift: nobody knows how they were left');
-  assert.equal(turned([each(20)], each(20), kit), '');
-  assert.ok(turned([each(20)], each(25), kit));
-  assert.equal(turned([each(20), each(8), { load: 'body', weight: 0 }], each(20), kit), '', 'a fixed pair in between left the dials alone');
-  assert.equal(turned([each(20)], one(20), kit), '', 'one of the same pair');
-  assert.ok(turned([each(20), one(17.5)], each(17.5), kit), 'the other one still said 20');
-  assert.equal(turned([each(20)], each(8), kit), '', 'a fixed pair has no dial');
-  assert.ok(turned([each(20)], each(8), {}), 'without a fixed pair, 8 is on the dials');
-  assert.equal(turned([each(20)], { load: 'ez', weight: 40 }, kit), '');
+  assert.ok(turned([], each(20), madeUp(kit)), 'the first lift: nobody knows how they were left');
+  assert.equal(turned([each(20)], each(20), madeUp(kit)), '');
+  assert.ok(turned([each(20)], each(25), madeUp(kit)));
+  assert.equal(turned([each(20), each(8), { load: 'body', weight: 0 }], each(20), madeUp(kit)), '', 'a fixed pair in between left the dials alone');
+  assert.equal(turned([each(20)], one(20), madeUp(kit)), '', 'one of the same pair');
+  assert.ok(turned([each(20), one(17.5)], each(17.5), madeUp(kit)), 'the other one still said 20');
+  assert.equal(turned([each(20)], each(8), madeUp(kit)), '', 'a fixed pair has no dial');
+  assert.ok(turned([each(20)], each(8), madeUp({})), 'without a fixed pair, 8 is on the dials');
+  assert.equal(turned([each(20)], { load: 'ez', weight: 40 }, madeUp(kit)), '');
 });
 
 test('Q: I changed the weight. Does anybody tell me to look before it is over my chest? Once, while I am at the dials', async () => {

@@ -10,8 +10,10 @@ import { plain } from '../ts/js.mts';
 
 const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1e9 }), rspack = await pinned();
 const base = git('merge-base', 'HEAD', process.argv[2] ?? 'origin/main').trim();
+/** A stand-in is what it was given (made-up.mts hands it straight back), so its name is no difference. */
+const given = (text: string): string => { const own = text.replace(/^import \{ madeUp \} from '[^']*types\/made-up\.mts';$/m, ''); return own === text ? text : own.replace(/\bmadeUp\(/g, '('); };
 /** What runs, without what only reads: no types, no notes, no spaces. */
-const runs = async (text: string): Promise<string> => (await rspack.experiments.swc.minify(plain(text.replace(/^#!.*/, '')), { module: true, compress: true, mangle: false, format: { comments: false } })).code;
+const runs = async (text: string): Promise<string> => (await rspack.experiments.swc.minify(plain(given(text.replace(/^#!.*/, ''))), { module: true, compress: true, mangle: false, format: { comments: false } })).code;
 const files = git('diff', '--name-only', '--diff-filter=M', base, '--', '*.ts', '*.mts').split('\n').filter((f) => f && !f.endsWith('.d.ts'));
 let same = 0;
 for (const f of files) {

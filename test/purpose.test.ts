@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ridePurpose, purposeKind } from '../src/purpose.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const MIN = 60000;
 const aim = (mode, low, high, inM, belowM, aboveM) => ({ mode, low, high, inBandMs: inM * MIN, belowMs: belowM * MIN, aboveMs: aboveM * MIN, activeMs: (inM + belowM + aboveM) * MIN });
@@ -41,11 +42,11 @@ test('steady ride at threshold: time held in the band, by power or heart rate', 
 
 test('intervals: how many hit their target, and whether the last held up against the first', () => {
   const band = [212, 240];
-  const p = ridePurpose({ checks: [226, 228, 224, 214, 200].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 5 }, timeZone: 'UTC' });
+  const p = ridePurpose({ checks: madeUp([226, 228, 224, 214, 200].map((watts) => ({ watts, band }))), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 5 }, timeZone: 'UTC' });
   // F-42: 200 W on a 212–240 W band is 100% of FTP, Coggan's Z4: it still counts, as threshold
   assert.equal(p.headline, 'Workout: 4 of 5 intervals on target; the last was 12% under the first, a possible sign of tiring. Interval 5 still counts, though it averaged threshold power (Z4), not VO2 max; no need to redo it.');
   assert.equal(p.growth, '5 W more per interval than last time (Dec 12).');
-  const all = ridePurpose({ checks: [226, 228, 226].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200 });
+  const all = ridePurpose({ checks: madeUp([226, 228, 226].map((watts) => ({ watts, band }))), maxHr: 190, ftp: 200 });
   assert.equal(all.headline, 'Workout: all 3 intervals on target, and they held steady first to last.');
 });
 
@@ -94,12 +95,12 @@ test('easy and steady: every way the shares can fall, and growth up, down or the
 
 test('intervals and efforts: a rise, a single interval, mixed lengths, and the same as last time', () => {
   const band = [212, 240];
-  const one = ridePurpose({ checks: [{ watts: 226, band }], maxHr: 190, ftp: 200 });
+  const one = ridePurpose({ checks: [madeUp({ watts: 226, band })], maxHr: 190, ftp: 200 });
   assert.equal(one.headline, 'Workout: all 1 interval on target.');
-  const up = ridePurpose({ checks: [214, 226].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 0 }, timeZone: 'UTC' });
+  const up = ridePurpose({ checks: madeUp([214, 226].map((watts) => ({ watts, band }))), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: 0 }, timeZone: 'UTC' });
   assert.equal(up.headline, 'Workout: all 2 intervals on target; the last was 6% over the first.');
   assert.equal(up.growth, 'The same per interval as last time (Dec 12).');
-  const less = ridePurpose({ checks: [226, 220].map((watts) => ({ watts, band })), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: -4 }, timeZone: 'UTC' });
+  const less = ridePurpose({ checks: madeUp([226, 220].map((watts) => ({ watts, band }))), maxHr: 190, ftp: 200, lastRun: { at: day, avgDiff: -4 }, timeZone: 'UTC' });
   assert.equal(less.headline, 'Workout: all 2 intervals on target; the last was 3% under the first, a possible sign of tiring.');
   assert.equal(less.growth, '4 W less per interval than last time (Dec 12).');
   const mixed = [{ watts: 240, sec: 180 }, { watts: 230, sec: 300 }, { watts: 236, sec: 241 }];

@@ -4,6 +4,7 @@
  */
 import { registerHooks } from 'node:module';
 import { byId, html, El } from './page-dom.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
 /** A page loaded again starts every one of its modules again, not only the first. */
 registerHooks({ resolve(spec, ctx, next) {
@@ -23,15 +24,15 @@ const enter = (to, state) => { steps = [...steps.slice(0, at + 1), { url: String
 export const everySeen = new Set(); // every address there was
 const note = () => everySeen.add(steps[at].url);
 
-globalThis.location = {
+globalThis.location = madeUp({
   get hash() { return url().hash; }, get search() { return url().search; }, get pathname() { return url().pathname; }, get href() { return url().href; }, get origin() { return url().origin; },
-};
-globalThis.history = {
+});
+globalThis.history = madeUp({
   get state() { return structuredClone(steps[at].state); },
   pushState(state, _, to) { enter(to, state); note(); },
   replaceState(state, _, to) { steps[at] = { url: String(new URL(to ?? '', steps[at].url)), state: structuredClone(state) }; note(); },
   back() { queue.push(() => step(-1)); }, // later, as in a browser
-};
+});
 const queue = [];
 export const settle = () => { while (queue.length) queue.shift()(); };
 function step(by) {
@@ -41,13 +42,13 @@ function step(by) {
   if (location.hash !== was) fire('hashchange');
 }
 globalThis.addEventListener = (t, fn) => (listeners[t] ??= []).push(fn);
-globalThis.sessionStorage = { getItem: (k) => tabs.get(k) ?? null, setItem: (k, v) => tabs.set(k, v), removeItem: (k) => tabs.delete(k) };
+globalThis.sessionStorage = madeUp({ getItem: (k) => tabs.get(k) ?? null, setItem: (k, v) => tabs.set(k, v), removeItem: (k) => tabs.delete(k) });
 
 Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); // Node 24 has them, one for all pages of this process: a refreshed page would find itself still open
 
 /** The other tabs' line (one-tab.ts), and what this page said on it. */
 export const line = { said: [], hear: null };
-globalThis.BroadcastChannel = class { constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } };
+globalThis.BroadcastChannel = madeUp(class { declare onmessage: (e: { data: unknown }) => void; constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } });
 
 let loads = 0;
 let type = 'navigate';

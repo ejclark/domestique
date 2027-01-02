@@ -51,7 +51,7 @@ export function heldoutOf(id: string) {
  * it scored (legacy banks, each ran in full before slices existed).
  * @param csv text of docs/ux-scores.csv
  * */
-export function roundsFromCsv(csv: string, { scaleOf = () => null, bankSize = () => null, explicit = {} }: {scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean, agents?: number, panel?: number, independence?: Loose}>} = {}): Loose[] {
+export function roundsFromCsv(csv: string, { scaleOf = () => null, bankSize = () => null, explicit = {} }: {scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean, agents?: number, panel?: number, independence?: Loose; date?: string; commit?: string}>} = {}): Loose[] {
   const [head, ...lines] = csv.trim().split('\n');
   const cols = head.split(',');
   const groups = new Map();

@@ -22,7 +22,7 @@ const run = promisify(execFile);
 const git = (...a) => run('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 
 /** The commit that is live: $LIVE_SHA, or what the site says. A signal can fail once; not knowing is a failure, never a pass. */
-async function liveSha() {
+async function liveSha(): Promise<string> {
   if (process.env.LIVE_SHA) return process.env.LIVE_SHA;
   for (let i = 0; ; i++) {
     try {
@@ -147,7 +147,7 @@ export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null }: {
   name: onSite ? 'a whole workout on the live site' : goBack ? 'back to the live version, mid-workout' : 'from the live version, mid-workout',
   long: true,
   async run(p) {
-    const live = onSite ? { sha: await liveSha() } : await liveCheckout(), s = onSite ? await theSite(p, live, onSite) : await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const live: { sha: string, dir?: string } = onSite ? { sha: await liveSha() } : await liveCheckout(), s = onSite ? await theSite(p, live, onSite) : await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
     const worked = async () => (await p.evaluate(OPEN))?.log.filter((x) => / work /.test(x)).length;
     const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`);
       for (let i = 0; i < 40 && !((await worked()) >= sets); i++) await p.evaluate('rehearsal.run(250)'); // he counts the set as he says "done"; the page has it a moment later

@@ -23,7 +23,7 @@ const GAP_S = 5;
  * @param records time in seconds
  * @returns nulls where there was no recent sample
  */
-export function perSecond(records: {t: number}[], key: string): number[] {
+export function perSecond(records: {t: number; watts?: number}[], key: string): number[] {
   const pts = records.filter((r) => r[key] !== null && r[key] !== undefined);
   if (!pts.length) return [];
   const t0 = pts[0].t;

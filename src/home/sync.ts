@@ -48,7 +48,7 @@ export const pack = async (row) => through(new TextEncoder().encode(JSON.stringi
 export const unpack = async (bytes) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
 /** This device's sign-in, or null. */
-export function signedIn(storage: KeepsShelf): {token: string, person: number, who: string}|null {
+export function signedIn(storage: KeepsShelf): {token: string, person: number, who: string, email?: string}|null {
   try {
     const s = JSON.parse(storage.getItem(K.homeSignIn) ?? 'null');
     return s?.token ? s : null;

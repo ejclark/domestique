@@ -5,6 +5,7 @@ import { LIMITS, lineRules, motionRules, pictureRules, screenRules, switches, we
 import { codeHash, colors, empty, unlike } from '../tools/critic/frames.mts';
 import { BODY, LAYERS, PLAN_WAYS, VERSION, WAYS, clipPrompt, layerOf } from '../tools/critic/clips.mts';
 import { mayShow, olderPasses, readClip } from '../tools/critic/clip.mts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const flat = (r, g, b) => Uint8Array.from({ length: 160 * 90 * 3 }, (_, i) => [r, g, b][i % 3]);
 const page = (over = {}) => ({ buttons: [], drawings: [0.4], beside: 0.05, words: 4, small: [[40, 'Rep 3']], cut: [], ...over });
@@ -33,18 +34,18 @@ test('a clip that cuts, jumps back at its end or stands still is named', () => {
 });
 
 test('a set screen: no buttons, next to no words, the lifter the biggest thing', () => {
-  assert.deepEqual(screenRules(page(), 'set'), []);
-  assert.deepEqual(names(screenRules(page({ buttons: [button('Count off')] }), 'set')), ['few buttons']);
-  assert.deepEqual(names(screenRules(page({ drawings: [0.12], beside: 0.17 }), 'set')), ['the lifter is the biggest thing']);
-  assert.deepEqual(names(screenRules(page({ words: LIMITS.words.set + 1 }), 'set')), ['next to no words']);
-  assert.deepEqual(names(screenRules(page({ small: [[12, 'lb']] }), 'set')), ['readable from 3 m']);
-  assert.deepEqual(names(screenRules(page({ buttons: [button('More rest', { lines: 2 }), button('Skip rest')] }), 'page')), ['buttons of a row are alike']);
+  assert.deepEqual(screenRules(madeUp(page()), 'set'), []);
+  assert.deepEqual(names(screenRules(madeUp(page({ buttons: [button('Count off')] })), 'set')), ['few buttons']);
+  assert.deepEqual(names(screenRules(madeUp(page({ drawings: [0.12], beside: 0.17 })), 'set')), ['the lifter is the biggest thing']);
+  assert.deepEqual(names(screenRules(madeUp(page({ words: LIMITS.words.set + 1 })), 'set')), ['next to no words']);
+  assert.deepEqual(names(screenRules(madeUp(page({ small: [[12, 'lb']] })), 'set')), ['readable from 3 m']);
+  assert.deepEqual(names(screenRules(madeUp(page({ buttons: [button('More rest', { lines: 2 }), button('Skip rest')] })), 'page')), ['buttons of a row are alike']);
 });
 
 test('he never sees the same file again, nor the same topic twice running', () => {
   const shown = [{ sha: 'a', topic: 'bench' }, { sha: 'b', topic: 'squat' }];
-  assert.deepEqual(lineRules(shown, { sha: 'c', topic: 'bench' }), []);
-  assert.deepEqual(names(lineRules(shown, { sha: 'a', topic: 'squat' })), ['one look each', 'never the same topic twice running']);
+  assert.deepEqual(lineRules(madeUp(shown), { sha: 'c', topic: 'bench' }), []);
+  assert.deepEqual(names(lineRules(madeUp(shown), { sha: 'a', topic: 'squat' })), ['one look each', 'never the same topic twice running']);
 });
 
 test('the door: no judge, no show; an open stop, no show; an answer opens it', () => {
@@ -170,7 +171,7 @@ test('muscles: the reader is told what is lit and nothing the owner said, and it
 });
 
 test('what the owner settled about words, days and steps is plain code, and a clean page passes', () => {
-  const rule = (o, role = 'start') => names(screenRules(page({ says: 'Upper body. Start', ...o }), role));
+  const rule = (o, role = 'start') => names(screenRules(madeUp(page({ says: 'Upper body. Start', ...o })), role));
   assert.deepEqual(rule({ week: ['today', 'sat', 'sun', 'mon', 'tue'], today: 5, steps: [['Sit tall', 'Elbows in', 'Press up']] }), []);
   assert.deepEqual(rule({ week: ['mon', 'tue', 'wed', 'thu', 'fri'], today: 5 }), ['the week rolls, today first']);
   assert.equal(weekRule(['fri', 'sat', 'sun', 'mon', 'tue'], 5), null);

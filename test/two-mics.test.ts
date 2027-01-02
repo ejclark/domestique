@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { LINES, PARTS, better, outcome, understood } from '../src/two-mics.ts';
 import { pageEar } from '../src/page-ear.ts';
 import { Listener } from '../src/talk-listen.ts';
+import { madeUp } from '../tools/types/made-up.mts';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -52,7 +53,7 @@ test('our listener takes the one inside the page for the browser’s own', async
   globalThis.MediaStreamTrackProcessor = class {
   declare readable: any; constructor() { this.readable = { getReader: () => ({ read: async () => ({ done: true }) }) }; } };
   try {
-    const ear = pageEar({ engine: 'x', worker: () => (port = { postMessage: (d) => d.k === 'load' && setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0), terminate: () => { stopped = true; } }) });
+    const ear = pageEar({ engine: 'x', worker: () => madeUp((port = { postMessage: (d) => d.k === 'load' && setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0), terminate: () => { stopped = true; } })) });
     const got = [], states = [], l = new Listener({ Recognition: ear.Recognition, onHeard: (t) => got.push(t), onState: (s) => states.push(s) });
     Object.defineProperty(globalThis.navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getAudioTracks: () => [{ stop() {} }] }) } });
     l.start();
@@ -70,7 +71,7 @@ test('our listener takes the one inside the page for the browser’s own', async
 
 test('an engine that never comes is no microphone, not a wait for ever', async () => {
   let port;
-  const said = [], ear = pageEar({ engine: 'x', worker: () => (port = { postMessage: () => setTimeout(() => port.onmessage({ data: { k: 'fail', why: 'the download stopped' } }), 0) }), tell: (k, d) => said.push([k, d.why]) });
+  const said = [], ear = pageEar({ engine: 'x', worker: () => madeUp((port = { postMessage: () => setTimeout(() => port.onmessage({ data: { k: 'fail', why: 'the download stopped' } }), 0) })), tell: (k, d) => said.push([k, d.why]) });
   await assert.rejects(ear.load(), /the download stopped/);
   assert.deepEqual(said, [['fail', 'the download stopped']]);
 });
