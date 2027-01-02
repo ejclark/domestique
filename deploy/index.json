@@ -1,5 +1,11 @@
 [
   {
+    "sha": "468a5e7",
+    "at": "2027-01-02T19:18:02.954Z",
+    "run": "53345006535",
+    "note": "Say what tests and tools hand round; Mend what the type checker found in tests and tools. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "9b52a85",
     "at": "2027-01-02T04:59:07.232Z",
     "run": "53251152221",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T23:47:16.739Z",
     "run": "53218118007",
     "note": "Take \"in workout\" for \"end workout\", and say when nothing counted; Say what a step back hands on, in types; Drop a line's false start where the turn is kept; +3 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "d120c8f",
-    "at": "2027-01-01T23:38:50.298Z",
-    "run": "53217389239",
-    "note": "Paint the 3D lifter's skin while the page is still coming; Name the early script in the page, and measure the app as released; Say what stands on the page when no easy day is there to pick; +2 more. Nothing to rate: docs/test/tooling only."
   }
 ]
