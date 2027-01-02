@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/mic/run.mts",
+  "--out",
+  "{out}",
+  "--plan",
+  "[[\"say\",\"pause the music for a minute\",2.6],[\"say\",\"pause the workout\",2.6],[\"say\",\"carry on my friend\",2.6],[\"say\",\"keep going until it burns\",2.6],[\"say\",\"continue with the next chapter tomorrow\",2.6],[\"say\",\"undo the top button\",2.6],[\"say\",\"undo my shoes first\",2.6],[\"say\",\"what is next for dinner tonight\",2.6],[\"say\",\"what's next in the kitchen\",2.6],[\"say\",\"say that again and I will scream\",2.6],[\"say\",\"skip this lift because my knee hurts\",2.6],[\"say\",\"drop that lift over there\",2.6],[\"say\",\"too easy to forget\",2.6],[\"say\",\"too heavy on the left side\",2.6],[\"say\",\"that was too easy for her\",2.6],[\"say\",\"this is way too light in here\",2.6],[\"say\",\"it is too heavy for a small table\",2.6],[\"say\",\"end the workout with a long stretch\",2.6],[\"say\",\"finish the workout and then we eat\",2.6],[\"say\",\"resume the show when I am back\",2.6],[\"say\",\"yes but only for a minute\",2.6],[\"say\",\"no we had that already\",2.6],[\"say\",\"yeah he told me about it\",2.6],[\"say\",\"no make it thirty\",2.6],[\"say\",\"keep going until you reach the shop\",2.6],[\"say\",\"too light to see anything\",2.6],[\"say\",\"undo that and try the other one\",2.6],[\"say\",\"end workout\",2.6],[\"say\",\"too heavy\",2.6],[\"say\",\"pause\",2.6],[\"say\",\"carry on\",2.6],[\"say\",\"undo\",2.6],[\"say\",\"what is next\",2.6],[\"say\",\"skip this lift\",2.6],[\"say\",\"that's too heavy\",2.6],[\"say\",\"too easy\",2.6]]",
+  "--voice",
+  "pico"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 935
+}
