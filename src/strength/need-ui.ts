@@ -12,7 +12,12 @@ const LOADS = { dials: 'one', fixed: 'one', bar: 'ez', band: 'band' };
 const SAID = { dials: 'Adjustable dumbbells', fixed: 'Fixed dumbbells' };
 
 /** What stands beside the picture: the weights, or the word that tells one piece from another. */
-const shown = (p: Piece): string[] => [...(p.id === 'band' ? [p.name.replace(/ bands?$/, '')] : p.id === 'other' && !DRAWN[p.name] ? [p.name] : []), ...p.weights.map(String)];
+const shown = (p: Piece): string[] => [...wordOf(p), ...p.weights.map(String)];
+function wordOf(p: Piece): string[] {
+  if (p.id === 'band') return [p.name.replace(/ bands?$/, '')];
+  if (p.id === 'bar') return ['EZ']; // a bare bar this small is a line
+  return p.id === 'other' && !DRAWN[p.name] ? [p.name] : [];
+}
 
 /** What it is drawn at. The bar stands bare: at this size the numbers on its plates can't be read. */
 function drawnAt(p: Piece, kit: Kit) {
