@@ -200,6 +200,11 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice:
     },
   };
 
+  const beat = () => {
+    buddy?.tick();
+    drawBar();
+  };
+
   const openEar = () => {
     const mine = buddy;
     before = ears.sounds();
@@ -209,8 +214,12 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice:
       tends: !/Android|iPhone|iPad/i.test(globalThis.navigator?.userAgent ?? ''),
       onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
-      onHeard: (text, conf, over, when) => buddy === mine && mine.heard(text, conf, over, when),
-      brief: (text) => buddy === mine && mine.isDue(text), // the one word it waits for doesn't wait for more of them
+      onHeard: (text, conf, over, when) => {
+        if (buddy !== mine) return;
+        mine.heard(text, conf, over, when);
+        beat(); // its answer and the screen don't wait for the clock's next beat
+      },
+      ends: (text) => (buddy === mine ? mine.endsAfter(text) : null), // an order doesn't wait as long for more as a story does
       onState: (s) => {
         if (buddy !== mine) return;
         if (s !== mic) log.add('mic', { state: s });
@@ -285,9 +294,8 @@ export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice:
       openEar();
       clearInterval(timer);
       timer = setInterval(() => {
-        buddy?.tick();
+        beat();
         words.tick().then((n) => n && drawReport());
-        drawBar();
       }, TICK_MS);
       drawBar();
       return true;

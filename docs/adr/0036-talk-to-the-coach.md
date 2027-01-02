@@ -82,7 +82,7 @@ to Claude connection first. The site is static with no build and no server (ADR 
   it up"): `src/strap-check.ts`. Power leads until it reads sense; the reading stays in the ride log as `hrDoubted`.
 
 - **An answer comes as soon as it can** (Eric's ask, Dec 22). A real reply takes about a second; the rest of the wait was ours. Cues still wait 1.5 s of quiet, but an answer was asked for, so it
-  waits 0.6 s (1.5 when the line stops short: "and", "because"). A line the phone is sure of settles in 0.2 s, not 0.6. A line sent twice
+  waits 0.6 s (1.5 when the line stops short: "and", "because"). A line the phone is sure of settles in 0.2 s, not 0.6; while lifting, an order it is sure of at once (Jan 1). A line sent twice
   is no new words. Going on while Claude thinks asks again at once with all of it. Answering sooner may cost two calls more in one stretch of
   talk, and no more (Eric's yes, Dec 22): after the third call it waits for 1.5 s of quiet and asks once. An answer that starts in a pause for
   thought stops at the rider's first word, not the third. Other people talking hold an answer 2 s, not 20, and one cut for nothing is then said to its

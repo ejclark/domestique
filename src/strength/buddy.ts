@@ -18,6 +18,8 @@ import { lastWords, parseHeard, eachLeft, liftOnly, askedBack, startsLight, that
 import { NAME_MS, afterName } from './buddy-name.ts';
 import { HALF, room, roomLine } from './room.ts';
 import { STOP, wholeLine, yesNo } from './plain-talk.ts';
+import { CLOSED_MS, nothingFollows } from './whole-order.ts';
+import { STILL_MS } from '../talk-listen.ts';
 import { PRIVATE_LINE, isPrivate } from '../private.ts';
 import { speechMs } from '../director.ts';
 import { readBuddy, situation } from './buddy-claude.ts';
@@ -1030,6 +1032,22 @@ export class Buddy {
   isDue(text: string) {
     const word = /^(?:im |i am )?(ready|done)$/.exec(normal(once(text, this.room)))?.[1], { phase } = this.session;
     return (word === 'done' && phase === 'set' && this.setCanEnd()) || (word === 'ready' && (phase === 'ready' || (phase === 'rest' && Boolean(this.rest?.gate))));
+  }
+
+  /**
+   * How long these words have to stand still to be all of it, ms; null: as long as any other line. Only from a lifter who isn't in the middle of
+   * something, and not while the coach speaks: then it may be half of its own line.
+   */
+  endsAfter(text: string): number|null {
+    if (this.isDue(text)) return CLOSED_MS;
+    if (!this.clear()) return null;
+    if (nothingFollows(text)) return CLOSED_MS;
+    return parseHeard(text) ? STILL_MS : null; // an order, and more may come: once the browser has closed it, that is all
+  }
+
+  /** Nobody else about, no line of the coach's in the air, and no story of theirs half told. */
+  clear(t = this.now()): boolean {
+    return !this.turn && !this.voice.active() && !(this.room && this.busy(t));
   }
 
   /** Has the count gone through every rep of the set on screen? */

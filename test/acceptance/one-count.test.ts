@@ -200,7 +200,7 @@ test('the word it waits for is taken in half a second; a sentence gets its time'
   const got = [];
   let t = 0, timers = [], rec;
   class R { start() { rec = this; this.onstart?.(); } abort() {} }
-  const l = new Listener({ Recognition: R, onHeard: (x) => got.push([x, t]), onState() {}, brief: (x) => x === 'done', now: () => t, setTimer: (f, ms) => { const h = { f, at: t + ms }; timers.push(h); return h; }, clearTimer: (h) => { timers = timers.filter((x) => x !== h); } });
+  const l = new Listener({ Recognition: R, onHeard: (x) => got.push([x, t]), onState() {}, ends: (x) => (x === 'done' ? 450 : null), now: () => t, setTimer: (f, ms) => { const h = { f, at: t + ms }; timers.push(h); return h; }, clearTimer: (h) => { timers = timers.filter((x) => x !== h); } });
   const run = (to) => { for (;;) { const n = timers.filter((x) => x.at <= to).sort((a, b) => a.at - b.at)[0]; if (!n) break; timers = timers.filter((x) => x !== n); t = n.at; n.f(); } t = to; };
   const words = (text) => rec.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: 0 }], { isFinal: false })] });
   l.start();
