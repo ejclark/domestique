@@ -26,11 +26,12 @@ const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: red
  * @param o left: a workout begun and not finished; mic: buddy-ui.ts pickLine; out: signed out, so words stay here; whose: a plan that isn't theirs (whose-plan.ts)
  * @returns to: where a press on it goes; null: it only says something
  */
-export function frontLine(vm: {today: Loose, note: Loose|null, easy: Loose}, { setsLeft = 0, mic = null, ears = true, out = false, whose = null }: {setsLeft?: number, mic?: {title: string, tone: string}|null, ears?: boolean, out?: boolean; whose?: Loose|null } = {}): {say: string, to: 'note'|'left'|'easy'|'in'|'usual'|'mic'|null}|null {
+export function frontLine(vm: {today: Loose, note: Loose|null, easy: Loose, carry?: {say: string}|null}, { setsLeft = 0, mic = null, ears = true, out = false, whose = null }: {setsLeft?: number, mic?: {title: string, tone: string}|null, ears?: boolean, out?: boolean; whose?: Loose|null } = {}): {say: string, to: 'note'|'left'|'easy'|'in'|'usual'|'mic'|'carry'|null}|null {
   if (setsLeft) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'left' };
   if (whose) return { say: whose.short, to: whose.at ? 'usual' : whose.way ? 'in' : null };
   if (vm.note?.kind === 'miss') return { say: 'You missed a day. What happened?', to: 'note' };
   if (vm.note?.kind === 'plan') return { say: `Your week is now ${vm.days} days`, to: 'note' }; // like the one above: one press answers it, and the ones below stay for weeks
+  if (vm.carry) return { say: vm.carry.say, to: 'carry' }; // the list was changed for them: said, and one press puts it back
   if (out) return { say: 'Not signed in: your words stay here', to: 'in' };
   if (vm.easy.offer) return { say: vm.easy.title, to: 'easy' };
   if (mic && !vm.today.rest && (mic.tone === 'warn' || !ears)) return { say: mic.title, to: 'mic' };

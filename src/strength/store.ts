@@ -12,6 +12,7 @@ import { DEFAULT_KIT } from './library.ts';
 import { DEFAULT_DAYS, SPLITS } from './program.ts';
 import { liftDay } from '../day.ts';
 import { whole } from './visits.ts';
+import { withJoined } from './week-plan.ts';
 import { K } from '../saved-keys.ts';
 
 export const KEY = K.strength;
@@ -29,6 +30,7 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   planAt: null, was: null, misses: [],
   top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.ts)
   letGo: null, // the workout they ended for good with lifts left (visits.ts)
+  asWritten: null, // the workout cut short whose lifts they don't want moved into the next one (carry.ts)
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
   ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
@@ -141,7 +143,7 @@ export class StrengthStore {
   setPrefs(p, now = Date.now()) {
     this.edit((d) => {
       if (p.days !== undefined && p.days !== d.days) d.planAt = liftDay(now);
-      for (const k of ['days', 'phase', 'short', 'superset', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'top']) if (p[k] !== undefined) d[k] = p[k];
+      for (const k of ['days', 'phase', 'short', 'superset', 'buddy', 'gearSeen', 'watch', 'watched', 'ease', 'count', 'known', 'effort', 'letGo', 'asWritten', 'top']) if (p[k] !== undefined) d[k] = p[k];
       if (p.days !== undefined) d.was = null;
     });
   }
@@ -174,7 +176,7 @@ export class StrengthStore {
 
   /** What the plan and the progress count: a workout in two goes is one (visits.ts). By a workout's own time, look in `data.sessions`. */
   get sessions() {
-    return whole(this.data.sessions);
+    return withJoined(whole(this.data.sessions), { days: this.data.days, planAt: this.data.planAt ?? this.data.startAt });
   }
 }
 

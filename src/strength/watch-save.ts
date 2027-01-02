@@ -39,7 +39,7 @@ function redo(d, p, rows, extra?) {
   const old = d.sessions.find((s) => s.at === p.at);
   const sum = summarize(workout, log, d.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });
   if (!old) return { sum, kept, lift: null, log };
-  Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum), ...extra, changed: changeTime(old.changed ?? old.at) });
+  Object.assign(old, { reps: sum.reps, upCount: sum.upCount, lifts: sessionLifts(sum, { sore: Boolean(p.sore) }), ...extra, changed: changeTime(old.changed ?? old.at) });
   const detail = { ...liftDetail(workout, d.lifts), log };
   forRow(d, p.at, detail);
   return { sum, kept, lift: { ...old, ...detail }, log };

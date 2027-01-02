@@ -23,6 +23,7 @@ import { buildSteps, groups, restText, workSets, PAIR_MOVE } from './planner.ts'
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.ts';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.ts';
 import { bigName, daysBehind, startWeek, type Cell, type Extra, type Row } from './start-week.ts';
+import { carryOver } from './carry.ts';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, REASONS, DID, SKIP, WEEKDAYS, nextSeven, sevenWith } from './week-plan.ts';
 import { areaWord } from './areas.ts';
 import { localDay, liftDay, dayAt, mondayOf, dowOf, noonOf } from '../day.ts';
@@ -240,7 +241,7 @@ function offWhy(cells: Cell[], day, all: boolean) {
  *   It changes what stands on the screen and behind the quiet button, never what today is: the week and every word about today stay the plan's.
  *   pulled: another workout taken into today by hand, and nothing saved of it: the week stands as the plan leaves it once it is done
  */
-export function programView(s: {days: number, phase: string, short?: boolean, superset: boolean, kit: Loose, lifts: Loose,   sessions: Loose[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null, left?: string|null, pulled?: string|null,   misses?: Loose[]}) {
+export function programView(s: {days: number, phase: string, short?: boolean, superset: boolean, kit: Loose, lifts: Loose,   sessions: Loose[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null, asWritten?: number|null, left?: string|null, pulled?: string|null,   misses?: Loose[]}) {
   const split = SPLITS[s.days];
   const wk = weekInfo(blockStart(s), s.now);
   const cal = keepsDays(s.days) ? { ...s, planAt: s.planAt ?? s.startAt } : null;
@@ -259,7 +260,9 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
   const doneIds = new Set(s.sessions.filter((x) => liftDay(x.at) >= since && didDay(x)).map((x) => x.dayId));
   const bonusDone = s.sessions.some((x) => x.dayId === BONUS && liftDay(x.at) === day);
   const then = { ...s, now: planned && open ? noonOf(planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
-  const resolve = (id) => dayPlan(id, then);
+  const written = (id) => dayPlan(id, then);
+  const { workout: next, carried } = carryOver(today, written, then); // made around what the last one left
+  const resolve = (id) => (id === today ? next : written(id));
   const full = resolve(pick);
   const pace = ownPace(s.sessions);
   const minutesOf = (wk) => planMin(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now), pace); // the length the finish time is made of (pace.ts), so the two always agree
@@ -271,7 +274,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
   const easy = resolve(EASY);
   const bonus = resolve(BONUS);
   const minutes = minutesOf(w);
-  const weekly = weeklySets(split.days.map(resolve));
+  const weekly = weeklySets(split.days.map(written));
   const swapIn = wk.swapWeek - wk.week;
   const steps = buildSteps(w, { superset: s.superset, kit: s.kit });
   const seen = withHistory(w, s.sessions); // for the words alone: the workout that starts is w
@@ -357,6 +360,7 @@ export function programView(s: {days: number, phase: string, short?: boolean, su
     rules: RULE_LINES,
     ceiling: CEILING_LINE,
     weekly: `Hard sets per muscle a week (aim about 10; a row counts half for biceps): ${MUSCLES.map((m) => `${m.replace('-', ' ')} ${Math.round(weekly[m] ?? 0)}`).join(', ')}.`,
+    carry: carried, // the list isn't the usual one, and the way back
     due: { id: today, when: dueWhen }, // the next workout still to do, and its day in words; '' without a calendar
     after: lifted && !dueToday ? `Next: ${DAYS[today].name}${nextWhen}.` : '', // a workout just finished: what is next, and when
     start: `Start ${DAYS[pick].name}${early && !picked && !taken ? ' early' : ''}`,
@@ -431,6 +435,9 @@ const bothSides = (sum) => sum.lifts.reduce((n, l) => n + l.reps.reduce((a, r) =
 /** Too few sets for the plan to call the day done (didDay)? dayId: the plan's day it was, null for lifts picked on the body. */
 const staysOpen = (sum, dayId) => Boolean(sum.setsDone && dayId && !DAYS[dayId]?.outside && !didDay(sum));
 
+/** Where the rest of a workout stopped early goes: its own day again, or into the plan's next one (carry.ts). */
+const stillLine = (sum, dayId, due) => (due?.when && due.id !== dayId ? `What's left goes into ${DAYS[due.id].name}, ${due.when}.` : `The rest of ${sum.name} is still to do${due?.when ? `, ${due.when}` : ''}.`);
+
 /** What becomes of the lifts left undone. That the day itself is still to do stands under the title. */
 function leftLine(sum, dayId) {
   if (!sum.setsDone || sum.setsDone >= sum.setsPlanned) return '';
@@ -451,7 +458,7 @@ export function summaryView(sum: Loose, { demo = false, kept = true, dayId = nul
   return {
     screen: 'summary',
     title: rest.title ? rest.title : !sum.setsDone ? `${sum.name}, not started` : sum.setsDone < sum.setsPlanned ? `${sum.name}, ended early` : sum.lifts.some((l) => !l.done) ? 'Done for today' : `${sum.name} done`, // lifts skipped one by one leave no set to do: over, but not the whole day
-    still: rest.still ? rest.still : staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
+    still: rest.still ? rest.still : staysOpen(sum, dayId) ? stillLine(sum, dayId, due) : '',
     any: sum.setsDone > 0,
     whole: rest.title ? !rest.still : sum.setsDone > 0 && sum.setsDone >= sum.setsPlanned, // the long stroke of paint under the title (garage.css)
     facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)}${sum.lifts.some((l) => l.unsure?.some(Boolean)) ? '?' : ''} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],

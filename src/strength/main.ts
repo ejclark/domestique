@@ -334,6 +334,7 @@ const LINE = {
   left: () => { looked = HERE; leftAsked = true; later = false; drawPick(); globalThis.scrollTo?.(0, 0); },
   easy: () => pullIn(vm.easy.id),
   note: () => noteBox.open(),
+  carry: () => { store.setPrefs({ asWritten: vm.carry.on ? vm.carry.at : null }); drawPick(); },
   mic: () => { go('#settings'); $('listen').scrollIntoView?.({ block: 'center' }); },
   usual: () => go('#usual'),
   in: () => globalThis.location?.assign(wayTo(location.href)),
@@ -2028,7 +2029,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   let kept = true, saved = null, row = null, ending = null;
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
-    const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
+    const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum, { sore: Boolean(session.sore) }) };
     const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), before);
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);

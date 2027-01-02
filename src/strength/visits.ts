@@ -97,7 +97,7 @@ export function wholeRows(rows: Loose[]) {
 
 const sum = (list, k) => list.reduce((n, s) => n + (s[k] ?? 0), 0);
 /** One lift over several goes. */
-const joined = (all) => ({ ...all[0], done: sum(all, 'done'), ...(all.some((l) => l.top != null) && { top: Math.max(...all.map((l) => l.top ?? 0)) }), ...(all.some((l) => l.past) && { past: true }) });
+const joined = ([{ left: _, ...first }, ...more]) => { const all = [first, ...more], { left } = more.at(-1) ?? { left: _ }; return { ...first, ...(left && { left }), done: sum(all, 'done'), ...(all.some((l) => l.top != null) && { top: Math.max(...all.map((l) => l.top ?? 0)) }), ...(all.some((l) => l.past) && { past: true }) }; };
 
 /**
  * Saved workouts as the plan, the week and the progress count them: the goes of one are one, on the day it began. A list with no second go is given back as it is.
