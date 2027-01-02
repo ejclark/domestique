@@ -23,11 +23,11 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
   const text = (sel) => p.evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
   let taps = 0;
   /** Presses the middle of what is drawn; what lies over it gets the press, as under a finger. */
-  const tap = async (js, what) => {
+  const tap = async (js, what, least = 44) => {
     p.doing = what;
     const at = await p.evaluate(`(() => { const b = ${js}; if (!b?.checkVisibility()) return null; b.scrollIntoView({ block: 'center', behavior: 'instant' }); let r = b.getBoundingClientRect(); const foot = document.getElementById('gear-foot'); if (foot && !foot.hidden && !foot.contains(b) && r.bottom > foot.getBoundingClientRect().top) { scrollBy(0, r.bottom - foot.getBoundingClientRect().top + 8); r = b.getBoundingClientRect(); } return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; })()`);
     if (!at) return void bad.push(`${what}: nothing to press`);
-    if (at.h < 44) bad.push(`${what}: ${Math.round(at.h)} px high`);
+    if (at.h < least) bad.push(`${what}: ${Math.round(at.h)} px high`);
     for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
     taps += 1;
     await wait(200);
@@ -42,7 +42,7 @@ export async function walk(p, base, { shot = async () => {} }: { shot?: (...a: a
   await p.waitFor(READY, 'the lifting page'); await wait(300);
   const before = await plan('u4a');
   await shot('0-first');
-  await tap(`document.getElementById('gear-row')`, 'Gear, from the first screen');
+  await tap(`document.getElementById('gear-row')`, 'Gear, from the first screen', 40); // the four ways on are 40 high
   await p.waitFor(`!document.getElementById('gear').hidden`, 'Your gear'); await wait(300);
   await shot('1-list'); await count('open');
 

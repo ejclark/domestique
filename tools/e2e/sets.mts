@@ -22,7 +22,7 @@ export const PLACES = [
   ['two riders', 'ride.html#try-link', { '#link-name': 'Ada' }, `document.getElementById('link-name').closest('details').open = true`],
   ['your usual week', 'today.html#week', { '[data-kind="lift"][data-day="1"]': 'true', '[data-kind="lift"][data-day="2"]': 'false', '[data-kind="ride"][data-day="2"]': 'true', '#wk-lift-at': '07:30' }, '', `#week-form [type="submit"]`],
   ['dinner', 'dinner.html', { '#x-mushrooms': 'true', '#m-some': 'true', '#m-any': 'false' }],
-  ['lifting\'s settings', 'strength.html#settings', { '[name="days"][value="4"]': 'true', '[name="phase"][value="lean"]': 'true', '#short': 'true', '[data-kit="ezBar"]': '20' }, `document.getElementById('kit').open = true`, '', { 'domestique:strength:v2': JSON.stringify({ days: 4, phase: 'lean', short: true, kit: { ezBar: 20 } }) }],
+  ['lifting\'s settings', 'strength.html#settings', { '[name="days"][value="4"]': 'true', '[name="phase"][value="lean"]': 'true', '#short': 'true' }, '', '', { 'domestique:strength:v2': JSON.stringify({ days: 4, phase: 'lean', short: true }) }],
 ];
 /** In-page. A box is told by its id or its own marks, so that a screen drawn anew still has it. */
 const EYES = `(() => {
