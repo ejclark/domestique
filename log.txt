@@ -1,0 +1,35 @@
+this machine: 1965 (Lighthouse's own measure of a processor; slowed 4 times here)
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "should I ease off a little here" > "Are you on the trainer, or out on the road?"
+ride, a number: "what's my heart rate" > "Nice and steady. Hold it there."
+ride, asks Claude: "did I go out too hard" > "Nice and steady. Hold it there."
+nothing hurts: "no" > "First up, bench press, 17.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+before the first set: "ready" > "8 reps. Say done. Follow my count."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+lift, done: "done" > "Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45."
+lift, a weight: "make it 25 pounds" > "25 is a big jump from 20. Stay at 20, or say 25 anyway."
+lift, ready: "ready" > "Now bench press, 15 pounds each hand. 5 reps."
+lift, done: "done" > "Over so soon? Tell me again."
+lift, a weight: "make it 20 pounds" > "4."
+machine: 1965 (1965 to 1965, 1)
+ride, a number: last word to the answer: 1093 (1069 to 2007, 3)
+ride, a number: line closed to the answer: 642 (619 to 1556, 3)
+ride, asks Claude: last word to the answer: 1070 (-58 to 1995, 3)
+ride, asks Claude: line closed to the answer: 619 (-509 to 1543, 3)
+nothing hurts: last word to the answer: 710 (710 to 710, 1)
+nothing hurts: line closed to the answer: 259 (259 to 259, 1)
+before the first set: last word to the answer: 516 (516 to 516, 1)
+before the first set: line closed to the answer: 31 (31 to 31, 1)
+before the first set: last word to the screen: 546 (546 to 546, 1)
+lift, done: last word to the answer: 722 (686 to 899, 3)
+lift, done: line closed to the answer: 271 (171 to 447, 3)
+lift, a weight: last word to the answer: -13 (-66 to 844, 3)
+lift, a weight: line closed to the answer: -464 (-517 to 393, 3)
+lift, done: last word to the screen: 538 (538 to 538, 1)
+lift, ready: last word to the answer: 478 (478 to 478, 1)
+lift, ready: line closed to the answer: 1 (1 to 1, 1)
+lift, ready: last word to the screen: 492 (492 to 492, 1)
+errors: 0 (0 to 0, 1)

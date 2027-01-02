@@ -1,0 +1,298 @@
+{
+ "part": "talk",
+ "page": "strength.html",
+ "cpu": 4,
+ "spread": {
+  "machine": {
+   "n": 1,
+   "low": 1965,
+   "mid": 1965,
+   "high": 1965
+  },
+  "ride, a number: last word to the answer": {
+   "n": 3,
+   "low": 1069,
+   "mid": 1093,
+   "high": 2007
+  },
+  "ride, a number: line closed to the answer": {
+   "n": 3,
+   "low": 619,
+   "mid": 642,
+   "high": 1556
+  },
+  "ride, asks Claude: last word to the answer": {
+   "n": 3,
+   "low": -58,
+   "mid": 1070,
+   "high": 1995
+  },
+  "ride, asks Claude: line closed to the answer": {
+   "n": 3,
+   "low": -509,
+   "mid": 619,
+   "high": 1543
+  },
+  "nothing hurts: last word to the answer": {
+   "n": 1,
+   "low": 710,
+   "mid": 710,
+   "high": 710
+  },
+  "nothing hurts: line closed to the answer": {
+   "n": 1,
+   "low": 259,
+   "mid": 259,
+   "high": 259
+  },
+  "before the first set: last word to the answer": {
+   "n": 1,
+   "low": 516,
+   "mid": 516,
+   "high": 516
+  },
+  "before the first set: line closed to the answer": {
+   "n": 1,
+   "low": 31,
+   "mid": 31,
+   "high": 31
+  },
+  "before the first set: last word to the screen": {
+   "n": 1,
+   "low": 546,
+   "mid": 546,
+   "high": 546
+  },
+  "lift, done: last word to the answer": {
+   "n": 3,
+   "low": 686,
+   "mid": 722,
+   "high": 899
+  },
+  "lift, done: line closed to the answer": {
+   "n": 3,
+   "low": 171,
+   "mid": 271,
+   "high": 447
+  },
+  "lift, a weight: last word to the answer": {
+   "n": 3,
+   "low": -66,
+   "mid": -13,
+   "high": 844
+  },
+  "lift, a weight: line closed to the answer": {
+   "n": 3,
+   "low": -517,
+   "mid": -464,
+   "high": 393
+  },
+  "lift, done: last word to the screen": {
+   "n": 1,
+   "low": 538,
+   "mid": 538,
+   "high": 538
+  },
+  "lift, ready: last word to the answer": {
+   "n": 1,
+   "low": 478,
+   "mid": 478,
+   "high": 478
+  },
+  "lift, ready: line closed to the answer": {
+   "n": 1,
+   "low": 1,
+   "mid": 1,
+   "high": 1
+  },
+  "lift, ready: last word to the screen": {
+   "n": 1,
+   "low": 492,
+   "mid": 492,
+   "high": 492
+  },
+  "errors": {
+   "n": 1,
+   "low": 0,
+   "mid": 0,
+   "high": 0
+  }
+ },
+ "all": [
+  {
+   "side": "",
+   "what": "machine",
+   "v": 1965
+  },
+  {
+   "side": "",
+   "what": "ride, a number: last word to the answer",
+   "v": 1093
+  },
+  {
+   "side": "",
+   "what": "ride, a number: line closed to the answer",
+   "v": 642
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: last word to the answer",
+   "v": 1070
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: line closed to the answer",
+   "v": 619
+  },
+  {
+   "side": "",
+   "what": "ride, a number: last word to the answer",
+   "v": 2007
+  },
+  {
+   "side": "",
+   "what": "ride, a number: line closed to the answer",
+   "v": 1556
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: last word to the answer",
+   "v": -58
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: line closed to the answer",
+   "v": -509
+  },
+  {
+   "side": "",
+   "what": "ride, a number: last word to the answer",
+   "v": 1069
+  },
+  {
+   "side": "",
+   "what": "ride, a number: line closed to the answer",
+   "v": 619
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: last word to the answer",
+   "v": 1995
+  },
+  {
+   "side": "",
+   "what": "ride, asks Claude: line closed to the answer",
+   "v": 1543
+  },
+  {
+   "side": "",
+   "what": "nothing hurts: last word to the answer",
+   "v": 710
+  },
+  {
+   "side": "",
+   "what": "nothing hurts: line closed to the answer",
+   "v": 259
+  },
+  {
+   "side": "",
+   "what": "before the first set: last word to the answer",
+   "v": 516
+  },
+  {
+   "side": "",
+   "what": "before the first set: line closed to the answer",
+   "v": 31
+  },
+  {
+   "side": "",
+   "what": "before the first set: last word to the screen",
+   "v": 546
+  },
+  {
+   "side": "",
+   "what": "lift, done: last word to the answer",
+   "v": 899
+  },
+  {
+   "side": "",
+   "what": "lift, done: line closed to the answer",
+   "v": 447
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: last word to the answer",
+   "v": -66
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: line closed to the answer",
+   "v": -517
+  },
+  {
+   "side": "",
+   "what": "lift, done: last word to the answer",
+   "v": 686
+  },
+  {
+   "side": "",
+   "what": "lift, done: line closed to the answer",
+   "v": 171
+  },
+  {
+   "side": "",
+   "what": "lift, done: last word to the screen",
+   "v": 538
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: last word to the answer",
+   "v": 844
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: line closed to the answer",
+   "v": 393
+  },
+  {
+   "side": "",
+   "what": "lift, ready: last word to the answer",
+   "v": 478
+  },
+  {
+   "side": "",
+   "what": "lift, ready: line closed to the answer",
+   "v": 1
+  },
+  {
+   "side": "",
+   "what": "lift, ready: last word to the screen",
+   "v": 492
+  },
+  {
+   "side": "",
+   "what": "lift, done: last word to the answer",
+   "v": 722
+  },
+  {
+   "side": "",
+   "what": "lift, done: line closed to the answer",
+   "v": 271
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: last word to the answer",
+   "v": -13
+  },
+  {
+   "side": "",
+   "what": "lift, a weight: line closed to the answer",
+   "v": -464
+  },
+  {
+   "side": "",
+   "what": "errors",
+   "v": 0
+  }
+ ]
+}
