@@ -1,0 +1,38 @@
+fatal: couldn't find remote ref 3a955a3f
+node:internal/errors:986
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git fetch --depth 1 origin 3a955a3f
+fatal: couldn't find remote ref 3a955a3f
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:1010:11)
+    at execFileSync (node:child_process:1046:15)
+    at file:///home/runner/work/domestique/domestique/job/tools/look/feel.mts:376:5 {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(41) [Uint8Array] [
+      102,  97, 116,  97, 108,  58,  32,  99, 111,
+      117, 108, 100, 110,  39, 116,  32, 102, 105,
+      110, 100,  32, 114, 101, 109, 111, 116, 101,
+       32, 114, 101, 102,  32,  51,  97,  57,  53,
+       53,  97,  51, 102,  10
+    ]
+  ],
+  pid: 2444,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(41) [Uint8Array] [
+    102,  97, 116,  97, 108,  58,  32,  99, 111,
+    117, 108, 100, 110,  39, 116,  32, 102, 105,
+    110, 100,  32, 114, 101, 109, 111, 116, 101,
+     32, 114, 101, 102,  32,  51,  97,  57,  53,
+     53,  97,  51, 102,  10
+  ]
+}
+
+Node.js v24.24.0
