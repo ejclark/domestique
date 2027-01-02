@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const SIZES = [['phone', 412, 846], ['big phone', 430, 932], ['small phone', 360, 640], ['tiny phone', 320, 568]];
+const SIZES = [['phone', 412, 846], ['big phone', 430, 932], ['small phone', 360, 640], ['tiny phone', 320, 568]] as const;
 /** Five and six lifts, eight, the easy one that stands one under the other, and the longest names. */
 const DAYS = [[4, 'u4a'], [4, 'l4a'], [4, 'u4b'], [4, 'l4b'], [3, 'f3a'], [3, 'f3b'], [3, 'easy'], [3, 'bonus']];
 /** Page code: what is wrong with the screen as it stands. */

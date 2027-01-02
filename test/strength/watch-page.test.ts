@@ -8,12 +8,12 @@ import { gzBuffer } from './watch-fit.ts';
 import { madeUp } from '../../tools/types/made-up.mts';
 
 const said = [];
-globalThis.speechSynthesis = madeUp({ speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, speak(u) { said.push(u.text); u.onstart?.(); u.onend?.(); } });
+globalThis.speechSynthesis = madeUp({ speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, speak(u: Spoken) { said.push(u.text); u.onstart?.(); u.onend?.(); } });
 globalThis.SpeechSynthesisUtterance = madeUp(class {
 declare text: any; constructor(t) { this.text = t; } });
 let acts = [];
 let file = null;
-globalThis.fetch = async (url) => (String(url).includes('intervals.icu') ? { ok: true, status: 200, json: async () => acts, arrayBuffer: async () => file } : { ok: false });
+globalThis.fetch = madeUp(async (url) => (String(url).includes('intervals.icu') ? { ok: true, status: 200, json: async () => acts, arrayBuffer: async () => file } : { ok: false }));
 storage.set(ICU_KEY, JSON.stringify({ athlete: '0', key: 'made-up' }));
 const T0 = Date.parse('2026-12-21T13:30:00Z');
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T0 });

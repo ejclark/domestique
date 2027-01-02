@@ -79,7 +79,7 @@ test('Q4 a small roll keeps the press; a slide well off lets go, and a slide ont
 
 test('Q4b the slide lets go past every edge, and at SLIP_PX exactly it still holds', (t) => {
   const { s, stop } = bar(t);
-  const edges = [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]];
+  const edges = [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]] as const;
   for (const [axis, edge, way] of edges) {
     for (const [past, stops] of [[0, 1], [1, 0]]) {
       s.riding = true; s.stops = 0;

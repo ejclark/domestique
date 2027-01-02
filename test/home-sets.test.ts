@@ -734,13 +734,13 @@ test('the two sides never read the same, and say nothing that isn’t so', () =>
   for (const [g, x, y] of [
     ['weights', l({ tempo: true }), l({ addSets: 1 })], ['weights', l({ high: 20 }), l({})], ['weights', l({}, 50), l({}, 60)], ['weights', l({ to: 'incline-press' }), l({})],
     ['program', plan(4), plan(4, false)], ['kit', kit([5, 10, 45]), kit([2.5, 45])], ['kit', kit([5, 45]), kit([45])],
-  ]) {
+  ] as const) {
     assert.equal(GROUPS[g].same(x, y), false);
     assert.notEqual(setWords(g, x, y), setWords(g, y, x), setWords(g, x, y));
   }
   for (const [g, x, y] of [
     ['weights', l({ last: 'up', guess: true }), l({ last: 'hold' })], ['program', plan(4), plan(4, true)], ['program', plan(3, false), plan(3)], ['weight', { value: null, unit: 'lb' }, { value: null, unit: 'kg' }],
-  ]) assert.equal(GROUPS[g].same(x, y), true, `${g}: nothing a person could choose by`);
+  ] as const) assert.equal(GROUPS[g].same(x, y), true, `${g}: nothing a person could choose by`);
   assert.doesNotMatch(setWords('program', plan(3, false), plan(4)), /lighter start/, 'a three-day plan has none');
 });
 

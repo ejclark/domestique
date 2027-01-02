@@ -57,7 +57,7 @@ test('Q: I stopped early and said nothing. Is it kept as ten?', async () => {
 });
 
 test('Q: Can I still answer near the end of the rest, by voice?', async () => {
-  for (const [say, reps] of [[['yes'], null], [['I got six'], 6], [['no', 'six'], 6]]) {
+  for (const [say, reps] of [[['yes'], null], [['I got six'], 6], [['no', 'six'], 6]] as const) {
     const g = await done(4);
     const plan = last(g).reps;
     await g.wait(45);

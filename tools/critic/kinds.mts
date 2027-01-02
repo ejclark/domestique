@@ -21,7 +21,7 @@ export function cover(days: Record<string, Loose> = DAYS, have: string[] = ['eas
   const all = new Set(Object.values(of).flatMap((s) => [...s])), got = new Set(), out = [];
   const take = (id) => { out.push({ id, brings: [...of[id]].filter((k) => !got.has(k)) }); of[id].forEach((k) => got.add(k)); };
   have.filter((id) => of[id]).forEach(take);
-  while (got.size < all.size) take(Object.keys(of).map((id) => [id, [...of[id]].filter((k) => !got.has(k)).length]).sort((a, b) => b[1] - a[1])[0][0]);
+  while (got.size < all.size) take(Object.keys(of).map((id) => [id, [...of[id]].filter((k) => !got.has(k)).length] as const).sort((a, b) => b[1] - a[1])[0][0]);
   return out;
 }
 

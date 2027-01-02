@@ -75,7 +75,7 @@ export const CHECKS: {id: string, app?: boolean, says: string, find: (s: Loose, 
   { id: 'few-sets', app: true, says: 'a full week from the third on held fewer than 8 hard sets for chest, back, arms or thighs',
     find: (s, R) => fullWeeks(s, R).flatMap(({ week, sets }) => ['chest', 'back', 'biceps', 'triceps', 'quads', 'hamstrings'].filter((m) => (sets[m] ?? 0) < 8).map((m) => ({ week, muscle: m, sets: sets[m] ?? 0 }))) },
   { id: 'many-sets', app: true, says: 'a full week held more than 20 hard sets for one muscle',
-    find: (s, R) => fullWeeks(s, R).flatMap(({ week, sets }) => Object.entries(sets).filter(([, n]) => n > 20).map(([muscle, n]) => ({ week, muscle, sets: n }))) },
+    find: (s, R) => fullWeeks(s, R).flatMap(({ week, sets }) => Object.entries<number>(sets).filter(([, n]) => n > 20).map(([muscle, n]) => ({ week, muscle, sets: n }))) },
   { id: 'bonus-grows', app: true, says: 'the bonus of under 15 minutes was announced at 20 or more',
     find: (s) => s.workouts.filter((w) => w.dayId === 'bonus' && w.says >= 20).map((w) => ({ week: w.week, minutes: w.says })) },
   { id: 'too-many-sets', app: true, says: 'a lift was asked for in more than five sets, the ladder\'s own most',
@@ -123,7 +123,7 @@ export const CHECKS: {id: string, app?: boolean, says: string, find: (s: Loose, 
 ];
 
 /** Weeks from the third on with all four workouts done to the end, and the hard sets each muscle got. */
-function fullWeeks(s, R) {
+function fullWeeks(s: { workouts?: { week: number, dayId: string, sets: { ex: string }[], setsPlanned: number, light?: boolean }[] }, R) {
   return Object.entries(Object.groupBy(s.workouts.filter((w) => w.week >= 2 && !['easy'].includes(w.dayId)), (w) => w.week)).flatMap(([week, list]) => {
     const four = list.filter((w) => w.dayId !== 'bonus');
     if (new Set(four.map((w) => w.dayId)).size < DAYS_A_WEEK || four.some((w) => w.sets.length < w.setsPlanned || w.light)) return []; // light: fewer on purpose

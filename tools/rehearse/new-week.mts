@@ -59,7 +59,7 @@ const at = (n, h = 7) => new Date(Y, M - 1, D + n, h).getTime();
 const UPRIGHT = { ...VIEWPORT, height: PAGE_HEIGHT };
 const SIDEWAYS = { ...VIEWPORT, width: VIEWPORT.height, height: 328, screenOrientation: { type: 'landscapePrimary', angle: 90 } };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-const DAYS = [['u4a', 'Bench and rows', 0], ['l4a', 'Thighs and calves', 1], ['bonus', 'Bonus', 2], ['u4b', 'Incline and curls', 3], ['l4b', 'Hips and core', 4]];
+const DAYS = [['u4a', 'Bench and rows', 0], ['l4a', 'Thighs and calves', 1], ['bonus', 'Bonus', 2], ['u4b', 'Incline and curls', 3], ['l4b', 'Hips and core', 4]] as const;
 const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], usual: { at: 1, weights: {} }, ...more });
 
 /** Follows the page by its buttons, in the page. It reads the screen, waits as long as the set takes, and taps what a finger would hit. */
@@ -329,7 +329,7 @@ const scenarios = [
       await l.shot('progress');
       await l.p.tap('#progress-close');
     }
-    for (const [n, biceps, glutes, line] of [[7, 10, 13, /^Week 2 of 2/], [14, 12, 16, /^$/]]) { // 9.5 shows as 10
+    for (const [n, biceps, glutes, line] of [[7, 10, 13, /^Week 2 of 2/], [14, 12, 16, /^$/]] as const) { // 9.5 shows as 10
       if (n === 14) await l.p.evaluate(`(() => { const k = 'domestique:strength:v2', d = JSON.parse(localStorage.getItem(k)); d.sessions = [...d.sessions.filter((s) => s.at >= ${at(0, 0)}).map((s) => ({ ...s, at: s.at + ${7 * 86400000} })), ...d.sessions]; localStorage.setItem(k, JSON.stringify(d)); })()`);
       await l.open(at(n));
       const says = await l.text('weekly');

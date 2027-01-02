@@ -17,7 +17,7 @@ const at = (f) => new URL(`../../${f}`, import.meta.url), file = (f) => readFile
 /** A site of these files. */
 async function site(files) {
   const dir = mkdtempSync(join(tmpdir(), 'plant-'));
-  try { for (const [f, b] of Object.entries(files)) { mkdirSync(join(dir, dirname(f)), { recursive: true }); writeFileSync(join(dir, f), b); } return await check(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try { for (const [f, b] of Object.entries<string>(files)) { mkdirSync(join(dir, dirname(f)), { recursive: true }); writeFileSync(join(dir, f), b); } return await check(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 test('what a release sends can not be packed better, and no size limit was raised past that question', async () => {

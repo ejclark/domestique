@@ -677,7 +677,7 @@ async function shoot(cdp, bases, walk, sizeName, out, only) {
   p.again = async (later) => {
     const [kept, now] = await p.evaluate('[{ ...localStorage }, rehearsal.now()]');
     const was = p.close;
-    Object.assign(p, await open(cdp, base, { ...walk, device, now: now + later * 1000, saved: Object.fromEntries(Object.entries(kept).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } })) }));
+    Object.assign(p, await open(cdp, base, { ...walk, device, now: now + later * 1000, saved: Object.fromEntries(Object.entries<string>(kept).map(([k, v]) => { try { return [k, JSON.parse(v)]; } catch { return [k, v]; } })) }));
     await was();
   };
   const rows = [];

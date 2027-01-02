@@ -61,7 +61,7 @@ test('Q: My next set starts seconds after this one. Do I still know which lift i
 });
 
 test('Q: It hurts, or I ask something, in those seconds. Does it wait with the answer? Never', async () => {
-  for (const [words, re] of [['my shoulder hurts', /./], ['what is next', /[Rr]ow|[Bb]ench/], ['swap', /./]]) {
+  for (const [words, re] of [['my shoulder hurts', /./], ['what is next', /[Rr]ow|[Bb]ench/], ['swap', /./]] as const) {
     const { g } = await restAfter(3);
     const from = g.spoken.length;
     await g.say(words);

@@ -152,5 +152,5 @@ test('a reading is a real number: a strap off the skin (0 bpm) is not one', () =
   assert.equal(isReading('power', { watts: null }), false);
   assert.equal(isReading('speed', { wheel: { revs: 1 } }), true);
   assert.equal(isReading('speed', { wheel: null }), false);
-  for (const [kind, d, no] of [['hr', { bpm: 215 }, false], ['hr', { bpm: 255 }, true], ['power', { watts: 1900 }, false], ['power', { watts: 4000 }, true], ['speed', { wheel: null }, false]]) assert.equal(impossible(kind, d), no, JSON.stringify(d));
+  for (const [kind, d, no] of [['hr', { bpm: 215 }, false], ['hr', { bpm: 255 }, true], ['power', { watts: 1900 }, false], ['power', { watts: 4000 }, true], ['speed', { wheel: null }, false]] as const) assert.equal(impossible(kind, d), no, JSON.stringify(d));
 });

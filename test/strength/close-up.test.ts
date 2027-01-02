@@ -7,8 +7,9 @@ import { byId, storage } from './page-dom.ts';
 import { open } from './address-bar.ts';
 import { CLOSE, CREDIT } from '../../src/lifter3d/close/index.ts';
 import { file, hasLoop } from '../../src/lift-loop.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });
 const cards = () => byId['tech-cards'], loops = () => cards().all().filter((c) => c.tagName === 'LIFT-LOOP'), at = (f) => new URL(`../../src/${f}`, import.meta.url);
 

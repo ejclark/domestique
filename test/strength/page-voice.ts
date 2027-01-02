@@ -9,7 +9,7 @@ let current = null;
 Object.assign(globalThis, {
   speechSynthesis: {
     speaking: false, pending: false, getVoices: () => [], resume() {},
-    speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
+    speak(u: Spoken) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
     cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
   },
   SpeechSynthesisUtterance: class { text: string; constructor(t: string) { this.text = t; } },

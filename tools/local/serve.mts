@@ -320,7 +320,7 @@ async function main(argv) {
     local.server.closeAllConnections();
     await new Promise((ok) => { local.server.close(ok); });
     const again = spawn(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GYM_AGAIN: '1' } });
-    for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => again.kill(sig));
+    for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => again.kill(sig));
     return void again.on('exit', (code) => process.exit(code ?? 0));
   }
   keepAwake(); // after any starting over, so there is only ever one

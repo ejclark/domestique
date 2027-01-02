@@ -146,7 +146,7 @@ test('in his own words he is let finish, and only then is it written down; nobod
 });
 
 test('a real question, or feeling unwell comes first, even with a question of ours open', async () => {
-  for (const [say, want] of [["how's my power", /watts/], ['my chest hurts', /Stop pedaling/]]) {
+  for (const [say, want] of [["how's my power", /watts/], ['my chest hurts', /Stop pedaling/]] as const) {
     const r = await ride({ reply: (q) => (q === PLACE ? 'trainer' : say) }).go(1.7);
     assert.equal(r.of('question').at(-1).result, 'other', say);
     assert.ok(r.spoken.some((s) => want.test(s.text)), say);

@@ -16,7 +16,7 @@ function rig(plan, voices = []) {
   let t = 0; let q = []; const tried = []; const errors = []; const gone = []; const health = [];
   const synth = {
     cancel() {}, getVoices: () => voices,
-    speak(u) { tried.push(u); const how = plan.shift() ?? 'ok'; if (how === 'ok') { u.onstart(); u.onend(); } else if (how === 'half') { u.onstart(); t += 4000; u.onerror({ error: 'synthesis-failed' }); } else u.onerror({ error: how }); },
+    speak(u: Spoken) { tried.push(u); const how = plan.shift() ?? 'ok'; if (how === 'ok') { u.onstart(); u.onend(); } else if (how === 'half') { u.onstart(); t += 4000; u.onerror({ error: 'synthesis-failed' }); } else u.onerror({ error: how }); },
   };
   const speaker = createSpeaker({ synth, Utterance: class {
   declare text: any; constructor(text) { this.text = text; } }, now: () => t, setTimer: (fn, ms) => { const h = { at: t + ms, fn }; q.push(h); return h; }, clearTimer: (h) => { q = q.filter((x) => x !== h); }, onGone: (w, r) => gone.push(r), onError: (e) => errors.push(e), onHealth: (h) => health.push(h) });

@@ -50,7 +50,7 @@ const hush = (sec) => new Float32Array(Math.round(sec * 16000));
 
 /** @returns a talk of a computer voice */
 function talk(voice, seed, dir): {voice: string, truth: Loose[], sound: Float32Array} {
-  const rnd = dice(seed), parts = [hush(0.5)], truth = [], f = join(dir, 'line.wav'), puts = [...PUT].map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+  const rnd = dice(seed), parts = [hush(0.5)], truth = [], f = join(dir, 'line.wav'), puts = [...PUT].map((p) => [rnd(), p] as const).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
   LINES.forEach((line, i) => {
     const w = plan(LINES[(i + seed) % LINES.length], puts[i], rnd), text = marked(w, voice);
     execFileSync(...(voice === 'pico' ? ['pico2wave', ['-l', 'en-US', '-w', f, text]] : ['espeak-ng', ['-m', '-v', voice, '-s', '160', '-w', f, `<speak>${text}</speak>`]]));

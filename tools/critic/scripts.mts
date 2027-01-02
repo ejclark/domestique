@@ -84,7 +84,7 @@ export async function LIFT(w: Loose) {
   const answer = async () => {
     const said = await p.evaluate(`rehearsal.says.slice(${heard}).map((x) => x.text).join(' ')`);
     heard = await p.evaluate('rehearsal.says.length');
-    for (const [ask, reply] of [[/hurting/i, 'no'], [/warm-up first/i, 'go'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']]) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
+    for (const [ask, reply] of [[/hurting/i, 'no'], [/warm-up first/i, 'go'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']] as const) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
     return false;
   };
   const seen = new Set();

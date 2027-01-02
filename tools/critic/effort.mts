@@ -80,7 +80,7 @@ function main(argv) {
   if (argv[0] === 'record') {
     const a = JSON.parse(readFileSync(answer, 'utf8')), who = JSON.parse(readFileSync(key, 'utf8'));
     if (!Object.keys(who).every((n) => a[n]?.believed)) throw new Error('no whole answer yet');
-    const lines = Object.entries(who).flatMap(([n, file]) => [`${basename(file)}  believed ${a[n].believed} of 10`, ...Object.entries(a[n]).filter(([k, v]) => k !== 'believed' && v[0] !== 'carried').map(([k, v]) => `  ${v[0]}  ${k}: ${v[1]}`)]);
+    const lines = Object.entries<string>(who).flatMap(([n, file]) => [`${basename(file)}  believed ${a[n].believed} of 10`, ...Object.entries(a[n]).filter(([k, v]) => k !== 'believed' && v[0] !== 'carried').map(([k, v]) => `  ${v[0]}  ${k}: ${v[1]}`)]);
     if (a.better) lines.push(`Better: ${who[a.better] ? basename(who[a.better]) : a.better}. ${a.why}`);
     return [...lines, `First: "${a.first}"`, ...(a.knew?.length ? [`(It had heard: ${a.knew.join('; ')})`] : [])].join('\n');
   }

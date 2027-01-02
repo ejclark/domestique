@@ -49,7 +49,7 @@ function both(rule, then) {
 
 both('sliding off lets go, past every edge, and not before', ({ t, btn, s, kind, lie, over }) => {
   const { slip } = kind;
-  for (const [axis, edge, way] of [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]]) {
+  for (const [axis, edge, way] of [['clientX', BOX.left, -1], ['clientX', BOX.right, 1], ['clientY', BOX.top, -1], ['clientY', BOX.bottom, 1]] as const) {
     s.acts = 0; lie();
     btn.fire('pointermove', { [axis]: edge + way * slip }); assert.equal(btn.dataset.holding, 'true', `${axis} at ${slip} px it is still on it`);
     btn.fire('pointermove', { [axis]: edge + way * (slip + 1) }); over(`${axis}, one more`);
@@ -172,7 +172,7 @@ test('repeat: a busy page slows it down, and never piles steps up', (t) => {
 test('repeat: each button gets its name, its way and what it changes from the values it steps by', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
   const less = fakeBtn(), more = fakeBtn(), by = []; holdToRepeat(less, more, { turns: 'width', name: (w) => `A ${w} band`, shows: 'how-wide', step: (n) => by.push(n) });
-  for (const [btn, name, way] of [[less, 'A narrower band', '-1'], [more, 'A wider band', '1']]) assert.deepEqual([btn.attrs['aria-label'], btn.attrs['aria-controls'], btn.dataset.hold, btn.dataset.by], [name, 'how-wide', 'repeat', way]);
+  for (const [btn, name, way] of [[less, 'A narrower band', '-1'], [more, 'A wider band', '1']] as const) assert.deepEqual([btn.attrs['aria-label'], btn.attrs['aria-controls'], btn.dataset.hold, btn.dataset.by], [name, 'how-wide', 'repeat', way]);
   for (const btn of [less, more]) { btn.fire('pointerdown'); wait(t, 400); btn.fire('pointerup'); btn.fire('click'); wait(t, 1100); }
   assert.deepEqual(by, [-1, -1, 1, 1]);
   less.fire('click', { detail: 0, pointerType: '' }); assert.equal(by.at(-1), -1);
