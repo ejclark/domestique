@@ -21,7 +21,7 @@ import { BENCH } from '../bench.ts';
 import { DIAL } from '../dial-stack.ts';
 
 /** Seconds a step takes. */
-export const TIMES: [string, number][] = [['empty', 0.5], ['reach', 1.7], ['take', 0.35], ['lift', 1.6], ['stand', 0.4], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.2], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
+export const TIMES = [['empty', 0.5], ['reach', 1.7], ['take', 0.35], ['lift', 1.6], ['stand', 0.4], ['sit', 1.7], ['load', 1.5], ['set', 0.5], ['back', 3.2], ['feet', 1.3], ['ready', 0.4], ['press', 1.6], ['top', 0.6]];
 /** Seconds of the way down, after the last rep: the weights to his chest, then the knees up under them and he sits up with them on his thighs. The first is as long as the coach's own first line. */
 export const DOWN = [1.5, 3.6];
 /** Where his ankles are while he sits at the end of the seat, along the bench and out from the middle; and his hips' middle there. */
@@ -49,7 +49,7 @@ export function lieBack(body, lift) {
   const arm0 = Object.fromEntries(SIDES.map((s) => [s, { ...hangs(s, { wide: 13 }) }]));
   const trunkOf = ({ pelvis, chest, head }) => ({ pelvis: facing(pelvis), chest: facing(chest), head: facing(head) });
   const stood = flat('L', SIT.x, SIT.out, 8).ankle[0];
-  const legs = (o: {L?: {k?: number, land?: number}, R?: {k?: number, land?: number}, v?: number, hip?: number} = {}) => Object.fromEntries(SIDES.map((s) => {
+  const legs = (o = {}) => Object.fromEntries(SIDES.map((s) => {
     const { k = 0, land = 0 } = o[s] ?? {}, a = legTo(s, flat(s, SIT.x, SIT.out, 8), { up: 0.5, apart: 0.14 }), b = low.legs[s], base = { ankle: lerp(a.ankle, b.ankle, land), foot: slerp(a.foot, b.foot, land), pole: lerp(a.pole, b.pole, land) };
     if (!k) return [s, base];
     // the thigh swings up toward the chest, further the further he is back, and the shin hangs from it, out over the end of the bench at last: a foot over the seat would look as if he stood on it

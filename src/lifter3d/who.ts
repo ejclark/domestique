@@ -16,7 +16,7 @@ export const MAN_BYTES = { phone: 1.1e6, laptop: 2.2e6 };
  * How long to wait for him on this line: as the body before him came down. On a line that would need three times the wait he can't be here in time, so the drawn man stands at once and the
  * film man comes at the next visit. A body that was kept from last time says nothing about the line, and then he is waited for.
  */
-export function waitOn(quality, seen: Pick<PerformanceResourceTiming, 'name'|'requestStart'|'responseEnd'|'transferSize'>[] = (globalThis.performance?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
+export function waitOn(quality, seen = globalThis.performance?.getEntriesByType?.('resource') ?? []) {
   const ms = waitsFor(quality), of = seen.find((e) => /\/body\.bin$/.test(e.name.split('?')[0]) && e.transferSize > 0 && e.responseEnd > e.requestStart && e.requestStart > 0);
   return of && (MAN_BYTES[sizeOf(quality)] * (of.responseEnd - of.requestStart)) / of.transferSize > 3 * ms ? 0 : ms;
 }
@@ -24,7 +24,7 @@ const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun: L
 /** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
 const fetched = (size, late) => Promise.all([import('./film-man.ts'), import('./film-man-file.ts')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);
 /** late: nobody waits for him any more. His files still come down and are kept for the next time, but they aren't worked out now: the drawn man is being put together, and a phone has one pair of hands. */
-const ask = (size, load) => { const on: {late: boolean, files?: Promise<unknown>} = { late: false }; on.files = load(size, () => on.late); return on; };
+const ask = (size, load) => { const on = { late: false }; on.files = load(size, () => on.late); return on; };
 /** Begin with his files now, for whoever asks for him next: once the body he rides on is here, the line is free while the rest is still being worked out. */
 export function early(quality, man = filmed(), load = fetched) { if (man) begun[sizeOf(quality)] ??= ask(sizeOf(quality), load); }
 /** His files, on their way: nothing for the drawn man, or where they can't be had. @param quality of the stage: a phone gets the small ones @returns ask with how long to wait */

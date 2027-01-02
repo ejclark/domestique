@@ -10,7 +10,7 @@ export const HANDLE_LB = 5;
 export const SETTINGS = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
 /** Places on each end, from the hand outward: pounds, a plate's radius, and how thick solid steel of that weight and size is, plus its coat. */
 const steel = (lb, r) => (lb * 0.4536) / 7850 / (Math.PI * r * r * 0.9), COAT = 0.001; // a tenth of the round is the slot
-export const SLOTS = [[7.5, 0.103], [7.5, 0.098], [5, 0.092], [2.5, 0.085], [1.25, 0.077]].map(([lb, r]): {lb: number, r: number, thick: number, at?: number} => ({ lb, r, thick: steel(lb, r) + COAT }));
+export const SLOTS = [[7.5, 0.103], [7.5, 0.098], [5, 0.092], [2.5, 0.085], [1.25, 0.077]].map(([lb, r]) => ({ lb, r, thick: steel(lb, r) + COAT }));
 /** r: the widest plate's radius; clear: from the middle of the hand to the first plate; half: to the very end; slot: half the slot's width. */
 export const DIAL = { r: SLOTS[0].r, clear: 0.073, half: 0.21, knob: 0.02, slot: 0.021 };
 const free = (DIAL.half - DIAL.knob - DIAL.clear - SLOTS.reduce((a, s) => a + s.thick, 0)) / SLOTS.length;

@@ -16,7 +16,7 @@ const WRAP = { dots: 1024, below: 0.19, above: 0.13 };
 export function paintFace({ hair, face }, make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })) {
   const N = WRAP.dots, [, cy, cz] = hair.from, tall = WRAP.below + WRAP.above, mm = N / tall / 1000, AWAY = 4000;
   let seed = 5; const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647, some = (a, b) => a + (b - a) * roll();
-  const put = ([x, y, z]: number[]) => [(Math.atan2(x, z - cz) / Math.PI) * N, ((cy + WRAP.above - y) / tall) * N], step = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
+  const put = ([x, y, z]) => [(Math.atan2(x, z - cz) / Math.PI) * N, ((cy + WRAP.above - y) / tall) * N], step = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
   const layer = (v) => { const g = make(N, N).getContext('2d', { willReadFrequently: true }); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, 0, N, N); g.lineCap = g.lineJoin = 'round'; return g; }, dark = layer(0), warm = layer(128), high = layer(128);
   const ink = (v, a) => `rgba(${v},${v},${v},${a})`;
   /** Fill or draw a shape with its edge blurred by `blur` millimetres. trace(g, dx) lays the path, moved dx sideways. */
@@ -26,7 +26,7 @@ export function paintFace({ hair, face }, make = (w, h) => Object.assign(documen
   /** Points along a line, moved by [across, up] millimetres. */
   const moved = (pts, x, y) => pts.map((p, i) => { const k = i / (pts.length - 1), [a, b] = put(p); return [a + (typeof x === 'function' ? x(k) : x) * mm, b - (typeof y === 'function' ? y(k) : y) * mm]; });
   const along = (pts, u) => { const f = Math.min(Math.max(u, 0), 0.9999) * (pts.length - 1), i = Math.floor(f), k = f - i; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k]; };
-  const hairAt = (g, [x, y]: number[], turn, long, wide, v, a) => { const r = (turn * Math.PI) / 180, l = long * mm; g.strokeStyle = ink(v, a); g.lineWidth = wide * mm; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(r) * l * 0.5 + Math.sin(r) * l * 0.08, y - Math.sin(r) * l * 0.5 + Math.cos(r) * l * 0.08, x + Math.cos(r) * l, y - Math.sin(r) * l); g.stroke(); };
+  const hairAt = (g, [x, y], turn, long, wide, v, a) => { const r = (turn * Math.PI) / 180, l = long * mm; g.strokeStyle = ink(v, a); g.lineWidth = wide * mm; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(r) * l * 0.5 + Math.sin(r) * l * 0.08, y - Math.sin(r) * l * 0.5 + Math.cos(r) * l * 0.08, x + Math.cos(r) * l, y - Math.sin(r) * l); g.stroke(); };
   const { up, low, lips, brow, tip, base, chin, wing, cheek, bridge, forehead } = face, corner = lips.part.at(-1);
 
   // ---- the color of living skin: blood near the surface at cheeks, nose and ears, paler over bone

@@ -91,7 +91,7 @@ const ON_EDGE = 1.2;
  * Put a pose's trunk on the bench: the same bit of his back stays over the pad's edge all rep, so it turns there and never slides,
  * and he is let down until his skin rests on the pad. Answers the middle of the hips and where the shoulders are.
  */
-export function backOnEdge(body, { pelvis, chest, curve, blades }: {pelvis: number[], chest: number[], curve?: number[], blades: object}, { at = ON_EDGE, sunk = 0.012 }: { at?: any; sunk?: number } = {}) {
+export function backOnEdge(body, { pelvis, chest, curve, blades }, { at = ON_EDGE, sunk = 0.012 }: { at?: any; sunk?: number } = {}) {
   if (!backs.has(body)) backs.set(body, { back: skinOf(body, /spine|shoulder01|clavicle|root/, { every: 2, keep: (x, y, z) => z < -0.01 }), line: skinOf(body, /spine/, { every: 1, keep: (x, y, z) => z < -0.05 && Math.abs(y - at) < 0.02 && Math.abs(x) < 0.09 }) });
   const { back, line } = backs.get(body), up = [0, 1, 0], arm = { wrist: (S) => add(S, [-0.4, 0, 0]), pole: [0, -1, 0] }, leg = { ankle: [-1, 0, 0], pole: up, foot: [0, 0, 0, 1] };
   const s = solve(body.rig, { hips: [0, 0, 0], pelvis, chest, curve, blades, arms: { L: arm, R: arm }, legs: { L: leg, R: leg } });
@@ -119,7 +119,7 @@ export function onBar(s, at, out, pole) {
   return reachTo(wrist, pole, { handle: [0, 0, o] });
 }
 /** Where something that lies on his hips is: `at` in the pelvis's own terms (o to his left, u up him, f out of the belly). The first bone is the pelvis. */
-export const onPelvis = (solved, [o, u, f]: number[]) => add(solved.joints.hips, turn(solved.bones[0].q, [o, u, f]));
+export const onPelvis = (solved, [o, u, f]) => add(solved.joints.hips, turn(solved.bones[0].q, [o, u, f]));
 
 /** What a braced trunk gives, degrees: the ribs open with a full chest, and the weight pulls him down a hair until he drives back. */
 export const brace = (breath, push, load = 1) => ({ ribs: 1.6 * breath, give: load * (1.4 * push) });

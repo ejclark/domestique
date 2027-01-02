@@ -78,7 +78,7 @@ export const PARTS = {
  * The same parts seen from the lifter's outside, [z, y]: z is forward of the middle of his body. A picture from the front or the back smears at his
  * sides, so there every edge would end in a flat line; these take over where his skin faces outward.
  */
-const SIDE: Record<string, {edge: number[][], run?: number[][], root?: number[]}> = {
+const SIDE = {
   'quad-outer': { edge: [[0.045, 0.888], [0.072, 0.86], [0.1, 0.8], [0.112, 0.72], [0.106, 0.64], [0.09, 0.575], [0.07, 0.538], [0.047, 0.548], [0.03, 0.6], [0.019, 0.68], [0.015, 0.76], [0.022, 0.83]], run: [[0.045, 0.89], [0.068, 0.535]] },
   'quad-front': { edge: [[0.108, 0.93], [0.13, 0.88], [0.152, 0.79], [0.152, 0.7], [0.137, 0.62], [0.116, 0.56], [0.1, 0.565], [0.112, 0.63], [0.12, 0.7], [0.112, 0.79], [0.095, 0.86], [0.092, 0.905]], run: [[0.1, 0.93], [0.108, 0.555]] },
   'ham-outer-long': { edge: [[-0.028, 0.822], [-0.046, 0.78], [-0.052, 0.7], [-0.046, 0.62], [-0.032, 0.54], [-0.022, 0.488], [-0.008, 0.5], [0.001, 0.56], [0.006, 0.63], [0, 0.71], [-0.011, 0.78]], run: [[-0.03, 0.82], [-0.015, 0.49]] },
@@ -98,7 +98,7 @@ const SIDE: Record<string, {edge: number[][], run?: number[][], root?: number[]}
 };
 /** Where they lie on the third picture: the arm beside the rest of him, since both stand at the same height. */
 export const FLANK = { body: 0.15, arm: 0.47 };
-for (const [name, { edge, run, root }] of Object.entries(SIDE)) { const by = ([z, y]: number[]) => [z + (/^(delt|biceps|brachialis|triceps)/.test(name) ? FLANK.arm : FLANK.body), y]; PARTS[name].side = [{ edge: edge.map(by), ...(run ? { run: run.map(by) } : { root: by(root) }) }]; }
+for (const [name, { edge, run, root }] of Object.entries(SIDE)) { const by = ([z, y]) => [z + (/^(delt|biceps|brachialis|triceps)/.test(name) ? FLANK.arm : FLANK.body), y]; PARTS[name].side = [{ edge: edge.map(by), ...(run ? { run: run.map(by) } : { root: by(root) }) }]; }
 /** Parts that lie under others, so nothing of them is drawn: a lift may still name them. */
 export const HIDDEN = ['cuff-top', 'rhomboids', 'abs-deep', 'quad-deep', 'ham-outer-short', 'ham-inner-flat', 'soleus'];
 /** The app's own names, as parts: { part: how much of its light }. */
@@ -123,9 +123,9 @@ export const NAMES = Object.keys(PARTS);
 /** 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 } as { part: how much, 0..1 }; the larger wins where two name the same part. */
 export function parts(want) {
   const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}, out: Loose = {};
-  for (const [name, much] of Object.entries<number>(named)) {
+  for (const [name, much] of Object.entries(named)) {
     const g = PARTS[name] ? { [name]: 1 } : GROUPS[name] ?? (HIDDEN.includes(name) ? {} : null); if (!g) throw new Error(`no muscle called ${name}`);
-    for (const [p, k] of Object.entries<number>(g)) out[p] = Math.max(out[p] ?? 0, k * much);
+    for (const [p, k] of Object.entries(g)) out[p] = Math.max(out[p] ?? 0, k * much);
   }
   return out;
 }
@@ -216,7 +216,7 @@ export function paintGrain() {
   VIEWS.forEach((view, v) => {
     const U = new Float32Array(w * h), A = new Float32Array(w * h), on = new Uint8Array(w * h); let n = 0;
     for (const [name, p] of Object.entries({ ...PARTS, ...MORE })) { n++; for (const head of p[view] ?? []) {
-      const [a, b] = head.run ?? [], l = b && Math.hypot(b[0] - a[0], b[1] - a[1]), B = 24; let lo = Infinity, hi = -Infinity, wide = (u: number, _t?: number): number => u;
+      const [a, b] = head.run ?? [], l = b && Math.hypot(b[0] - a[0], b[1] - a[1]), B = 24; let lo = Infinity, hi = -Infinity, wide = (u) => u;
       const lie = (x, y) => { const X = (x + 0.5) / SHEET.rough, Y = SHEET.high - (y + 0.5) / SHEET.rough; return head.root ? [Math.atan2(Y - head.root[1], X - head.root[0]) * 0.13, Math.hypot(X - head.root[0], Y - head.root[1])] : [((X - a[0]) * (b[1] - a[1]) - (Y - a[1]) * (b[0] - a[0])) / l, ((X - a[0]) * (b[0] - a[0]) + (Y - a[1]) * (b[1] - a[1])) / l]; };
       if (b && !BROAD.test(name)) {
         fill(head, SHEET.rough, w, h, (x, y) => { const t = lie(x, y)[1]; lo = Math.min(lo, t); hi = Math.max(hi, t); });

@@ -71,7 +71,7 @@ export function makeBody(body, { bend = 'card', band = false, outfit = 'plain', 
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
   const tone = new T.BufferAttribute(body.tone, 1, true); // how hollow each point is
   const own = bend === 'own' ? bender(body) : null, meshes: Loose = {}; let from = 0;
-  for (const [name, count] of Object.entries<number>(info.parts)) {
+  for (const [name, count] of Object.entries(info.parts)) {
     const m = own ? own.mesh(geo(from, count), WEAR[name]()) : new T.SkinnedMesh(geo(from, count), WEAR[name]());
     from += count; if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; meshes[name] = m; group.add(m);
   }

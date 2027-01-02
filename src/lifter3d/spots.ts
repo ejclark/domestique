@@ -145,7 +145,7 @@ export const SPOTS = {
  * Lifts with a main view and no swing. Every main view in this file stands where the working muscle's light covers most of the picture that still
  * shows how the lift goes (Eric's rule for a set): measured by tools/lifter3d/worked.mts, from every 30 degrees round him.
  */
-const only = (views: Record<string, [number, number]>) => { for (const [id, [round, up]] of Object.entries(views)) SPOTS[id] = { main: { round, up }, spots: [] }; };
+const only = (views) => { for (const [id, [round, up]] of Object.entries(views)) SPOTS[id] = { main: { round, up }, spots: [] }; };
 // both biceps stay in sight all the way up, under the weights (the motion's own camera, lifts/curl.ts)
 only({ curl: [65, 3], 'hammer-curl': [65, 3], 'ez-curl': [62, 8], 'ez-reverse-curl': [62, 8], 'band-curl': [62, 8], 'incline-curl': [60, 12], 'preacher-curl': [50, 14] });
 // from behind: hamstrings and glutes, calves, back and the back of the shoulders

@@ -24,9 +24,7 @@ export const leadAt = (p, takes) => mix(LIGHT.lead[0], takes > LIGHT.slow ? LIGH
 
 const some = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)), fade = (x, on, by) => clamp(x + (on ? by : -by) / 220);
 /** soft: its ends fade, or the glow would stop as if cut with a knife. */
-/** A band of light: where it goes, and how wide and how bright it is along the way. */
-type Line = {pts: number[][], wide: (u: number) => number, ink: (u: number) => number, look: string};
-export const still = (pts, ink = 1, wide = LIGHT.still, soft = true): Line => ({ pts, wide: () => wide, ink: (u) => ink * (soft ? smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u) : 1), look: 'line' });
+export const still = (pts, ink = 1, wide = LIGHT.still, soft = true) => ({ pts, wide: () => wide, ink: (u) => ink * (soft ? smooth(0, 0.15, u) * smooth(0, 0.15, 1 - u) : 1), look: 'line' });
 export function light({ of, off, home = true, lands = [], say }, { at: place }) {
   const pts = some(60, (k) => add(place(of, k), off)); let line = 1, said = 0;
   const at = (k) => { const n = clamp(k) * 60, i = Math.min(59, Math.floor(n)); return pts[i].map((v, a) => mix(v, pts[i + 1][a], n - i)); };
@@ -36,7 +34,7 @@ export function light({ of, off, home = true, lands = [], say }, { at: place }) 
     clear() { line = 1; said = 0; },
     draw({ k, back, by, soon, takes = 1 }, ink) {
       const gone = back ? 1 - k : k, go = clamp(soon ? soon(leadAt(gone, takes)) : k + (back ? -0.25 : 0.25) * smooth(0, 0.15, gone)), way = Math.sign(go - k) || 1, run = back && !home ? 0 : smooth(0.02, 0.1, Math.abs(go - k));
-      line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list: Line[] = floor.map((p) => still(p, ink));
+      line = clamp(line + (back ? -by : by) / 400); const much = 0.85 * line * ink, list = floor.map((p) => still(p, ink));
       if (much > 0.02) list.push({ pts, wide: () => LIGHT.line, ink: (u) => much * smooth(0.15, 0.75, u), look: 'line' });
       if (run > 0.02) {
         const from = clamp(go - way * LIGHT.tail * run);
@@ -78,7 +76,7 @@ export function makeLight(scene) {
   const maps: Loose = {}, pool: Loose = {};
   const one = (look) => {
     const g = new T.BufferGeometry(), index = []; for (let i = 0; i < MOST - 1; i++) { const a = i * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    for (const [name, size] of [['position', 3], ['uv', 2], ['color', 4]] as [string, number][]) g.setAttribute(name, new T.BufferAttribute(new Float32Array(MOST * 2 * size), size)); g.setIndex(index);
+    for (const [name, size] of [['position', 3], ['uv', 2], ['color', 4]]) g.setAttribute(name, new T.BufferAttribute(new Float32Array(MOST * 2 * size), size)); g.setIndex(index);
     const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: (maps[look] ??= picture(look)), transparent: true, depthWrite: false, side: T.DoubleSide, vertexColors: true, toneMapped: false })); m.frustumCulled = false; m.castShadow = m.receiveShadow = false; scene.add(m); return m;
   };
   const lay = (m, { pts, wide, ink, look }, from) => {

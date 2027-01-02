@@ -20,7 +20,7 @@ export const angle = (at, one, other, r = 0.23) => {
 const weight = (s, gear) => gear.bell?.at ?? mid(s.grip.L.at, s.grip.R.at);
 const BOTTOM = { rep: 'last', part: 'bottom' }, DOWN = { rep: 'first', part: 'down' };
 /** What is drawn in the main view while he moves: goes = the whole rep at both ends, { start, far, gear: { start, far } }; round: the main view's (swing.ts). */
-const straightDown = { ...DOWN, line: 'Weight straight down', mark: (goes) => { const [high, low] = [weight(goes.start, goes.gear.start), weight(goes.far, goes.gear.far)].sort((a, b) => b[1] - a[1]); return plumb(high, low, [-0.72, -0.05]); } };
+const straightDown = { ...DOWN, line: 'Weight straight down', mark: (goes) => plumb(...[weight(goes.start, goes.gear.start), weight(goes.far, goes.gear.far)].sort((a, b) => b[1] - a[1]), [-0.72, -0.05]) };
 const thighsLevel = { ...BOTTOM, line: 'Thighs level', mark: ({ far }, round?) => { const { hip, knee } = far.joints.L; return levelAt(mid(hip, knee), round, 0.36, [-0.4, -0.05]); } };
 
 /**

@@ -36,7 +36,7 @@ function sitting(k, push, h0, body?, wrong = 0) {
   const h = h0 + 0.1 * wrong, pelvis = facing(14 + 16 * wrong), { x, rise } = thighs(h, pelvis, -1), legs: Loose = {}, arms: Loose = {}, hips = [-x, h, 0];
   for (const s of SIDES) { const o = sign(s) * 0.05, a = rad(180 - rise + mix(91 + rise, 8, k)), shin = [Math.cos(a), Math.sin(a)], way = [-Math.cos(rad(rise)), Math.sin(rad(rise))]; legs[s] = legBy(s, hips, pelvis, [...way, o], inPlane(shin, way, o), [shin[1], -shin[0], sign(s) * 0.1], mix(-4, -2, k)); }
   const pose = { hips, pelvis, chest: facing(10 + 2 * push + 20 * wrong), head: facing(4 + 1.5 * push + 8 * wrong), blades: { back: 5 + 3 * push, up: -7 - 2 * push }, legs }, hold = (s) => [-0.85, 0.576, sign(s) * 0.325], bar = [Math.cos(rad(SLOPE)), -Math.sin(rad(SLOPE)), 0];
-  let at: Record<string, number[]> = { L: add(hold('L'), [0, 0.08, 0]), R: add(hold('R'), [0, 0.08, 0]) };
+  let at = { L: add(hold('L'), [0, 0.08, 0]), R: add(hold('R'), [0, 0.08, 0]) };
   const make = () => ({ ...pose, arms: Object.fromEntries(SIDES.map((s) => [s, reachTo(at[s], [0.9, 0, sign(s) * 0.5], { handle: bar })])) });
   if (body) for (let i = 0; i < 3; i++) { const g = solve(body.rig, make()).grip; at = Object.fromEntries(SIDES.map((s) => [s, add(at[s], sub(hold(s), g[s].at))])); }
   return spin(make(), 180);

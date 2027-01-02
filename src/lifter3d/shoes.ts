@@ -28,7 +28,7 @@ function kit(g) {
 /** The foot at rest in the shoe's own space: x from the middle of the foot, y off the floor, z ahead. */
 function measures({ foot, bones }) { const mid = (foot.x[0] + foot.x[1]) / 2, heel = foot.z[0] - 0.009; return { ankle: bones.find((b) => b.name === 'foot.L').head, mid, heel, long: foot.z[1] + 0.012 - heel }; }
 /** The sole's outline at one height, `off` outside the upper: the same all round, a little less at the very ends. */
-const outline = ({ heel, long }) => (off, y) => [...Array.from({ length: N + 1 }, (_, i): [typeof outer, number] => [outer, i]), ...Array.from({ length: N - 1 }, (_, i): [typeof outer, number] => [inner, N - 1 - i])].map(([side, i]) => { const u = at(i), s = side === outer ? 1 : -1, w = side(u) * round(u), n = 0.004 + off; return [s * (w + n * Math.min(round(u) * 1.6, 1)), y, heel + u * long + (u < 0.16 ? -n * (1 - u / 0.16) : u > 0.7 ? n * ((u - 0.7) / 0.3) ** 2 : 0)]; });
+const outline = ({ heel, long }) => (off, y) => [...Array.from({ length: N + 1 }, (_, i) => [outer, i]), ...Array.from({ length: N - 1 }, (_, i) => [inner, N - 1 - i])].map(([side, i]) => { const u = at(i), s = side === outer ? 1 : -1, w = side(u) * round(u), n = 0.004 + off; return [s * (w + n * Math.min(round(u) * 1.6, 1)), y, heel + u * long + (u < 0.16 ? -n * (1 - u / 0.16) : u > 0.7 ? n * ((u - 0.7) / 0.3) ** 2 : 0)]; });
 
 /** The last of a sole's rings, and that ring drawn together on its middle line, so the bottom is closed when he shows it. */
 const under = (ring) => [ring, ring.map(([, y, z]) => [0, y, z])];
@@ -107,7 +107,7 @@ function high(info, g) {
 }
 const ROWS = 6, rowAt = (i) => 1.2 + (0.68 * i) / (ROWS - 1);
 /** How far inside the throat (the gap the tongue shows through) a point of the high-top is, 0..1. */
-const throat = ([x, y, z]: number[]) => smooth(0.0135, 0.011, Math.abs(x)) * smooth(0.127, 0.121, z) * smooth(0.074, 0.078, y) * smooth(0.03, 0.05, z);
+const throat = ([x, y, z]) => smooth(0.0135, 0.011, Math.abs(x)) * smooth(0.127, 0.121, z) * smooth(0.074, 0.078, y) * smooth(0.03, 0.05, z);
 
 /** The high-top's upper: which panel a point belongs to is worked out from where it lies at rest, so every edge is clean at any distance. */
 function panels(colors) {

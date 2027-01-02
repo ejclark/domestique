@@ -28,7 +28,7 @@ export const WAIT = { x: 0.36, out: 0.325, y: SLOTS[0].r };
 /** Down to the handles: he sits back toward his back heel and leans, so the arms stay long and the back stays flat. */
 const REACH = { x: 0.62, lean: 32.5, round: 7, heel: 68, blades: { back: -10, up: -8 } };
 /** Seconds a step takes. */
-export const TIMES: [string, number][] = [['stand', 0.6], ['kneel', 2.7], ['knelt', 1.5], ['reach', 1.2], ['take', 0.35], ['tall', 1.2], ['ready', 0.4], ['up', 1.8], ['top', 0.7], ['down', 2.1], ['low', 1.5]];
+export const TIMES = [['stand', 0.6], ['kneel', 2.7], ['knelt', 1.5], ['reach', 1.2], ['take', 0.35], ['tall', 1.2], ['ready', 0.4], ['up', 1.8], ['top', 0.7], ['down', 2.1], ['low', 1.5]];
 
 /** The middle of a hand on a handle sits this far from the handle's own middle (lifts/where.ts whereIs). */
 const OFF = 0.011;
@@ -44,7 +44,7 @@ export function kneelIn(body, lift) {
     const t = trunk(lean, { low, high, look, turn: turned, breath }), arms: Loose = {};
     for (const s of SIDES) {
       const h = nearHand(s, 0), w = wrists?.[s];
-      arms[s] = !reach || !w ? h : { ...h, wrist: (S, a) => { const hang = h.wrist(S, a), to = sub(lerp(hang, w, reach), S), far = Math.max(len(sub(hang, S)), len(sub(w, S)) * Number(reach === 1)); return add(S, mul(unit(to), Math.min(len(to), far))); }, pole: (S, a) => lerp(h.pole(S, a), [0.02, 0, sign(s) * 0.05], reach), handle: unit(lerp(unit(h.handle), [1, 0, 0], reach)) };
+      arms[s] = !reach || !w ? h : { ...h, wrist: (S, a) => { const hang = h.wrist(S, a), to = sub(lerp(hang, w, reach), S), far = Math.max(len(sub(hang, S)), len(sub(w, S)) * (reach === 1)); return add(S, mul(unit(to), Math.min(len(to), far))); }, pole: (S, a) => lerp(h.pole(S, a), [0.02, 0, sign(s) * 0.05], reach), handle: unit(lerp(unit(h.handle), [1, 0, 0], reach)) };
     }
     const foot = onBall('R', back.x, STANCE.wide, back.heel, { toes: 3, height: back.up ?? 0 });
     return { hips: hipsAt(hip, t.pelvis), ...t, blades: { back: mix(riding(breath).back, REACH.blades.back, sit), up: mix(riding(breath).up, REACH.blades.up, sit) }, arms, legs: { L: legTo('L', flat('L', 0, STANCE.front, 6), { apart: 0.02 }), R: { ...foot, pole: lerp([-1, 0.35, -0.02], [-1, -0.6, -0.06], bend) } } };
