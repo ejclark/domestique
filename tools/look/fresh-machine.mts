@@ -70,7 +70,7 @@ await walk('lifting', async (p, look) => {
   const sets = `(JSON.parse(localStorage.getItem('domestique:strength:open') ?? '{}').session?.log ?? []).length`;
   const pressed: string[] = [];
   for (let i = 0; i < 45 && !(await p.evaluate(sets)); i += 1) {
-    const did = await p.evaluate(`(() => { const on = (x) => x?.checkVisibility() && !x.disabled; const b = [...document.querySelectorAll('button')].find((x) => on(x) && ['No', 'Skip'].includes(x.innerText.trim())) ?? ['done', 'skip'].map((id) => document.getElementById(id)).find(on); b?.click(); return b?.innerText.trim() ?? ''; })()`, { userGesture: true });
+    const did = await p.evaluate(`(() => { const on = (x) => x?.checkVisibility() && !x.disabled; const b = [...document.querySelectorAll('button')].find((x) => on(x) && /^(No|Skip|Not sure, start light)$/.test(x.innerText.trim())) ?? ['done', 'skip'].map((id) => document.getElementById(id)).find(on); b?.click(); return b?.innerText.trim() ?? ''; })()`, { userGesture: true });
     if (did) pressed.push(did);
     await pause(2000);
   }
