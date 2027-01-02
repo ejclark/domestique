@@ -51,7 +51,7 @@ async function correctedOn(p: Page, { say, run }: ReturnType<typeof gymOn>): Pro
   await say('done'); await run(4); await say('end the workout', 4); await say('yes', 8);
   await p.waitFor(`!document.getElementById('summary').hidden`, 'the last page');
   await run(25); await wait(800);
-  const was = await kept(), to = first(was) - 3, { ex } = was.log[0], tell = async (words: string) => { await say(words, 5); await wait(900); return kept(); };
+  const was = await kept(), to = first(was) - 3, { ex } = was.log[0], tell = async (words: string) => { await say(words, 5); await run(1); await wait(900); return kept(); };
   const said = await tell(`the first set of bench press was ${to}`);
   if (ex !== 'db-bench' || first(said) !== to) bad.push(`said ${to}: ${JSON.stringify([ex, first(was), first(said)])}`);
   const back = await tell('go back');
@@ -59,8 +59,10 @@ async function correctedOn(p: Page, { say, run }: ReturnType<typeof gymOn>): Pro
   await tell(`the first set of bench press was ${to}`);
   for (const words of [String(to), String(to - 1)]) {
     await p.evaluate(`[...document.querySelectorAll('#sum-open .st-open-row button')].find((b) => b.textContent.trim() === '${words}')?.click()`);
-    await wait(900);
+    await run(1); await wait(900);
   }
+  const pressed = await kept();
+  if (first(pressed) !== to - 1) bad.push(`pressed ${to - 1}, and ${first(pressed)} is saved`);
   const late = await tell('go back');
   if (first(late) !== to - 1) bad.push(`pressed ${to - 1}, then a late "go back": ${first(late)}`);
   if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/ends-corrected.png`, Buffer.from((await p.shot({ format: 'png' }) as { data: string }).data, 'base64'));
