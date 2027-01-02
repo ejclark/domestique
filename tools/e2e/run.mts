@@ -549,7 +549,7 @@ const stripScenario = (plan, group) => ({
 });
 
 /** One walk. long: its seconds stand in times.json; alone: nothing beside it; apart: never on one machine with another that says the same (parts.mts). */
-type Scenario = { name: string, run(p: Awaited<ReturnType<Cdp['page']>>, base: string, device?: (typeof import('./devices.mts').DEVICES)[number], o?: object): Promise<unknown>, long?: boolean, alone?: boolean, apart?: string };
+type Scenario = { name: string, run(p: Awaited<ReturnType<Cdp['page']>>, base: string, device?: (typeof import('./devices.mts').DEVICES)[number]): Promise<unknown>, long?: boolean, alone?: boolean, apart?: string };
 /** The scenarios: name and steps, given a page and the site's base URL. */
 export const SCENARIOS: Scenario[] = [
   {

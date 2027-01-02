@@ -33,7 +33,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
     cut: () => { if (t < until) spoken.at(-1).cut = true; until = 0; },
     active: () => t < until,
   };
-  const calls = [];
+  const calls: { at: number, key: string|null, body: ReturnType<typeof buddyRequest> }[] = [];
   const due = [];
   const storage = memoryStorage();
   const log = new BuddyLog({ storage, now });
