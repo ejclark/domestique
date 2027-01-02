@@ -171,7 +171,7 @@ async function seen(k: Kit, p: Page, name: string): Promise<void> {
 async function toSet(p: Page): Promise<void> {
   for (let n = 0; n < 60 && !(await p.evaluate(screen('set'))); n++) {
     await pause(500);
-    await p.evaluate(`(() => { const a = document.getElementById('ask-box'), s = document.getElementById('skip'); if (!a.hidden) a.querySelector('button')?.click(); else if (s?.checkVisibility() && ${screen('rest')}) s.click(); })()`);
+    await p.evaluate(`(() => { const a = document.getElementById('ask-box'), s = document.getElementById('skip'); if (!a.hidden) a.querySelector('button')?.click(); else if (${screen('ready')}) document.getElementById('done').click(); else if (s?.checkVisibility() && ${screen('rest')}) s.click(); })()`);
   }
 }
 /** Says it, and waits for the next line out loud. seen: what it changes on the screen, if anything. */
@@ -212,7 +212,7 @@ const PARTS: Record<string, (k: Kit) => Promise<void>> = {
     await p.close();
   },
   async set(k) {
-    const he = `document.querySelector('canvas.st-3d[data-over]')?.isConnected`;
+    const he = `document.querySelector('canvas.st-3d')?.isConnected`;
     const p = await tab(k, [card(k.cpu), lifting({ buddy: false })]);
     await p.send('Page.navigate', { url: `${k.site.url}strength.html` }); await p.waitFor(READY, 'the lifting page', 90000); await k.profile(p, 'first-screen', () => pause(9000));
     k.note('first screen, its first 9 seconds: longest standstill ms', Math.round(await p.evaluate('Math.max(0, ...feel.still.filter(([at]) => at > feel.ready).map(([, ms]) => ms))')));
@@ -220,9 +220,8 @@ const PARTS: Record<string, (k: Kit) => Promise<void>> = {
     for (const [what, v] of Object.entries(await working(p, 5))) k.note(`first screen, nobody touching it: ${what}`, v);
     await still(k, p, 'first screen');
     const began = await press(p, '#start'), since = async (is: string, what: string, from: number): Promise<void> => { const t = await p.evaluate(`feel.until(() => ${is})`); k.note(what, t < 0 ? -1 : Math.round(t - from)); };
-    await Promise.all([since(`!document.getElementById('live').hidden`, 'Start to the workout on screen', began), since(he, 'Start to the 3D lifter', began)]);
-    await seen(k, p, 'after-start'); await pause(4000); await seen(k, p, 'after-start-4s');
-    await toSet(p); await seen(k, p, 'first-set'); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
+    await since(`!document.getElementById('live').hidden`, 'Start to the workout on screen', began); await seen(k, p, 'after-start');
+    await Promise.all([since(he, 'Start to the 3D lifter, questions tapped away', began), toSet(p)]); await seen(k, p, 'first-set'); k.note('Start to the first set, questions tapped away', Math.round(await p.evaluate('feel.now()') - began));
     await pause(1500);
     for (let n = 0; n < 4; n++) {
       for (const [what, v] of Object.entries(await working(p, 6))) k.note(`in a set: ${what}`, v);
