@@ -650,6 +650,7 @@ function ticking(demo, was = null) {
   renderDialTarget(coach, workout.plan, live);
   saveLog();
   holdWakeLock(() => riding, note, wakeOpts);
+  if (!was) tick(); // the first numbers with the press, not a second after it
 }
 
 /** The finish screen (finish.ts), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.ts). */
