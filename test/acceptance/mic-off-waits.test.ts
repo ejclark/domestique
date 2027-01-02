@@ -28,7 +28,7 @@ const newWeight = async () => {
   return g;
 };
 
-for (const [what, make] of [['the first set of a lift', newLift], ['new weights', newWeight]]) {
+for (const [what, make] of [['the first set of a lift', newLift], ['new weights', newWeight]] as const) {
   test(`Q: A rest waits for ${what}, and I turn the microphone off. Does the set start without me?`, async () => {
     for (const after of [0, 0.5, 3, 30, 61]) {
       const g = await make();

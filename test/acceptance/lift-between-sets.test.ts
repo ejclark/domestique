@@ -135,7 +135,7 @@ test('Q: It asks both: which number goes with which lift? The question says it, 
 });
 
 test('Q: I say how many I did and how many were left, in one breath. Is that my last set, and the other one left alone?', async () => {
-  for (const [line, reps, rir] of [['eight reps and one left', 8, 1], ['seven reps and nothing left', 7, 0]]) {
+  for (const [line, reps, rir] of [['eight reps and one left', 8, 1], ['seven reps and nothing left', 7, 0]] as const) {
     const g = await resting(4);
     await g.wait(5);
     await g.say(line);
@@ -147,7 +147,7 @@ test('Q: I say how many I did and how many were left, in one breath. Is that my 
 });
 
 test('Q: I take a number back: "I mean three". Is it the one I just said that changes? And "six more" is for the lift it asks about', async () => {
-  for (const [line, n] of [['I mean three', 3], ['make that three', 3], ['no wait two', 2]]) {
+  for (const [line, n] of [['I mean three', 3], ['make that three', 3], ['no wait two', 2]] as const) {
     const g = await resting(4);
     await g.wait(5);
     await g.say('one');
@@ -209,7 +209,7 @@ test('Q: I say something it can do nothing with. Is that shown as taken?', async
 /* ---------- weights ---------- */
 
 test('Q: The next lift stands there in big letters, and I say a weight. Does that lift change, and the other stay?', async () => {
-  for (const [line, want] of [['make it fifteen', 15], ['fifteen pounds', 15], ['five pounds lighter', 15], ['lighter', 17.5], ['I need fifteen on each hand', 15]]) {
+  for (const [line, want] of [['make it fifteen', 15], ['fifteen pounds', 15], ['five pounds lighter', 15], ['lighter', 17.5], ['I need fifteen on each hand', 15]] as const) {
     const g = await resting(4);
     await g.wait(8);
     assert.equal(g.session.next.ex, 'incline-press');
@@ -222,7 +222,7 @@ test('Q: The next lift stands there in big letters, and I say a weight. Does tha
 });
 
 test('Q: I name the lift, or say how the last one felt. Then it is that one', async () => {
-  for (const [line, want] of [['make it ten on the curls', 10], ['too heavy', 12.5]]) {
+  for (const [line, want] of [['make it ten on the curls', 10], ['too heavy', 12.5]] as const) {
     const g = await resting(4);
     await g.wait(8);
     await g.say(line);

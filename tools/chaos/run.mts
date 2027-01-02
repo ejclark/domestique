@@ -60,7 +60,7 @@ export async function chaos({ n = 200, minutes = 0, from = 1, only = null, clean
         out.sets += r.sets;
         for (const f of r.faults) out.struck[f.kind] = (out.struck[f.kind] ?? 0) + 1;
         if (r.broke.length) out.broke += 1;
-        if (!r.broke.some((b) => b.key !== 'checkin-empty')) for (const [k, v] of Object.entries(r.odd)) { // strange, and no rule broke: the ten strangest of each kind, for the judges
+        if (!r.broke.some((b) => b.key !== 'checkin-empty')) for (const [k, v] of Object.entries<number[]>(r.odd)) { // strange, and no rule broke: the ten strangest of each kind, for the judges
           const best = (out.odd[k] ??= []);
           best.push({ ...v, seed: r.seed, plan: r.plan, faults: r.faults });
           best.sort((a, b) => b.n - a.n);

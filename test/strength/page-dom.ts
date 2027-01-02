@@ -7,7 +7,7 @@ import { madeUp } from '../../tools/types/made-up.mts';
 
 export const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 
-export class El {
+export class El { declare disabled: boolean;
   declare tagName: any; declare children: any[]; declare _text: string; declare listeners: any; declare dataset: any;
   declare attrs: any; declare className: string; declare hidden: boolean; declare type: any; declare checked: boolean;
   declare value: string; declare id: any; declare classList: any;

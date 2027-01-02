@@ -26,7 +26,7 @@ export function frames(a, b, fps, loop = 0) {
   return { n, uses, draw, times: draw.map((f) => +(a + f / fps).toFixed(4)) };
 }
 /** One Chrome with the page open and ready. run(js) answers its value. before: a script put in the page before its own; ready: what is true once it can be used; flags: more for Chrome; first(send): what to set before the page is asked for; heard(event): everything Chrome tells. */
-export async function open(url, w, h, { before = '', ready = 'window.ready', flags = [], first = null, heard = null }: { before?: string; ready?: string; flags?: any; first?: any; heard?: any } = {}) {
+export async function open(url, w, h, { before = '', ready = 'window.ready', flags = [], first = null, heard = null }: { before?: string, ready?: string, flags?: string[], first?: (send: (method: string, params?: object) => Promise<Loose>) => Promise<unknown>, heard?: (event: Loose) => void } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'film-'));
   const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   // a run that is stopped halfway takes its Chrome with it: ones left behind go on eating the machine
@@ -37,7 +37,7 @@ export async function open(url, w, h, { before = '', ready = 'window.ready', fla
   let id = 0; const wait = new Map();
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (!m.id) heard?.(m); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') console.error(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); else if (m.method === 'Runtime.consoleAPICalled' && m.params.type !== 'debug') console.error('page:', ...m.params.args.map((x) => x.value ?? x.description)); };
   let over = false; ws.onclose = () => { if (!over) { console.error('film: Chrome stopped by itself (out of memory?); nothing was written'); process.exit(1); } };
-  const send = (method, params = {}) => new Promise((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
+  const send = (method: string, params: object = {}) => new Promise<Loose>((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
   const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
   const close = async () => { over = true; ws.close(); chrome.kill(); await new Promise<void>((ok) => (chrome.exitCode === null && chrome.signalCode === null ? chrome.on('close', ok) : ok())); rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); };
   try {

@@ -13,7 +13,7 @@ import { fmt, esc } from '../../src/part-atoms.ts';
 import { savedPicks } from '../../src/part-picks.ts';
 
 const gauges = Object.values(PARTS).filter((p) => p.level === 'molecule');
-const looks = gauges.flatMap((p) => Object.keys(p.variants).map((name) => [p, name]));
+const looks = gauges.flatMap((p) => Object.keys(p.variants).map((name) => [p, name] as const));
 /** An invented lifter in four states. */
 const STATES = {
   on: { recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingUsual: 52, sleep: 7.6, sleepNeed: [7, 9] }, strength: { reps: 10, repTarget: [8, 12] } },

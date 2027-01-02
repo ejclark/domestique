@@ -50,7 +50,7 @@ test('heart rate zones by threshold heart rate: Coggan (68/84/95/106% of thresho
 });
 
 test('effort word: TrainingPeaks intensity factor ranges, said on one plain scale (F-39)', () => {
-  const key = [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Very hard ride']];
+  const key = [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.049, 'Very hard ride'], [1.05, 'Very hard ride']] as const;
   for (const [f, w] of key) assert.equal(effortWord(f), w, `IF ${f}`);
   assert.equal(effortWord(null), null);
 });
@@ -149,7 +149,7 @@ test('where to be next: the last 15 s of a step', () => {
 
 test('zone tables are one continuous scale: each zone starts where the last one ends', async () => {
   const { hrShare } = await import('../src/zones.ts');
-  for (const [name, zs] of [['power', POWER_ZONES], ['heart rate', HR_ZONES]]) {
+  for (const [name, zs] of [['power', POWER_ZONES], ['heart rate', HR_ZONES]] as const) {
     assert.equal(zs[0].lo, 0, `${name} starts at 0`);
     assert.equal(zs.at(-1).hi, Infinity, `${name} is open at the top`);
     for (let i = 1; i < zs.length; i++) assert.equal(zs[i].lo, zs[i - 1].hi, `${name} zone ${i + 1}`);

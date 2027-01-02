@@ -67,7 +67,7 @@ for (const key of [null, 'k']) {
     row = await lift(g, 'got 8 of 10 with two left');
     assert.deepEqual([row.weight, row.reps], [22.5, 8]);
 
-    for (const [ex, says, want] of [['row', 'going with 25', 25], ['incline-press', 'start me at 17.5', 17.5], ['curl', "I'm gonna use fifteen", 15]]) {
+    for (const [ex, says, want] of [['row', 'going with 25', 25], ['incline-press', 'start me at 17.5', 17.5], ['curl', "I'm gonna use fifteen", 15]] as const) {
       await toLift(g, ex);
       await g.wait(3);
       await g.say(says);

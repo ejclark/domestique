@@ -145,7 +145,7 @@ test('the example never touches the visitor’s own phone', async () => {
   assert.doesNotMatch(src, /localStorage|indexedDB/);
   assert.doesNotMatch(read('src/apps/main.ts') + read('src/apps/door.ts'), /setItem|removeItem/, 'the list reads what was left open and changes nothing');
   const session = memoryStorage();
-  see('ride', madeUp(session)); see('ride', madeUp(session)); see('lift', session);
+  see('ride', madeUp(session)); see('ride', madeUp(session)); see('lift', madeUp(session));
   assert.deepEqual(seen(session), ['ride', 'lift']);
   session.setItem('domestique:tour', '{oops');
   assert.deepEqual(seen(session), []);

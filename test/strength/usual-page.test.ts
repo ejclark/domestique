@@ -3,8 +3,9 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.ts';
 import { KEY } from '../../src/strength/store.ts';
+import { madeUp } from '../../tools/types/made-up.mts';
 
-globalThis.fetch = async () => ({ ok: false });
+globalThis.fetch = madeUp(async () => ({ ok: false }));
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 storage.set(KEY, JSON.stringify({ startAt: 1, buddy: false, gearSeen: true }));
 await import('../../src/strength/main.ts');

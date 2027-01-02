@@ -87,7 +87,7 @@ export async function one(seed, { slow = 1, deaf = 0.08, talks = 0.45, key = 'k'
 }
 /** Many workouts in one world. */
 export async function many(runs, world = {}) {
-  const sum: { holds: number[], ins: number[], wasted?: number, early?: number, over?: number, words?: number, asked?: number, waits?: number, min?: number, stuck?: number } = { holds: [0, 0], ins: [0, 0] };
+  const sum: { holds: number[], ins: number[], wasted?: number, early?: number, over?: number, words?: number, asked?: number, waits?: number, min?: number, stuck?: number, rests?: number } = { holds: [0, 0], ins: [0, 0] };
   for (let k = 0; k < runs; k += 1) { const m = await one(1000 + k, world); for (const key of Object.keys(m)) if (Array.isArray(m[key])) m[key].forEach((v, i) => { sum[key][i] += v; }); else sum[key] = (sum[key] ?? 0) + m[key]; }
   const a = (v, by, d = 1) => Number((v / Math.max(1, by)).toFixed(d)), { rests } = sum;
   return { wasted: a(sum.wasted, rests), afterWait: a(sum.ins[0], sum.holds[0]), countedIn: a(sum.ins[1], sum.holds[1]), early: a(100 * sum.early, rests), over: a(100 * sum.over, rests), words: a(sum.words, rests, 2), askedAt: a(sum.asked, sum.waits, 0), minutes: a(sum.min, runs), stuck: sum.stuck, rests };

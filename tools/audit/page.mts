@@ -152,7 +152,7 @@ export function zoneContrast(storyCss: string, themeCss: string) {
   const panel = { night: themeCss.match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1], day: themeCss.slice(themeCss.indexOf('[data-theme="day"]')).match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1] };
   const z = zoneTokens(themeCss);
   const wired = /\.tr-zone \{ fill: var\(--zc\)/.test(storyCss) && /data-theme="day"\][^{]*\.tr-zone[^{]*\{ fill: var\(--zc-ink\)/.test(storyCss);
-  for (const [mode, list] of [['night', z.night], ['day', z.day]]) {
+  for (const [mode, list] of [['night', z.night], ['day', z.day]] as const) {
     const worst = list.map(([n, c]) => [n, contrast(c, panel[mode])]).sort((a, b) => a[1] - b[1])[0];
     rows.push({ persona: mode, what: `zone words, worst zone (Z${worst?.[0]})`, value: worst ? worst[1].toFixed(2) : 'none found', need: '4.5', ok: wired && Boolean(worst) && worst[1] >= 4.5 && list.length >= 7, sev: 3 });
   }

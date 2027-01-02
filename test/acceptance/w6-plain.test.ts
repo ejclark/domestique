@@ -93,7 +93,7 @@ test('F-39 edges: the effort word from how the trained level feels (Coggan) or t
   assert.deepEqual([v(3, 'tempo', 'Hard ride', 88).word, v(3, 'tempo', 'Hard ride', 88).basis], ['Hard ride', 'whole ride 88% of FTP']);
   assert.equal(v(3, 'tempo', 'Moderate ride').basis, 'feels 3–4 of 10'); // a tie stays with the trained level
   // endurance or nothing trained: the whole-ride share, both sides of each TrainingPeaks edge
-  for (const [f, w] of [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.2, 'Very hard ride']]) assert.equal(effortWord(f), w, `IF ${f}`);
+  for (const [f, w] of [[0.749, 'Easy ride'], [0.75, 'Moderate ride'], [0.849, 'Moderate ride'], [0.85, 'Hard ride'], [0.949, 'Hard ride'], [0.95, 'Very hard ride'], [1.2, 'Very hard ride']] as const) assert.equal(effortWord(f), w, `IF ${f}`);
   const easy = v(2, 'endurance', 'Easy ride', 60);
   assert.deepEqual(easy, { word: 'Easy ride', basis: 'whole ride 60% of FTP', what: 'all-day pace', zone: '20 min in Z2, endurance', label: 'Easy ride, all-day pace', by: 'power' });
   assert.equal(rideVerdict({ trained: null, effort: 'Hard ride', effortBy: 'hr', intensityPct: null }).label, 'Hard ride');

@@ -21,6 +21,13 @@ interface WindowEventMap { 'domestique:kept': CustomEvent<{ came?: boolean } | n
 interface Window { MutationObserver: typeof MutationObserver; Element: typeof Element }
 /** What a rehearsal leaves on the page for the walk to read (tools/rehearse). */
 interface Window { rehearsal?: Loose }
+/** What the walks and rehearsals of tools/ leave on a page for themselves: who turns its clock, what was heard, how far a made-up rider or lifter is. */
+interface Window {
+  lifterSets?: number; seenRows?: object[]; steadyLate?: number; walkNow?: () => string; seer?: () => void; lookerByText?: boolean; stillOf?: (which: string) => object;
+  picture?: (at: number) => unknown; shot?: (at: number) => unknown; total?: number; clock?: object; way?: object; ready?: boolean; roomNoise?: unknown[]; ownScripts?: string; riderAim?: number;
+  micLog?: object[]; micAdd?: (kind: string, more?: object) => unknown; micMark?: (kind: string) => unknown; micPlay?: () => void; micEngine?: unknown; micEars?: new () => object; micGaps?: number[];
+  gymPaint?: () => void; gymOffline?: boolean; gymPaused?: Set<string>; chaos?: Loose;
+}
 /** Node's own, in the tests: a line that doesn't keep them running. */
 interface BroadcastChannel { unref?(): void }
 /** Our own element that loops a lift, with the picture that stands there until it moves. */
@@ -37,3 +44,5 @@ type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type ListsShelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 /** Asking a server, as much of its answer as we read: the browser's own `fetch` is one, and so is a made-up server in a test. */
 type Asks<Read extends keyof Response = 'ok' | 'status' | 'json'> = (url: string | URL | Request, how?: RequestInit) => Promise<Pick<Response, Read>>;
+/** A line to be spoken, as much of it as a made-up voice in a test keeps: what it says, and whom it tells when it starts and ends. */
+type Spoken = { text: string; onstart?: () => void; onend?: () => void; onerror?: (e?: object) => void; rate?: number; volume?: number; voice?: object; lang?: string };

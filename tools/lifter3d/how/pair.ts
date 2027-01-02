@@ -33,7 +33,7 @@ const SIDES = ['L', 'R'];
 export { PAIRS };
 
 /** How far he is into the mistake at a second of the rep, 0..1: he starts exactly as the right one does, folds into it on this part of the way out, and comes out of it on the way back. */
-export const FOLDS = [0.35, 0.7];
+export const FOLDS = [0.35, 0.7] as const;
 export const foldAt = (move, sec) => smooth(...FOLDS, repPhase(move.tempo, sec, move.starts));
 
 const EDGE = 1; // degrees of the picture inside its edge at which a slice is all lit; at the edge itself it is still pale

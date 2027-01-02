@@ -49,7 +49,7 @@ test('Q: "Did it hear me?" The words show as they come in, then the weight as it
 });
 
 test('Q: "Bench 40, row 35, that\'s it." One after another, then the words it taught, with its name in front or without', async () => {
-  for (const [room, end] of [[true, "coach, that's all"], [true, "that's all"], [false, "that's it"], [true, 'coach ready']]) {
+  for (const [room, end] of [[true, "coach, that's all"], [true, "that's all"], [false, "that's it"], [true, 'coach ready']] as const) {
     const g = first({ room });
     await g.wait(12);
     await g.say('bench press 40');

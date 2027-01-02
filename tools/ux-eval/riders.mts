@@ -17,7 +17,7 @@ import { evidence } from './evidence.mts';
 /** Points of time in band a persona may lose before it fails. */
 export const DROP = 5;
 /** The rides replayed. */
-export const RIDES = [{ plan: 'vo2', mode: 'power', quick: true }, { plan: 'steady', mode: 'hr', seconds: 900 }];
+export const RIDES = [{ plan: 'vo2', mode: 'power', quick: true }, { plan: 'steady', mode: 'hr', seconds: 900 }] as const;
 
 /** Time in band per ride and persona, e.g. { "vo2/power": { steady: 74, ... } }. */
 export function measure() {

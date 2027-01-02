@@ -96,7 +96,7 @@ test('a tracker records once, only while open, and never throws into a close pat
 test('Adjust sheet: Done, a tap beside it and Escape each shut it and record why', () => {
   const a = mountAdjust(), { sheet, done } = a.els;
   assert.equal(sheet.open, false);
-  for (const [ms, shut] of [[1500, () => done.click()], [250, () => tapBeside(sheet)], [40, () => sheet.pressEscape()]]) {
+  for (const [ms, shut] of [[1500, () => done.click()], [250, () => tapBeside(sheet)], [40, () => sheet.pressEscape()]] as const) {
     a.open();
     assert.equal(sheet.open, true);
     a.clock.tick(ms);
