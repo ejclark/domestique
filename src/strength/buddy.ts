@@ -1344,7 +1344,7 @@ export class Buddy {
   endings(step): string {
     if (step.kind !== 'work' || this.toldWays || this.byTap || !this.counting() || goesOn(step)) return this.saidDone ? '' : this.sayDone();
     this.toldWays = true;
-    return `At ${step.reps} say done, or keep going.`;
+    return 'Say done, or keep going.';
   }
 
   /** "Keep going" at the end of a set, "other side" after one that went on (ends.ts). @param over it was speaking @returns taken */

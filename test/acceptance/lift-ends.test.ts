@@ -39,7 +39,7 @@ test('Q: I said "keep going" and did three more. Does the count go on with me, a
   await g.say('ready');
   await g.wait(getInSec('curl') + 10 * repSec('curl') + 2);
   assert.equal(g.count().view(g.now()).state, 'finished');
-  assert.match(said(g), /At 10 say done, or keep going\./, 'heard once, before the first set that counts');
+  assert.match(said(g), /Say done, or keep going\./, 'heard once, before the first set that counts');
   await g.say('keep going');
   assert.equal(g.count().view(g.now()).state, 'follow');
   await g.wait(3 * repSec('curl'));
