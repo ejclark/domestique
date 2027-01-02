@@ -12,6 +12,7 @@ import { EXERCISES, RIR, atOrBelow, nextWeight, prevWeight, weightsFor } from '.
 import { MOST as FAR } from './program.ts';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.ts';
 import { warmTo, warmWeight } from './planner.ts';
+import { climbing } from './warm-weight.ts';
 
 /** Nobody is sent past the top of the program's widened range (progression.ts CEILING). */
 const MOST = 20;
@@ -110,8 +111,8 @@ export function putOn(session, ex, lb, kit, { tap = false }: { tap?: boolean } =
   if (step && lb > step.weight) session.raised.add(ex);
   if (back && !session.log.some((r) => r.ex === ex && r.kind === 'work')) session.raised.delete(ex);
   session.setWeight(ex, lb, (n) => warmWeight(ex, kit, lb, n), { now });
-  session.steps = warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit)
-    .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })); // limits.ts cameFrom
+  session.steps = climbing(warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit)
+    .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })), ex); // limits.ts cameFrom
 }
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */

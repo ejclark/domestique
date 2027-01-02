@@ -34,6 +34,7 @@ import { normal } from '../talk.ts';
 import { viewIn } from './look-round.ts';
 import { poundsBy, repsBy } from './by-steps.ts';
 import { shortIn } from './short-set.ts';
+import { warmIn } from './warm-weight.ts';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -106,6 +107,8 @@ function weightIn(t: string) {
   const d = digits(t);
   const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
   const one = liftWord;
+  const warm = warmIn(d);
+  if (warm) return warm;
   const on = t.match(ON);
   if (on) {
     const rest = t.replace(ON, '').trim();
@@ -158,9 +161,11 @@ const REPS = [re('\\b(?:got|did|hit|managed|made|only|just|(?:done|finished|stop
 
 /** "I did it with one": how many dumbbells, no reps and no weight. */
 export const HOW_MANY_BELLS = /^(i )?did (it|that|them|those) with (a|one|two)( dumbbells?| of them)?$/;
+/** "I could have done 18": what was in them, never what they did. */
+export const WOULD_HAVE = /\b(?:could|would|should|might)(?: have|ve) (?:done|gotten|got|gone|made|hit|managed)\b/;
 /** Reps done in a line, 1 to 50, or null. "got two left" is about the tank, not the set. */
 function repsIn(t) {
-  if (PLAN.test(t.replace(BEFORE, ''))) return null;
+  if (PLAN.test(t.replace(BEFORE, '')) || WOULD_HAVE.test(t)) return null;
   const c = countOf(t);
   for (const r of REPS_DONE) {
     const n = Number(c.match(r)?.[1] ?? 0);
@@ -371,6 +376,19 @@ export function moreLeft(text: string): {n: number, named: boolean, range: boole
   const [a, b] = [Number(m[1]), m[2] ? Number(m[2]) : null];
   if (a > MOST_MORE) return null; // "fifteen" may be a weight: asked
   return { n: b === null ? a : a > 4 && b > a ? Math.floor((a + b) / 2) : Math.min(a, b), named: /\b(more|left|tank)\b/.test(m[3]) || /\b(another|could|couldve)\b/.test(t), range: b !== null };
+}
+
+/** In a remark: "you stopped me, I could have done at least five more". Of somebody else, another day, a "no" or a sore part it says nothing. */
+const LATE = new RegExp(`\\b(?:could have|couldve|i had|id) (?:(?:done|gotten|got|gone|had|managed|did) )?(?:${FILL} )*(\\d{1,2})( more| left)?(?: (?:reps?|in me|in the tank|easy|easily|i think|probably|at least|for sure))*$`);
+const NOT_LATE = /\b(if|he|she|they|you (?:could|had)|last (?:time|week|month|year)|yesterday|hurts?|hurting|pains?|painful|sore|aches?|aching|pulled|strained|tweaked)\b/;
+/** Right before it: "I don't think I could have". */
+const DOUBTED = /\b(not|no|dont|didnt|doubt|never)(?: \w+){0,2} $/;
+/** How many more they had in them, told at the end of a remark. @param did the reps of that set: a number with no "more" that is under it can't be the whole count */
+export function moreInRemark(text: string, did: number): number|null {
+  const t = zeros(digits(normal(String(text ?? '').replace(/\+/g, ' plus ')))).replace(/\b(\d) plus (\d)\b/, (_, a, b) => String(Number(a) + Number(b)));
+  const found = NOT_LATE.test(t) ? null : t.match(LATE), m = found && !DOUBTED.test(t.slice(0, found.index)) ? found : null, n = Number(m?.[1]);
+  const more = Boolean(m && (m[2] || /\banother\b/.test(m[0]) || /\bin (me|the tank)$/.test(t)));
+  return m && n <= MOST_MORE && (more || (n < did && /\bcould/.test(m[0]))) ? n : null;
 }
 
 const zeros = (t) => t.replace(/\b(zero|none|nothing)\b/g, '0');

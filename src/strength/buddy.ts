@@ -960,7 +960,7 @@ export class Buddy {
     const left = this.leftIn(mine); // 0 to 4 are commands by themselves
     if (left && left.n > 4 && (left.named || !this.tank?.quiet)) {
       this.wordsAt = -Infinity;
-      tried(this.session, () => this.hadMore(left.n));
+      tried(this.session, () => this.hadMore(left.n, left.remark));
       return keep('left');
     }
     if (left && left.n <= 4 && (left.named || left.range || !this.tank?.quiet) && !parseHeard(mine) && this.command({ type: 'log', rir: left.n }, mine)) { // two numbers to "how many more?": the lower of them, said back
@@ -982,6 +982,8 @@ export class Buddy {
         cmd = whole;
       }
     }
+    const warm = this.warmInTwo(mine);
+    if (warm) { this.turn = null; cmd = warm; }
     if (this.turn && cmd) {
       if (['ready', 'skip', 'done'].includes(cmd.type) || (named && ORDERS.includes(cmd.type)) || (!this.getKey() && ONLY_TELLS.includes(cmd.type))) this.endTurn(); // "that was heavy ... okay, ready", "two left ... coach, pause": both count
       else if (!(((cmd.type === 'number' && cmd.n <= 4) || (cmd.type === 'log' && cmd.reps == null)) && this.owesLeft())) cmd = null; // "zero", in the middle of a story, while the screen asks for just that

@@ -17,6 +17,7 @@ import { tried } from './step-back.ts';
 import { MORE_SEC, moreSec } from './rest-flow.ts';
 import { waitsFor } from './due-word.ts';
 import { wantsIn } from './wants.ts';
+import { putWarm, startsIn, warmAhead } from './warm-weight.ts';
 
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
 const NUMBER_MS = 12000;
@@ -307,6 +308,7 @@ export const commands = {
         // "20 pounds" right after the buddy said it is most likely the speaker, heard back
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
         this.lastSaid = 'weight';
+        if (cmd.warm || this.startsLighter(cmd, text)) return this.reply(this.warmAt(cmd.weight)), true;
         if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
         this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
         return true;
@@ -461,7 +463,7 @@ export const commands = {
 
   /** "I mean ten": the same kind of number as the one it takes back. */
   putRight(cmd) {
-    if (this.lastSaid === 'weight') return { ...cmd, type: 'weight', weight: cmd.n };
+    if (this.lastSaid === 'weight' || this.lastSaid === 'warm') return { ...cmd, type: 'weight', weight: cmd.n, warm: this.lastSaid === 'warm' };
     if (this.lastSaid === 'used') return { ...cmd, type: 'used', weight: cmd.n };
     if (this.lastSaid === 'rir' && cmd.n <= 4) return { type: 'log', rir: cmd.n, fix: true };
     return this.lastSaid ? { type: 'log', reps: cmd.n } : cmd;
@@ -637,17 +639,19 @@ export const commands = {
     return true;
   },
 
-  /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param more over 4 */
-  hadMore(more: number) {
+  /** They could have done this many more: the sets to come go up a step, and next time a step again. Their own answer is the proof the rule for a normal day waits for. @param more over 4 @param remark told by the way: the count is said with it, as it stays */
+  hadMore(more: number, remark: boolean = false) {
     const k = this.owedRow() ?? this.session.log.findLastIndex((r) => r.kind === 'work'); // of a pair, the one the question names
     this.session.fix(k, { rir: 4 });
     this.toldNow(k);
     const row = this.session.log[k];
     row.more = more;
+    if (remark) this.wantReps = false; // it had asked how many they got: the count is what they went on from
+    const kept = remark ? `${row.reps} reps, and ${more} more in you. ` : '';
     this.tank = this.leftRows().length ? { at: this.now(), rows: this.leftRows(), quiet: true, pair: true } : null;
     this.log.sets(this.session.log);
     const comes = this.session.steps.slice(this.session.i + 1).some((x) => x.ex === row.ex && x.kind === 'work');
-    this.reply((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${more} more. Heavier next time.`);
+    this.reply(kept + ((comes && this.changeWeight('heavier', '', { theirs: true, sure: true, row })) || `${remark ? '' : `${more} more. `}Heavier next time.`));
   },
 
   /** Say a limit's question, if there is one. @returns there was */
@@ -770,6 +774,35 @@ export const commands = {
       if (limit) return limit;
     }
     return set(to);
+  },
+
+  /** "Start with 12", and a warm-up comes first: lighter than the sets it is that one's weight, and the sets stay (Jan 1: it took them down). */
+  startsLighter(cmd: {weight: number, lift?: string}, text: string): boolean {
+    const s = this.session, next = s.phase === 'ready' ? s.step : s.phase === 'rest' ? s.next : null, ahead = warmAhead(s);
+    return startsIn(normal(text)) && next?.kind === 'warmup' && Boolean(ahead) && cmd.weight < ahead.sets.weight && !fromNowOn(text) && (!cmd.lift || EXERCISES[next.ex].name.toLowerCase().includes(cmd.lift));
+  },
+
+  /** "Warm up with", a breath, "12 pounds": one order in two lines. "Start with" the same. @returns null: it isn't */
+  warmInTwo(text: string): {type: string, weight: number, warm: true}|null {
+    const { text: before, end } = this.talked;
+    if (!before || this.session.phase === 'set' || this.saidFrom - end > PASSING_MS || !/\b(warm ?up|start|starting)\b/.test(normal(before))) return null;
+    const both = `${before} ${text}`, cmd = parseHeard(both);
+    return cmd && 'weight' in cmd && ('warm' in cmd || this.startsLighter(cmd as {weight: number}, both)) ? { type: 'weight', weight: Number(cmd.weight), warm: true } : null;
+  },
+
+  /** "Warm up with 12": that, and the sets stay as they were. @returns what to say */
+  warmAt(want: number): string {
+    const s = this.session, ahead = warmAhead(s), sets = ahead?.sets ?? this.atHand().step;
+    this.lastSaid = 'warm';
+    if (!sets || ['body', 'band'].includes(sets.load)) return 'No weight to warm up with on this one.';
+    const load = (weight: number) => W.loadSay({ load: sets.load, weight }, this.kit);
+    if (!ahead) return `The warm-up is done. Your sets stay at ${load(sets.weight)}.`;
+    const lb = putWarm(s, want, this.kit);
+    if (lb === null) return `That's more than your sets, ${load(sets.weight)}. The warm-up stays at ${load(s.steps[ahead.at].weight)}.`;
+    const next = s.phase === 'rest' ? s.next : s.step;
+    this.loads[next.ex] = next.weight;
+    this.log.add('weight', { lift: sets.name, warm: true, asked: want, to: lb });
+    return `Warm up with ${load(lb)}.${lb === want ? '' : " That's the nearest your gear sets."} Your sets stay at ${sets.weight}.`;
   },
 
   /** Has this lift stood at this weight, by the plan, by their word or by a set? A warm-up's doesn't count. */

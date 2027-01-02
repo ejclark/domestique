@@ -6,7 +6,7 @@
 import { EXERCISES } from './library.ts';
 import { ANSWER_MS } from './buddy.ts';
 import { liftName } from './buddy-words.ts';
-import { eachLeft, moreLeft } from './heard.ts';
+import { eachLeft, moreInRemark, moreLeft } from './heard.ts';
 import { followSet } from './next-load.ts';
 import { SHORTS, likely } from './short-set.ts';
 
@@ -50,8 +50,11 @@ export const asks = {
 
   /** How many more, in a line heard: a number that says of what ("five left") answers it as soon as it can be read. */
   leftIn(text: string) {
-    const left = this.leftRows().length ? moreLeft(text) : null;
-    if (!left) return null;
+    const rows = this.leftRows(), left = rows.length ? moreLeft(text) : null;
+    if (!left) { // "you stopped me, I could have done six more": also where it asked how many they got
+      const n = rows.length === 1 && !this.room ? moreInRemark(text, this.session.log[rows[0]].reps) : null;
+      return n === null ? null : { n, named: true, range: false, remark: true };
+    }
     if (this.tankOf().length === 1 && ((left.named && !this.room) || !this.tank.shown)) return left;
     return left.range && left.n <= 4 && !(this.room && this.busy(this.now())) ? left : null; // "maybe one or two" is nothing else in a rest, asked aloud or not
   },
